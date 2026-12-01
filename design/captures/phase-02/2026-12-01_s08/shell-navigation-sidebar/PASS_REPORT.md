@@ -5,9 +5,9 @@ Target approval: agent (approval delegated by the owner for session s08; owner r
 
 | State | Theme | Verdict | Differing pixels | Evidence |
 |---|---|---|---|---|
-| default | astra-dark | **Match** | 1728 (0.1647 %) | [side-by-side](compare/default__astra-dark/side-by-side.png) |
-| default | astra-light | **Match** | 1612 (0.1537 %) | [side-by-side](compare/default__astra-light/side-by-side.png) |
-| default | high-contrast-dark | **Match** | 388 (0.037 %) | [side-by-side](compare/default__high-contrast-dark/side-by-side.png) |
-| default | high-contrast-light | **Match** | 458 (0.0437 %) | [side-by-side](compare/default__high-contrast-light/side-by-side.png) |
+| default | astra-dark | **Match** | 0 (0 %) | [side-by-side](compare/default__astra-dark/side-by-side.png) |
+| default | astra-light | **Match** | 0 (0 %) | [side-by-side](compare/default__astra-light/side-by-side.png) |
+| default | high-contrast-dark | **Match** | 0 (0 %) | [side-by-side](compare/default__high-contrast-dark/side-by-side.png) |
+| default | high-contrast-light | **Match** | 0 (0 %) | [side-by-side](compare/default__high-contrast-light/side-by-side.png) |
 
 Review checklist (MASTER-PLAN 3.5 step 5) is done by looking at the side-by-side images; a Match only says the pixels agree with the approved target.

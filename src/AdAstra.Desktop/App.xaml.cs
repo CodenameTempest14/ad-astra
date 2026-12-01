@@ -39,8 +39,11 @@ public partial class App : System.Windows.Application
         {
             // Open WebView2's debug port on this PC only, for Playwright. Must be set before the first WebView2 is created.
             // Only the explicit --visual-test flag does this; a normal start never opens a port.
+            // --disable-gpu: paint in software like the Playwright target captures. With the GPU on, anti-aliased edges at
+            // fractional positions came out differently depending on the PC's GPU state, and three passed elements drifted to
+            // 0.9-2.9 % (s08); with it off every element matched at 0-0.002 %. Normal starts keep the GPU.
             Environment.SetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
-                $"--remote-debugging-port={visualTest.CdpPort} --remote-debugging-address=127.0.0.1");
+                $"--remote-debugging-port={visualTest.CdpPort} --remote-debugging-address=127.0.0.1 --disable-gpu");
         }
 
         var paths = AppPaths.ForCurrentUser();

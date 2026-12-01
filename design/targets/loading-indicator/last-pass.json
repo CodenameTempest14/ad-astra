@@ -1,9 +1,9 @@
 {
   "date": "2026-12-01",
-  "session": "s07",
+  "session": "s08",
   "result": "No Mismatch",
   "rehearsal": false,
-  "report": "design/captures/phase-02/2026-12-01_s07/loading-indicator/PASS_REPORT.md",
+  "report": "design/captures/phase-02/2026-12-01_s08/loading-indicator/PASS_REPORT.md",
   "counts": {
     "match": 4,
     "acceptable": 0,
