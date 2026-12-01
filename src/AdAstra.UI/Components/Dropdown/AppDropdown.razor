@@ -1,7 +1,9 @@
 @* Template `dropdown` (Tabler dropdown menu). A toggle button plus a menu of AppDropdownItem, headers and dividers. Our own
    open/close with Blazor (no Bootstrap JS, D-029): the toggle opens it, choosing an item or pressing Escape closes it, and
    a transparent full-screen layer behind the menu closes it on an outside click. Static = just the menu laid out in the
-   page, always open; used only by the UI-GATE specimen. *@
+   page, always open; used only by the UI-GATE specimen.
+   ToggleContent = an icon (or other markup) on the toggle instead of the Label text; Label then becomes the button's
+   accessible name and tooltip, and no caret is drawn. MenuEnd = the menu lines up with the toggle's right edge. *@
 @if (Static)
 {
     <div class="dropdown-menu show position-static">@ChildContent</div>
@@ -9,12 +11,13 @@
 else
 {
     <div class="dropdown" @onkeydown="OnKey">
-        <button type="button" class="@($"btn dropdown-toggle {ToggleClass}".Trim())" aria-haspopup="true" aria-expanded="@(_open ? "true" : "false")"
-                @onclick="Toggle">@Label</button>
+        <button type="button" class="@ToggleCss" aria-label="@(ToggleContent is null ? null : Label)" title="@(ToggleContent is null ? null : Label)"
+                aria-haspopup="true" aria-expanded="@(_open ? "true" : "false")" @onclick="Toggle">@if (ToggleContent is null) { @Label } else { @ToggleContent }</button>
         @if (_open)
         {
             <div class="position-fixed top-0 start-0 w-100 h-100" style="z-index: 1000;" @onclick="Close"></div>
-            <div class="dropdown-menu show" style="z-index: 1001;" @onclick="Close">@ChildContent</div>
+            @* data-bs-popper="static" switches on Bootstrap's no-Popper placement: just below the toggle, left or right aligned. *@
+            <div class="@(MenuEnd ? "dropdown-menu dropdown-menu-end show" : "dropdown-menu show")" data-bs-popper="static" style="z-index: 1001;" @onclick="Close">@ChildContent</div>
         }
     </div>
 }
@@ -24,8 +27,12 @@ else
 
     [Parameter, EditorRequired] public string Label { get; set; } = "";
     [Parameter] public string ToggleClass { get; set; } = "";
+    [Parameter] public RenderFragment? ToggleContent { get; set; }
+    [Parameter] public bool MenuEnd { get; set; }
     [Parameter] public bool Static { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string ToggleCss => (ToggleContent is null ? $"btn dropdown-toggle {ToggleClass}" : $"btn {ToggleClass}").Trim();
 
     private void Toggle() => _open = !_open;
     private void Close() => _open = false;

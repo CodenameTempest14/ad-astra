@@ -31,8 +31,23 @@ const EXPECT_CLOSED = process.argv.includes('--expect-closed');
 const env = { ...process.env, ADASTRA_DATA_FOLDER: dataFolder, WEBVIEW2_USER_DATA_FOLDER: profile };
 delete env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
 if (!VISUAL && !EXPECT_CLOSED) env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = `--remote-debugging-port=${PORT}`;
-const app = spawn(exe, VISUAL ? ['--visual-test'] : [], { env, stdio: 'ignore' });
+const launch = () => spawn(exe, VISUAL ? ['--visual-test'] : [], { env, stdio: 'ignore' });
+let app = launch();   // replaced once by the restart check (P02-12: the theme choice survives a restart)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+// Wait for the debug port, attach over CDP and return the page that shows the start screen (#title).
+async function attach() {
+  let up = false;
+  for (let i = 0; i < 60 && !up; i++) {
+    try { up = (await fetch(`http://127.0.0.1:${PORT}/json/version`)).ok; } catch { await sleep(500); }
+  }
+  if (!up) throw new Error(`WebView2 debug port ${PORT} never opened (did the app start? is it already crashed?)`);
+  const browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
+  for (let i = 0; i < 40; i++) {
+    for (const p of browser.contexts().flatMap((c) => c.pages())) if (await p.$('#title').catch(() => null)) return { browser, page: p };
+    await sleep(500);
+  }
+  throw new Error('attached over CDP, but no page contains #title (the Blazor root never rendered)');
+}
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' - ' + detail : ''}`); };
 let failed = null;
@@ -46,18 +61,7 @@ try {
     if (results.some((r) => !r.ok)) throw new Error(results.filter((r) => !r.ok).map((r) => r.name).join('; '));
     process.exitCode = 0;
   } else {
-  let up = false;
-  for (let i = 0; i < 60 && !up; i++) {
-    try { up = (await fetch(`http://127.0.0.1:${PORT}/json/version`)).ok; } catch { await sleep(500); }
-  }
-  if (!up) throw new Error(`WebView2 debug port ${PORT} never opened (did the app start? is it already crashed?)`);
-  const browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
-  let page = null;
-  for (let i = 0; i < 40 && !page; i++) {
-    for (const p of browser.contexts().flatMap((c) => c.pages())) if (await p.$('#title').catch(() => null)) { page = p; break; }
-    if (!page) await sleep(500);
-  }
-  if (!page) throw new Error('attached over CDP, but no page contains #title (the Blazor root never rendered)');
+  const { browser, page } = await attach();
 
   check('Blazor root rendered', (await page.textContent('#title')) === 'Ad Astra', `heading "${await page.textContent('#title')}"`);
 
@@ -90,13 +94,34 @@ try {
   check('Tabler CSS bundled and applied', assets.tabler, assets.tabler ? '--tblr-blue defined' : '--tblr-blue missing');
   check('Inter and JetBrains Mono loaded from bundled files', assets.loaded.includes('Inter') && assets.loaded.includes('JetBrains Mono'), `loaded: ${assets.loaded.join(', ')}; body font: ${assets.bodyFont}`);
 
-  // P02-12 theme engine: choose each theme in the real window and compare what the browser computed with themes.json.
-  // The <select> is temporary scaffolding in AppRoot (the real switcher arrives with the top bar).
+  // P02-12 theme engine: choose each theme with the top-bar switcher (palette button -> menu row) in the real window and
+  // compare what the browser computed with themes.json.
   const themesCfg = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '../../../design/themes/themes.json'), 'utf8'));
   const settingsFile = path.join(dataFolder, 'settings.json');
-  await page.mouse.move(1, 1);   // the earlier click left the pointer on the button, which shows Tabler's darker hover colour
+  const toggle = 'header.navbar button[aria-label="Theme"]';
+  // Blazor re-renders after the click's round trip to .NET, so wait (up to 3 s) for the menu to appear or go, never read at once.
+  const menuBecomes = (open) => page.waitForSelector('header.navbar .dropdown-menu.show', { state: open ? 'attached' : 'detached', timeout: 3000 }).then(() => true).catch(() => false);
+  const activeRow = () => page.$eval('header.navbar .dropdown-item.active', (e) => e.dataset.themeId).catch(() => null);
+
+  // The switcher is AppDropdown's first real use: it opens, marks the current theme, and Escape / an outside click close it.
+  await page.click(toggle);
+  const opened = await menuBecomes(true);
+  const marked = await activeRow();
+  await page.keyboard.press('Escape');
+  const escClosed = await menuBecomes(false);
+  await page.click(toggle);
+  const reopened = await menuBecomes(true);
+  await page.mouse.click(683, 600);   // an empty spot below the start screen's content
+  const outsideClosed = reopened && await menuBecomes(false);
+  check('theme switcher: opens, marks the current theme, Escape and an outside click close it',
+    opened && marked === themesCfg.default && escClosed && outsideClosed,
+    `opened ${opened}, active row "${marked}", closed by Escape ${escClosed}, by outside click ${outsideClosed}`);
+
   for (const [id, t] of Object.entries(themesCfg.themes)) {
-    await page.selectOption('#theme', id);
+    await page.click(toggle);
+    await page.click(`header.navbar [data-theme-id="${id}"]`);
+    await page.mouse.move(1, 1);   // off every button: a hovered button shows Tabler's darker hover colour
+    const closedAfterPick = await menuBecomes(false);
     await page.waitForFunction((want) => document.documentElement.getAttribute('data-theme') === want, id, { timeout: 5000 }).catch(() => {});
     await sleep(600);   // Tabler buttons animate colour for 0.15 s; reading earlier gives a half-way colour
     const got = await page.evaluate(() => {
@@ -110,10 +135,10 @@ try {
     });
     const rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
     const saved = fs.existsSync(settingsFile) ? JSON.parse(fs.readFileSync(settingsFile, 'utf8')).themeId ?? JSON.parse(fs.readFileSync(settingsFile, 'utf8')).ThemeId : undefined;
-    const ok = got.theme === id && got.bs === t.base && got.primary === t.semantic.primary.fill && got.bodyBg === t.vars['--tblr-body-bg']
+    const ok = closedAfterPick && got.theme === id && got.bs === t.base && got.primary === t.semantic.primary.fill && got.bodyBg === t.vars['--tblr-body-bg']
       && got.bodyPaint === rgb(t.vars['--tblr-body-bg']) && got.btnBg === rgb(t.semantic.primary.fill) && got.btnFg === rgb(t.semantic.primary.fg) && (saved === id || (id === themesCfg.default && saved === undefined));   // the default is never written until another theme is chosen
-    check(`theme ${id}: page colours match themes.json and the choice is saved`, ok,
-      `data-theme ${got.theme}/${got.bs}, primary ${got.primary}, body ${got.bodyPaint}, button ${got.btnBg} on ${got.btnFg}, saved "${saved}"`);
+    check(`theme ${id} (chosen in the top-bar switcher): page colours match themes.json and the choice is saved`, ok,
+      `menu closed ${closedAfterPick}, data-theme ${got.theme}/${got.bs}, primary ${got.primary}, body ${got.bodyPaint}, button ${got.btnBg} on ${got.btnFg}, saved "${saved}"`);
   }
 
   const shot = path.join(outDir, 'app-smoke.png');
@@ -150,6 +175,18 @@ try {
     check('normal mode: transitions are NOT disabled (the check above can fail)', anim === '5s', `transition ${anim}`);
   }
   await browser.close();
+
+  // P02-12: the saved theme survives a restart. Stop this copy, start a new one on the same data folder, and the page
+  // must open in the theme settings.json holds (not the default, so the check can fail).
+  const savedId = JSON.parse(fs.readFileSync(settingsFile, 'utf8')).themeId ?? JSON.parse(fs.readFileSync(settingsFile, 'utf8')).ThemeId;
+  try { execFileSync('taskkill', ['/PID', String(app.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* already gone */ }
+  for (let i = 0; i < 20; i++) { try { await fetch(`http://127.0.0.1:${PORT}/json/version`); await sleep(500); } catch { break; } }   // wait for the port to close
+  app = launch();
+  const again = await attach();
+  const after = await again.page.waitForFunction((w) => document.documentElement.getAttribute('data-theme') === w, savedId, { timeout: 10000 })
+    .then(() => savedId).catch(() => again.page.evaluate(() => document.documentElement.getAttribute('data-theme')));
+  check('theme choice survives an app restart', savedId !== themesCfg.default && after === savedId, `saved "${savedId}", after restart "${after}"`);
+  await again.browser.close();
   } // end of the attach branch
   if (results.some((r) => !r.ok)) failed = new Error(results.filter((r) => !r.ok).map((r) => r.name).join('; '));
 } catch (e) {

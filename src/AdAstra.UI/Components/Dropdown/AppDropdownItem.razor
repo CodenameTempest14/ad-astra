@@ -1,5 +1,6 @@
-@* One row of an AppDropdown. A real button (keyboard and screen-reader friendly), styled as Tabler's `dropdown-item`. *@
-<button type="button" class="@($"dropdown-item {(Active ? "active" : "")} {(Disabled ? "disabled" : "")}".Trim())"
+@* One row of an AppDropdown. A real button (keyboard and screen-reader friendly), styled as Tabler's `dropdown-item`.
+   Extra attributes (for example data-theme-id) are passed through to the button. *@
+<button @attributes="Attributes" type="button" class="@($"dropdown-item {(Active ? "active" : "")} {(Disabled ? "disabled" : "")}".Trim())"
         disabled="@Disabled" @onclick="OnClick">@ChildContent</button>
 
 @code {
@@ -7,4 +8,5 @@
     [Parameter] public bool Disabled { get; set; }
     [Parameter] public EventCallback OnClick { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Attributes { get; set; }
 }

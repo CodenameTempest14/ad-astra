@@ -76,6 +76,11 @@ try {
   }
   if (!page) throw new Error('Attached over CDP, but no page has the Blazor runtime (the app never rendered).');
   const cdp = await page.context().newCDPSession(page);
+  // Emulate the capture viewport BEFORE the first navigation (s09). Set only after it, the first specimen was laid out at the
+  // window's real scaling (125 %) and then re-laid out at scale 1, which left vertically centred text 1 px low in the first
+  // theme only (shell-top-bar astra-dark, 979 px). The same call before each capture below stays.
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: VIEWPORT.width, height: VIEWPORT.height, deviceScaleFactor: 1, mobile: false });
+  await sleep(200);
 
   for (const theme of useThemes) {
     // Appearance only (same call ThemeHost makes); nothing is saved to settings.
@@ -95,6 +100,9 @@ try {
           ready = await page.waitForSelector('[data-pass-ready]', { state: 'attached', timeout: 10000 }).then(() => true).catch(() => false);
         }
         if (!ready) throw new Error(`Route ${route} never showed [data-pass-ready] (is the specimen screen built and reachable in visual-test mode?)`);
+        // The fallback "No specimen" page also carries data-pass-ready. A mostly empty target (a top bar) differed from it by
+        // only 0.39 %, so a stale build once "matched" (s09). No specimen is never a Match.
+        if (await page.$('#unknown-specimen')) throw new Error(`The app has no specimen for ${id}/${state} (stale build? run dotnet build AdAstra.slnx)`);
         await page.evaluate(() => document.fonts.ready);
         await sleep(300);
         // Capture by CDP viewport emulation, not by window size: at 125 % Windows scaling the window is not 1366x768 (spike finding).
