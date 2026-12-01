@@ -8,3 +8,13 @@ Playwright Test (Node, v1.56.1, Decision D-002). This folder holds:
 - (from Phase 1/2) visual passes against approved templates and baselines, by attaching to the app's WebView2 over CDP.
 
 Setup on a new computer: `npm install && npx playwright install chromium`. `node_modules/`, `test-results/` and `playwright-report/` are git-ignored.
+
+## UI-GATE tools (Phase 2, D-032)
+| Command | What it does |
+|---|---|
+| `npm run capture-targets [-- <id> [--state s] [--theme t]]` | Renders `design/targets/<id>/<state>.html` in every theme at 1366×768 into PNGs next to it. Blocks and reports any network request. |
+| `npm run pass -- <id> [--state s] [--theme t] [--session sNN] [--allow-unapproved]` | Starts the real app in `--visual-test` mode, captures `/visual/<id>/<state>` in each theme (CDP viewport emulation) and compares with the approved target. Writes `PASS_REPORT.md` and `last-pass.json`. Exit 1 on Mismatch. |
+| `npm run capture-title-bar` | Captures the native title bar of the running app (dark and light) as the `shell-title-bar` template. |
+| `npm run app-smoke` | Starts the real app and checks render, click, title, log, database, bundled CSS/fonts and all four themes. |
+Shared settings (viewport, theme list, file names) are in `scripts/lib/ui-gate.mjs`. See `design/targets/README.md`.
+

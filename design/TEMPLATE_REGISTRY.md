@@ -3,81 +3,81 @@
 
 Every page, section and component in Ad Astra and its approved template (plan §3.3).
 **Status flow:** Proposed → Approved → Implemented → Verified (Playwright pass, no Mismatch) → Baselined.
-Implemented/Verified/Baselined are set during the build phases; the last column links the latest pass report.
+Implemented/Verified/Baselined are set during the build phases. **Target** is the Ad Astra image the real screen is compared against (the template redrawn with our content, approved once by the owner, D-032); the last column links the latest pass report.
 
-| ID | Level | Name | Phase | Source | License | Status | Template image | Last visual pass |
-|---|---|---|---|---|---|---|---|---|
-| `shared-startup-splash` | page | Startup / Splash | P2 | Tabler | MIT | Approved | [image](templates/pages/shared-startup-splash/approved/default__dark__1366x768.png) | — |
-| `shared-error-page` | page | Error Page | P2 | Tabler | MIT | Approved | [image](templates/pages/shared-error-page/approved/not-found__dark__1366x768.png) | — |
-| `shared-toolchain-status` | page | Toolchain Status | P2 | Tabler | MIT | Approved | [image](templates/pages/shared-toolchain-status/approved/default__dark__1366x768.png) | — |
-| `shared-login` | page | Login | P4 | Tabler | MIT | Approved | [image](templates/pages/shared-login/approved/default__dark__1366x768.png) | — |
-| `teacher-account-management` | page | Account Management | P4 | Tabler | MIT | Approved | [image](templates/pages/teacher-account-management/approved/default__dark__1366x768.png) | — |
-| `teacher-backup-restore` | page | Backup & Restore | P4 | Tabler | MIT | Approved | [image](templates/pages/teacher-backup-restore/approved/default__dark__1366x768.png) | — |
-| `admin-class-import` | page | Class List Import | P4 | Tabler | MIT | Approved | [image](templates/pages/admin-class-import/approved/default__dark__1366x768.png) | — |
-| `admin-academic-structure` | page | Academic Structure (terms, subjects, sections) | P4 | Tabler | MIT | Approved | [image](templates/pages/admin-academic-structure/approved/default__dark__1366x768.png) | — |
-| `admin-system-settings` | page | System Settings | P4 | Tabler | MIT | Approved | [image](templates/pages/admin-system-settings/approved/default__dark__1366x768.png) | — |
-| `teacher-dashboard` | page | Teacher Dashboard | P5 | Tabler | MIT | Approved | [image](templates/pages/teacher-dashboard/approved/default__dark__1366x768.png) | — |
-| `teacher-assessment-list` | page | Assessment List | P5 | Tabler | MIT | Approved | [image](templates/pages/teacher-assessment-list/approved/default__dark__1366x768.png) | — |
-| `teacher-assessment-editor` | page | Assessment Editor | P5 | Tabler | MIT | Approved | [image](templates/pages/teacher-assessment-editor/approved/default__dark__1366x768.png) | — |
-| `teacher-question-editor` | page | Question Editor | P5 | Tabler | MIT | Approved | [image](templates/pages/teacher-question-editor/approved/default__dark__1366x768.png) | — |
-| `teacher-question-bank` | page | Question Bank | P5 | Tabler | MIT | Approved | [image](templates/pages/teacher-question-bank/approved/default__dark__1366x768.png) | — |
-| `lab-connect-to-host` | page | Lab PC: Connect to Host | P6 | Tabler | MIT | Approved | [image](templates/pages/lab-connect-to-host/approved/default__dark__1366x768.png) | — |
-| `admin-live-monitor` | page | Live Exam Monitor | P6 | Tabler | MIT | Approved | [image](templates/pages/admin-live-monitor/approved/default__dark__1366x768.png) | — |
-| `admin-lab-pcs` | page | Lab PCs | P6 | Tabler | MIT | Approved | [image](templates/pages/admin-lab-pcs/approved/default__dark__1366x768.png) | — |
-| `teacher-clarifications-inbox` | page | Clarifications Inbox | P6 | Tabler | MIT | Approved | [image](templates/pages/teacher-clarifications-inbox/approved/default__dark__1366x768.png) | — |
-| `student-dashboard` | page | Student Dashboard | P7 | Tabler | MIT | Approved | [image](templates/pages/student-dashboard/approved/default__dark__1366x768.png) | — |
-| `student-assessment-lobby` | page | Assessment Lobby | P7 | Tabler | MIT | Approved | [image](templates/pages/student-assessment-lobby/approved/default__dark__1366x768.png) | — |
-| `student-coding-workspace` | page | Coding Workspace | P7 | Judge0 IDE | MIT | Approved | [image](templates/pages/student-coding-workspace/approved/default__dark__1366x768.png) | — |
-| `student-results` | page | Results | P7 | Tabler | MIT | Approved | [image](templates/pages/student-results/approved/default__dark__1366x768.png) | — |
-| `teacher-assessment-report` | page | Assessment Report | P8 | Tabler | MIT | Approved | [image](templates/pages/teacher-assessment-report/approved/default__dark__1366x768.png) | — |
-| `teacher-gradebook` | page | Gradebook | P8 | Tabler | MIT | Approved | [image](templates/pages/teacher-gradebook/approved/default__dark__1366x768.png) | — |
-| `teacher-submission-review` | page | Submission Review | P8 | Judge0 IDE | MIT | Approved | [image](templates/pages/teacher-submission-review/approved/default__dark__1366x768.png) | — |
-| `dev-system-health` | page | System Health | P8 | Tabler | MIT | Approved | [image](templates/pages/dev-system-health/approved/default__dark__1366x768.png) | — |
-| `dev-log-explorer` | page | Log Explorer | P8 | Tabler | MIT | Approved | [image](templates/pages/dev-log-explorer/approved/default__dark__1366x768.png) | — |
-| `dev-test-runner` | page | Test Runner | P8 | Tabler | MIT | Approved | [image](templates/pages/dev-test-runner/approved/default__dark__1366x768.png) | — |
-| `admin-overview` | page | Admin Overview Dashboard | P8 | Tabler | MIT | Approved | [image](templates/pages/admin-overview/approved/default__dark__1366x768.png) | — |
-| `admin-integrity-centre` | page | Integrity Centre | P8 | Tabler | MIT | Approved | [image](templates/pages/admin-integrity-centre/approved/default__dark__1366x768.png) | — |
-| `admin-audit-log` | page | Audit Log | P8 | Tabler | MIT | Approved | [image](templates/pages/admin-audit-log/approved/default__dark__1366x768.png) | — |
-| `shared-first-run-setup` | page | First-Run Setup Wizard | P9 | Tabler | MIT | Approved | [image](templates/pages/shared-first-run-setup/approved/default__dark__1366x768.png) | — |
-| `shell-navigation-sidebar` | section | Navigation Sidebar | P2 | Tabler | MIT | Approved | [image](templates/sections/shell-navigation-sidebar/approved/default__dark__1366x768.png) | — |
-| `shell-top-bar` | section | Top Bar | P2 | Tabler | MIT | Approved | [image](templates/sections/shell-top-bar/approved/default__dark__1366x768.png) | — |
-| `shell-content-area` | section | Content Area + Page Header | P2 | Tabler | MIT | Approved | [image](templates/sections/shell-content-area/approved/default__dark__1366x768.png) | — |
-| `shell-status-bar` | section | Status Bar | P2 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/shell-status-bar/approved/default__dark__1366x768.png) | — |
-| `shell-title-bar` | section | Title Bar (native) | P2 | Ad Astra native window title bar | Own work (screenshot of Ad Astra's window; the bar itself is drawn by Windows) | Approved | [image](templates/sections/shell-title-bar/approved/default__dark__1366x768.png) | — |
-| `question-list-sidebar` | section | Question List Sidebar | P5 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/question-list-sidebar/approved/default__dark__1366x768.png) | — |
-| `test-case-table` | section | Test Case Table (visible / hidden) | P5 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/test-case-table/approved/default__dark__1366x768.png) | — |
-| `comparison-policy-panel` | section | Comparison Policy Panel | P5 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/comparison-policy-panel/approved/default__dark__1366x768.png) | — |
-| `assessment-settings-panel` | section | Assessment Settings Panel | P5 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/assessment-settings-panel/approved/default__dark__1366x768.png) | — |
-| `host-network-settings` | section | Host Network Settings | P6 | Tabler | MIT | Approved | [image](templates/sections/host-network-settings/approved/default__dark__1366x768.png) | — |
-| `package-transfer-dialog` | section | Package Export / Import (USB fallback) | P6 | Tabler | MIT | Approved | [image](templates/sections/package-transfer-dialog/approved/default__dark__1366x768.png) | — |
-| `workspace-code-editor-panel` | section | Code Editor Panel | P7 | Monaco Editor playground | MIT | Approved | [image](templates/sections/workspace-code-editor-panel/approved/default__dark__1366x768.png) | — |
-| `student-clarification-panel` | section | Student Clarification Panel | P7 | Tabler | MIT | Approved | [image](templates/sections/student-clarification-panel/approved/default__dark__1366x768.png) | — |
-| `workspace-problem-panel` | section | Workspace Problem Panel | P7 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/workspace-problem-panel/approved/default__dark__1366x768.png) | — |
-| `workspace-test-results-panel` | section | Workspace Test Results Panel | P7 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/workspace-test-results-panel/approved/default__dark__1366x768.png) | — |
-| `workspace-timer-bar` | section | Workspace Timer Bar | P7 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/workspace-timer-bar/approved/default__dark__1366x768.png) | — |
-| `workspace-question-navigator` | section | Workspace Question Navigator | P7 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/workspace-question-navigator/approved/default__dark__1366x768.png) | — |
-| `results-summary-panel` | section | Results Summary Panel | P7 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/results-summary-panel/approved/default__dark__1366x768.png) | — |
-| `workspace-output-console` | section | Workspace Output Console (input / output) | P7 | Judge0 IDE | MIT | Approved | [image](templates/sections/workspace-output-console/approved/default__dark__1366x768.png) | — |
-| `button` | component | Buttons | P2 | Tabler | MIT | Approved | [image](templates/components/button/approved/all-variants__dark__1366x768.png) | — |
-| `form-controls` | component | Form Controls (text, select, checkbox, radio, switch) | P2 | Tabler | MIT | Approved | [image](templates/components/form-controls/approved/all-variants__dark__1366x768.png) | — |
-| `card` | component | Card | P2 | Tabler | MIT | Approved | [image](templates/components/card/approved/all-variants__dark__1366x768.png) | — |
-| `data-table` | component | Data Table | P2 | Tabler | MIT | Approved | [image](templates/components/data-table/approved/all-variants__dark__1366x768.png) | — |
-| `status-badge` | component | Status Badge | P2 | Tabler | MIT | Approved | [image](templates/components/status-badge/approved/all-variants__dark__1366x768.png) | — |
-| `toast` | component | Toast | P2 | Tabler | MIT | Approved | [image](templates/components/toast/approved/all-variants__dark__1366x768.png) | — |
-| `modal-dialog` | component | Modal Dialog | P2 | Tabler | MIT | Approved | [image](templates/components/modal-dialog/approved/all-variants__dark__1366x768.png) | — |
-| `empty-state` | component | Empty State | P2 | Tabler | MIT | Approved | [image](templates/components/empty-state/approved/default__dark__1366x768.png) | — |
-| `loading-indicator` | component | Loading / Skeleton | P2 | Tabler | MIT | Approved | [image](templates/components/loading-indicator/approved/all-variants__dark__1366x768.png) | — |
-| `alert-validation` | component | Alert / Validation Summary | P2 | Tabler | MIT | Approved | [image](templates/components/alert-validation/approved/all-variants__dark__1366x768.png) | — |
-| `dropdown` | component | Dropdown Menu | P2 | Tabler | MIT | Approved | [image](templates/components/dropdown/approved/all-variants__dark__1366x768.png) | — |
-| `pagination` | component | Pagination | P2 | Tabler | MIT | Approved | [image](templates/components/pagination/approved/all-variants__dark__1366x768.png) | — |
-| `password-field` | component | Password Field | P4 | Tabler | MIT | Approved | [image](templates/components/password-field/approved/all-variants__dark__1366x768.png) | — |
-| `avatar` | component | Avatar | P4 | Tabler | MIT | Approved | [image](templates/components/avatar/approved/all-variants__dark__1366x768.png) | — |
-| `tabs` | component | Tabs | P5 | Tabler | MIT | Approved | [image](templates/components/tabs/approved/all-variants__dark__1366x768.png) | — |
-| `segmented-control` | component | Segmented Control | P5 | Tabler | MIT | Approved | [image](templates/components/segmented-control/approved/all-variants__dark__1366x768.png) | — |
-| `number-input` | component | Number / Duration Input | P5 | Tabler | MIT | Approved | [image](templates/components/number-input/approved/all-variants__dark__1366x768.png) | — |
-| `connection-status-indicator` | component | Connection Status Indicator | P6 | Tabler | MIT | Approved | [image](templates/components/connection-status-indicator/approved/all-variants__dark__1366x768.png) | — |
-| `progress-bar` | component | Progress Bar | P7 | Tabler | MIT | Approved | [image](templates/components/progress-bar/approved/all-variants__dark__1366x768.png) | — |
-| `chart` | component | Charts | P8 | Tabler | MIT | Approved | [image](templates/components/chart/approved/all-variants__dark__1366x768.png) | — |
-| `steps` | component | Steps / Progress Tracker | P9 | Tabler | MIT | Approved | [image](templates/components/steps/approved/all-variants__dark__1366x768.png) | — |
+| ID | Level | Name | Phase | Source | License | Status | Template image | Target (D-032) | Last visual pass |
+|---|---|---|---|---|---|---|---|---|---|
+| `shared-startup-splash` | page | Startup / Splash | P2 | Tabler | MIT | Approved | [image](templates/pages/shared-startup-splash/approved/default__dark__1366x768.png) | — | — |
+| `shared-error-page` | page | Error Page | P2 | Tabler | MIT | Approved | [image](templates/pages/shared-error-page/approved/not-found__dark__1366x768.png) | — | — |
+| `shared-toolchain-status` | page | Toolchain Status | P2 | Tabler | MIT | Approved | [image](templates/pages/shared-toolchain-status/approved/default__dark__1366x768.png) | — | — |
+| `shared-login` | page | Login | P4 | Tabler | MIT | Approved | [image](templates/pages/shared-login/approved/default__dark__1366x768.png) | — | — |
+| `teacher-account-management` | page | Account Management | P4 | Tabler | MIT | Approved | [image](templates/pages/teacher-account-management/approved/default__dark__1366x768.png) | — | — |
+| `teacher-backup-restore` | page | Backup & Restore | P4 | Tabler | MIT | Approved | [image](templates/pages/teacher-backup-restore/approved/default__dark__1366x768.png) | — | — |
+| `admin-class-import` | page | Class List Import | P4 | Tabler | MIT | Approved | [image](templates/pages/admin-class-import/approved/default__dark__1366x768.png) | — | — |
+| `admin-academic-structure` | page | Academic Structure (terms, subjects, sections) | P4 | Tabler | MIT | Approved | [image](templates/pages/admin-academic-structure/approved/default__dark__1366x768.png) | — | — |
+| `admin-system-settings` | page | System Settings | P4 | Tabler | MIT | Approved | [image](templates/pages/admin-system-settings/approved/default__dark__1366x768.png) | — | — |
+| `teacher-dashboard` | page | Teacher Dashboard | P5 | Tabler | MIT | Approved | [image](templates/pages/teacher-dashboard/approved/default__dark__1366x768.png) | — | — |
+| `teacher-assessment-list` | page | Assessment List | P5 | Tabler | MIT | Approved | [image](templates/pages/teacher-assessment-list/approved/default__dark__1366x768.png) | — | — |
+| `teacher-assessment-editor` | page | Assessment Editor | P5 | Tabler | MIT | Approved | [image](templates/pages/teacher-assessment-editor/approved/default__dark__1366x768.png) | — | — |
+| `teacher-question-editor` | page | Question Editor | P5 | Tabler | MIT | Approved | [image](templates/pages/teacher-question-editor/approved/default__dark__1366x768.png) | — | — |
+| `teacher-question-bank` | page | Question Bank | P5 | Tabler | MIT | Approved | [image](templates/pages/teacher-question-bank/approved/default__dark__1366x768.png) | — | — |
+| `lab-connect-to-host` | page | Lab PC: Connect to Host | P6 | Tabler | MIT | Approved | [image](templates/pages/lab-connect-to-host/approved/default__dark__1366x768.png) | — | — |
+| `admin-live-monitor` | page | Live Exam Monitor | P6 | Tabler | MIT | Approved | [image](templates/pages/admin-live-monitor/approved/default__dark__1366x768.png) | — | — |
+| `admin-lab-pcs` | page | Lab PCs | P6 | Tabler | MIT | Approved | [image](templates/pages/admin-lab-pcs/approved/default__dark__1366x768.png) | — | — |
+| `teacher-clarifications-inbox` | page | Clarifications Inbox | P6 | Tabler | MIT | Approved | [image](templates/pages/teacher-clarifications-inbox/approved/default__dark__1366x768.png) | — | — |
+| `student-dashboard` | page | Student Dashboard | P7 | Tabler | MIT | Approved | [image](templates/pages/student-dashboard/approved/default__dark__1366x768.png) | — | — |
+| `student-assessment-lobby` | page | Assessment Lobby | P7 | Tabler | MIT | Approved | [image](templates/pages/student-assessment-lobby/approved/default__dark__1366x768.png) | — | — |
+| `student-coding-workspace` | page | Coding Workspace | P7 | Judge0 IDE | MIT | Approved | [image](templates/pages/student-coding-workspace/approved/default__dark__1366x768.png) | — | — |
+| `student-results` | page | Results | P7 | Tabler | MIT | Approved | [image](templates/pages/student-results/approved/default__dark__1366x768.png) | — | — |
+| `teacher-assessment-report` | page | Assessment Report | P8 | Tabler | MIT | Approved | [image](templates/pages/teacher-assessment-report/approved/default__dark__1366x768.png) | — | — |
+| `teacher-gradebook` | page | Gradebook | P8 | Tabler | MIT | Approved | [image](templates/pages/teacher-gradebook/approved/default__dark__1366x768.png) | — | — |
+| `teacher-submission-review` | page | Submission Review | P8 | Judge0 IDE | MIT | Approved | [image](templates/pages/teacher-submission-review/approved/default__dark__1366x768.png) | — | — |
+| `dev-system-health` | page | System Health | P8 | Tabler | MIT | Approved | [image](templates/pages/dev-system-health/approved/default__dark__1366x768.png) | — | — |
+| `dev-log-explorer` | page | Log Explorer | P8 | Tabler | MIT | Approved | [image](templates/pages/dev-log-explorer/approved/default__dark__1366x768.png) | — | — |
+| `dev-test-runner` | page | Test Runner | P8 | Tabler | MIT | Approved | [image](templates/pages/dev-test-runner/approved/default__dark__1366x768.png) | — | — |
+| `admin-overview` | page | Admin Overview Dashboard | P8 | Tabler | MIT | Approved | [image](templates/pages/admin-overview/approved/default__dark__1366x768.png) | — | — |
+| `admin-integrity-centre` | page | Integrity Centre | P8 | Tabler | MIT | Approved | [image](templates/pages/admin-integrity-centre/approved/default__dark__1366x768.png) | — | — |
+| `admin-audit-log` | page | Audit Log | P8 | Tabler | MIT | Approved | [image](templates/pages/admin-audit-log/approved/default__dark__1366x768.png) | — | — |
+| `shared-first-run-setup` | page | First-Run Setup Wizard | P9 | Tabler | MIT | Approved | [image](templates/pages/shared-first-run-setup/approved/default__dark__1366x768.png) | — | — |
+| `shell-navigation-sidebar` | section | Navigation Sidebar | P2 | Tabler | MIT | Approved | [image](templates/sections/shell-navigation-sidebar/approved/default__dark__1366x768.png) | — | — |
+| `shell-top-bar` | section | Top Bar | P2 | Tabler | MIT | Approved | [image](templates/sections/shell-top-bar/approved/default__dark__1366x768.png) | — | — |
+| `shell-content-area` | section | Content Area + Page Header | P2 | Tabler | MIT | Approved | [image](templates/sections/shell-content-area/approved/default__dark__1366x768.png) | — | — |
+| `shell-status-bar` | section | Status Bar | P2 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/shell-status-bar/approved/default__dark__1366x768.png) | — | — |
+| `shell-title-bar` | section | Title Bar (native) | P2 | Ad Astra native window title bar | Own work (screenshot of Ad Astra's window; the bar itself is drawn by Windows) | Approved | [image](templates/sections/shell-title-bar/approved/default__dark__1366x768.png) | — | — |
+| `question-list-sidebar` | section | Question List Sidebar | P5 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/question-list-sidebar/approved/default__dark__1366x768.png) | — | — |
+| `test-case-table` | section | Test Case Table (visible / hidden) | P5 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/test-case-table/approved/default__dark__1366x768.png) | — | — |
+| `comparison-policy-panel` | section | Comparison Policy Panel | P5 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/comparison-policy-panel/approved/default__dark__1366x768.png) | — | — |
+| `assessment-settings-panel` | section | Assessment Settings Panel | P5 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/assessment-settings-panel/approved/default__dark__1366x768.png) | — | — |
+| `host-network-settings` | section | Host Network Settings | P6 | Tabler | MIT | Approved | [image](templates/sections/host-network-settings/approved/default__dark__1366x768.png) | — | — |
+| `package-transfer-dialog` | section | Package Export / Import (USB fallback) | P6 | Tabler | MIT | Approved | [image](templates/sections/package-transfer-dialog/approved/default__dark__1366x768.png) | — | — |
+| `workspace-code-editor-panel` | section | Code Editor Panel | P7 | Monaco Editor playground | MIT | Approved | [image](templates/sections/workspace-code-editor-panel/approved/default__dark__1366x768.png) | — | — |
+| `student-clarification-panel` | section | Student Clarification Panel | P7 | Tabler | MIT | Approved | [image](templates/sections/student-clarification-panel/approved/default__dark__1366x768.png) | — | — |
+| `workspace-problem-panel` | section | Workspace Problem Panel | P7 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/workspace-problem-panel/approved/default__dark__1366x768.png) | — | — |
+| `workspace-test-results-panel` | section | Workspace Test Results Panel | P7 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/workspace-test-results-panel/approved/default__dark__1366x768.png) | — | — |
+| `workspace-timer-bar` | section | Workspace Timer Bar | P7 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/workspace-timer-bar/approved/default__dark__1366x768.png) | — | — |
+| `workspace-question-navigator` | section | Workspace Question Navigator | P7 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/workspace-question-navigator/approved/default__dark__1366x768.png) | — | — |
+| `results-summary-panel` | section | Results Summary Panel | P7 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/results-summary-panel/approved/default__dark__1366x768.png) | — | — |
+| `workspace-output-console` | section | Workspace Output Console (input / output) | P7 | Judge0 IDE | MIT | Approved | [image](templates/sections/workspace-output-console/approved/default__dark__1366x768.png) | — | — |
+| `button` | component | Buttons | P2 | Tabler | MIT | Approved | [image](templates/components/button/approved/all-variants__dark__1366x768.png) | — | — |
+| `form-controls` | component | Form Controls (text, select, checkbox, radio, switch) | P2 | Tabler | MIT | Approved | [image](templates/components/form-controls/approved/all-variants__dark__1366x768.png) | — | — |
+| `card` | component | Card | P2 | Tabler | MIT | Approved | [image](templates/components/card/approved/all-variants__dark__1366x768.png) | — | — |
+| `data-table` | component | Data Table | P2 | Tabler | MIT | Approved | [image](templates/components/data-table/approved/all-variants__dark__1366x768.png) | — | — |
+| `status-badge` | component | Status Badge | P2 | Tabler | MIT | Approved | [image](templates/components/status-badge/approved/all-variants__dark__1366x768.png) | — | — |
+| `toast` | component | Toast | P2 | Tabler | MIT | Approved | [image](templates/components/toast/approved/all-variants__dark__1366x768.png) | — | — |
+| `modal-dialog` | component | Modal Dialog | P2 | Tabler | MIT | Approved | [image](templates/components/modal-dialog/approved/all-variants__dark__1366x768.png) | — | — |
+| `empty-state` | component | Empty State | P2 | Tabler | MIT | Approved | [image](templates/components/empty-state/approved/default__dark__1366x768.png) | — | — |
+| `loading-indicator` | component | Loading / Skeleton | P2 | Tabler | MIT | Approved | [image](templates/components/loading-indicator/approved/all-variants__dark__1366x768.png) | — | — |
+| `alert-validation` | component | Alert / Validation Summary | P2 | Tabler | MIT | Approved | [image](templates/components/alert-validation/approved/all-variants__dark__1366x768.png) | — | — |
+| `dropdown` | component | Dropdown Menu | P2 | Tabler | MIT | Approved | [image](templates/components/dropdown/approved/all-variants__dark__1366x768.png) | — | — |
+| `pagination` | component | Pagination | P2 | Tabler | MIT | Approved | [image](templates/components/pagination/approved/all-variants__dark__1366x768.png) | — | — |
+| `password-field` | component | Password Field | P4 | Tabler | MIT | Approved | [image](templates/components/password-field/approved/all-variants__dark__1366x768.png) | — | — |
+| `avatar` | component | Avatar | P4 | Tabler | MIT | Approved | [image](templates/components/avatar/approved/all-variants__dark__1366x768.png) | — | — |
+| `tabs` | component | Tabs | P5 | Tabler | MIT | Approved | [image](templates/components/tabs/approved/all-variants__dark__1366x768.png) | — | — |
+| `segmented-control` | component | Segmented Control | P5 | Tabler | MIT | Approved | [image](templates/components/segmented-control/approved/all-variants__dark__1366x768.png) | — | — |
+| `number-input` | component | Number / Duration Input | P5 | Tabler | MIT | Approved | [image](templates/components/number-input/approved/all-variants__dark__1366x768.png) | — | — |
+| `connection-status-indicator` | component | Connection Status Indicator | P6 | Tabler | MIT | Approved | [image](templates/components/connection-status-indicator/approved/all-variants__dark__1366x768.png) | — | — |
+| `progress-bar` | component | Progress Bar | P7 | Tabler | MIT | Approved | [image](templates/components/progress-bar/approved/all-variants__dark__1366x768.png) | — | — |
+| `chart` | component | Charts | P8 | Tabler | MIT | Approved | [image](templates/components/chart/approved/all-variants__dark__1366x768.png) | — | — |
+| `steps` | component | Steps / Progress Tracker | P9 | Tabler | MIT | Approved | [image](templates/components/steps/approved/all-variants__dark__1366x768.png) | — | — |
 
 **Totals:** 72 elements — 72 approved.

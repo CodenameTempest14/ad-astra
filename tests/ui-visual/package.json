@@ -12,7 +12,9 @@
     "test-compare": "node --test scripts/compare.test.mjs",
     "spike-attach": "node scripts/spike-attach.mjs",
     "app-smoke": "node scripts/app-smoke.mjs",
-    "capture-title-bar": "node scripts/capture-title-bar.mjs"
+    "capture-title-bar": "node scripts/capture-title-bar.mjs",
+    "capture-targets": "node scripts/capture-targets.mjs",
+    "pass": "node scripts/pass.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1"
