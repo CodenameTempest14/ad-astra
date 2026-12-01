@@ -13,14 +13,14 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 8. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P02 · Foundation and App Shell · 1/50 done · 0 blocked · templates 70/70 · unverified 0]
+[P02 · Foundation and App Shell · 15/50 done · 0 blocked · templates 70/70 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
 |---|---|---|---|
 | P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
-| P2 Foundation and App Shell | 1 / 50 | ░░░░░░░░░░ | 2% |
+| P2 Foundation and App Shell | 15 / 50 | ███░░░░░░░ | 30% |
 | P3 Execution Engine | 0 / 32 | ░░░░░░░░░░ | 0% |
 | P4 Accounts and Persistence | 0 / 36 | ░░░░░░░░░░ | 0% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
@@ -28,20 +28,23 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 81 / 393 | ██░░░░░░░░ | **21%** |
+| **Whole project** | 95 / 393 | ██░░░░░░░░ | **24%** |
 
 ### Recommended model for this session
-**Opus 5.5**: the next session designs the Phase 2 plan, which is the real solution's architecture (projects, logging, settings, SQLite, the shell), and it has to settle the UI-GATE comparison method (P02-OPEN-10). Those are hard design decisions that later phases depend on. Once the plan is approved and the work is routine building, Sonnet 5.5 is enough.
+**Sonnet 5.5**: P02-08…15 follow the approved plan and are routine building. Switch to **Opus 5.5** if the first target-image comparison cannot be made to match (rendering differences between the target page and the app), or if a bug survives two attempts.
 
 ### Next concrete step
-1. **Phase 2 opening, in plan mode:** read `documentation/phases/phase-02-foundation.md` and MASTER-PLAN §8 and §13 Phase 2 (the brief names the sections). Present the phase plan: scope, templates (P2: 3 pages, 3 shell sections, 12 components, plus the deferred `shell-title-bar` and `shell-status-bar`), and the design decisions. Wait for the owner's approval.
-2. The plan must answer **P02-OPEN-10**: how a real screen is compared with a template whose content differs (likely an Ad Astra target image per screen).
-3. Early in Phase 2: **P02-OPEN-09** fix `theme-check` (crash must fail the run; must not overwrite committed captures).
+1. **P02-08 visual-test mode** (`--visual-test`: seeded data, frozen clock through `TimeProvider` (D-030), fixed 1366×768 viewport, animations off, CDP port on). Start with a test for the frozen clock.
+2. Then in order: P02-09 GitHub Actions (windows-latest: build + `dotnet test --solution AdAstra.slnx`), P02-10 Stop hook running `dotnet test --filter-trait "Category=Fast"` (check the exact xunit v3 filter syntax first), P02-11 CLAUDE.md commands (build/test/run/`app-smoke`/`dotnet dotnet-ef`).
+3. Then bundle Tabler CSS 1.7.1 and the Inter and JetBrains Mono fonts into `AdAstra.UI/wwwroot` (D-029, D-023, licences into `THIRD_PARTY_NOTICES.md`), the theme engine (P02-12 `tools/build-themes.mjs`, 13, 15), the OPEN-08 templates (`shell-title-bar`, `shell-status-bar`) and the target tooling (`capture-targets`, `pass`, registry "Target" column). Then `npm run pass` for the first component (P02-UI-01 `button`).
 4. Carry-overs: every Razor project needs `_Imports.razor`; capture by CDP viewport emulation (`tests/ui-visual/spike/README.md`); the 16 px icon comes from `assets/branding/source/ad-astra-icon-16.svg`.
+5. Delete the P1 spike `tests/ui-visual/spike/` only after asking (it is kept as a reference until the real app has its own pass script).
 
 ### Waiting on the owner
+- **Push approval** for `codenametempest14` (10 local commits).
 - The pull request `codenametempest14` → `main` for Phase 1 (owner opens it on GitHub, Shem reviews).
-- Approval of the Phase 2 plan (next session).
-- Review of the s01, s02 and s03 decisions listed in their Close Reports.
+- Review of the s01 decisions (Close Report) and D-025…D-032 in DECISIONS.md.
+- **Look at the real window once:** icon, title, taskbar (P02-02 and P02-20). Run `src/AdAstra.Desktop/bin/Debug/net10.0-windows10.0.17763.0/AdAstra.exe` (after `dotnet build AdAstra.slnx`).
+- Decide whether to re-open the three caveats inside ticked items (Close Report, "Unverified changes").
 - Shem's GitHub username and collaborator access.
 - 10 held features (V1.1/Later) are revisited after the coding portion; multiple choice is deferred.
