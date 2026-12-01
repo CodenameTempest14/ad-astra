@@ -6,10 +6,10 @@
 
 ## Opening
 - [x] P02-OPEN-01 Phase 1 signed off; tag exists — evidence: sign-off in the [P01 Closing Report](../phase-reports/phase-01-design-system/PHASE_CLOSING.md); `git ls-remote --tags origin phase-01-complete` → `e55abfc… refs/tags/phase-01-complete` (2026-12-01, P02 s01)
-- [ ] P02-OPEN-02 Phase Opening Report written
-- [ ] P02-OPEN-03 Phase brief written
-- [ ] P02-OPEN-04 Best-practice sources re-checked
-- [ ] P02-OPEN-05 Repo-derived state table in the Opening Report
+- [x] P02-OPEN-02 Phase Opening Report written — evidence: [PHASE_OPENING.md](../phase-reports/phase-02-foundation/PHASE_OPENING.md), 2026-12-01 s01
+- [x] P02-OPEN-03 Phase brief written — evidence: [phase-02-brief.md](../context/phase-02-brief.md), 2026-12-01 s01
+- [x] P02-OPEN-04 Best-practice sources re-checked — evidence: fetched code.claude.com best-practices (Markdown) and looked up NuGet/npm versions on 2026-12-01; result and the 11.x-vs-10.x pin correction in the Opening Report
+- [x] P02-OPEN-05 Repo-derived state table in the Opening Report — evidence: table in PHASE_OPENING.md, counted from this checklist
 - [x] P02-OPEN-06 .NET SDK (current LTS) installed — evidence: `dotnet --list-sdks` → `10.0.403 [C:\Program Files\dotnet\sdk]` (winget Microsoft.DotNet.SDK.10, 2026-10-29)
 - [x] P02-OPEN-07 BlazorWebView WPF package support for the chosen .NET version verified — evidence (2026-12-01, P02 s01): NuGet lists `Microsoft.AspNetCore.Components.WebView.Wpf` 10.0.130 with target `net10.0-windows7.0` (11.x targets `net11.0-windows` only, which explains the spike's failure with 11.x). A copy of the spike pinned to `10.0.130`: `dotnet restore --force-evaluate` + `dotnet build -c Release` → 0 warnings, 0 errors; `project.assets.json` resolves WebView.Wpf 10.0.130 and Microsoft.Web.WebView2 1.0.4314.35. Pin this exact version in `Directory.Packages.props`.
 - [ ] P02-OPEN-08 Templates captured or wireframed and Approved for the elements deferred by P01-CLOSE-01: `shell-title-bar`, `shell-status-bar` (built from the Approved app-shell templates)
