@@ -4,7 +4,7 @@
 
 **Current phase:** P02 — Foundation and App Shell, **in progress** (15/50). The owner approved the phase plan on 2026-12-01 (plan mode). Skeleton items P02-01…07 are done; UI-GATE work has not started.
 **Last session:** 2026-12-01 s01 — [close report](../phase-reports/phase-02-foundation/sessions/2026-12-01_s01_CLOSE.md) · [Opening Report](../phase-reports/phase-02-foundation/PHASE_OPENING.md) · [phase brief](phase-02-brief.md)
-**Branches:** owner works on `codenametempest14`, Shem Dumpor on `shem-dumpor`. `main` is at the merge of pull request #2 (`4a512ba`, Phase 0 closing). Later work reaches `main` only through a reviewed pull request. **`codenametempest14` is 10 local commits ahead of origin: not pushed** (needs the owner's yes). Phase 1's pull request into `main` is still for the owner to open (Shem reviews; `gh` is not installed). See `git log -1` for the latest commit.
+**Branches:** owner works on `codenametempest14`, Shem Dumpor on `shem-dumpor`. `main` is at the merge of pull request #2 (`4a512ba`, Phase 0 closing). Later work reaches `main` only through a reviewed pull request. The s01 work is pushed to `codenametempest14` (owner approved, 2026-12-01, `4299e31`); only the small "push recorded" commit is local. Phase 1's pull request into `main` is still for the owner to open (Shem reviews; `gh` is not installed). See `git log -1` for the latest commit.
 **Status line:** run `node tools/phase-report.mjs` · progress table: `node tools/phase-report.mjs --md`
 **Phase builder:** Phase 2 is built by the owner only (confirmed s01; Shem reviews).
 **Working mode (CLAUDE.md, owner 2026-12-01):** autonomous inside a phase; the owner approves the design before a phase and decides at its end. Pushes, merges to `main`, new features and scope changes always need a yes.
@@ -20,7 +20,6 @@
 5. Delete the P1 spike `tests/ui-visual/spike/` only after asking (it is kept as a reference until the real app has its own pass script).
 
 ## Waiting on the owner
-- **Push approval** for `codenametempest14` (10 local commits).
 - The pull request `codenametempest14` → `main` for Phase 1 (owner opens it on GitHub, Shem reviews).
 - Review of the s01 decisions (Close Report) and D-025…D-032 in DECISIONS.md.
 - **Look at the real window once:** icon, title, taskbar (P02-02 and P02-20). Run `src/AdAstra.Desktop/bin/Debug/net10.0-windows10.0.17763.0/AdAstra.exe` (after `dotnet build AdAstra.slnx`).
