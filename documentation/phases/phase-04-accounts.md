@@ -11,6 +11,7 @@
 - [ ] P04-OPEN-04 Best-practice sources re-checked
 - [ ] P04-OPEN-05 Repo-derived state table in the Opening Report
 - [ ] P04-OPEN-06 Entity-relationship diagram + workflow walkthrough done before migrations (plan §11)
+- [ ] P04-OPEN-07 Templates captured or wireframed and Approved for the elements deferred by P01-CLOSE-01: `login-form-panel`, `account-list-table`, `account-filter-bar`, `account-create-edit-dialog`, `password-reset-dialog`, `change-password-dialog`, `confirm-destructive-dialog` (built from shared-login, data-table, form-controls, modal-dialog)
 
 ## Work items (test-first for every rule)
 - [ ] P04-01 Users table + migration

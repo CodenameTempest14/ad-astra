@@ -1,7 +1,7 @@
 # Phase 2 — Foundation and App Shell
 
 **Objective:** A running, logged, tested application skeleton with the approved shell UI.
-**Entry criteria:** Phase 1 signed off; shell and base-component templates Approved.
+**Entry criteria:** Phase 1 signed off; shell and base-component templates Approved. (The shell's inner sections `shell-title-bar` and `shell-status-bar` were deferred into this phase by P01-CLOSE-01, see P02-OPEN-08; the shell templates themselves are Approved.)
 **Plan reference:** MASTER-PLAN.md §8, §13 Phase 2.
 
 ## Opening
@@ -12,6 +12,7 @@
 - [ ] P02-OPEN-05 Repo-derived state table in the Opening Report
 - [x] P02-OPEN-06 .NET SDK (current LTS) installed — evidence: `dotnet --list-sdks` → `10.0.403 [C:\Program Files\dotnet\sdk]` (winget Microsoft.DotNet.SDK.10, 2026-10-29)
 - [ ] P02-OPEN-07 BlazorWebView WPF package support for the chosen .NET version verified
+- [ ] P02-OPEN-08 Templates captured or wireframed and Approved for the elements deferred by P01-CLOSE-01: `shell-title-bar`, `shell-status-bar` (built from the Approved app-shell templates)
 
 ## Solution
 - [ ] P02-01 Solution + projects created in the existing src/ and tests/ folders (READMEs kept)

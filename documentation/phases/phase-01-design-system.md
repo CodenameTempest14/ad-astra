@@ -48,7 +48,7 @@
  — evidence: template and 'How to run a pass' steps added to design/captures/README.md 2026-12-01; not yet used on a real pass
 
 ## Closing
-- [ ] P01-CLOSE-01 Every inventory element Approved or deferred with a ruling
+- [x] P01-CLOSE-01 Every inventory element Approved or deferred with a ruling — evidence (s03): owner ruling 2026-12-01 "accept the corrected proposal, park it". 35 Approved; 29 deferred by name into P02-OPEN-08, P04-OPEN-07, P05-OPEN-06 + P05-UI-06, P07-OPEN-06, P08-OPEN-06; `dev-ai-assistant` parked (P08-07 note, CURRENT_STATE parking lot). Script check: all 30 names found in documentation/phases/, 0 missing. Ruling in PHASE_CLOSING.md
 - [x] P01-CLOSE-02 Spike output committed (capture of the hello-world WebView2 window) — evidence (s02): `npm run spike-attach` 4/4 PASS incl. "CSS viewport 1366x768, image 1366x768"; design/captures/phase-01/2026-12-01_s02/spike-webview2__dark__1366x768.png committed and viewed (whole page, not cropped)
 - [x] P01-CLOSE-03 Phase Closing Report + phase-report output + end-of-session question — evidence (s02): documentation/phase-reports/phase-01-design-system/PHASE_CLOSING.md written with acceptance criteria, the 30 deferred elements recomputed from MASTER-PLAN vs template-manifest.json, run/uncertain section; phase-report output in the s02 Close Report. Owner fields (CLOSE-01, 04, 05) marked pending
 - [ ] P01-CLOSE-04 Owner walkthrough of the registry and sign-off

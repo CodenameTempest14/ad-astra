@@ -37,4 +37,5 @@ D-001…D-006 setup · D-007 admin = teacher + admin role · D-008 classroom net
 ## Parking lot (out of scope — not being pursued)
 - `teacher-assessment-preview` template: planned to reuse `student-coding-workspace` with a preview banner; confirm in P05.
 - PDF reports (not chosen in D-019).
+- `dev-ai-assistant` page / AI diagnostic assistant (P08-07): parked by the owner (P01-CLOSE-01, 2026-12-01 s03). Not in FEATURES.md; needs owner approval and a privacy decision before any template or build.
 - Slider (`.form-range`) track contrast: checked as a component in Phase 2.

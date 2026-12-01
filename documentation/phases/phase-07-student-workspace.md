@@ -10,7 +10,7 @@
 - [ ] P07-OPEN-03 Phase brief written
 - [ ] P07-OPEN-04 Best-practice sources re-checked
 - [ ] P07-OPEN-05 Repo-derived state table in the Opening Report
-- [ ] P07-OPEN-06 Missing section templates captured (workspace-problem-panel, output-console, test-results-panel, timer-bar, question-navigator, results-summary-panel)
+- [ ] P07-OPEN-06 Missing section templates captured (workspace-problem-panel, output-console, test-results-panel, timer-bar, question-navigator, results-summary-panel) + elements deferred by P01-CLOSE-01: `assigned-assessments-list`, `assessment-instructions-panel`, `timer-chip`, `test-result-row`, `submit-confirm-dialog`, `time-expired-dialog` (built from data-table, cards, status-badge, modal-dialog)
 
 ## Work items (test-first)
 - [ ] P07-01 Attempt states and transitions (domain tests)

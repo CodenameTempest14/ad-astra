@@ -5,7 +5,7 @@
 - **Acceptance criteria:**
   - Brand: logo direction D1, exports (16/32/48/256 PNG + `.ico`), legibility check, branding README (P01-01…04) — **met** — `assets/branding/`, s01.
   - Design tokens and themes: DESIGN.md, fonts Inter + JetBrains Mono, four themes (P01-05…07, 21…24) — **met** — D-020, D-022, D-023; `design/themes/THEME_REPORT.md`.
-  - Templates: every planned page/section/component either Approved in the registry or deferred with a ruling (P01-08…16) — **met for 70 elements** (70/70 Approved in `design/TEMPLATE_REGISTRY.md`); **30 deferred, ruling pending the owner** (CLOSE-01, list below).
+  - Templates: every planned page/section/component either Approved in the registry or deferred with a ruling (P01-08…16) — **met for 70 elements** (70/70 Approved in `design/TEMPLATE_REGISTRY.md`); **30 deferred, ruled by the owner on 2026-12-01 s03** (CLOSE-01, list and ruling below).
   - Playwright tooling: capture, compare (5 unit tests), PASS_REPORT template, WPF + BlazorWebView spike (P01-17…20, 18a) — **met** — `npm run spike-attach` 4/4 PASS on 2026-12-01 s02: attach over CDP, capture at 1366x768, .NET → page, page → .NET click.
 - **P01-18a (the risk for the whole UI approach) — solved.** Clicks never reached C# because the spike had no `_Imports.razor`. Without `@using Microsoft.AspNetCore.Components.Web` the Razor compiler emits `@onclick` as plain text, with no build warning. Blazor Hybrid (D-002) needs no change. Phase 2 lesson: every Razor project needs `_Imports.razor`.
 - **Capture size — solved.** At 125 % display scaling the window gave 1690x914 images. The script now emulates the template viewport over CDP (1366x768, scale 1) and captures with `Page.captureScreenshot`; result 1366x768, viewed by eye. The real Phase 2 pass should capture the same way.
@@ -32,6 +32,12 @@ The MASTER-PLAN UI inventory names 65 elements; 35 have a template, **30 do not*
 | P8 | Component | `export-dialog`, `diagnostic-report-preview` | modal-dialog |
 
 **Flag:** `dev-ai-assistant` is marked "(optional)" in MASTER-PLAN line 1427, and `documentation/specs/FEATURES.md` has no AI-assistant feature at all (searched s02). Under the FEATURES.md rule it cannot be templated or built until approved. Proposed: drop it from the inventory (or park it) rather than defer it. Owner decides.
+
+**Ruling (owner, 2026-12-01 s03): accepted, corrected, and `dev-ai-assistant` parked.**
+- *Correction found in s03:* "defer to OPEN-06" did not hold. OPEN-06 is the .NET SDK in P2 and the ER diagram in P4, and P8 had none. P5 and P7 OPEN-06 listed other sections. The owner accepted the corrected proposal: each deferred element is named in an unticked opening item of the phase that builds it.
+- Where they now live: P02-OPEN-08 (2), P04-OPEN-07 (7), P05-OPEN-06 (4) + P05-UI-06 (`teacher-assessment-preview`), P07-OPEN-06 (6), P08-OPEN-06 (9). Total 29 + 1 parked = 30. Checked by script: all 30 names found in `documentation/phases/`, 0 missing.
+- `dev-ai-assistant`: **parked** (CURRENT_STATE parking lot; note on P08-07). No template or build unless the owner approves it in FEATURES.md first.
+- P02's entry criteria note that the two shell sections are deferred into P2 while the shell templates are Approved.
 
 - **Known limitations and technical debt:**
   - The authored wireframes (s01) are not covered by `npm run theme-check`: that script checks Tabler demo pages. The s02 run found 0 contrast failures on every page it finished, but the browser crashed on `high-contrast-light` from `buttons` onward (exit code 0 anyway, so the script hides the crash). Its re-captures overwrote committed theme images from the live demo site; they were restored with `git checkout`.

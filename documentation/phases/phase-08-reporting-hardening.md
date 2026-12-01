@@ -10,6 +10,7 @@
 - [ ] P08-OPEN-03 Phase brief written
 - [ ] P08-OPEN-04 Best-practice sources re-checked
 - [ ] P08-OPEN-05 Repo-derived state table in the Opening Report
+- [ ] P08-OPEN-06 Templates captured or wireframed and Approved for the elements deferred by P01-CLOSE-01: `dev-execution-diagnostics`, `submission-code-viewer`, `per-test-results-breakdown`, `score-summary-panel`, `log-filter-bar`, `log-entry-table`, `health-check-list`, `export-dialog`, `diagnostic-report-preview` (built from Monaco, data-table, modal-dialog). `dev-ai-assistant` is parked, see P08-07.
 
 ## Work items
 - [ ] P08-01 Reporting queries (per P00-13 decision) with tests
@@ -18,7 +19,7 @@
 - [ ] P08-04 Redacted diagnostic report (preview before copy)
 - [ ] P08-05 Security boundary + resource-control tests
 - [ ] P08-06 Backup/restore/migration/crash-recovery tests on representative data
-- [ ] P08-07 AI diagnostic assistant — only with clear privacy controls, else RULED
+- [ ] P08-07 AI diagnostic assistant — only with clear privacy controls, else RULED. **Parked** by the owner (P01-CLOSE-01, 2026-12-01 s03): not in FEATURES.md, so no template or build unless the owner approves it there first; otherwise rule it out at Phase 8.
 
 ## UI pages (one at a time — UI-GATE)
 - [ ] P08-UI-01 `chart` component — Playwright pass no Mismatch
