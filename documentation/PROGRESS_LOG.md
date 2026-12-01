@@ -156,3 +156,10 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** agent approved both targets (auto-pilot); errors never auto-dismiss; 0.5 % limit not raised; stacking and corner placement are not covered by the pass.
 - **Next steps:** UI-07 `modal-dialog` onwards. Sonnet 5.5.
 - **Owner review needed:** the two target approvals. Nothing pushed.
+
+## 2026-12-01 — P02 s06: modal-dialog and dropdown (auto-pilot)
+
+- **Status:** Completed for the planned scope. P02 31/50 (62 %).
+- **Changes made:** P02-UI-07 `modal-dialog` (AppModal) and P02-UI-08 `dropdown` (AppDropdown, AppDropdownItem): static top-left targets approved by the agent, 4-theme passes all Match; READMEs added for folders missing them.
+- **Unverified:** interactive behaviour of both components and ToastHost; the data-table stretch (s04). Nothing pushed.
+- **Close Report:** [s06](phase-reports/phase-02-foundation/sessions/2026-12-01_s06_CLOSE.md)
