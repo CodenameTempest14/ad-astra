@@ -1,13 +1,13 @@
 {
-  "verdict": "Mismatch",
+  "verdict": "Match",
   "template": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\targets\\toast\\default__astra-light__1366x768.png",
   "actual": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-01_s05\\toast\\default__astra-light__1366x768.png",
   "sameSize": true,
   "templateSize": "1366x768",
   "actualSize": "1366x768",
   "totalPixels": 1049088,
-  "mismatchPixels": 7999,
-  "mismatchPct": 0.7625,
+  "mismatchPixels": 1457,
+  "mismatchPct": 0.1389,
   "threshold": 0.1,
   "maxMismatchPct": 0.5,
   "outDir": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-01_s05\\toast\\compare\\default__astra-light"
