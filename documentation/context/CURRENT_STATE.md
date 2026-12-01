@@ -33,7 +33,7 @@
 
 ## Known issues
 - **Not seen working in the app (s05/s06):** `ToastHost` dismiss/close, `AppModal` close/Escape, `AppDropdown` open/close/outside click/Escape. Try them by hand once the shell hosts them. `AppModal` has no focus trap.
-- **Unverified (s04, counts 1): the stretched data-table showed about 7 px under the card in the owner's real window; the test window measures 31.8 px. Not reproduced (see the Close Report addendum). Ask the owner how the window was opened and its size, or `git revert 63166a9` to drop the stretch.** Also: the Playwright passes are visual only (no behaviour tested for the new components); the Monaco web worker was never seen running; the theme choice surviving an app restart has not been seen. Card once failed its first navigation (cause unknown; `pass` now retries once).
+- **Unverified:** none counted now: the owner approved the stretched data-table (s06). Still true: the Playwright passes are visual only (no behaviour tested for the new components); the Monaco web worker was never seen running; the theme choice surviving an app restart has not been seen. Card once failed its first navigation (cause unknown; `pass` now retries once).
 - **Caveats inside ticked items:** P02-10 (harness firing the Stop hook not yet seen), OPEN-09 (a real browser crash was never reproduced; the exit-code path was only exercised by a bug), P02-02 (icon on the real window and taskbar not seen by the agent), P02-03 (log flush on a normal exit not exercised).
 - Monaco playground capture timed out (`networkidle` and `load`) since 2026-12-01; the committed Monaco images are unchanged. Not diagnosed. Matters for P02-13 (Monaco is bundled locally in this phase).
 - `theme-check` does not cover the authored wireframes.
