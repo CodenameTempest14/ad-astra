@@ -6,10 +6,10 @@
 
 ## Opening
 - [x] P01-OPEN-01 Phase 0 Closing Report signed off; tag `phase-00-complete` exists — evidence: owner sign-off 2026-10-30 (PHASE_CLOSING.md); `git ls-remote --tags origin phase-00-complete` → tag object 1d99fb1 pointing at commit e5cbb28
-- [ ] P01-OPEN-02 Phase Opening Report written
-- [ ] P01-OPEN-03 Phase brief written — documentation/context/phase-01-brief.md
-- [ ] P01-OPEN-04 Best-practice sources re-checked (playbook header); changes recorded
-- [ ] P01-OPEN-05 Repo-derived state table of this checklist in the Opening Report
+- [x] P01-OPEN-02 Phase Opening Report written — evidence: documentation/phase-reports/phase-01-design-system/PHASE_OPENING.md (written 2026-12-01, late; flagged in the report)
+- [x] P01-OPEN-03 Phase brief written — documentation/context/phase-01-brief.md — evidence: file exists, documentation/context/phase-01-brief.md
+- [x] P01-OPEN-04 Best-practice sources re-checked (playbook header); changes recorded — evidence: Anthropic best-practices and security pages fetched 2026-12-01; findings and not-adopted items in PHASE_OPENING.md; pages carry no dates, so change detection is unverified
+- [x] P01-OPEN-05 Repo-derived state table of this checklist in the Opening Report — evidence: table in PHASE_OPENING.md, counted from this file by script
 
 ## Brand
 - [x] P01-01 Logo concept generated from the plan §1.1 prompt; master saved to assets/branding/source/ — evidence: owner chose D1 and approved the enhanced version 2026-10-30 (D-024); masters assets/branding/source/ad-astra-icon-master.svg and ad-astra-icon-small.svg (hand-authored SVG, not AI-generated); concept sheets in assets/branding/source/concepts/
