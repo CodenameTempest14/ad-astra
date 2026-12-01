@@ -23,9 +23,9 @@
 - ~~s05 + s06 target approvals~~ confirmed by the owner (s06). s05/s06 commits were pushed (3567cc3).
 - ~~data-table stretch~~ approved in s06, then **reverted to the original design at the owner's request (s07)**.
 - ~~Review of the s08 work~~ (sidebar approval + decisions 1–7, incl. `--disable-gpu` in visual-test mode): confirmed by the owner (s08). ~~Push of the s08 commits~~ done.
-- **Review the three s07 target approvals** (empty-state, loading-indicator, alert-validation) in `approved.json`.
+- ~~Review the three s07 target approvals~~ (empty-state, loading-indicator, alert-validation): confirmed by the owner (s08).
 - ~~Push of the s06/s07 commits~~ done (origin was up to date at the start of s08).
-- **Review the s04 Close Report decisions and confirm or reject the `data-table` target approval** (made by the agent under your delegation; `approved.json`).
+- ~~`data-table` target approval~~: confirmed by the owner (s06), and the reverted original design confirmed (s08).
 - Push of the s04 close commit to `codenametempest14` (asked at the end of the session).
 - The pull request `codenametempest14` → `main`: owner said yes (s06); `gh` is not installed, so the owner opens it via the GitHub compare link; Shem reviews.
 - ~~Review of D-025…D-033~~ approved by the owner (s06).
