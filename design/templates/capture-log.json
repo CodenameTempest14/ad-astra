@@ -921,5 +921,16 @@
     "title": "Workspace compile error state (wireframe)",
     "status": "OK",
     "capturedAt": "2026-12-01T03:03:11.315Z"
+  },
+  {
+    "id": "shell-status-bar",
+    "candidate": "ad-astra-wireframe",
+    "state": "default",
+    "url": "design/templates/wireframes/shell-status-bar.html",
+    "file": "design/templates/sections/shell-status-bar/candidates/ad-astra-wireframe/default__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Shell status bar (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-01T07:42:42.587Z"
   }
 ]

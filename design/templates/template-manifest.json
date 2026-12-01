@@ -1685,6 +1685,28 @@
           ]
         }
       ]
+    },
+    {
+      "id": "shell-status-bar",
+      "level": "section",
+      "name": "Status Bar",
+      "phase": 2,
+      "usedBy": "app shell (all pages)",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Thin 28 px strip under the content area, built from Tabler surface tokens: left state (icon + word + short message), right toolchain summary and app version. Three states drawn: ready, warning, error.",
+      "change": "Authored wireframe (no Tabler demo shows one). It draws with the app's own bundled CSS and the astra-dark theme; other themes follow from the semantic variables. Content is the minimum needed now: state, message, toolchain summary, version. Host/connection state is added in Phase 6.",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/shell-status-bar.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ]
     }
   ]
 }
