@@ -1,8 +1,10 @@
-using System.Windows;
-
 namespace AdAstra.Desktop;
 
-public partial class MainWindow : Window
+public partial class MainWindow : System.Windows.Window
 {
-    public MainWindow() => InitializeComponent();
+    public MainWindow(IServiceProvider services)
+    {
+        InitializeComponent();
+        WebView.Services = services;               // the WebView resolves Blazor services from the app's container
+    }
 }

@@ -128,3 +128,44 @@ a reversed decision gets a new entry that references the old one.
 - **Enhancements (approved by the owner 2026-10-30, "proceed to D1 enhanced"):** the ring opens around the star (true gap instead of a navy disc), a faint glow behind the A, heavier strokes, and a separate **small-size master** (16/24/32 px) with an even bolder A, crossbar and ring because fine detail disappears at tiny sizes.
 - **Note:** the concepts are hand-authored SVG, not output of an image generator; the plan's generation prompt (§1.1) was used as the brief.
 - **Amendment (owner, 2026-12-01 s03, "sharpen it so it is still clear after being 16px"):** 16 px now comes from a separate pixel-grid master `ad-astra-icon-16.svg` (every shape on whole pixels). At 16 px the four-point star became a "+", which made the icon read as "A+" (a grade). It is drawn as a 2x2 point in the ring's gap instead (variant C of three shown to the owner). The logo itself and the 32/48/256 px exports are unchanged.
+
+## D-025 — Logging: ILogger<T> in code, Serilog as the output — 2026-12-01
+- **Decided by:** owner approved the Phase 2 plan (s01); details are the agent's.
+- **Decision:** code logs through `ILogger<T>` (Microsoft.Extensions.Logging). Serilog is only the sink: a rolling JSON file in `%LOCALAPPDATA%\AdAstra\logs`, 14 days kept. No student code or personal data in log messages.
+- **Why:** Microsoft.Extensions.Logging has no file output; Serilog's file sink is mature and its JSON lines are easy to search in Phase 8 diagnostics.
+- **Rejected:** a hand-written file logger (the spike's): no rolling, no structure.
+
+## D-026 — Settings: Options pattern + JSON user file — 2026-12-01
+- **Decision:** machine defaults in `appsettings.json`; per-user overrides in a JSON file under `%LOCALAPPDATA%\AdAstra\`, written atomically (temp file + rename).
+- **Why:** standard .NET, easy to test, and it needs no database. Settings that locate the database must not live in the database.
+- **Rejected:** settings in SQLite.
+- **Note:** the theme choice is stored here per Windows user until accounts exist (Phase 4), then moves to the account row.
+
+## D-027 — Database access: EF Core 10 + SQLite — 2026-12-01
+- **Decision:** `Microsoft.EntityFrameworkCore.Sqlite` 10.0.x, migrations with `dotnet ef`, foreign keys on, WAL mode. The first migration holds only `SchemaInfo` and `AppEvent`; the real tables come in Phase 4.
+- **Why:** migration history and transactions come with it, the owner can read the C# models, and MASTER-PLAN §7.2 asks for migrations.
+- **Rejected:** Dapper + hand-written SQL migrations (more SQL to own, no model).
+
+## D-028 — Tests: xUnit v3 on Microsoft.Testing.Platform — 2026-12-01
+- **Decision:** xunit.v3 4.0.x. On the .NET 10 SDK, `dotnet test` must opt in to the new runner (`"test": { "runner": "Microsoft.Testing.Platform" }` in `global.json`); the VSTest packages are not used. Run: `dotnet test --solution AdAstra.slnx`.
+- **Evidence:** 6 tests pass; restore from an empty NuGet feed succeeds (packages come from the local cache), so `dotnet test` works offline after one restore.
+- **Rejected:** NUnit (equal quality, fewer current examples).
+
+## D-029 — Tabler bundled offline; no Tabler/Bootstrap JavaScript — 2026-12-01
+- **Decision:** `@tabler/core` 1.7.1 CSS is bundled in `AdAstra.UI/wwwroot` (1.7.1 is the version the template captures show; 1.7.5 exists). Dropdown, modal and toast state live in the Razor components. The MIT licence goes into `THIRD_PARTY_NOTICES.md`.
+- **Why:** the app runs offline. Bootstrap's JavaScript and Blazor would both change the same HTML, and Blazor would lose track of the page.
+
+## D-030 — Time goes through TimeProvider — 2026-12-01
+- **Decision:** all code reads time from .NET `TimeProvider`. Visual-test mode freezes it at 2026-03-02 09:00 with `FakeTimeProvider`.
+- **Why:** the frozen clock the visual passes need (MASTER-PLAN §3.5), and Phase 7 exam timers become testable.
+
+## D-031 — Window chrome: native Windows title bar, tinted dark — 2026-12-01
+- **Decided by:** owner (s01, "native, dark-tinted").
+- **Decision:** keep the native title bar (window icon, title "Ad Astra", system buttons, snap layouts). Dark themes switch it with `DwmSetWindowAttribute(DWMWA_USE_IMMERSIVE_DARK_MODE)`. Its template is a screenshot of the native bar, checked by eye, not by Playwright.
+- **Rejected:** a custom HTML title bar (drag, double-click maximise, snap layouts, resize edges and high-DPI would all need rebuilding).
+
+## D-032 — UI-GATE comparison: approved target image per element — 2026-12-01
+- **Decided by:** owner (s01, answer to P02-OPEN-10).
+- **Decision:** templates are style references, so each element gets an Ad Astra *target* (the template's markup with our content, theme, bundled CSS and fonts). The owner approves the target against the template once. The real screen in visual-test mode must then match the approved target (`compareImages()`, at most 0.5 % differing pixels).
+- **Why:** a raw pixel compare against a template with other content reports Mismatch almost always; this keeps Mismatch automatic.
+- **Rejected:** a reviewed checklist only (every verdict a judgement call).
