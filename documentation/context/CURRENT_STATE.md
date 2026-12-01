@@ -10,7 +10,7 @@
 **Working mode (CLAUDE.md, owner 2026-12-01):** autonomous inside a phase; the owner approves the design before a phase and decides at its end. Pushes, merges to `main`, new features and scope changes always need a yes.
 
 ## Recommended model for the next session (MDL-1)
-**Sonnet 5.5**: each element follows the same pattern (target, capture, component, pass). Switch to **Opus 5.5** if a pass cannot be made to match after two attempts. Start a fresh session: this one was long.
+**Sonnet 5.5**: each element follows the same pattern (target, capture, component, pass). Switch to **Opus 5.5** if a pass cannot be made to match after two attempts. Start a fresh session: this one was long. **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
 
 ## Next concrete step
 1. **P02-UI-05 `status-badge`**, then UI-06 `toast`, UI-07 `modal-dialog`, UI-08 `dropdown`, UI-09 `empty-state` + `loading-indicator` + `alert-validation`, one at a time (UI-GATE). Per element: write `design/targets/<id>/default.html` (copy the Approved template's markup, our content), `npm run capture-targets -- <id>`, **target approval** (the owner's rule: s04 the owner approved the first three, then delegated data-table to the agent; ask which applies), add the Razor component and a case in `Pages/VisualSpecimen.razor` with a `Pages/Specimens/*` copy of the target, `npm run pass -- <id> --session sNN`, tick, `npm run registry`, commit.
@@ -19,6 +19,7 @@
 4. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ## Waiting on the owner
+- **Tell me about the docked data-table** (window size, theme, how opened, rebuilt exe?) or say revert it.
 - **Review the s04 Close Report decisions and confirm or reject the `data-table` target approval** (made by the agent under your delegation; `approved.json`).
 - Push of the s04 close commit to `codenametempest14` (asked at the end of the session).
 - The pull request `codenametempest14` → `main` for Phase 1 (owner opens it on GitHub, Shem reviews).
@@ -29,7 +30,7 @@
 - 10 held features (V1.1/Later) are revisited after the coding portion; multiple choice is deferred.
 
 ## Known issues
-- **Unverified (s04):** the Playwright passes are visual only (no behaviour tested for the new components); the Monaco web worker was never seen running; the theme choice surviving an app restart has not been seen. Card once failed its first navigation (cause unknown; `pass` now retries once).
+- **Unverified (s04, counts 1): the stretched data-table showed about 7 px under the card in the owner's real window; the test window measures 31.8 px. Not reproduced (see the Close Report addendum). Ask the owner how the window was opened and its size, or `git revert 63166a9` to drop the stretch.** Also: the Playwright passes are visual only (no behaviour tested for the new components); the Monaco web worker was never seen running; the theme choice surviving an app restart has not been seen. Card once failed its first navigation (cause unknown; `pass` now retries once).
 - **Caveats inside ticked items:** P02-10 (harness firing the Stop hook not yet seen), OPEN-09 (a real browser crash was never reproduced; the exit-code path was only exercised by a bug), P02-02 (icon on the real window and taskbar not seen by the agent), P02-03 (log flush on a normal exit not exercised).
 - Monaco playground capture timed out (`networkidle` and `load`) since 2026-12-01; the committed Monaco images are unchanged. Not diagnosed. Matters for P02-13 (Monaco is bundled locally in this phase).
 - `theme-check` does not cover the authored wireframes.

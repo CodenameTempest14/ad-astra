@@ -32,7 +32,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | **Whole project** | 107 / 393 | ███░░░░░░░ | **27%** |
 
 ### Recommended model for this session
-**Sonnet 5.5**: each element follows the same pattern (target, capture, component, pass). Switch to **Opus 5.5** if a pass cannot be made to match after two attempts. Start a fresh session: this one was long.
+**Sonnet 5.5**: each element follows the same pattern (target, capture, component, pass). Switch to **Opus 5.5** if a pass cannot be made to match after two attempts. Start a fresh session: this one was long. **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
 
 ### Next concrete step
 1. **P02-UI-05 `status-badge`**, then UI-06 `toast`, UI-07 `modal-dialog`, UI-08 `dropdown`, UI-09 `empty-state` + `loading-indicator` + `alert-validation`, one at a time (UI-GATE). Per element: write `design/targets/<id>/default.html` (copy the Approved template's markup, our content), `npm run capture-targets -- <id>`, **target approval** (the owner's rule: s04 the owner approved the first three, then delegated data-table to the agent; ask which applies), add the Razor component and a case in `Pages/VisualSpecimen.razor` with a `Pages/Specimens/*` copy of the target, `npm run pass -- <id> --session sNN`, tick, `npm run registry`, commit.
@@ -41,6 +41,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 4. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ### Waiting on the owner
+- **Tell me about the docked data-table** (window size, theme, how opened, rebuilt exe?) or say revert it.
 - **Review the s04 Close Report decisions and confirm or reject the `data-table` target approval** (made by the agent under your delegation; `approved.json`).
 - Push of the s04 close commit to `codenametempest14` (asked at the end of the session).
 - The pull request `codenametempest14` → `main` for Phase 1 (owner opens it on GitHub, Shem reviews).

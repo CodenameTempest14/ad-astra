@@ -147,3 +147,5 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** D-033 inline SVG icons; Monaco 14 MB bundle with trimmed languages; Tabler class names as component API; data-table target approved by the agent under the owner's delegation (owner reviews).
 - **Next steps:** UI-05 `status-badge` onwards, one at a time; P02-12 switcher with UI-11; P02-14. Sonnet 5.5; start a fresh session.
 - **Owner explanation/review needed:** the s04 decisions, the data-table approval, pushes, Phase 1 pull request.
+
+- **s04 addendum:** CLAUDE.md HARD RULE 5 (session working mode, don't overdo, ask to refresh) added with hook and continuation-prompt support; data-table stretched / reverted / restored at the owner's request; `pass` gained a bottom-gap layout check for stretched elements; the owner's real window shows a smaller bottom margin than the test window (unreproduced, 1 unverified). See the Close Report addendum.
