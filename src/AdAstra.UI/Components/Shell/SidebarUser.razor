@@ -1,0 +1,15 @@
+@* The signed-in user at the bottom of NavSidebar: initials avatar, name, role and a Sign out icon button. *@
+<div class="d-flex align-items-center px-3 py-2 border-top">
+    <span class="avatar avatar-sm">@UserInitials.From(Name)</span>
+    <div class="ms-2 lh-sm">
+        <div>@Name</div>
+        <div class="small text-secondary">@Role</div>
+    </div>
+    <button type="button" class="btn btn-ghost-secondary btn-icon ms-auto" aria-label="Sign out" title="Sign out" @onclick="OnSignOut"><Icon Name="logout" /></button>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+    [Parameter, EditorRequired] public string Role { get; set; } = "";
+    [Parameter] public EventCallback OnSignOut { get; set; }
+}

@@ -90,7 +90,9 @@ try {
         let ready = false;
         for (let attempt = 1; attempt <= 2 && !ready; attempt++) {
           await page.evaluate((r) => window.Blazor.navigateTo(r), route);
-          ready = await page.waitForSelector('[data-pass-ready]', { timeout: 10000 }).then(() => true).catch(() => false);
+          // 'attached', not the default 'visible': a specimen made only of fixed-position parts (the shell sidebar) leaves the
+          // wrapper with zero size, so it never counts as visible. Blazor sets the attribute in the same render as the content.
+          ready = await page.waitForSelector('[data-pass-ready]', { state: 'attached', timeout: 10000 }).then(() => true).catch(() => false);
         }
         if (!ready) throw new Error(`Route ${route} never showed [data-pass-ready] (is the specimen screen built and reachable in visual-test mode?)`);
         await page.evaluate(() => document.fonts.ready);

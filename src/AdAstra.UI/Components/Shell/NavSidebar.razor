@@ -1,0 +1,28 @@
+@* Navigation sidebar (template `shell-navigation-sidebar`, Tabler 1.7 vertical navbar; target design/targets/shell-navigation-sidebar).
+   Logo and name at the top, NavSection/NavItem rows in ChildContent, an optional Footer (SidebarUser) pinned to the bottom
+   by Tabler's .navbar-side. Colours come from the theme (navbar background follows the surface colour), so all four themes work. *@
+<aside class="navbar navbar-vertical navbar-expand-lg" aria-label="Main navigation">
+    <div class="container-fluid">
+        <div class="navbar-brand">
+            <a href="@BrandHref" class="d-inline-flex align-items-center text-reset text-decoration-none">
+                <img src="_content/AdAstra.UI/img/ad-astra-logo.svg" width="32" height="32" alt="" class="navbar-brand-image">
+                <span class="ms-2 fs-3">Ad Astra</span>
+            </a>
+        </div>
+        <div class="collapse navbar-collapse" id="sidebar-menu">
+            <ul class="navbar-nav pt-lg-3">
+                @ChildContent
+            </ul>
+            @if (Footer is not null)
+            {
+                <div class="navbar-side">@Footer</div>
+            }
+        </div>
+    </div>
+</aside>
+
+@code {
+    [Parameter] public string BrandHref { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public RenderFragment? Footer { get; set; }
+}

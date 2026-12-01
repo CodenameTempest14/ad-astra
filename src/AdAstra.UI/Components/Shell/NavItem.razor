@@ -1,0 +1,12 @@
+@* One sidebar row: icon + label. Active marks the current page (highlight + aria-current). Matching the active row to the
+   current route is the shell's job (UI-12), not this component's. *@
+<li class="nav-item@(Active ? " active" : "")">
+    <a class="nav-link" href="@Href" aria-current="@(Active ? "page" : null)"><span class="nav-link-icon"><Icon Name="@IconName" /></span><span class="nav-link-title">@Title</span></a>
+</li>
+
+@code {
+    [Parameter, EditorRequired] public string IconName { get; set; } = "";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string Href { get; set; } = "";
+    [Parameter] public bool Active { get; set; }
+}
