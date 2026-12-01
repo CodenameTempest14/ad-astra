@@ -18,6 +18,19 @@ Two people work here: the owner (CodenameTempest14) and Shem Dumpor. Each has th
    person's branch. A pre-push hook enforces this (`.githooks/`).
 4. **Ask before every push AND every merge to `main`, naming the target** ("push to `codenametempest14`?", "merge into `main`?"), even if the owner approved a push earlier. `main` changes only through a pull request that the other person reviews (COLLABORATION.md); pushing straight to `main` is blocked. If the owner asks for it anyway, the agent explains this and asks them to confirm the merge route instead.
 
+5. **Working mode: ask the owner at the start of every session (owner, 2026-12-01).** In the first reply ask:
+   *"Auto-pilot or step-by-step approval for this session?"* and record the answer in the Start Report.
+   - **Step-by-step (the method used so far):** the agent does the work, **stops and asks the owner for approval
+     each time** (every UI-GATE target, every design choice the owner must see), and proceeds only after the owner approves.
+   - **Auto-pilot:** the agent approves the UI-GATE targets itself, marks each one in `design/targets/approved.json`
+     as "agent (approval delegated by the owner for session sNN; owner reviews at session end)", and the **owner reviews
+     everything at the end of the session** and confirms or rejects. **Don't overdo it:** do a few checklist items, not
+     the whole phase. Auto-pilot never covers pushes, merges to `main`, new features, scope or architecture changes
+     (rules 3–4 and "Ask the owner before" still apply).
+   - **Either mode:** if the session gets too far along or is taking too long (long context, many elements done,
+     repeated fixes), **stop at a clean point and ask the owner whether to refresh the session** (write the Close Report
+     and continuation prompt first). The owner's choice applies to that session only; ask again next session.
+
 ## Read these, in this order, at the start of every session — and nothing more
 1. `documentation/context/CURRENT_STATE.md` — where we are, next step, blockers
 2. The current phase checklist in `documentation/phases/`
@@ -60,7 +73,7 @@ phase brief says so. Re-reading every document fills the context for nothing.
   `documentation/specs/FEATURES.md`. Propose, then wait.
 - Deployment: teacher PC = Ad Astra Host (only database, hidden tests); lab PCs = Student app (D-008).
 
-## Working mode: autonomous inside a phase (owner, 2026-12-01)
+## Working mode: autonomous inside a phase (owner, 2026-12-01) — the session mode in HARD RULE 5 decides how much of this applies
 The owner approves the **design** before a phase starts and **decides at the end of it**. In between,
 the agent works on its own.
 - **Before the phase (owner approves):** the agent presents the phase plan (scope from the phase
