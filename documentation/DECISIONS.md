@@ -175,3 +175,6 @@ a reversed decision gets a new entry that references the old one.
 - **Decision:** the Tabler CSS has no icon font, so icons are inline SVGs from the MIT-licensed `@tabler/icons` set, one `<Icon Name="..."/>` Razor component holding only the icons we use. Added when the first component needs one (UI-02 onward); the licence goes in THIRD_PARTY_NOTICES.md.
 - **Why:** offline, tiny (a few KB, not the ~1 MB webfont), colour follows `currentColor` so every theme works, no font-loading flash that would disturb screenshot comparisons.
 - **Rejected:** `@tabler/icons-webfont` (large, loads late). Template markup uses `ti ti-star` classes; we adapt that to `<Icon Name="star"/>`.
+
+## D-025..D-033 — Owner review — 2026-12-01
+- **Decided by:** owner (s06): D-025 to D-033 reviewed and approved as written.

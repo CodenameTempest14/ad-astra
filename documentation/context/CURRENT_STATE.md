@@ -25,7 +25,7 @@
 - **Review the s04 Close Report decisions and confirm or reject the `data-table` target approval** (made by the agent under your delegation; `approved.json`).
 - Push of the s04 close commit to `codenametempest14` (asked at the end of the session).
 - The pull request `codenametempest14` → `main`: owner said yes (s06); `gh` is not installed, so the owner opens it via the GitHub compare link; Shem reviews.
-- Review of D-025…D-033 in DECISIONS.md.
+- ~~Review of D-025…D-033~~ approved by the owner (s06).
 - **Look at the real window once:** icon, title, taskbar (P02-02 and P02-20). Run `src/AdAstra.Desktop/bin/Debug/net10.0-windows10.0.17763.0/AdAstra.exe` (after `dotnet build AdAstra.slnx`).
 - Decide whether to re-open the three caveats inside ticked items (Close Reports, "Unverified changes").
 - Shem's GitHub username and collaborator access.
