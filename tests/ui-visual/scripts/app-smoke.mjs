@@ -64,6 +64,8 @@ try {
   const logText = logFile ? fs.readFileSync(path.join(logDir, logFile), 'utf8') : '';
   check('log file written with the start-up line', logText.includes('Ad Astra starting'), logFile ? `${logFile}, ${logText.split(/\r?\n/).filter(Boolean).length} line(s)` : 'no log file');
 
+  check('database created and migrated at start-up', fs.existsSync(path.join(dataFolder, 'adastra.db')) && logText.includes('Database ready'), 'adastra.db present, "Database ready" logged');
+
   const shot = path.join(outDir, 'app-smoke.png');
   await page.screenshot({ path: shot });
   console.log(`      screenshot: ${shot}`);

@@ -1,5 +1,6 @@
 using AdAstra.Application;
 using AdAstra.Application.Settings;
+using AdAstra.Infrastructure.Database;
 using AdAstra.Infrastructure.Logging;
 using AdAstra.Infrastructure.Settings;
 using Microsoft.Extensions.DependencyInjection;
@@ -40,6 +41,17 @@ public partial class App : System.Windows.Application
         var log = Services.GetRequiredService<ILogger<App>>();
         log.LogInformation("Ad Astra starting. Data folder: {DataFolder}", paths.DataFolder);
         if (settings.Problem is not null) log.LogWarning("{Problem}", settings.Problem);
+
+        var database = new DatabaseInitializer(paths.DatabaseFile, Services.GetRequiredService<ILogger<DatabaseInitializer>>()).Initialize();
+        if (!database.Success)
+        {
+            // The WebView is not up yet, so a native message box is the fallback. The error page (shared-error-page, UI-15) takes over later.
+            var p = database.Problem!;
+            System.Windows.MessageBox.Show($"{p.What}\n\nWhy: {p.Why}\n\nWhat to do: {p.Fix}\n\nDetails are in the log folder:\n{paths.LogFolder}",
+                "Ad Astra cannot start", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            Shutdown(1);
+            return;
+        }
 
         new MainWindow(Services).Show();
     }
