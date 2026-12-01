@@ -87,3 +87,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Next steps:** owner walkthrough, deferral ruling, sign-off, tag `phase-01-complete`, push and PR into `main`.
 - **Owner explanation/review needed:** PHASE_CLOSING.md, especially the deferral table and `dev-ai-assistant`.
 
+
+## 2026-12-01 — P01 s03: Phase 1 ruling, walkthrough, sign-off, tag `phase-01-complete`
+
+- **Status:** Completed. Phase 1 signed off by the owner (35/35) and tagged `phase-01-complete`; CURRENT_STATE moved to Phase 2 (not opened).
+- **Changes made:** CLOSE-01 ruling — 29 deferred elements named in P02-OPEN-08, P04-OPEN-07, P05-OPEN-06 (+ P05-UI-06), P07-OPEN-06, P08-OPEN-06; `dev-ai-assistant` parked. 16 px icon redrawn as a pixel-grid master (star as a 2x2 point; D-024 amended). Guided walkthrough (brand, themes, templates, tooling). New P02-OPEN-09 (theme-check fix) and P02-OPEN-10 (UI-GATE comparison method). Stale P05/P07-OPEN-06 lists corrected.
+- **Files affected:** see [session close report](phase-reports/phase-01-design-system/sessions/2026-12-01_s03_CLOSE.md).
+- **Build/tests run:** deferred-name check script (30/30 found); `npm run export-icons` (only 16 px + .ico changed); renders of the legibility sheet, icon variants, themes and templates viewed; `node tools/phase-report.mjs`; `node tools/check-readmes.mjs`.
+- **Problems and diagnosis:** "defer to OPEN-06" did not match the checklists (corrected); 16 px star read as "A+"; pixel compare cannot reach Match against style templates with other content (moved to the Phase 2 plan).
+- **Decisions:** D-024 amended (16 px master). Session decisions in the Close Report.
+- **Next steps:** push `codenametempest14` + tag (owner's yes); PR into `main` (owner opens, Shem reviews); Phase 2 opening in plan mode with Opus 5.5.
+- **Owner explanation/review needed:** the s03 decisions in the Close Report; P02-OPEN-10 in the Phase 2 plan.

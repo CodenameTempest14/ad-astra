@@ -13,35 +13,36 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 8. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P01 · Brand, Design System, and Template Acquisition · 32/35 done · 0 blocked · templates 70/70 · unverified 0]
+[P02 · Foundation and App Shell · 1/50 done · 0 blocked · templates 70/70 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
 |---|---|---|---|
 | P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
-| P1 Brand, Design System, and Template Acquisition | 32 / 35 | █████████░ | 91% |
-| P2 Foundation and App Shell | 1 / 47 | ░░░░░░░░░░ | 2% |
+| P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
+| P2 Foundation and App Shell | 1 / 50 | ░░░░░░░░░░ | 2% |
 | P3 Execution Engine | 0 / 32 | ░░░░░░░░░░ | 0% |
-| P4 Accounts and Persistence | 0 / 35 | ░░░░░░░░░░ | 0% |
+| P4 Accounts and Persistence | 0 / 36 | ░░░░░░░░░░ | 0% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
-| P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 40 | ░░░░░░░░░░ | 0% |
+| P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 78 / 388 | ██░░░░░░░░ | **20%** |
+| **Whole project** | 81 / 393 | ██░░░░░░░░ | **21%** |
 
 ### Recommended model for this session
-**Sonnet 5.5** for the owner walkthrough, the deferral ruling, sign-off and the tag (review and paperwork). Switch to **Opus 5.5** once Phase 2's plan is being designed (the real solution's architecture).
+**Opus 5.5**: the next session designs the Phase 2 plan, which is the real solution's architecture (projects, logging, settings, SQLite, the shell), and it has to settle the UI-GATE comparison method (P02-OPEN-10). Those are hard design decisions that later phases depend on. Once the plan is approved and the work is routine building, Sonnet 5.5 is enough.
 
 ### Next concrete step
-1. **P01-CLOSE-01:** the owner rules on the 30 deferred inventory elements in `documentation/phase-reports/phase-01-design-system/PHASE_CLOSING.md` (proposal: defer each to its phase's OPEN-06; drop or park `dev-ai-assistant`, which is optional in the plan and not in FEATURES.md).
-2. **P01-CLOSE-04:** owner walkthrough of the registry and the Closing Report, then sign-off. Fill the pending lines in PHASE_CLOSING.md.
-3. **P01-CLOSE-05:** with the owner's yes, tag `phase-01-complete`, move CURRENT_STATE to Phase 2. Ask before pushing `codenametempest14`; the owner opens the pull request into `main`, Shem reviews.
-4. Only after the owner's decision: Phase 2 opening (plan mode, design approval). Carry over: every Razor project needs `_Imports.razor`; capture by CDP viewport emulation (see `tests/ui-visual/spike/README.md`).
+1. **Phase 2 opening, in plan mode:** read `documentation/phases/phase-02-foundation.md` and MASTER-PLAN §8 and §13 Phase 2 (the brief names the sections). Present the phase plan: scope, templates (P2: 3 pages, 3 shell sections, 12 components, plus the deferred `shell-title-bar` and `shell-status-bar`), and the design decisions. Wait for the owner's approval.
+2. The plan must answer **P02-OPEN-10**: how a real screen is compared with a template whose content differs (likely an Ad Astra target image per screen).
+3. Early in Phase 2: **P02-OPEN-09** fix `theme-check` (crash must fail the run; must not overwrite committed captures).
+4. Carry-overs: every Razor project needs `_Imports.razor`; capture by CDP viewport emulation (`tests/ui-visual/spike/README.md`); the 16 px icon comes from `assets/branding/source/ad-astra-icon-16.svg`.
 
 ### Waiting on the owner
-- P01-CLOSE-01 ruling, P01-CLOSE-04 walkthrough and sign-off, P01-CLOSE-05 tag.
-- The pull request `codenametempest14` → `main` after Phase 1 closes (owner opens it, Shem reviews; `gh` is not installed).
-- Review of the s01 and s02 decisions listed in their Close Reports.
+- Push of the s03 commits and the tag `phase-01-complete` to `codenametempest14` (if not done in s03; see its Close Report).
+- The pull request `codenametempest14` → `main` for Phase 1 (owner opens it on GitHub, Shem reviews).
+- Approval of the Phase 2 plan (next session).
+- Review of the s01, s02 and s03 decisions listed in their Close Reports.
 - Shem's GitHub username and collaborator access.
 - 10 held features (V1.1/Later) are revisited after the coding portion; multiple choice is deferred.

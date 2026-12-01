@@ -14,6 +14,7 @@
 - [ ] P02-OPEN-07 BlazorWebView WPF package support for the chosen .NET version verified
 - [ ] P02-OPEN-08 Templates captured or wireframed and Approved for the elements deferred by P01-CLOSE-01: `shell-title-bar`, `shell-status-bar` (built from the Approved app-shell templates)
 - [ ] P02-OPEN-09 `npm run theme-check` fixed: a browser crash (seen on `high-contrast-light` in P01 s02) must fail the run with a non-zero exit code instead of reporting success, and it must not overwrite committed theme captures (owner, 2026-12-01 s03)
+- [ ] P02-OPEN-10 UI-GATE comparison method for adapted templates decided in the phase plan and approved by the owner. Templates are style references with other content, so a raw pixel compare against them reports Mismatch almost always. Likely answer: an Ad Astra target image per screen (the template redrawn with our content) to compare against (owner, 2026-12-01 s03)
 
 ## Solution
 - [ ] P02-01 Solution + projects created in the existing src/ and tests/ folders (READMEs kept)

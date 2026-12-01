@@ -1,6 +1,6 @@
 # Phase 1 — Brand, Design System, and Template Acquisition — Closing Report — 2026-12-01
 
-> Draft, written in session s02 (P01-CLOSE-03). The owner's ruling (CLOSE-01), walkthrough and sign-off (CLOSE-04) and the tag (CLOSE-05) are still open; those lines say "pending" until the owner answers.
+> Written in session s02 (P01-CLOSE-03); completed in s03 with the owner's ruling (CLOSE-01), walkthrough and sign-off (CLOSE-04) and the tag (CLOSE-05). **Phase 1 signed off by the owner on 2026-12-01.**
 
 - **Acceptance criteria:**
   - Brand: logo direction D1, exports (16/32/48/256 PNG + `.ico`), legibility check, branding README (P01-01…04) — **met** — `assets/branding/`, s01.
@@ -49,9 +49,13 @@ The MASTER-PLAN UI inventory names 65 elements; 35 have a template, **30 do not*
 - **Which parts were actually run, and what is uncertain:**
   - Run in s02: the spike build, `spike-attach` (fail-first and pass), the generated Razor code inspection, the capture viewed by eye, `theme-check` (partial, crashed), the inventory comparison script, `check-readmes`.
   - Uncertain: why `high-contrast-light` crashes the browser; the wireframes under the four themes.
-- **Owner walkthrough:** pending (P01-CLOSE-04).
-- **Owner sign-off:** pending.
-- **Git tag:** `phase-01-complete` — pending the owner's sign-off (P01-CLOSE-05).
+- **Owner walkthrough (P01-CLOSE-04, 2026-12-01 s03, guided, 4 steps):**
+  1. *Brand:* logo D1 and fonts kept ("Yes, let's stick with it"). Owner asked to sharpen 16 px. A pixel-grid master `ad-astra-icon-16.svg` was added. The star is a 2x2 point (variant C of 3) because a "+" made the icon read "A+". D-024 amended. 32/48/256 exports unchanged.
+  2. *Themes:* four themes and the `astra-dark` default confirmed. The theme-check crash fix was carried into Phase 2 as P02-OPEN-09.
+  3. *Templates:* 70/70 approved, no changes ("approved, no changes"). Timer colours confirmed: orange from 5 minutes left, red at zero. Stale P05/P07-OPEN-06 lists corrected (their sections were already Approved).
+  4. *Tooling:* gap found and agreed with the owner: the pixel compare against style templates with different content will report Mismatch almost always. The comparison method (likely an Ad Astra target image per screen) is decided in the Phase 2 plan, P02-OPEN-10.
+- **Owner sign-off:** **signed off** — owner, 2026-12-01 s03 ("yes to both, signed off").
+- **Git tag:** `phase-01-complete` (annotated) on the commit that records the sign-off (P01-CLOSE-05).
 
 ## Phase report
 (the output of `node tools/phase-report.mjs` at the time of the commit is in the s02 Close Report)
