@@ -63,3 +63,15 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** hook script output compared with the agent's quote (match); phase report; README check; two pushes to `codenametempest14`; `git fetch` showed the merge on `origin/main`.
 - **Problems:** `gh` not installed, so the owner opened the pull request from the compare link.
 - **Next steps:** owner approves the tag; Phase 1 Opening Report and brief; P01-02 logo exports.
+
+## 2026-12-01 — P01 s01: logo exports, opening documents, 15 new templates, compare tool, WebView2 spike
+
+- **Status:** Partially completed (Phase 1 at 29/35; closing items and P01-18a open; commits not pushed)
+- **Goal:** continue Phase 1 in the new autonomous working mode (owner approves the design, agent works through the checklist).
+- **Changes made:** logo PNG/.ico exports and legibility check; Phase 1 Opening Report and brief; 10 section templates and 5 state templates (registry 70/70 Approved); `compare.mjs` (test-first) and the PASS_REPORT template; WPF + BlazorWebView spike with Playwright attach and capture.
+- **Files affected:** see [session close report](phase-reports/phase-01-design-system/sessions/2026-12-01_s01_CLOSE.md).
+- **Build/tests run:** `npm run export-icons`, `npm run test-compare` (5/5), `npm run capture-templates`, `npm run registry`, `dotnet build` (spike), `npm run spike-attach` (3 of 4 checks pass), `node tools/check-readmes.mjs`. Not run: theme-check on the new wireframes.
+- **Problems and diagnosis:** spike needed the Windows-versioned target framework and the 10.0.x package; a button click in the BlazorWebView never reaches .NET (cause unknown, P01-18a); a re-capture overwrote two template images (restored); Monaco capture times out.
+- **Decisions:** authored wireframes for missing sections; 30 inventory elements deferred by ruling; compare script without new dependencies; best-practice items listed, none adopted. Details in the Close Report.
+- **Next steps:** P01-18a with Opus 5.5; then closing items with the owner.
+- **Owner explanation/review needed:** the decisions in the Close Report; the Blazor Hybrid click risk.

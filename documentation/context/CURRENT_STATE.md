@@ -2,30 +2,35 @@
 
 > Overwritten at every session close. The first file read in every session (CLAUDE.md).
 
-**Current phase:** P01 — Brand, Design System, and Template Acquisition. Phase 0 is closed and tagged `phase-00-complete` (2026-10-30).
-**Last session:** 2026-10-30 s04 — [close report](../phase-reports/phase-00-kickoff/sessions/2026-10-30_s04_CLOSE.md)
-**Branches:** owner works on `codenametempest14`, Shem Dumpor on `shem-dumpor`; `main` is at the merge of pull request #2 (`4a512ba`, Phase 0 closing). Later work reaches `main` only through a reviewed pull request. See `git log -1` for the latest commit.
+**Current phase:** P01 — Brand, Design System, and Template Acquisition. 29 of 35 items done (83%). Open: P01-18a and the five closing items (owner sign-off and tag).
+**Last session:** 2026-12-01 s01 (Phase 1) — [close report](../phase-reports/phase-01-design-system/sessions/2026-12-01_s01_CLOSE.md)
+**Branches:** owner works on `codenametempest14`, Shem Dumpor on `shem-dumpor`; `main` is at the merge of pull request #2 (`4a512ba`, Phase 0 closing). Later work reaches `main` only through a reviewed pull request. **8 commits of s01 are not pushed.** See `git log -1` for the latest commit.
 **Status line:** run `node tools/phase-report.mjs` · progress table: `node tools/phase-report.mjs --md`
 **Phase builder:** owner only (Shem reviews; he pushes only when the owner asks). Ask again at the start of every session.
+**Working mode (CLAUDE.md, owner 2026-12-01):** autonomous inside a phase; the owner approves the design before a phase and decides at its end. Pushes, merges to `main`, new features and scope changes always need a yes.
 
 ## Recommended model for the next session (MDL-1)
-**Sonnet 5.5**, because the work is the Phase 1 opening documents and the logo exports (scripted image conversion). Switch to **Opus 5.5** at P01-18 (WPF + Blazor spike) or when Phase 2 starts.
+**Opus 5.5**, because the first task, P01-18a, is a debugging problem with no known cause (Blazor Hybrid clicks never reach .NET) and needs careful hypothesis testing. Sonnet 5.5 is enough for the closing paperwork afterwards.
 
 ## Next concrete step
-0. Phase 0 is closed (signed off, tagged `phase-00-complete`). The owner opens the pull request for the last commit; `main` is not protected and Shem has approved the route.
-1. The enhanced D1 logo is approved (P01-01 done; masters in `assets/branding/source/`). Next: P01-02 exports (16/32/48/256 PNG + .ico; small-size master for 16–32), P01-03 legibility check, P01-04 README.
-2. Tick P01-OPEN-01 (tag exists), then write the Phase 1 Opening Report and brief (P01-OPEN-02…05).
-3. Owner adds Shem's GitHub username to COLLABORATION.md and adds him as a collaborator.
-4. Then remaining Phase 1: P01-14/15 missing section templates and states, P01-18 WPF+Blazor spike (Opus), P01-19/20 compare script and PASS_REPORT.
+1. **P01-18a:** make a button click in the BlazorWebView spike reach its C# handler, or rule that Blazor Hybrid is not usable. Evidence so far is in `tests/ui-visual/spike/README.md`: .NET → page works, page → .NET does not, with or without Playwright; the Blazor log shows no event dispatch. Ideas not yet tried: a Microsoft sample project to compare, `AddBlazorWebViewDeveloperTools()` and the F12 tools, a different WebView2 runtime, a real mouse click in the foreground, `Blazor.start()` called by hand. If it cannot be solved, that is an architecture question for the owner (D-002 / the Blazor Hybrid choice).
+2. Then fix the spike window so its client area is 1366x768 (it was 1690x914), so a real compare against a template is possible.
+3. P01-CLOSE-01: the owner reviews the deferral rulings in `phase-reports/phase-01-design-system/PHASE_OPENING.md` (30 plan-inventory elements deferred to their phase's OPEN-06). Then P01-CLOSE-02…05: spike capture committed, Closing Report, owner walkthrough and sign-off, tag `phase-01-complete`. **Do not start Phase 2 without the owner's decision.**
 
 ## Waiting on the owner
-- Push of the unpushed commits to `codenametempest14` (every push needs a yes, own branch only).
-- A pull request from `codenametempest14` into `main` for the commits after #2 (the owner opens it; `gh` is not installed).
+- Push of the 8 unpushed commits to `codenametempest14` (every push needs a yes, own branch only), and later a pull request into `main` (the owner opens it; `gh` is not installed).
+- Review of the s01 decisions listed in the Close Report (authored wireframes as templates, 30 deferred inventory elements, best-practice items not adopted).
+- Decision if P01-18a cannot be solved (Blazor Hybrid or another UI host).
 - Shem's GitHub username and collaborator access.
 - 10 held features (V1.1/Later) are revisited after the coding portion; multiple choice is deferred.
 
+## Known issues
+- Monaco playground capture times out (`networkidle` and `load`) since 2026-12-01; the committed Monaco images are unchanged. Not diagnosed.
+- Re-running `npm run capture-templates -- <id>` overwrites committed template images from the live demo sites; restore unintended changes with `git checkout -- <file>` (see phase-01-brief.md).
+- `check-readmes` still lists `.qodo/`, `.qodo/agents`, `.qodo/workflows` (owner said to leave them).
+
 ## Decisions so far (all in DECISIONS.md)
-D-001…D-006 setup · D-007 admin = teacher + admin role · D-008 classroom network in V1 · D-009 no multiple choice yet · D-010 integrity = evidence + flags · D-011 free Run on visible tests · D-012 partial credit by weight · D-013 auto-submit at zero · D-014 practical isolation · D-015 screen sizes · D-016 keep per term · D-018 51 features approved, 10 held · D-019 exports .xlsx and .csv · D-020 multiple themes · D-021 two people, own-branch pushes · D-022 themes approved, collaboration agreed · **D-023 fonts Inter + JetBrains Mono** · **D-024 logo direction D1**. New feature approved: F-ADM-17 term-end backup reminder.
+D-001…D-006 setup · D-007 admin = teacher + admin role · D-008 classroom network in V1 · D-009 no multiple choice yet · D-010 integrity = evidence + flags · D-011 free Run on visible tests · D-012 partial credit by weight · D-013 auto-submit at zero · D-014 practical isolation · D-015 screen sizes · D-016 keep per term · D-018 51 features approved, 10 held · D-019 exports .xlsx and .csv · D-020 multiple themes · D-021 two people, own-branch pushes · D-022 themes approved, collaboration agreed · D-023 fonts Inter + JetBrains Mono · D-024 logo direction D1. New feature approved: F-ADM-17 term-end backup reminder.
 
 ## Parking lot (out of scope — not being pursued)
 - `teacher-assessment-preview` template: planned to reuse `student-coding-workspace` with a preview banner; confirm in P05.
