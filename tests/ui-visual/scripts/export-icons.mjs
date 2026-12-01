@@ -1,7 +1,8 @@
 // Export the Ad Astra logo masters to PNG sizes and a multi-resolution .ico (P01-02).
 // Usage: cd tests/ui-visual && npm run export-icons
 //
-// 16 and 32 px come from the small-size master (heavier strokes); 48 and 256 px from the main master.
+// 16 px comes from the pixel-grid master (every shape on whole pixels, no anti-alias blur; owner request
+// 2026-12-01 s03), 32 px from the small-size master (heavier strokes), 48 and 256 px from the main master.
 // Chromium (already installed for Playwright) renders the SVG; the .ico is assembled here by hand:
 // an ICO file is a small header + one directory entry per image + the PNG bytes (PNG-in-ICO, Windows Vista+).
 import { chromium } from '@playwright/test';
@@ -15,7 +16,7 @@ const outDir = path.join(root, 'assets', 'branding', 'exports');
 fs.mkdirSync(outDir, { recursive: true });
 
 const SIZES = [
-  { px: 16, master: 'ad-astra-icon-small.svg' },
+  { px: 16, master: 'ad-astra-icon-16.svg' },
   { px: 32, master: 'ad-astra-icon-small.svg' },
   { px: 48, master: 'ad-astra-icon-master.svg' },
   { px: 256, master: 'ad-astra-icon-master.svg' },
