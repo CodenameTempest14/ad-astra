@@ -42,6 +42,8 @@ Implemented/Verified/Baselined are set during the build phases; the last column 
 | `shell-navigation-sidebar` | section | Navigation Sidebar | P2 | Tabler | MIT | Approved | [image](templates/sections/shell-navigation-sidebar/approved/default__dark__1366x768.png) | — |
 | `shell-top-bar` | section | Top Bar | P2 | Tabler | MIT | Approved | [image](templates/sections/shell-top-bar/approved/default__dark__1366x768.png) | — |
 | `shell-content-area` | section | Content Area + Page Header | P2 | Tabler | MIT | Approved | [image](templates/sections/shell-content-area/approved/default__dark__1366x768.png) | — |
+| `shell-status-bar` | section | Status Bar | P2 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/shell-status-bar/approved/default__dark__1366x768.png) | — |
+| `shell-title-bar` | section | Title Bar (native) | P2 | Ad Astra native window title bar | Own work (screenshot of Ad Astra's window; the bar itself is drawn by Windows) | Approved | [image](templates/sections/shell-title-bar/approved/default__dark__1366x768.png) | — |
 | `question-list-sidebar` | section | Question List Sidebar | P5 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/question-list-sidebar/approved/default__dark__1366x768.png) | — |
 | `test-case-table` | section | Test Case Table (visible / hidden) | P5 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/test-case-table/approved/default__dark__1366x768.png) | — |
 | `comparison-policy-panel` | section | Comparison Policy Panel | P5 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/comparison-policy-panel/approved/default__dark__1366x768.png) | — |
@@ -78,4 +80,4 @@ Implemented/Verified/Baselined are set during the build phases; the last column 
 | `chart` | component | Charts | P8 | Tabler | MIT | Approved | [image](templates/components/chart/approved/all-variants__dark__1366x768.png) | — |
 | `steps` | component | Steps / Progress Tracker | P9 | Tabler | MIT | Approved | [image](templates/components/steps/approved/all-variants__dark__1366x768.png) | — |
 
-**Totals:** 70 elements — 70 approved.
+**Totals:** 72 elements — 72 approved.

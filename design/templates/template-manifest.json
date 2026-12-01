@@ -47,6 +47,13 @@
       "repo": "https://github.com/tabler/tabler",
       "license": "MIT",
       "use": "For section templates that no real demo page shows. Plain HTML in design/templates/wireframes/, styled by the Tabler stylesheet (credited in THIRD_PARTY_NOTICES.md). Layout and placeholder text are ours; structure follows the plan UI inventory and decisions D-011 to D-013."
+    },
+    "ad-astra-native-screenshot": {
+      "name": "Ad Astra native window title bar (screenshot of the running app)",
+      "home": "https://learn.microsoft.com/windows/apps/design/basics/titlebar-design",
+      "repo": "https://github.com/CodenameTempest14/ad-astra",
+      "license": "Own work (screenshot of Ad Astra's window; the bar itself is drawn by Windows)",
+      "use": "D-031: the title bar is the native Windows one, tinted to the theme with DwmSetWindowAttribute. Its template is a screenshot of the running app made by tests/ui-visual/scripts/capture-title-bar.mjs (PrintWindow on the app's own window). Checked by eye, not by Playwright."
     }
   },
   "elements": [
@@ -1705,6 +1712,22 @@
               "selector": "#frame"
             }
           ]
+        }
+      ]
+    },
+    {
+      "id": "shell-title-bar",
+      "level": "section",
+      "name": "Title Bar (native)",
+      "phase": 2,
+      "usedBy": "app shell (the window frame)",
+      "approved": "ad-astra-native-screenshot",
+      "adopt": "The native Windows title bar: app icon, title \"Ad Astra\", minimise / maximise / close, snap layouts. Dark and light images are the same bar with the theme's tint.",
+      "change": "Nothing is drawn in HTML (D-031). The only Ad Astra work is the dark/light tint that follows the selected theme (TitleBarTint.cs). Images show the window while inactive (not focused), so the caption is greyer than when focused.",
+      "candidates": [
+        {
+          "source": "ad-astra-native-screenshot",
+          "captures": []
         }
       ]
     }

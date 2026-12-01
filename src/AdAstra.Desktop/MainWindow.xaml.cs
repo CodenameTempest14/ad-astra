@@ -1,4 +1,5 @@
 using AdAstra.Application;
+using AdAstra.Application.Theming;
 using Microsoft.Extensions.DependencyInjection;
 
 namespace AdAstra.Desktop;
@@ -17,6 +18,11 @@ public partial class MainWindow : System.Windows.Window
     {
         InitializeComponent();
         WebView.Services = services;               // the WebView resolves Blazor services from the app's container
+
+        // D-031: native title bar, tinted to the theme. The native window exists only after SourceInitialized.
+        var themes = services.GetRequiredService<ThemeService>();
+        SourceInitialized += (_, _) => TitleBarTint.Apply(this, themes.Current.Base == "dark");
+        themes.Changed += theme => Dispatcher.Invoke(() => TitleBarTint.Apply(this, theme.Base == "dark"));
 
         var visualTest = services.GetRequiredService<VisualTestMode>();
         if (visualTest.Enabled)
