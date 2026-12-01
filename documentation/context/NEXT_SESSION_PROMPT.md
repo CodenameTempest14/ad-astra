@@ -13,13 +13,13 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 8. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P01 · Brand, Design System, and Template Acquisition · 29/35 done · 0 blocked · templates 70/70 · unverified 0]
+[P01 · Brand, Design System, and Template Acquisition · 32/35 done · 0 blocked · templates 70/70 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
 |---|---|---|---|
 | P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
-| P1 Brand, Design System, and Template Acquisition | 29 / 35 | ████████░░ | 83% |
+| P1 Brand, Design System, and Template Acquisition | 32 / 35 | █████████░ | 91% |
 | P2 Foundation and App Shell | 1 / 47 | ░░░░░░░░░░ | 2% |
 | P3 Execution Engine | 0 / 32 | ░░░░░░░░░░ | 0% |
 | P4 Accounts and Persistence | 0 / 35 | ░░░░░░░░░░ | 0% |
@@ -28,19 +28,21 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 40 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 75 / 388 | ██░░░░░░░░ | **19%** |
+| **Whole project** | 78 / 388 | ██░░░░░░░░ | **20%** |
 
 ### Recommended model for this session
-**Opus 5.5**, because the first task, P01-18a, is a debugging problem with no known cause (Blazor Hybrid clicks never reach .NET) and needs careful hypothesis testing. Sonnet 5.5 is enough for the closing paperwork afterwards.
+**Sonnet 5.5** for the owner walkthrough, the deferral ruling, sign-off and the tag (review and paperwork). Switch to **Opus 5.5** once Phase 2's plan is being designed (the real solution's architecture).
 
 ### Next concrete step
-1. **P01-18a:** make a button click in the BlazorWebView spike reach its C# handler, or rule that Blazor Hybrid is not usable. Evidence so far is in `tests/ui-visual/spike/README.md`: .NET → page works, page → .NET does not, with or without Playwright; the Blazor log shows no event dispatch. Ideas not yet tried: a Microsoft sample project to compare, `AddBlazorWebViewDeveloperTools()` and the F12 tools, a different WebView2 runtime, a real mouse click in the foreground, `Blazor.start()` called by hand. If it cannot be solved, that is an architecture question for the owner (D-002 / the Blazor Hybrid choice).
-2. Then fix the spike window so its client area is 1366x768 (it was 1690x914), so a real compare against a template is possible.
-3. P01-CLOSE-01: the owner reviews the deferral rulings in `phase-reports/phase-01-design-system/PHASE_OPENING.md` (30 plan-inventory elements deferred to their phase's OPEN-06). Then P01-CLOSE-02…05: spike capture committed, Closing Report, owner walkthrough and sign-off, tag `phase-01-complete`. **Do not start Phase 2 without the owner's decision.**
+1. **P01-CLOSE-01:** the owner rules on the 30 deferred inventory elements in `documentation/phase-reports/phase-01-design-system/PHASE_CLOSING.md` (proposal: defer each to its phase's OPEN-06; drop or park `dev-ai-assistant`, which is optional in the plan and not in FEATURES.md).
+2. **P01-CLOSE-04:** owner walkthrough of the registry and the Closing Report, then sign-off. Fill the pending lines in PHASE_CLOSING.md.
+3. **P01-CLOSE-05:** with the owner's yes, tag `phase-01-complete`, move CURRENT_STATE to Phase 2. Ask before pushing `codenametempest14`; the owner opens the pull request into `main`, Shem reviews.
+4. Only after the owner's decision: Phase 2 opening (plan mode, design approval). Carry over: every Razor project needs `_Imports.razor`; capture by CDP viewport emulation (see `tests/ui-visual/spike/README.md`).
 
 ### Waiting on the owner
-- The pull request `codenametempest14` → `main` **after Phase 1 closes** (owner opens it, Shem reviews; `gh` is not installed). Every further push to `codenametempest14` still needs a yes. This close-out commit about the hold is not pushed yet.
-- Review of the s01 decisions listed in the Close Report (authored wireframes as templates, 30 deferred inventory elements, best-practice items not adopted).
-- Decision if P01-18a cannot be solved (Blazor Hybrid or another UI host).
+- P01-CLOSE-01 ruling, P01-CLOSE-04 walkthrough and sign-off, P01-CLOSE-05 tag.
+- Push approval for `codenametempest14` (s01 hold commit + all s02 commits are local).
+- The pull request `codenametempest14` → `main` after Phase 1 closes (owner opens it, Shem reviews; `gh` is not installed).
+- Review of the s01 and s02 decisions listed in their Close Reports.
 - Shem's GitHub username and collaborator access.
 - 10 held features (V1.1/Later) are revisited after the coding portion; multiple choice is deferred.

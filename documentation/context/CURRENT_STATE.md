@@ -2,29 +2,33 @@
 
 > Overwritten at every session close. The first file read in every session (CLAUDE.md).
 
-**Current phase:** P01 — Brand, Design System, and Template Acquisition. 29 of 35 items done (83%). Open: P01-18a and the five closing items (owner sign-off and tag).
-**Last session:** 2026-12-01 s01 (Phase 1) — [close report](../phase-reports/phase-01-design-system/sessions/2026-12-01_s01_CLOSE.md)
-**Branches:** owner works on `codenametempest14`, Shem Dumpor on `shem-dumpor`; `main` is at the merge of pull request #2 (`4a512ba`, Phase 0 closing). Later work reaches `main` only through a reviewed pull request. s01 is pushed to `codenametempest14` (up to `3278fc3`); `main` is deliberately held (owner, 2026-12-01): the pull request into `main` is opened only when Phase 1 closes. See `git log -1` for the latest commit.
+**Current phase:** P01 — Brand, Design System, and Template Acquisition. 32 of 35 items done (91%). Open: P01-CLOSE-01, -04, -05, all owner decisions. **Phase 1 is at its end-of-phase review; do not start Phase 2 without the owner.**
+**Last session:** 2026-12-01 s02 (Phase 1) — [close report](../phase-reports/phase-01-design-system/sessions/2026-12-01_s02_CLOSE.md) · [Phase Closing Report draft](../phase-reports/phase-01-design-system/PHASE_CLOSING.md)
+**Branches:** owner works on `codenametempest14`, Shem Dumpor on `shem-dumpor`; `main` is at the merge of pull request #2 (`4a512ba`, Phase 0 closing). Later work reaches `main` only through a reviewed pull request. Pushed to `codenametempest14` up to `3278fc3`; `2dd961e` and all s02 commits are **local, not pushed**. `main` is deliberately held (owner, 2026-12-01): the pull request into `main` is opened only when Phase 1 closes. See `git log -1` for the latest commit.
 **Status line:** run `node tools/phase-report.mjs` · progress table: `node tools/phase-report.mjs --md`
-**Phase builder:** owner only (Shem reviews; he pushes only when the owner asks). Ask again at the start of every session.
+**Phase builder:** owner only (confirmed s02; Shem reviews; he pushes only when the owner asks). Ask again at the start of every session.
 **Working mode (CLAUDE.md, owner 2026-12-01):** autonomous inside a phase; the owner approves the design before a phase and decides at its end. Pushes, merges to `main`, new features and scope changes always need a yes.
 
 ## Recommended model for the next session (MDL-1)
-**Opus 5.5**, because the first task, P01-18a, is a debugging problem with no known cause (Blazor Hybrid clicks never reach .NET) and needs careful hypothesis testing. Sonnet 5.5 is enough for the closing paperwork afterwards.
+**Sonnet 5.5** for the owner walkthrough, the deferral ruling, sign-off and the tag (review and paperwork). Switch to **Opus 5.5** once Phase 2's plan is being designed (the real solution's architecture).
 
 ## Next concrete step
-1. **P01-18a:** make a button click in the BlazorWebView spike reach its C# handler, or rule that Blazor Hybrid is not usable. Evidence so far is in `tests/ui-visual/spike/README.md`: .NET → page works, page → .NET does not, with or without Playwright; the Blazor log shows no event dispatch. Ideas not yet tried: a Microsoft sample project to compare, `AddBlazorWebViewDeveloperTools()` and the F12 tools, a different WebView2 runtime, a real mouse click in the foreground, `Blazor.start()` called by hand. If it cannot be solved, that is an architecture question for the owner (D-002 / the Blazor Hybrid choice).
-2. Then fix the spike window so its client area is 1366x768 (it was 1690x914), so a real compare against a template is possible.
-3. P01-CLOSE-01: the owner reviews the deferral rulings in `phase-reports/phase-01-design-system/PHASE_OPENING.md` (30 plan-inventory elements deferred to their phase's OPEN-06). Then P01-CLOSE-02…05: spike capture committed, Closing Report, owner walkthrough and sign-off, tag `phase-01-complete`. **Do not start Phase 2 without the owner's decision.**
+1. **P01-CLOSE-01:** the owner rules on the 30 deferred inventory elements in `documentation/phase-reports/phase-01-design-system/PHASE_CLOSING.md` (proposal: defer each to its phase's OPEN-06; drop or park `dev-ai-assistant`, which is optional in the plan and not in FEATURES.md).
+2. **P01-CLOSE-04:** owner walkthrough of the registry and the Closing Report, then sign-off. Fill the pending lines in PHASE_CLOSING.md.
+3. **P01-CLOSE-05:** with the owner's yes, tag `phase-01-complete`, move CURRENT_STATE to Phase 2. Ask before pushing `codenametempest14`; the owner opens the pull request into `main`, Shem reviews.
+4. Only after the owner's decision: Phase 2 opening (plan mode, design approval). Carry over: every Razor project needs `_Imports.razor`; capture by CDP viewport emulation (see `tests/ui-visual/spike/README.md`).
 
 ## Waiting on the owner
-- The pull request `codenametempest14` → `main` **after Phase 1 closes** (owner opens it, Shem reviews; `gh` is not installed). Every further push to `codenametempest14` still needs a yes. This close-out commit about the hold is not pushed yet.
-- Review of the s01 decisions listed in the Close Report (authored wireframes as templates, 30 deferred inventory elements, best-practice items not adopted).
-- Decision if P01-18a cannot be solved (Blazor Hybrid or another UI host).
+- P01-CLOSE-01 ruling, P01-CLOSE-04 walkthrough and sign-off, P01-CLOSE-05 tag.
+- Push approval for `codenametempest14` (s01 hold commit + all s02 commits are local).
+- The pull request `codenametempest14` → `main` after Phase 1 closes (owner opens it, Shem reviews; `gh` is not installed).
+- Review of the s01 and s02 decisions listed in their Close Reports.
 - Shem's GitHub username and collaborator access.
 - 10 held features (V1.1/Later) are revisited after the coding portion; multiple choice is deferred.
 
 ## Known issues
+- `npm run theme-check` crashes the browser on `high-contrast-light` from the `buttons` page on and still exits 0; it also re-captures and overwrites committed theme images (restore with `git checkout -- design/themes`). It does not cover the authored wireframes.
+- Real (trusted) mouse clicks reached the spike window about three a second in s02 from an unknown source; the spike's click check is immune to it.
 - Monaco playground capture times out (`networkidle` and `load`) since 2026-12-01; the committed Monaco images are unchanged. Not diagnosed.
 - Re-running `npm run capture-templates -- <id>` overwrites committed template images from the live demo sites; restore unintended changes with `git checkout -- <file>` (see phase-01-brief.md).
 - `check-readmes` still lists `.qodo/`, `.qodo/agents`, `.qodo/workflows` (owner said to leave them).
