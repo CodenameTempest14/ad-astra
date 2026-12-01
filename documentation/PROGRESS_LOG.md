@@ -149,3 +149,10 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Owner explanation/review needed:** the s04 decisions, the data-table approval, pushes, Phase 1 pull request.
 
 - **s04 addendum:** CLAUDE.md HARD RULE 5 (session working mode, don't overdo, ask to refresh) added with hook and continuation-prompt support; data-table stretched / reverted / restored at the owner's request; `pass` gained a bottom-gap layout check for stretched elements; the owner's real window shows a smaller bottom margin than the test window (unreproduced, 1 unverified). See the Close Report addendum.
+
+## 2026-12-01 s05 (Phase 02, auto-pilot)
+- **Done:** UI-05 `status-badge` (`AppBadge`) passed, 4 themes, ticked. UI-06 `toast` built (`AppToast`, `ToastHost`, `ToastService` + 5 unit tests, 39 fast tests green) but the pass fails (0.67-1.22 %); left unticked.
+- **Problems and diagnosis:** toast mismatch is the app's fractional layout at 125 % scaling (hypothesis, measured via CDP: 86.9 vs 87.5 px, 0.4 px shift); whole-pixel close button did nothing; 3 attempts, then stopped.
+- **Decisions:** agent approved both targets (auto-pilot); errors never auto-dismiss; 0.5 % limit not raised (owner's call).
+- **Next steps:** owner picks the toast option; then UI-07 `modal-dialog` onwards. Sonnet 5.5 (Opus 5.5 for the deep dive).
+- **Owner review needed:** toast option, the two target approvals. Nothing pushed.
