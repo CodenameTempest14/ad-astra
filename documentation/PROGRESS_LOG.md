@@ -179,3 +179,12 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; fast tests 46/46; app-smoke OK (normal and visual-test); registry 72; check-readmes.
 - **Unverified:** sidebar behaviour (not wired); why the GPU path changed. Not pushed.
 - **Close Report:** [s08](phase-reports/phase-02-foundation/sessions/2026-12-01_s08_CLOSE.md)
+
+## 2026-12-01 — P02 s09: top bar and theme switcher; two pass-harness faults fixed (auto-pilot)
+
+- **Status:** Completed for the planned scope (UI-11, P02-12); closed at the owner's choice to refresh. P02 35/50 (70 %).
+- **Changes made:** P02-UI-11: `TopBar` (breadcrumb + switcher), target approved by the agent, 4-theme pass at 0 px. P02-12: `ThemeSwitcher` (palette button + `AppDropdown` of the four themes) replaces the temporary `<select>`; app-smoke drives it and checks the choice survives a restart. `AppDropdown` gained `ToggleContent`/`MenuEnd`; `AppDropdownItem` passes extra attributes.
+- **Problems and diagnosis:** a failed build let `pass` run the old exe, whose "No specimen" page matched the mostly empty target at 0.39 %: a missing specimen is now always a Mismatch. The first captured theme was 1 px low because viewport emulation came after the first navigation: now set before it. All 13 elements re-passed (12 at 0 px).
+- **Build/tests run:** build 0 warnings; fast tests 46/46; app-smoke OK in all three modes; passes for 13 elements; registry 72; check-readmes.
+- **Unverified:** the switcher used by a person in the real window; the top bar next to the sidebar (UI-12). Not pushed.
+- **Close Report:** [s09](phase-reports/phase-02-foundation/sessions/2026-12-01_s09_CLOSE.md)
