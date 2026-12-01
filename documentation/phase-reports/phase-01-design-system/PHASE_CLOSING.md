@@ -36,13 +36,13 @@ The MASTER-PLAN UI inventory names 65 elements; 35 have a template, **30 do not*
 - **Known limitations and technical debt:**
   - The authored wireframes (s01) are not covered by `npm run theme-check`: that script checks Tabler demo pages. The s02 run found 0 contrast failures on every page it finished, but the browser crashed on `high-contrast-light` from `buttons` onward (exit code 0 anyway, so the script hides the crash). Its re-captures overwrote committed theme images from the live demo site; they were restored with `git checkout`.
   - Monaco playground capture times out (s01), not diagnosed. Committed images unchanged.
-  - Real mouse clicks from the desktop reached the spike window about three times a second in s02, before any script click; source not identified (reading the cursor was denied by the auto-mode classifier). The click check is built to be immune to it.
+  - Real mouse clicks reached the spike window in s02 before any script click: the owner clicking the button by hand while the script ran (owner, 2026-12-01). The click check is built to be immune to outside clicks.
   - Best-practice items not adopted (owner decides): `/verify`, `/goal`, hook `onFailure: "block"`, `--max-turns` / `--max-budget-usd`, strict sandbox mode, WebDAV warning.
   - Shem's GitHub username and collaborator access still missing.
 - **Carried into Phase 2:** `_Imports.razor` in every Razor project; capture by CDP viewport emulation; the 1366x768 spike as a starting reference; the deferred elements for P2 (`shell-title-bar`, `shell-status-bar`).
 - **Which parts were actually run, and what is uncertain:**
   - Run in s02: the spike build, `spike-attach` (fail-first and pass), the generated Razor code inspection, the capture viewed by eye, `theme-check` (partial, crashed), the inventory comparison script, `check-readmes`.
-  - Uncertain: why `high-contrast-light` crashes the browser; where the stray desktop clicks came from; the wireframes under the four themes.
+  - Uncertain: why `high-contrast-light` crashes the browser; the wireframes under the four themes.
 - **Owner walkthrough:** pending (P01-CLOSE-04).
 - **Owner sign-off:** pending.
 - **Git tag:** `phase-01-complete` — pending the owner's sign-off (P01-CLOSE-05).

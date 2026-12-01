@@ -41,7 +41,6 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 
 ### Waiting on the owner
 - P01-CLOSE-01 ruling, P01-CLOSE-04 walkthrough and sign-off, P01-CLOSE-05 tag.
-- Push approval for `codenametempest14` (s01 hold commit + all s02 commits are local).
 - The pull request `codenametempest14` → `main` after Phase 1 closes (owner opens it, Shem reviews; `gh` is not installed).
 - Review of the s01 and s02 decisions listed in their Close Reports.
 - Shem's GitHub username and collaborator access.

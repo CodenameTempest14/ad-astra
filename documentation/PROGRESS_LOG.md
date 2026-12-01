@@ -82,7 +82,7 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Changes made:** P01-18a solved — the spike lacked `_Imports.razor`, so `@onclick` compiled to plain markup; added it. Click check rebuilt to count page-side clicks. Spike captured at 1366x768 via CDP viewport emulation (P01-CLOSE-02). Phase Closing Report draft with the 30 deferred inventory elements (P01-CLOSE-03).
 - **Files affected:** see [session close report](phase-reports/phase-01-design-system/sessions/2026-12-01_s02_CLOSE.md).
 - **Build/tests run:** `dotnet build` (with generated files inspected); `npm run spike-attach` 4/4 PASS, and FAIL with the fix removed; `npm run theme-check` (0 failures where it ran, crashed on high-contrast-light); `node tools/check-readmes.mjs`.
-- **Problems and diagnosis:** stray trusted mouse clicks (source unknown); `scale: 'css'` ignored over CDP; theme-check crash hidden by exit 0.
+- **Problems and diagnosis:** extra trusted mouse clicks (the owner clicking by hand); `scale: 'css'` ignored over CDP; theme-check crash hidden by exit 0.
 - **Decisions:** none recorded in DECISIONS.md (D-002 Blazor Hybrid confirmed workable). Session decisions in the Close Report.
 - **Next steps:** owner walkthrough, deferral ruling, sign-off, tag `phase-01-complete`, push and PR into `main`.
 - **Owner explanation/review needed:** PHASE_CLOSING.md, especially the deferral table and `dev-ai-assistant`.
