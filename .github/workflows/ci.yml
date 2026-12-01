@@ -19,6 +19,12 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
+      # The app icon is stored in Git LFS (D-003). A plain checkout leaves a text pointer file there and the
+      # compiler fails with CS7065 "Icon stream is not in the expected format". Fetch only that file (the design
+      # PNGs are not needed to build and would use LFS bandwidth).
+      - name: Fetch the app icon from Git LFS
+        run: git lfs pull --include="assets/branding/exports/ad-astra.ico"
+
       - name: Install the .NET SDK pinned in global.json
         uses: actions/setup-dotnet@v4
         with:
