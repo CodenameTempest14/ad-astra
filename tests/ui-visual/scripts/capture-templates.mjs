@@ -6,7 +6,7 @@
 import { chromium } from '@playwright/test';
 import { readFile, writeFile, mkdir } from 'node:fs/promises';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const repoRoot = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../..');
 const templatesDir = path.join(repoRoot, 'design', 'templates');
@@ -31,9 +31,13 @@ for (const element of manifest.elements) {
                       file: path.relative(repoRoot, path.join(outDir, fileName)).replaceAll('\\', '/') };
       const page = await context.newPage();
       try {
-        const response = await page.goto(capture.url, { waitUntil: 'networkidle', timeout: 45000 });
+        // A url that is not http(s) is a repo-relative file (authored wireframes in design/templates/wireframes/).
+        const target_url = /^https?:/.test(capture.url) ? capture.url : pathToFileURL(path.join(repoRoot, capture.url)).href;
+        const response = await page.goto(target_url, { waitUntil: 'networkidle', timeout: 45000 });
+        // file:// pages have no HTTP status; treat a loaded file as 200
+        if (!response && !/^https?:/.test(capture.url)) entry.httpStatus = 200;
         await page.waitForTimeout(settleMs);
-        entry.httpStatus = response?.status() ?? null;
+        entry.httpStatus = response?.status() ?? entry.httpStatus ?? null;
         entry.title = await page.title();
 
         // A 404 page or near-empty body is a failed capture, not a template (lesson from EngiRent).
@@ -50,6 +54,8 @@ for (const element of manifest.elements) {
         const target = path.join(outDir, fileName);
         if (capture.selector) {
           await page.locator(capture.selector).first().screenshot({ path: target });
+        } else if (capture.clip) {
+          await page.screenshot({ path: target, clip: capture.clip }); // {x,y,width,height} in CSS px
         } else {
           await page.screenshot({ path: target, fullPage: Boolean(capture.fullPage) });
         }

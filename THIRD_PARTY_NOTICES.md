@@ -21,3 +21,5 @@ Status of this file: **sources recorded in Phase 1 (P01-16)**. Nothing is adapte
 - Ad Astra's own branding (colours, logo, fonts) overrides a template's; we never reuse a template's logos, illustrations or brand identity.
 - Before release, the copyright line and full licence text of every shipped work are copied from the upstream release actually used (Phase 9 checklist).
 - Add a row here in the same commit that first adapts or bundles a new work.
+
+Note (2026-12-01): `design/templates/wireframes/` pages load the Tabler 1.4.0 stylesheet (MIT) from jsDelivr only when a reference image is captured. Nothing from them is shipped; adopting Tabler markup into the product is covered by the Tabler row above.

@@ -32,7 +32,7 @@ for (const element of manifest.elements) {
     if (existsSync(fromDir)) {
       const toDir = path.join(elementDir, 'approved');
       await mkdir(toDir, { recursive: true });
-      for (const file of await readdir(fromDir)) {
+      for (const file of (await readdir(fromDir)).filter((f) => f.endsWith('.png'))) {
         await copyFile(path.join(fromDir, file), path.join(toDir, file));
         approvedFiles.push(`approved/${file}`);
       }

@@ -42,10 +42,20 @@ Implemented/Verified/Baselined are set during the build phases; the last column 
 | `shell-navigation-sidebar` | section | Navigation Sidebar | P2 | Tabler | MIT | Approved | [image](templates/sections/shell-navigation-sidebar/approved/default__dark__1366x768.png) | — |
 | `shell-top-bar` | section | Top Bar | P2 | Tabler | MIT | Approved | [image](templates/sections/shell-top-bar/approved/default__dark__1366x768.png) | — |
 | `shell-content-area` | section | Content Area + Page Header | P2 | Tabler | MIT | Approved | [image](templates/sections/shell-content-area/approved/default__dark__1366x768.png) | — |
+| `question-list-sidebar` | section | Question List Sidebar | P5 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/question-list-sidebar/approved/default__dark__1366x768.png) | — |
+| `test-case-table` | section | Test Case Table (visible / hidden) | P5 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/test-case-table/approved/default__dark__1366x768.png) | — |
+| `comparison-policy-panel` | section | Comparison Policy Panel | P5 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/comparison-policy-panel/approved/default__dark__1366x768.png) | — |
+| `assessment-settings-panel` | section | Assessment Settings Panel | P5 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/assessment-settings-panel/approved/default__dark__1366x768.png) | — |
 | `host-network-settings` | section | Host Network Settings | P6 | Tabler | MIT | Approved | [image](templates/sections/host-network-settings/approved/default__dark__1366x768.png) | — |
 | `package-transfer-dialog` | section | Package Export / Import (USB fallback) | P6 | Tabler | MIT | Approved | [image](templates/sections/package-transfer-dialog/approved/default__dark__1366x768.png) | — |
 | `workspace-code-editor-panel` | section | Code Editor Panel | P7 | Monaco Editor playground | MIT | Approved | [image](templates/sections/workspace-code-editor-panel/approved/default__dark__1366x768.png) | — |
 | `student-clarification-panel` | section | Student Clarification Panel | P7 | Tabler | MIT | Approved | [image](templates/sections/student-clarification-panel/approved/default__dark__1366x768.png) | — |
+| `workspace-problem-panel` | section | Workspace Problem Panel | P7 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/workspace-problem-panel/approved/default__dark__1366x768.png) | — |
+| `workspace-test-results-panel` | section | Workspace Test Results Panel | P7 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/workspace-test-results-panel/approved/default__dark__1366x768.png) | — |
+| `workspace-timer-bar` | section | Workspace Timer Bar | P7 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/workspace-timer-bar/approved/default__dark__1366x768.png) | — |
+| `workspace-question-navigator` | section | Workspace Question Navigator | P7 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/workspace-question-navigator/approved/default__dark__1366x768.png) | — |
+| `results-summary-panel` | section | Results Summary Panel | P7 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/results-summary-panel/approved/default__dark__1366x768.png) | — |
+| `workspace-output-console` | section | Workspace Output Console (input / output) | P7 | Judge0 IDE | MIT | Approved | [image](templates/sections/workspace-output-console/approved/default__dark__1366x768.png) | — |
 | `button` | component | Buttons | P2 | Tabler | MIT | Approved | [image](templates/components/button/approved/all-variants__dark__1366x768.png) | — |
 | `form-controls` | component | Form Controls (text, select, checkbox, radio, switch) | P2 | Tabler | MIT | Approved | [image](templates/components/form-controls/approved/all-variants__dark__1366x768.png) | — |
 | `card` | component | Card | P2 | Tabler | MIT | Approved | [image](templates/components/card/approved/all-variants__dark__1366x768.png) | — |
@@ -68,4 +78,4 @@ Implemented/Verified/Baselined are set during the build phases; the last column 
 | `chart` | component | Charts | P8 | Tabler | MIT | Approved | [image](templates/components/chart/approved/all-variants__dark__1366x768.png) | — |
 | `steps` | component | Steps / Progress Tracker | P9 | Tabler | MIT | Approved | [image](templates/components/steps/approved/all-variants__dark__1366x768.png) | — |
 
-**Totals:** 60 elements — 60 approved.
+**Totals:** 70 elements — 70 approved.

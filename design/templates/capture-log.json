@@ -757,5 +757,115 @@
     "title": "Chat - Tabler - Premium and Open Source dashboard template with responsive and high quality UI.",
     "status": "OK",
     "capturedAt": "2026-10-29T10:44:11.589Z"
+  },
+  {
+    "id": "question-list-sidebar",
+    "candidate": "ad-astra-wireframe",
+    "state": "default",
+    "url": "design/templates/wireframes/question-list-sidebar.html",
+    "file": "design/templates/sections/question-list-sidebar/candidates/ad-astra-wireframe/default__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Question list sidebar (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-01T02:56:07.937Z"
+  },
+  {
+    "id": "test-case-table",
+    "candidate": "ad-astra-wireframe",
+    "state": "default",
+    "url": "design/templates/wireframes/test-case-table.html",
+    "file": "design/templates/sections/test-case-table/candidates/ad-astra-wireframe/default__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Test case table (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-01T02:56:10.623Z"
+  },
+  {
+    "id": "comparison-policy-panel",
+    "candidate": "ad-astra-wireframe",
+    "state": "default",
+    "url": "design/templates/wireframes/comparison-policy-panel.html",
+    "file": "design/templates/sections/comparison-policy-panel/candidates/ad-astra-wireframe/default__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Comparison policy panel (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-01T02:57:20.338Z"
+  },
+  {
+    "id": "assessment-settings-panel",
+    "candidate": "ad-astra-wireframe",
+    "state": "default",
+    "url": "design/templates/wireframes/assessment-settings-panel.html",
+    "file": "design/templates/sections/assessment-settings-panel/candidates/ad-astra-wireframe/default__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Assessment settings panel (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-01T02:57:23.019Z"
+  },
+  {
+    "id": "workspace-problem-panel",
+    "candidate": "ad-astra-wireframe",
+    "state": "default",
+    "url": "design/templates/wireframes/workspace-problem-panel.html",
+    "file": "design/templates/sections/workspace-problem-panel/candidates/ad-astra-wireframe/default__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Workspace problem panel (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-01T02:56:18.651Z"
+  },
+  {
+    "id": "workspace-test-results-panel",
+    "candidate": "ad-astra-wireframe",
+    "state": "default",
+    "url": "design/templates/wireframes/workspace-test-results-panel.html",
+    "file": "design/templates/sections/workspace-test-results-panel/candidates/ad-astra-wireframe/default__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Workspace test results panel (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-01T02:56:21.320Z"
+  },
+  {
+    "id": "workspace-timer-bar",
+    "candidate": "ad-astra-wireframe",
+    "state": "default",
+    "url": "design/templates/wireframes/workspace-timer-bar.html",
+    "file": "design/templates/sections/workspace-timer-bar/candidates/ad-astra-wireframe/default__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Workspace timer bar (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-01T02:56:23.987Z"
+  },
+  {
+    "id": "workspace-question-navigator",
+    "candidate": "ad-astra-wireframe",
+    "state": "default",
+    "url": "design/templates/wireframes/workspace-question-navigator.html",
+    "file": "design/templates/sections/workspace-question-navigator/candidates/ad-astra-wireframe/default__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Workspace question navigator (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-01T02:57:25.678Z"
+  },
+  {
+    "id": "results-summary-panel",
+    "candidate": "ad-astra-wireframe",
+    "state": "default",
+    "url": "design/templates/wireframes/results-summary-panel.html",
+    "file": "design/templates/sections/results-summary-panel/candidates/ad-astra-wireframe/default__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Results summary panel (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-01T02:57:41.868Z"
+  },
+  {
+    "id": "workspace-output-console",
+    "candidate": "judge0-ide",
+    "state": "default",
+    "url": "https://ide.judge0.com/",
+    "file": "design/templates/sections/workspace-output-console/candidates/judge0-ide/default__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Judge0 IDE",
+    "status": "OK",
+    "capturedAt": "2026-12-01T02:56:48.316Z"
   }
 ]

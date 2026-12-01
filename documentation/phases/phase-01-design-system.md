@@ -28,12 +28,12 @@
 
 ## Template acquisition (search online → capture → record)
 - [x] P01-08 Sources researched; licenses checked (Tabler MIT, Judge0 IDE MIT, Monaco MIT, shadcn/ui MIT) — evidence: design/templates/template-manifest.json `sources`
-- [x] P01-09 Candidates captured for all 24 pages — evidence: design/templates/pages/*/candidates/, design/templates/capture-log.json (53/53 OK, 2026-10-29)
+- [x] P01-09 Candidates captured for all 24 pages — evidence: design/templates/pages/*/candidates/, design/templates/capture-log.json (53/53 OK, 2026-10-29; the registry now holds 70 elements: 32 pages, 17 sections incl. 10 added in s01, 21 components)
 - [x] P01-10 Section templates captured (sidebar, top bar, content area, code editor) — evidence: design/templates/sections/
 - [x] P01-11 Component templates captured (21) — evidence: design/templates/components/
 - [x] P01-12 Vendor chrome removed from captures (Tabler promo banner, customiser button) — evidence: manifest `hideSelectors`; images re-checked visually
 - [x] P01-13 Approved template chosen per element; README record per element; registry generated — evidence: design/TEMPLATE_REGISTRY.md (45/45 Approved)
-- [ ] P01-14 Section templates for pages still missing them (e.g. workspace-problem-panel, workspace-output-console, test-case-table) — capture element crops or write a structural note + authored wireframe
+- [x] P01-14 Section templates for pages still missing them (e.g. workspace-problem-panel, workspace-output-console, test-case-table) — capture element crops or write a structural note + authored wireframe — evidence: 10 section templates added 2026-12-01 (question-list-sidebar, test-case-table, comparison-policy-panel, assessment-settings-panel, workspace-problem-panel, workspace-output-console, workspace-test-results-panel, workspace-timer-bar, workspace-question-navigator, results-summary-panel): 9 authored wireframes (design/templates/wireframes/) + 1 Judge0 IDE crop; each capture OK and every image viewed; `npm run registry` → 70/70 Approved. Four wireframes were fixed after viewing (alert layout, legend swatches, invented settings toggles removed, score overlap). 30 further plan-inventory elements deferred by ruling, see PHASE_OPENING.md
 - [ ] P01-15 Missing states captured where they matter: error, empty, loading, disabled (login error, empty lists, running execution)
 - [x] P01-16 THIRD_PARTY_NOTICES.md lists every source we will adapt code/markup from — evidence: THIRD_PARTY_NOTICES.md (9 works with licence and source; sources match design/templates/template-manifest.json; fonts chosen (D-023))
 

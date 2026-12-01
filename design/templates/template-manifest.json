@@ -40,6 +40,13 @@
       "repo": "https://github.com/shadcn-ui/ui",
       "license": "MIT",
       "use": "Alternative candidate for comparison. React + Tailwind, so layout reference only; markup is not directly reusable in Razor."
+    },
+    "ad-astra-wireframe": {
+      "name": "Ad Astra authored wireframe (built from Tabler 1.4.0 components)",
+      "home": "https://tabler.io/admin-template",
+      "repo": "https://github.com/tabler/tabler",
+      "license": "MIT",
+      "use": "For section templates that no real demo page shows. Plain HTML in design/templates/wireframes/, styled by the Tabler stylesheet (credited in THIRD_PARTY_NOTICES.md). Layout and placeholder text are ours; structure follows the plan UI inventory and decisions D-011 to D-013."
     }
   },
   "elements": [
@@ -1400,6 +1407,231 @@
             {
               "state": "default",
               "url": "https://preview.tabler.io/chat.html?theme=dark"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "question-list-sidebar",
+      "level": "section",
+      "name": "Question List Sidebar",
+      "phase": 5,
+      "usedBy": "teacher-assessment-editor",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Tabler list-group card: drag handle, title, language and test count, Ready/Draft badge, add button, running points total.",
+      "change": "Authored wireframe. Reorder by drag; the first question is selected by default.",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/question-list-sidebar.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "test-case-table",
+      "level": "section",
+      "name": "Test Case Table (visible / hidden)",
+      "phase": 5,
+      "usedBy": "teacher-question-editor",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Tabler data table card: input, expected output, weight, Visible/Hidden badge, edit button, footer with counts and total weight.",
+      "change": "Authored wireframe. Hidden tests are shown in full to the teacher only (D-011, plan 9.4).",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/test-case-table.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "comparison-policy-panel",
+      "level": "section",
+      "name": "Comparison Policy Panel",
+      "phase": 5,
+      "usedBy": "teacher-question-editor",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Tabler card with radio options for how output is compared, a tolerance field, a case switch and an alert stating the policy in effect.",
+      "change": "Authored wireframe. Options follow plan section 9 (exact, whitespace rules, numeric tolerance); policy is always visible, never silent.",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/comparison-policy-panel.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "assessment-settings-panel",
+      "level": "section",
+      "name": "Assessment Settings Panel",
+      "phase": 5,
+      "usedBy": "teacher-assessment-editor",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Tabler settings card: time limit with unit, scoring choice (D-012), submission rules (D-011, D-013), cancel/save footer.",
+      "change": "Authored wireframe. Only decided options appear; held features (F-TCH-10, F-TCH-11) are not shown.",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/assessment-settings-panel.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workspace-problem-panel",
+      "level": "section",
+      "name": "Workspace Problem Panel",
+      "phase": 7,
+      "usedBy": "student-coding-workspace",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Tabler card: question title and points badge, statement, input/output description, example pair, language and comparison note.",
+      "change": "Authored wireframe. Sits left of the Judge0-style editor.",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/workspace-problem-panel.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workspace-test-results-panel",
+      "level": "section",
+      "name": "Workspace Test Results Panel",
+      "phase": 7,
+      "usedBy": "student-coding-workspace",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Tabler list-group card: visible tests with Passed/Failed badge and time, expected vs actual on failure, one row for hidden tests.",
+      "change": "Authored wireframe. Hidden tests show counts only after Submit, never data (D-011).",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/workspace-test-results-panel.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workspace-timer-bar",
+      "level": "section",
+      "name": "Workspace Timer Bar",
+      "phase": 7,
+      "usedBy": "student-coding-workspace",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Tabler card bar: assessment name, question position, last-saved time, timer badge, Submit button. Three states drawn: normal, warning, expired.",
+      "change": "Authored wireframe. At zero the code is auto-submitted and Submit is disabled (D-013).",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/workspace-timer-bar.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workspace-question-navigator",
+      "level": "section",
+      "name": "Workspace Question Navigator",
+      "phase": 7,
+      "usedBy": "student-coding-workspace",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Tabler icon buttons in a card: current, has saved code, not started, with a key.",
+      "change": "Authored wireframe. No flagging or other unapproved features.",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/workspace-question-navigator.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "results-summary-panel",
+      "level": "section",
+      "name": "Results Summary Panel",
+      "phase": 7,
+      "usedBy": "student-results",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Tabler card: large score, progress bar, per-question table of visible/hidden counts and points.",
+      "change": "Authored wireframe. Shows hidden-test counts only (D-011).",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/results-summary-panel.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "workspace-output-console",
+      "level": "section",
+      "name": "Workspace Output Console (input / output)",
+      "phase": 7,
+      "usedBy": "student-coding-workspace",
+      "approved": "judge0-ide",
+      "adopt": "Judge0 IDE bottom-right panel: Input and Output tabs with line-numbered text area.",
+      "change": "Add the custom-input box and a Compile-error block (plan section on states); Ad Astra colours and Monaco theme.",
+      "candidates": [
+        {
+          "source": "judge0-ide",
+          "captures": [
+            {
+              "state": "default",
+              "url": "https://ide.judge0.com/",
+              "clip": {
+                "x": 904,
+                "y": 534,
+                "width": 462,
+                "height": 234
+              }
             }
           ]
         }
