@@ -4,7 +4,7 @@
 
 **Current phase:** P02 — Foundation and App Shell. **Not opened yet.** Phase 1 was signed off by the owner on 2026-12-01 (s03), and tag `phase-01-complete` marks it. Phase 2 starts only with the owner: plan mode, then the owner approves the phase plan (CLAUDE.md working mode).
 **Last session:** 2026-12-01 s03 (Phase 1 close) — [close report](../phase-reports/phase-01-design-system/sessions/2026-12-01_s03_CLOSE.md) · [Phase 1 Closing Report](../phase-reports/phase-01-design-system/PHASE_CLOSING.md)
-**Branches:** owner works on `codenametempest14`, Shem Dumpor on `shem-dumpor`. `main` is at the merge of pull request #2 (`4a512ba`, Phase 0 closing). Later work reaches `main` only through a reviewed pull request. Phase 1 is closed, so the owner can now open the pull request `codenametempest14` → `main` (Shem reviews; `gh` is not installed). See `git log -1` for the latest commit, and the s03 Close Report for whether the s03 work and the tag are pushed.
+**Branches:** owner works on `codenametempest14`, Shem Dumpor on `shem-dumpor`. `main` is at the merge of pull request #2 (`4a512ba`, Phase 0 closing). Later work reaches `main` only through a reviewed pull request. Phase 1 is closed, so the owner can now open the pull request `codenametempest14` → `main` (Shem reviews; `gh` is not installed). The s03 work and tag `phase-01-complete` are pushed to `codenametempest14` (owner approved, 2026-12-01); only the small "push recorded" commit is local. See `git log -1` for the latest commit.
 **Status line:** run `node tools/phase-report.mjs` · progress table: `node tools/phase-report.mjs --md`
 **Phase builder:** Phase 1 was built by the owner only (confirmed s03; Shem reviews; he pushes only when the owner asks). Ask again for Phase 2 at the start of the next session.
 **Working mode (CLAUDE.md, owner 2026-12-01):** autonomous inside a phase; the owner approves the design before a phase and decides at its end. Pushes, merges to `main`, new features and scope changes always need a yes.
@@ -19,7 +19,6 @@
 4. Carry-overs: every Razor project needs `_Imports.razor`; capture by CDP viewport emulation (`tests/ui-visual/spike/README.md`); the 16 px icon comes from `assets/branding/source/ad-astra-icon-16.svg`.
 
 ## Waiting on the owner
-- Push of the s03 commits and the tag `phase-01-complete` to `codenametempest14` (if not done in s03; see its Close Report).
 - The pull request `codenametempest14` → `main` for Phase 1 (owner opens it on GitHub, Shem reviews).
 - Approval of the Phase 2 plan (next session).
 - Review of the s01, s02 and s03 decisions listed in their Close Reports.

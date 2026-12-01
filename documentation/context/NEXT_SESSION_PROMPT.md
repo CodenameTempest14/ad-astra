@@ -40,7 +40,6 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 4. Carry-overs: every Razor project needs `_Imports.razor`; capture by CDP viewport emulation (`tests/ui-visual/spike/README.md`); the 16 px icon comes from `assets/branding/source/ad-astra-icon-16.svg`.
 
 ### Waiting on the owner
-- Push of the s03 commits and the tag `phase-01-complete` to `codenametempest14` (if not done in s03; see its Close Report).
 - The pull request `codenametempest14` → `main` for Phase 1 (owner opens it on GitHub, Shem reviews).
 - Approval of the Phase 2 plan (next session).
 - Review of the s01, s02 and s03 decisions listed in their Close Reports.
