@@ -13,14 +13,14 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 8. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P02 · Foundation and App Shell · 18/50 done · 0 blocked · templates 70/70 · unverified 0]
+[P02 · Foundation and App Shell · 22/50 done · 0 blocked · templates 72/72 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
 |---|---|---|---|
 | P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
-| P2 Foundation and App Shell | 18 / 50 | ████░░░░░░ | 36% |
+| P2 Foundation and App Shell | 22 / 50 | ████░░░░░░ | 44% |
 | P3 Execution Engine | 0 / 32 | ░░░░░░░░░░ | 0% |
 | P4 Accounts and Persistence | 0 / 36 | ░░░░░░░░░░ | 0% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
@@ -28,21 +28,22 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 98 / 393 | ███░░░░░░░ | **25%** |
+| **Whole project** | 102 / 393 | ███░░░░░░░ | **26%** |
 
 ### Recommended model for this session
-**Sonnet 5.5**: bundling and the theme engine follow the approved plan and are routine building. Switch to **Opus 5.5** if the first target-image comparison cannot be made to match (rendering differences between the target page and the app), or if a bug survives two attempts.
+**Sonnet 5.5**: router, specimen route and the button follow the approved plan. Switch to **Opus 5.5** if the first target-vs-app comparison cannot be made to match (WebView2 vs the static target page), or if a bug survives two attempts.
 
 ### Next concrete step
-1. **Ask the owner to approve a push to `codenametempest14`**, then look at the GitHub Actions run (`.github/workflows/ci.yml`); fix it if red; tick **P02-09** with the run link. Also confirm the Stop hook fired at the end of the s02 reply (P02-10 caveat).
-2. Bundle Tabler CSS 1.7.1 and the Inter and JetBrains Mono fonts into `AdAstra.UI/wwwroot` (D-029, D-023, licences into `THIRD_PARTY_NOTICES.md`), then the theme engine (P02-12 `tools/build-themes.mjs`, 13, 15), the OPEN-08 templates (`shell-title-bar`, `shell-status-bar`) and the target tooling (`capture-targets`, `pass`, registry "Target" column). Then `npm run pass` for the first component (P02-UI-01 `button`).
-3. Carry-overs: every Razor project needs `_Imports.razor`; capture by CDP viewport emulation (`tests/ui-visual/spike/README.md`); the 16 px icon comes from `assets/branding/source/ad-astra-icon-16.svg`; `--visual-test` has no data to seed yet (P04/P05).
+1. **P02-UI-01 `button`.** (a) Add a Router to `AppRoot` and a visual-test-only specimen route `/visual/{id}/{state}` that sets `data-pass-ready` (contract in `design/targets/README.md`; keep `#title`, `#count`, `#click`, `#theme` working, `app-smoke` uses them). (b) Write `design/targets/button/default.html`, run `npm run capture-targets -- button`, and **stop: the owner approves the target against the Tabler `button` template** (then record it in `design/targets/approved.json`). (c) Build the Razor button, `npm run pass -- button`, fix every Mismatch. This also proves the tooling end to end (the one unverified item).
+2. Then P02-13 (bundle Monaco locally first; the Monaco capture timeout from P01 is undiagnosed), UI-02…UI-13 one at a time (UI-GATE), P02-12 switcher in the top bar with UI-11 (remove the temporary `<select id="theme">` in `AppRoot`), P02-14 contrast scan on our own pages.
+3. Carry-overs: every Razor project needs `_Imports.razor`; capture by CDP viewport emulation; the 16 px icon comes from `assets/branding/source/ad-astra-icon-16.svg`; `--visual-test` has no data to seed yet (P04/P05).
 4. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ### Waiting on the owner
 - The pull request `codenametempest14` → `main` for Phase 1 (owner opens it on GitHub, Shem reviews).
-- Review of the s01 decisions (Close Report) and D-025…D-032 in DECISIONS.md.
+- Review of the s01–s03 decisions (Close Reports) and D-025…D-032 in DECISIONS.md.
+- **Decide: Tabler icons.** The bundled Tabler CSS has no icon font and the templates use icons; say whether to bundle `@tabler/icons-webfont` or inline SVGs (needed before components with icons).
 - **Look at the real window once:** icon, title, taskbar (P02-02 and P02-20). Run `src/AdAstra.Desktop/bin/Debug/net10.0-windows10.0.17763.0/AdAstra.exe` (after `dotnet build AdAstra.slnx`).
-- Decide whether to re-open the three caveats inside ticked items (Close Report, "Unverified changes").
+- Decide whether to re-open the three caveats inside ticked items (Close Reports, "Unverified changes").
 - Shem's GitHub username and collaborator access.
 - 10 held features (V1.1/Later) are revisited after the coding portion; multiple choice is deferred.

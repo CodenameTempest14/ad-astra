@@ -122,3 +122,16 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** only `--visual-test` opens the debug port; seeded data deferred to P04/P05; viewport comes from CDP emulation (details in the Close Report).
 - **Next steps:** ask to push, check CI, tick P02-09; bundle Tabler and fonts; theme engine. Sonnet 5.5.
 - **Owner explanation/review needed:** the s02 decisions; the push.
+
+
+## 2026-12-01 — P02 s03: CI green, Tabler + fonts bundled, theme engine, shell templates, UI-GATE target tooling
+
+- **Status:** Partially completed (by design). Phase 2 at 22/50 (44 %). P02-09, P02-15, P02-OPEN-08, P02-OPEN-10 ticked; P02-12 engine done, not ticked.
+- **Changes made:** Tabler 1.7.1 CSS and Inter / JetBrains Mono bundled offline; `tools/build-themes.mjs` → `themes.css` + `ThemeCatalog`; `ThemeService` (test-first) and live theme apply; native dark title-bar tint; `shell-status-bar` wireframe and `shell-title-bar` screenshots (both Approved); `capture-targets`, `pass`, registry Target column; CI fixed (LFS icon) and green.
+- **Files affected:** see [session close report](phase-reports/phase-02-foundation/sessions/2026-12-01_s03_CLOSE.md).
+- **Build/tests run:** build 0 warnings; 44 tests passed; `app-smoke` OK (fonts, Tabler, 4 themes in the real window); GitHub CI run 46600384762 `success`; `capture-targets` and `pass` failure paths run.
+- **Problems and diagnosis:** push rejected (credential lacked `workflow` scope; re-authenticated); CI CS7065 (LFS icon pointer on the runner; fetch that file in CI); three false failures in the new smoke check (transition, oklch, hover).
+- **Decisions:** nested `:root[data-theme]` CSS without `!important`; themes.json single source + CI `--check`; latin/latin-ext fonts only; PrintWindow capture of the app's own window; target approval in `approved.json` (details in the Close Report).
+- **Next steps:** P02-UI-01 `button`: Router + specimen route, target page, owner approves target, build, `npm run pass -- button`. Sonnet 5.5.
+- **Owner explanation/review needed:** s03 decisions; Tabler icons decision; the Phase 1 pull request; look at the dark title bar once.
+
