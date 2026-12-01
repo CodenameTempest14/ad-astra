@@ -28,5 +28,10 @@
     "approvedBy": "agent (approval delegated by the owner for session s05; owner reviews at session end)",
     "date": "2026-12-01",
     "note": "Looked at astra-dark and high-contrast-light images against the Tabler toasts template. ONE toast (success: status dot, title, time, close button), laid out top-left; the owner chose a single-toast target after three stacked toasts failed the pass (s05). Not covered: stacking, real corner placement, animation. The close X looks faint in high-contrast-light: left for the P02-14 contrast scan."
+  },
+  "modal-dialog": {
+    "approvedBy": "agent (approval delegated by the owner for session s06; owner reviews at session end)",
+    "date": "2026-12-01",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler modal template. ONE static modal (title, close X, body, footer with Cancel left and a danger button right), laid out top-left without backdrop. Not covered: backdrop, centring in the window, focus trap, animation, Escape to close."
   }
 }

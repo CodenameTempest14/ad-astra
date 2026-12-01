@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Target: modal-dialog / default</title>
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<style>html, body { margin: 0; }</style>
+</head>
+<body>
+<div class="p-3" style="width: 532px;">
+ <div class="modal modal-blur d-block position-static" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="m-title">
+  <div class="modal-dialog modal-dialog-centered m-0" role="document">
+   <div class="modal-content">
+    <div class="modal-header">
+     <h5 class="modal-title" id="m-title">Delete assessment?</h5>
+     <button type="button" class="btn-close" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">This removes the assessment and its test cases. This cannot be undone.</div>
+    <div class="modal-footer">
+     <button type="button" class="btn me-auto">Cancel</button>
+     <button type="button" class="btn btn-danger">Delete</button>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+</body>
+</html>
