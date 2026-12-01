@@ -8,7 +8,7 @@
     "httpStatus": 200,
     "title": "Sign in - Tabler - Premium and Open Source dashboard template with responsive and high quality UI.",
     "status": "OK",
-    "capturedAt": "2026-10-29T08:19:45.693Z"
+    "capturedAt": "2026-12-01T02:59:02.273Z"
   },
   {
     "id": "shared-login",
@@ -19,7 +19,7 @@
     "httpStatus": 200,
     "title": "Authentication",
     "status": "OK",
-    "capturedAt": "2026-10-29T08:19:50.565Z"
+    "capturedAt": "2026-12-01T02:59:14.907Z"
   },
   {
     "id": "shared-startup-splash",
@@ -118,7 +118,7 @@
     "httpStatus": 200,
     "title": "Datatables - Tabler - Premium and Open Source dashboard template with responsive and high quality UI.",
     "status": "OK",
-    "capturedAt": "2026-10-29T08:20:57.127Z"
+    "capturedAt": "2026-12-01T02:59:26.011Z"
   },
   {
     "id": "teacher-assessment-list",
@@ -129,7 +129,7 @@
     "httpStatus": 200,
     "title": "Tasks",
     "status": "OK",
-    "capturedAt": "2026-10-29T08:21:00.979Z"
+    "capturedAt": "2026-12-01T02:59:30.760Z"
   },
   {
     "id": "teacher-assessment-editor",
@@ -261,7 +261,7 @@
     "httpStatus": 200,
     "title": "Judge0 IDE",
     "status": "OK",
-    "capturedAt": "2026-10-29T08:22:31.294Z"
+    "capturedAt": "2026-12-01T03:02:18.992Z"
   },
   {
     "id": "student-coding-workspace",
@@ -269,10 +269,9 @@
     "state": "default",
     "url": "https://microsoft.github.io/monaco-editor/playground.html",
     "file": "design/templates/pages/student-coding-workspace/candidates/monaco/default__dark__1366x768.png",
-    "httpStatus": 200,
-    "title": "Monaco Editor",
-    "status": "OK",
-    "capturedAt": "2026-10-29T08:22:38.407Z"
+    "status": "FAILED",
+    "error": "page.goto: Timeout 45000ms exceeded.",
+    "capturedAt": "2026-12-01T03:03:04.053Z"
   },
   {
     "id": "student-results",
@@ -867,5 +866,60 @@
     "title": "Judge0 IDE",
     "status": "OK",
     "capturedAt": "2026-12-01T02:56:48.316Z"
+  },
+  {
+    "id": "shared-login",
+    "candidate": "ad-astra-wireframe",
+    "state": "error",
+    "url": "design/templates/wireframes/state-login-error.html",
+    "file": "design/templates/pages/shared-login/candidates/ad-astra-wireframe/error__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Login error state (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-01T02:59:18.527Z"
+  },
+  {
+    "id": "shared-login",
+    "candidate": "ad-astra-wireframe",
+    "state": "signing-in",
+    "url": "design/templates/wireframes/state-login-signing-in.html",
+    "file": "design/templates/pages/shared-login/candidates/ad-astra-wireframe/signing-in__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Login signing-in state (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-01T02:59:21.209Z"
+  },
+  {
+    "id": "teacher-assessment-list",
+    "candidate": "ad-astra-wireframe",
+    "state": "empty",
+    "url": "design/templates/wireframes/state-assessment-list-empty.html",
+    "file": "design/templates/pages/teacher-assessment-list/candidates/ad-astra-wireframe/empty__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Assessment list empty state (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-01T02:59:33.430Z"
+  },
+  {
+    "id": "student-coding-workspace",
+    "candidate": "ad-astra-wireframe",
+    "state": "running",
+    "url": "design/templates/wireframes/state-workspace-running.html",
+    "file": "design/templates/pages/student-coding-workspace/candidates/ad-astra-wireframe/running__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Workspace running state (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-01T03:03:08.650Z"
+  },
+  {
+    "id": "student-coding-workspace",
+    "candidate": "ad-astra-wireframe",
+    "state": "compile-error",
+    "url": "design/templates/wireframes/state-workspace-compile-error.html",
+    "file": "design/templates/pages/student-coding-workspace/candidates/ad-astra-wireframe/compile-error__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Workspace compile error state (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-01T03:03:11.315Z"
   }
 ]

@@ -14,7 +14,7 @@
 Centered single card, logo above, email/password, remember-me, primary full-width button.
 
 ## What Ad Astra changes
-Ad Astra icon and navy/cyan tokens; username instead of email; no social sign-in; no sign-up link (accounts are created by a teacher).
+Ad Astra icon and navy/cyan tokens; username instead of email; no social sign-in; no sign-up link (accounts are created by a teacher). States drawn as authored wireframes (P01-15): error, signing-in.
 
 Ad Astra branding (plan §1.1) always overrides template colours and logos.
 
@@ -23,6 +23,11 @@ Ad Astra branding (plan §1.1) always overrides template colours and logos.
   - `default` — https://preview.tabler.io/sign-in.html?theme=dark — capture: OK
 - **shadcn-ui** — shadcn/ui examples (MIT, https://github.com/shadcn-ui/ui)
   - `default` — https://ui.shadcn.com/examples/authentication — capture: OK
+- **ad-astra-wireframe** — Ad Astra authored wireframe (built from Tabler 1.4.0 components) (MIT, https://github.com/tabler/tabler)
+  - `error` — design/templates/wireframes/state-login-error.html (element `#frame`) — capture: OK
+  - `signing-in` — design/templates/wireframes/state-login-signing-in.html (element `#frame`) — capture: OK
 
 ## Approved images
 - [approved/default__dark__1366x768.png](approved/default__dark__1366x768.png)
+- [approved/error__dark__1366x768.png](approved/error__dark__1366x768.png)
+- [approved/signing-in__dark__1366x768.png](approved/signing-in__dark__1366x768.png)

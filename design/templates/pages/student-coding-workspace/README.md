@@ -14,7 +14,7 @@
 Editor-dominant split layout with input/output panels and a top action bar (language, run).
 
 ## What Ad Astra changes
-Add left problem panel, top timer bar, question navigator, visible-test results panel, Submit button. Drop Judge0's AI-assistant panel, 'Sign in with Puter' and minimap (not allowed in an exam).
+Add left problem panel, top timer bar, question navigator, visible-test results panel, Submit button. Drop Judge0's AI-assistant panel, 'Sign in with Puter' and minimap (not allowed in an exam). States drawn as authored wireframes (P01-15): running, compile-error.
 
 Ad Astra branding (plan §1.1) always overrides template colours and logos.
 
@@ -22,7 +22,12 @@ Ad Astra branding (plan §1.1) always overrides template colours and logos.
 - **judge0-ide** ✅ approved — Judge0 IDE (MIT, https://github.com/judge0/ide)
   - `default` — https://ide.judge0.com/ — capture: OK
 - **monaco** — Monaco Editor playground (MIT, https://github.com/microsoft/monaco-editor)
-  - `default` — https://microsoft.github.io/monaco-editor/playground.html — capture: OK
+  - `default` — https://microsoft.github.io/monaco-editor/playground.html — capture: FAILED
+- **ad-astra-wireframe** — Ad Astra authored wireframe (built from Tabler 1.4.0 components) (MIT, https://github.com/tabler/tabler)
+  - `running` — design/templates/wireframes/state-workspace-running.html (element `#frame`) — capture: OK
+  - `compile-error` — design/templates/wireframes/state-workspace-compile-error.html (element `#frame`) — capture: OK
 
 ## Approved images
 - [approved/default__dark__1366x768.png](approved/default__dark__1366x768.png)
+- [approved/compile-error__dark__1366x768.png](approved/compile-error__dark__1366x768.png)
+- [approved/running__dark__1366x768.png](approved/running__dark__1366x768.png)

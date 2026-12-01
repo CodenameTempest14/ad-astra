@@ -33,7 +33,7 @@ for (const element of manifest.elements) {
       try {
         // A url that is not http(s) is a repo-relative file (authored wireframes in design/templates/wireframes/).
         const target_url = /^https?:/.test(capture.url) ? capture.url : pathToFileURL(path.join(repoRoot, capture.url)).href;
-        const response = await page.goto(target_url, { waitUntil: 'networkidle', timeout: 45000 });
+        const response = await page.goto(target_url, { waitUntil: capture.waitUntil ?? 'networkidle', timeout: 45000 });
         // file:// pages have no HTTP status; treat a loaded file as 200
         if (!response && !/^https?:/.test(capture.url)) entry.httpStatus = 200;
         await page.waitForTimeout(settleMs);

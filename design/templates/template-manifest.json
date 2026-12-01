@@ -58,7 +58,7 @@
       "usedBy": "All users at app start",
       "approved": "tabler",
       "adopt": "Centered single card, logo above, email/password, remember-me, primary full-width button.",
-      "change": "Ad Astra icon and navy/cyan tokens; username instead of email; no social sign-in; no sign-up link (accounts are created by a teacher).",
+      "change": "Ad Astra icon and navy/cyan tokens; username instead of email; no social sign-in; no sign-up link (accounts are created by a teacher). States drawn as authored wireframes (P01-15): error, signing-in.",
       "candidates": [
         {
           "source": "tabler",
@@ -77,7 +77,25 @@
               "url": "https://ui.shadcn.com/examples/authentication"
             }
           ]
+        },
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "error",
+              "url": "design/templates/wireframes/state-login-error.html",
+              "selector": "#frame"
+            },
+            {
+              "state": "signing-in",
+              "url": "design/templates/wireframes/state-login-signing-in.html",
+              "selector": "#frame"
+            }
+          ]
         }
+      ],
+      "approvedExtra": [
+        "ad-astra-wireframe"
       ]
     },
     {
@@ -216,7 +234,7 @@
       "usedBy": "Teacher browsing/creating assessments",
       "approved": "tabler",
       "adopt": "Filterable table with status badges, search, pagination and row actions.",
-      "change": "Columns: title, language(s), status (draft/published/closed), questions, attempts, updated.",
+      "change": "Columns: title, language(s), status (draft/published/closed), questions, attempts, updated. States drawn as authored wireframes (P01-15): empty.",
       "candidates": [
         {
           "source": "tabler",
@@ -235,7 +253,20 @@
               "url": "https://ui.shadcn.com/examples/tasks"
             }
           ]
+        },
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "empty",
+              "url": "design/templates/wireframes/state-assessment-list-empty.html",
+              "selector": "#frame"
+            }
+          ]
         }
+      ],
+      "approvedExtra": [
+        "ad-astra-wireframe"
       ]
     },
     {
@@ -455,7 +486,7 @@
       "usedBy": "Student solving a problem",
       "approved": "judge0-ide",
       "adopt": "Editor-dominant split layout with input/output panels and a top action bar (language, run).",
-      "change": "Add left problem panel, top timer bar, question navigator, visible-test results panel, Submit button. Drop Judge0's AI-assistant panel, 'Sign in with Puter' and minimap (not allowed in an exam).",
+      "change": "Add left problem panel, top timer bar, question navigator, visible-test results panel, Submit button. Drop Judge0's AI-assistant panel, 'Sign in with Puter' and minimap (not allowed in an exam). States drawn as authored wireframes (P01-15): running, compile-error.",
       "candidates": [
         {
           "source": "judge0-ide",
@@ -474,7 +505,25 @@
               "url": "https://microsoft.github.io/monaco-editor/playground.html"
             }
           ]
+        },
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "running",
+              "url": "design/templates/wireframes/state-workspace-running.html",
+              "selector": "#frame"
+            },
+            {
+              "state": "compile-error",
+              "url": "design/templates/wireframes/state-workspace-compile-error.html",
+              "selector": "#frame"
+            }
+          ]
         }
+      ],
+      "approvedExtra": [
+        "ad-astra-wireframe"
       ]
     },
     {

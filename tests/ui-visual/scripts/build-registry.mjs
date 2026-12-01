@@ -39,6 +39,19 @@ for (const element of manifest.elements) {
     }
   }
 
+  // State images (error, empty, running...) drawn as wireframes live in a second candidate listed in "approvedExtra";
+  // they are approved together with the main template and copied next to it.
+  for (const extra of element.approvedExtra ?? []) {
+    const fromDir = path.join(elementDir, 'candidates', extra);
+    if (!existsSync(fromDir)) continue;
+    const toDir = path.join(elementDir, 'approved');
+    await mkdir(toDir, { recursive: true });
+    for (const file of (await readdir(fromDir)).filter((f) => f.endsWith('.png'))) {
+      await copyFile(path.join(fromDir, file), path.join(toDir, file));
+      approvedFiles.push(`approved/${file}`);
+    }
+  }
+
   const captures = captureLog.filter((e) => e.id === element.id);
   const captureProblems = captures.filter((e) => e.status !== 'OK');
   const status = !approvedCandidate ? 'Proposed'
