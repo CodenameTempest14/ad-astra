@@ -19,7 +19,8 @@ const onlyTheme = takeFlag(args, '--theme');
 const ids = args.length ? args : (fs.existsSync(targetsDir) ? fs.readdirSync(targetsDir, { withFileTypes: true }).filter((d) => d.isDirectory()).map((d) => d.name) : []);
 if (onlyTheme && !themes.some((t) => t.id === onlyTheme)) { console.error(`Unknown theme "${onlyTheme}". Themes: ${themes.map((t) => t.id).join(', ')}`); process.exit(2); }
 
-const browser = await chromium.launch();
+// Playwright hides scrollbars by default; the real app shows them (WebView2), so a target must too (found with data-table, s04).
+const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] });
 let written = 0, problems = 0;
 try {
   for (const id of ids) {

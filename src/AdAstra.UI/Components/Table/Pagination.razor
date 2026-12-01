@@ -1,0 +1,48 @@
+@* Template `pagination` (Tabler): prev, page numbers, next. Pages are 1-based. With more than 7 pages it shows the first, the
+   last and the neighbours of the current page, with … between. Raises PageChanged; never moves outside 1..PageCount. *@
+<ul class="pagination m-0 ms-auto">
+    <li class="@(Page <= 1 ? "page-item disabled" : "page-item")">
+        <a class="page-link" href="#" tabindex="@(Page <= 1 ? "-1" : null)" aria-disabled="@(Page <= 1 ? "true" : null)"
+           @onclick="() => Go(Page - 1)" @onclick:preventDefault><Icon Name="chevron-left" /> prev</a>
+    </li>
+    @foreach (var p in Visible())
+    {
+        if (p == 0)
+        {
+            <li class="page-item disabled"><span class="page-link">…</span></li>
+        }
+        else
+        {
+            var n = p;
+            <li class="@(n == Page ? "page-item active" : "page-item")"><a class="page-link" href="#" @onclick="() => Go(n)" @onclick:preventDefault>@n</a></li>
+        }
+    }
+    <li class="@(Page >= PageCount ? "page-item disabled" : "page-item")">
+        <a class="page-link" href="#" tabindex="@(Page >= PageCount ? "-1" : null)" aria-disabled="@(Page >= PageCount ? "true" : null)"
+           @onclick="() => Go(Page + 1)" @onclick:preventDefault>next <Icon Name="chevron-right" /></a>
+    </li>
+</ul>
+
+@code {
+    [Parameter] public int Page { get; set; } = 1;
+    [Parameter] public int PageCount { get; set; } = 1;
+    [Parameter] public EventCallback<int> PageChanged { get; set; }
+
+    private Task Go(int page) => page < 1 || page > PageCount || page == Page ? Task.CompletedTask : PageChanged.InvokeAsync(page);
+
+    /// <summary>The page numbers to draw; 0 stands for a "…" gap.</summary>
+    private IEnumerable<int> Visible()
+    {
+        if (PageCount <= 7) return Enumerable.Range(1, PageCount);
+        var shown = new SortedSet<int> { 1, PageCount, Page - 1, Page, Page + 1 };
+        var list = new List<int>();
+        var last = 0;
+        foreach (var p in shown.Where(p => p >= 1 && p <= PageCount))
+        {
+            if (p - last > 1) list.Add(0);
+            list.Add(p);
+            last = p;
+        }
+        return list;
+    }
+}

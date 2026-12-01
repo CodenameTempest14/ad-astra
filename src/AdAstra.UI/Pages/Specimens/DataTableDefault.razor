@@ -1,0 +1,36 @@
+@* Specimen for the `data-table` + `pagination` target (design/targets/data-table/default.html): same content, built from the components. *@
+<div style="padding: 32px;">
+ <DataTable Title="Submissions" MaxHeight="360px">
+  <Head>
+   <SortHeader Direction="asc">Student</SortHeader>
+   <SortHeader>Section</SortHeader>
+   <SortHeader>Submitted</SortHeader>
+   <SortHeader Class="text-end">Score</SortHeader>
+   <th class="w-1"></th>
+  </Head>
+  <ChildContent>
+   @foreach (var (name, section, when, score) in Rows)
+   {
+       <tr><td>@name</td><td>@section</td><td>@when</td><td class="text-end">@score</td><td><AppButton Variant="primary" Ghost Size="sm">Open</AppButton></td></tr>
+   }
+  </ChildContent>
+  <Footer>
+   <p class="m-0 text-secondary">Showing 1 to 8 of 24 entries</p>
+   <Pagination Page="1" PageCount="3" />
+  </Footer>
+ </DataTable>
+</div>
+
+@code {
+    private static readonly (string, string, string, int)[] Rows =
+    [
+        ("Sample Student 01", "10-A", "12 Jan 2026, 09:30", 92),
+        ("Sample Student 02", "10-A", "12 Jan 2026, 09:41", 85),
+        ("Sample Student 03", "10-A", "12 Jan 2026, 09:44", 78),
+        ("Sample Student 04", "10-B", "12 Jan 2026, 09:52", 64),
+        ("Sample Student 05", "10-B", "12 Jan 2026, 10:03", 100),
+        ("Sample Student 06", "10-B", "12 Jan 2026, 10:07", 71),
+        ("Sample Student 07", "10-C", "12 Jan 2026, 10:15", 88),
+        ("Sample Student 08", "10-C", "12 Jan 2026, 10:21", 59),
+    ];
+}

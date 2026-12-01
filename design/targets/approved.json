@@ -13,5 +13,10 @@
     "approvedBy": "owner (CodenameTempest14)",
     "date": "2026-12-01",
     "note": "Approved in session s04 against the Tabler cards template; plain, header, footer, top/side/bottom status edge, footer buttons. No ribbons, images or hover effects."
+  },
+  "data-table": {
+    "approvedBy": "agent (approval delegated by the owner for session s04; owner reviews at session end)",
+    "date": "2026-12-01",
+    "note": "Looked at astra-dark and high-contrast-dark images against the Tabler table/pagination templates. Covers data-table + pagination (UI-04). Sticky header and sorting/paging clicks are not exercised by the image."
   }
 }

@@ -13,14 +13,14 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 8. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P02 · Foundation and App Shell · 22/50 done · 0 blocked · templates 72/72 · unverified 0]
+[P02 · Foundation and App Shell · 27/50 done · 0 blocked · templates 72/72 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
 |---|---|---|---|
 | P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
-| P2 Foundation and App Shell | 22 / 50 | ████░░░░░░ | 44% |
+| P2 Foundation and App Shell | 27 / 50 | █████░░░░░ | 54% |
 | P3 Execution Engine | 0 / 32 | ░░░░░░░░░░ | 0% |
 | P4 Accounts and Persistence | 0 / 36 | ░░░░░░░░░░ | 0% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
@@ -28,21 +28,22 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 102 / 393 | ███░░░░░░░ | **26%** |
+| **Whole project** | 107 / 393 | ███░░░░░░░ | **27%** |
 
 ### Recommended model for this session
-**Sonnet 5.5**: router, specimen route and the button follow the approved plan. Switch to **Opus 5.5** if the first target-vs-app comparison cannot be made to match (WebView2 vs the static target page), or if a bug survives two attempts.
+**Sonnet 5.5**: each element follows the same pattern (target, capture, component, pass). Switch to **Opus 5.5** if a pass cannot be made to match after two attempts. Start a fresh session: this one was long.
 
 ### Next concrete step
-1. **P02-UI-01 `button`.** (a) Add a Router to `AppRoot` and a visual-test-only specimen route `/visual/{id}/{state}` that sets `data-pass-ready` (contract in `design/targets/README.md`; keep `#title`, `#count`, `#click`, `#theme` working, `app-smoke` uses them). (b) Write `design/targets/button/default.html`, run `npm run capture-targets -- button`, and **stop: the owner approves the target against the Tabler `button` template** (then record it in `design/targets/approved.json`). (c) Build the Razor button, `npm run pass -- button`, fix every Mismatch. This also proves the tooling end to end (the one unverified item).
-2. Then P02-13 (bundle Monaco locally first; the Monaco capture timeout from P01 is undiagnosed), UI-02…UI-13 one at a time (UI-GATE), P02-12 switcher in the top bar with UI-11 (remove the temporary `<select id="theme">` in `AppRoot`), P02-14 contrast scan on our own pages.
-3. Carry-overs: every Razor project needs `_Imports.razor`; capture by CDP viewport emulation; the 16 px icon comes from `assets/branding/source/ad-astra-icon-16.svg`; `--visual-test` has no data to seed yet (P04/P05).
+1. **P02-UI-05 `status-badge`**, then UI-06 `toast`, UI-07 `modal-dialog`, UI-08 `dropdown`, UI-09 `empty-state` + `loading-indicator` + `alert-validation`, one at a time (UI-GATE). Per element: write `design/targets/<id>/default.html` (copy the Approved template's markup, our content), `npm run capture-targets -- <id>`, **target approval** (the owner's rule: s04 the owner approved the first three, then delegated data-table to the agent; ask which applies), add the Razor component and a case in `Pages/VisualSpecimen.razor` with a `Pages/Specimens/*` copy of the target, `npm run pass -- <id> --session sNN`, tick, `npm run registry`, commit.
+2. Then the shell: UI-10 sidebar, UI-11 top bar (**also P02-12 switcher: remove the temporary `<select id="theme">` in `Pages/Home.razor`**), UI-12 content area, UI-13 splash; P02-14 contrast scan on our own pages.
+3. Carry-overs: `Icon.razor` lists only chevron-left/right (add a line per icon, MIT Tabler Icons); a component with a named child (Footer) needs its body wrapped in `<ChildContent>`; the pass is visual only, so add behaviour tests where a component has logic (`Pagination` gaps, form binding).
 4. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ### Waiting on the owner
+- **Review the s04 Close Report decisions and confirm or reject the `data-table` target approval** (made by the agent under your delegation; `approved.json`).
+- Push of the s04 close commit to `codenametempest14` (asked at the end of the session).
 - The pull request `codenametempest14` → `main` for Phase 1 (owner opens it on GitHub, Shem reviews).
-- Review of the s01–s03 decisions (Close Reports) and D-025…D-032 in DECISIONS.md.
-- **Decide: Tabler icons.** The bundled Tabler CSS has no icon font and the templates use icons; say whether to bundle `@tabler/icons-webfont` or inline SVGs (needed before components with icons).
+- Review of D-025…D-033 in DECISIONS.md.
 - **Look at the real window once:** icon, title, taskbar (P02-02 and P02-20). Run `src/AdAstra.Desktop/bin/Debug/net10.0-windows10.0.17763.0/AdAstra.exe` (after `dotnet build AdAstra.slnx`).
 - Decide whether to re-open the three caveats inside ticked items (Close Reports, "Unverified changes").
 - Shem's GitHub username and collaborator access.

@@ -135,3 +135,15 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Next steps:** P02-UI-01 `button`: Router + specimen route, target page, owner approves target, build, `npm run pass -- button`. Sonnet 5.5.
 - **Owner explanation/review needed:** s03 decisions; Tabler icons decision; the Phase 1 pull request; look at the dark title bar once.
 
+
+
+## 2026-12-01 — P02 s04: first UI-GATE passes (button, form-controls, card, data-table), Monaco bundled
+
+- **Status:** Partially completed (by design). Phase 2 at 27/50 (54 %). P02-UI-01 to UI-04 and P02-13 ticked.
+- **Changes made:** Router + visual-test-only specimen route `/visual/{id}/{state}`; components `AppButton`, `TextInput`/`SelectInput`/`CheckInput`, `AppCard`, `DataTable`/`SortHeader`/`Pagination`, first `Icon` (D-033); targets for four elements; Monaco 0.58.0 bundled offline with `MonacoEditor` following the theme; `capture-targets` shows scrollbars; `pass` retries the first navigation once.
+- **Files affected:** see [session close report](phase-reports/phase-02-foundation/sessions/2026-12-01_s04_CLOSE.md).
+- **Build/tests run:** build 0 warnings; 44 tests passed; `app-smoke` ×3 OK (incl. Monaco); four Playwright passes, all Match (max 0.052 % of pixels).
+- **Problems and diagnosis:** card first run timed out once (cause unknown, retry added); data-table real Mismatch from hidden scrollbars in targets (tool fixed); shell heredoc quirks.
+- **Decisions:** D-033 inline SVG icons; Monaco 14 MB bundle with trimmed languages; Tabler class names as component API; data-table target approved by the agent under the owner's delegation (owner reviews).
+- **Next steps:** UI-05 `status-badge` onwards, one at a time; P02-12 switcher with UI-11; P02-14. Sonnet 5.5; start a fresh session.
+- **Owner explanation/review needed:** the s04 decisions, the data-table approval, pushes, Phase 1 pull request.

@@ -1,0 +1,16 @@
+@* Inline SVG icon (D-033). Paths are from Tabler Icons (MIT, 24x24 grid, 2px stroke); only icons we use are listed.
+   The colour follows the text colour (currentColor), so every theme works. Add an icon by adding one line to Paths. *@
+<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none"
+     stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="@Path" /></svg>
+
+@code {
+    private static readonly Dictionary<string, string> Paths = new()
+    {
+        ["chevron-left"] = "M15 6l-6 6l6 6",
+        ["chevron-right"] = "M9 6l6 6l-6 6",
+    };
+
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    private string Path => Paths.TryGetValue(Name, out var d) ? d : throw new ArgumentException($"Unknown icon \"{Name}\". Add it to Icon.razor.");
+}

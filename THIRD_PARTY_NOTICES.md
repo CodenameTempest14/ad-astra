@@ -7,7 +7,7 @@ Status of this file: **sources recorded in Phase 1 (P01-16)**. Nothing is adapte
 | Work | Used for | Source | Licence | Adapted in |
 |---|---|---|---|---|
 | Tabler (HTML UI kit, Bootstrap 5) | Primary design system: layout and markup adapted into Razor components; CSS variables themed by `design/themes/themes.json` | https://github.com/tabler/tabler | MIT | bundled unmodified: `src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css` (v1.7.1) |
-| Tabler Icons | Icons used by Tabler templates | https://github.com/tabler/tabler-icons | MIT | none yet |
+| Tabler Icons | Icons used by Tabler templates | https://github.com/tabler/tabler-icons | MIT | path data copied into src/AdAstra.UI/Components/Icons/Icon.razor (chevron-left, chevron-right so far; D-033) |
 | Bootstrap 5 | Underlying framework of Tabler | https://github.com/twbs/bootstrap | MIT | none yet |
 | Monaco Editor 0.58.0 | Code editor component | https://github.com/microsoft/monaco-editor | MIT | bundled (min build, trimmed) in src/AdAstra.UI/wwwroot/lib/monaco by tools/bundle-monaco.mjs; licence in that folder |
 | Judge0 IDE | Layout reference for the student coding workspace (editor, input, output panels); no code copied | https://github.com/judge0/ide | MIT | reference only |
