@@ -66,11 +66,23 @@ try {
   const t0 = Number(await page.textContent('#ticks')); await sleep(2500); const t1 = Number(await page.textContent('#ticks'));
   check('host -> page updates (timer ticks)', t1 > t0, `ticks ${t0} -> ${t1}`);
 
-  // 4. page -> .NET: a real mouse click must run the C# handler and re-render. (P01-18a: FAILS in the s01 spike.)
+  // 4. page -> .NET: a mouse click must run the C# handler and re-render. (P01-18a: failed in s01 because the
+  // spike had no _Imports.razor, so @onclick compiled to plain markup.) Real mouse input from the desktop can also
+  // reach the window (seen in s02: trusted clicks before the script clicked), so the check does not expect "1".
+  // Instead the page counts every click that reaches the button, and the .NET counter must match that count.
+  const seen = await page.evaluate(() => {
+    window.__clicks = 0;
+    document.getElementById('click').addEventListener('click', () => { window.__clicks++; }, true);
+    return Number(document.getElementById('count').textContent);
+  });
   await page.click('#click');
-  let after = await page.textContent('#count');
-  for (let i = 0; i < 20 && after !== '1'; i++) { await sleep(250); after = await page.textContent('#count'); }
-  check('page -> .NET event (button click)', after === '1', `counter reads "${after}", expected "1"`);
+  let net = -1, dom = -2;
+  for (let i = 0; i < 20 && net !== dom; i++) {
+    await sleep(250);
+    [net, dom] = await page.evaluate(() => [Number(document.getElementById('count').textContent), window.__clicks]);
+    net -= seen;
+  }
+  check('page -> .NET event (button click)', dom >= 1 && net === dom, `.NET counter rose by ${net}, page saw ${dom} click(s)`);
   if (results.some((r) => !r.ok)) failed = new Error(results.filter((r) => !r.ok).map((r) => r.name).join('; '));
   await browser.close();
 } catch (e) {

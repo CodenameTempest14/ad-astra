@@ -12,6 +12,9 @@ Throwaway spike for P01-18: **can Playwright attach to the WebView2 inside a WPF
 | Attach over CDP, read the Blazor-rendered page | PASS |
 | Capture a screenshot | PASS (image is 1690x914, not the template's 1366x768; the window client area differs, so a real pass must fix the window or viewport size) |
 | .NET → page (timer re-renders the page) | PASS |
-| **Page → .NET (button click runs the C# handler)** | **FAIL** (P01-18a, open) |
+| Page → .NET (button click runs the C# handler) | FAIL in s01; **PASS in s02** after the fix below (P01-18a) |
 
-The click failure is **not caused by Playwright**: a page script that clicks its own button also never reaches .NET, with or without the debug port, and the Blazor log shows no event dispatch. Tried without effect: real mouse click, DOM `click()`, package 10.0.0 versus 10.0.130. Not yet tried: other WebView2 runtime versions, `AddBlazorWebViewDeveloperTools`, a plain `BlazorWebView` sample from Microsoft to compare, running the window in the foreground with a real mouse click.
+## P01-18a — solved (2026-12-01, s02)
+**Cause:** the spike had no `_Imports.razor`. Without `@using Microsoft.AspNetCore.Components.Web` the Razor compiler does not know `@onclick`, so it emitted the button as static markup with a literal `@onclick="Increment"` attribute (seen in the generated `Home_razor.g.cs` with `dotnet build -p:EmitCompilerGeneratedFiles=true`). No handler existed, so nothing was dispatched. Blazor Hybrid itself was fine.
+**Fix:** `AdAstraSpike/_Imports.razor` with the two standard usings. **Lesson for Phase 2:** every Razor project needs `_Imports.razor` (all Microsoft templates ship one); a missing one fails silently with no build warning.
+**Check 4 now:** the page counts the clicks that reach the button and the .NET counter must rise by exactly that many. It does not expect "1", because in s02 real (trusted) mouse clicks from the desktop also reached the window, about three a second, before the script clicked; their source was not identified. Removing `_Imports.razor` makes the check FAIL again ("rose by 0, page saw 1"), so it discriminates.
