@@ -1,0 +1,9 @@
+@* Template `loading-indicator` (Tabler placeholders). A skeleton shows the shape of content that has not loaded yet.
+   Put AppPlaceholder bars inside it. Glow adds Tabler's pulsing animation (off by default: animation is not part of the
+   UI-GATE pass). *@
+<div class="@(Glow ? "placeholder-glow" : null)" aria-hidden="true">@ChildContent</div>
+
+@code {
+    [Parameter] public bool Glow { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

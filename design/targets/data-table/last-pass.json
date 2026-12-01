@@ -1,12 +1,12 @@
 {
   "date": "2026-12-01",
-  "session": "s04x",
-  "result": "MISMATCH",
+  "session": "s07",
+  "result": "No Mismatch",
   "rehearsal": false,
-  "report": "design/captures/phase-02/2026-12-01_s04x/data-table/PASS_REPORT.md",
+  "report": "design/captures/phase-02/2026-12-01_s07/data-table/PASS_REPORT.md",
   "counts": {
-    "match": 0,
+    "match": 4,
     "acceptable": 0,
-    "mismatch": 4
+    "mismatch": 0
   }
 }

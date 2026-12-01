@@ -1,0 +1,14 @@
+@* One grey bar of an AppSkeleton. Cols = width in twelfths (1-12); Size is null (normal height) or "xs" (thin line). *@
+<div class="@Classes"></div>
+
+@code {
+    [Parameter] public int Cols { get; set; } = 12;
+    [Parameter] public string? Size { get; set; }
+    [Parameter] public bool Spaced { get; set; } = true;
+
+    private string Classes => string.Join(' ', new[]
+    {
+        "placeholder d-block", $"col-{Cols}", Size is null ? null : $"placeholder-{Size}",
+        Spaced ? (Size is null ? "mb-3" : "mb-2") : null,
+    }.Where(c => c is not null));
+}

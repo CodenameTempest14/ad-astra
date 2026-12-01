@@ -1,0 +1,8 @@
+@* Template `loading-indicator` (Tabler / Bootstrap spinner). For work in progress with no known length. The hidden label
+   is read by screen readers. Not covered by the UI-GATE pass (it animates). *@
+<span class="spinner-border @(Small ? "spinner-border-sm" : null)" role="status"><span class="visually-hidden">@Label</span></span>
+
+@code {
+    [Parameter] public bool Small { get; set; }
+    [Parameter] public string Label { get; set; } = "Loading…";
+}

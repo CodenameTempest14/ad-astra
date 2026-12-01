@@ -1,0 +1,27 @@
+@* Template `alert-validation` (Tabler alert). A message about the result of an action, or a validation summary.
+   Variant = Tabler colour name (danger, warning, success, info). The icon and the heading carry the meaning, not the
+   colour alone. Put the explanation (or a <ul class="alert-list">) in ChildContent. *@
+<div class="@($"alert alert-{Variant}")" role="@(Variant is "danger" or "warning" ? "alert" : "status")">
+    <Icon Name="@IconName" Class="alert-icon" />
+    <div>
+        <h4 class="alert-heading">@Title</h4>
+        @if (ChildContent is not null)
+        {
+            <div class="alert-description">@ChildContent</div>
+        }
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Variant { get; set; } = "info";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string IconName => Variant switch
+    {
+        "danger" => "alert-circle",
+        "warning" => "alert-triangle",
+        "success" => "check",
+        _ => "info-circle",
+    };
+}

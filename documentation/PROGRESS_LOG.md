@@ -163,3 +163,10 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Changes made:** P02-UI-07 `modal-dialog` (AppModal) and P02-UI-08 `dropdown` (AppDropdown, AppDropdownItem): static top-left targets approved by the agent, 4-theme passes all Match; READMEs added for folders missing them.
 - **Unverified:** interactive behaviour of both components and ToastHost; the data-table stretch (s04). Nothing pushed.
 - **Close Report:** [s06](phase-reports/phase-02-foundation/sessions/2026-12-01_s06_CLOSE.md)
+
+## 2026-12-01 — P02 s07: empty-state, loading-indicator, alert-validation; data-table reverted (auto-pilot)
+
+- **Status:** Completed for the planned scope. P02 32/50 (64 %).
+- **Changes made:** P02-UI-09: `AppEmptyState`, `AppSkeleton`/`AppPlaceholder`/`AppSpinner`, `AppAlert` (`Components/Feedback`), 5 icons; static targets approved by the agent, 4-theme passes all Match (max 0.10 %). Owner request: data-table reverted to its original (non-stretched) design, re-passed.
+- **Unverified:** behaviour of the new components (visual-only pass; spinner/glow animation not compared); `ToastHost`, `AppModal`, `AppDropdown` still not seen working. Not pushed (s06 close commit and this session's commits are local).
+- **Close Report:** [s07](phase-reports/phase-02-foundation/sessions/2026-12-01_s07_CLOSE.md)

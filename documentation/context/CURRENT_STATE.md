@@ -2,26 +2,28 @@
 
 > Overwritten at every session close. The first file read in every session (CLAUDE.md).
 
-**Current phase:** P02 — Foundation and App Shell, **in progress** (31/50). s06 (auto-pilot): UI-07 `modal-dialog` and UI-08 `dropdown` passed and ticked. s05: UI-05 `status-badge`, UI-06 `toast` (single-toast target). Earlier: UI-01..04 and P02-13 passed in s04.
-**Last session:** 2026-12-01 s06 — [close report](../phase-reports/phase-02-foundation/sessions/2026-12-01_s06_CLOSE.md) · s05 [close](../phase-reports/phase-02-foundation/sessions/2026-12-01_s05_CLOSE.md) · s04 [close](../phase-reports/phase-02-foundation/sessions/2026-12-01_s04_CLOSE.md) · s03 [close](../phase-reports/phase-02-foundation/sessions/2026-12-01_s03_CLOSE.md) · [Opening Report](../phase-reports/phase-02-foundation/PHASE_OPENING.md) · [phase brief](phase-02-brief.md)
+**Current phase:** P02 — Foundation and App Shell, **in progress** (32/50). s07 (auto-pilot): UI-09 `empty-state`, `loading-indicator`, `alert-validation` passed and ticked; data-table reverted to the original design at the owner's request. s06 (auto-pilot): UI-07 `modal-dialog` and UI-08 `dropdown` passed and ticked. s05: UI-05 `status-badge`, UI-06 `toast` (single-toast target). Earlier: UI-01..04 and P02-13 passed in s04.
+**Last session:** 2026-12-01 s07 — [close report](../phase-reports/phase-02-foundation/sessions/2026-12-01_s07_CLOSE.md) · s06 [close](../phase-reports/phase-02-foundation/sessions/2026-12-01_s06_CLOSE.md) · s05 [close](../phase-reports/phase-02-foundation/sessions/2026-12-01_s05_CLOSE.md) · s04 [close](../phase-reports/phase-02-foundation/sessions/2026-12-01_s04_CLOSE.md) · s03 [close](../phase-reports/phase-02-foundation/sessions/2026-12-01_s03_CLOSE.md) · [Opening Report](../phase-reports/phase-02-foundation/PHASE_OPENING.md) · [phase brief](phase-02-brief.md)
 **Branches:** owner works on `codenametempest14`, Shem Dumpor on `shem-dumpor`. `main` is at the merge of pull request #2 (`4a512ba`, Phase 0 closing). Later work reaches `main` only through a reviewed pull request. All s03 work up to `448d3d7` is pushed (owner approved, 2026-12-01); the close commit may still be local (see `git status -sb`). Phase 1's pull request into `main` is still for the owner to open (Shem reviews; `gh` is not installed). See `git log -1` for the latest commit.
 **Status line:** run `node tools/phase-report.mjs` · progress table: `node tools/phase-report.mjs --md`
 **Phase builder:** Phase 2 is built by the owner only (confirmed s01; Shem reviews).
 **Working mode (CLAUDE.md, owner 2026-12-01):** autonomous inside a phase; the owner approves the design before a phase and decides at its end. Pushes, merges to `main`, new features and scope changes always need a yes.
 
 ## Recommended model for the next session (MDL-1)
-**Sonnet 5.5**; switch to **Opus 5.5** if a pass cannot be matched after two attempts. **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
+**Opus 5.5** for the shell (UI-10..12: layout across four themes, several parts interacting); Sonnet 5.5 for UI-13 and the checks. **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
 
 ## Next concrete step
-0. **Lesson from toast:** in the real app (125 % scaling) layout is fractional (0.4 px right shift, toast 86.9 vs 87.5 px) and errors add up over stacked, or right/bottom-anchored, elements; keep targets simple (one item, top-left). See the s05 Close Report.
-1. ~~UI-05..UI-08~~ (done). Next UI-09 `empty-state` + `loading-indicator` + `alert-validation`, one at a time (UI-GATE). Per element: write `design/targets/<id>/default.html` (copy the Approved template's markup, our content), `npm run capture-targets -- <id>`, **target approval** (the owner's rule: s04 the owner approved the first three, then delegated data-table to the agent; ask which applies), add the Razor component and a case in `Pages/VisualSpecimen.razor` with a `Pages/Specimens/*` copy of the target, `npm run pass -- <id> --session sNN`, tick, `npm run registry`, commit.
-2. Then the shell: UI-10 sidebar, UI-11 top bar (**also P02-12 switcher: remove the temporary `<select id="theme">` in `Pages/Home.razor`**), UI-12 content area, UI-13 splash; P02-14 contrast scan on our own pages.
-3. Carry-overs: `Icon.razor` lists only chevron-left/right (add a line per icon, MIT Tabler Icons); a component with a named child (Footer) needs its body wrapped in `<ChildContent>`; the pass is visual only, so add behaviour tests where a component has logic (`Pagination` gaps, form binding).
+0. **Lesson from toast:** in the real app (125 % scaling) layout is fractional and errors add up over stacked, or right/bottom-anchored, elements; keep targets simple (one item, top-left, static).
+1. ~~UI-05..UI-09~~ (done). Next the shell, one part at a time (UI-GATE): UI-10 `shell-navigation-sidebar`, UI-11 `shell-top-bar` (**also P02-12 switcher: remove the temporary `<select id="theme">` in `Pages/Home.razor`**), UI-12 `shell-content-area`, UI-13 `shared-startup-splash`; then P02-14 contrast scan (toast close "X" and skeleton bars look faint in high-contrast-light). Per element: target html, `npm run capture-targets -- <id>`, target approval (per session mode), component, specimen case, `npm run pass -- <id> --session sNN`, tick, `npm run registry`, README per new folder, commit.
+2. Put `ToastHost` in the shell and check by hand: toast dismiss/close, `AppModal` close/Escape (no focus trap yet), `AppDropdown` open/close/outside click/Escape, `AppSpinner`, skeleton `Glow`, `AppAlert` colours. None were seen working in the app.
+3. Carry-overs: `Icon.razor` lists only the icons used so far (add a line per icon, MIT Tabler Icons); the pass is visual only, so add behaviour tests where a component has logic.
 4. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ## Waiting on the owner
 - ~~s05 + s06 target approvals~~ confirmed by the owner (s06). s05/s06 commits were pushed (3567cc3).
-- ~~data-table stretch~~ approved by the owner (s06); it stays.
+- ~~data-table stretch~~ approved in s06, then **reverted to the original design at the owner's request (s07)**.
+- **Review the three s07 target approvals** (empty-state, loading-indicator, alert-validation) in `approved.json`.
+- **Push** of the s06 close commit and the s07 commits to `codenametempest14` (asked at the end of s07).
 - **Review the s04 Close Report decisions and confirm or reject the `data-table` target approval** (made by the agent under your delegation; `approved.json`).
 - Push of the s04 close commit to `codenametempest14` (asked at the end of the session).
 - The pull request `codenametempest14` → `main`: owner said yes (s06); `gh` is not installed, so the owner opens it via the GitHub compare link; Shem reviews.
@@ -32,7 +34,7 @@
 - 10 held features (V1.1/Later) are revisited after the coding portion; multiple choice is deferred.
 
 ## Known issues
-- **Not seen working in the app (s05/s06):** `ToastHost` dismiss/close, `AppModal` close/Escape, `AppDropdown` open/close/outside click/Escape. Try them by hand once the shell hosts them. `AppModal` has no focus trap.
+- **Not seen working in the app (s05..s07):** `ToastHost` dismiss/close, `AppModal` close/Escape, `AppDropdown` open/close/outside click/Escape, `AppSpinner`, skeleton `Glow`. Try them by hand once the shell hosts them. `AppModal` has no focus trap.
 - **Unverified:** none counted now: the owner approved the stretched data-table (s06). Still true: the Playwright passes are visual only (no behaviour tested for the new components); the Monaco web worker was never seen running; the theme choice surviving an app restart has not been seen. Card once failed its first navigation (cause unknown; `pass` now retries once).
 - **Caveats inside ticked items:** P02-10 (harness firing the Stop hook not yet seen), OPEN-09 (a real browser crash was never reproduced; the exit-code path was only exercised by a bug), P02-02 (icon on the real window and taskbar not seen by the agent), P02-03 (log flush on a normal exit not exercised).
 - Monaco playground capture timed out (`networkidle` and `load`) since 2026-12-01; the committed Monaco images are unchanged. Not diagnosed. Matters for P02-13 (Monaco is bundled locally in this phase).

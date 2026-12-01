@@ -17,8 +17,8 @@
   "data-table": {
     "approvedBy": "agent (approval delegated by the owner for session s04; owner reviews at session end)",
     "date": "2026-12-01",
-    "note": "Looked at astra-dark and high-contrast-dark images against the Tabler table/pagination templates. Covers data-table + pagination (UI-04). Sticky header and sorting/paging clicks are not exercised by the image. Changed at the owner's request (s04, later): the card now fills the page height with the footer at the bottom and a 32 px margin below; re-captured and re-passed.",
-    "ownerConfirmed": "owner (CodenameTempest14), 2026-12-01 s06: agent approval confirmed; stretched layout (63166a9) approved, kept"
+    "note": "Looked at astra-dark and high-contrast-dark images against the Tabler table/pagination templates. Covers data-table + pagination (UI-04). Sticky header and sorting/paging clicks are not exercised by the image. s07: the owner asked to go back to the ORIGINAL design (fixed max-height 360 px, 32 px padding); the stretched layout (fill the page height) was removed and the target re-captured and re-passed.",
+    "ownerConfirmed": "owner (CodenameTempest14), 2026-12-01 s06: agent approval confirmed; s07: owner asked to revert to the original (non-stretched) design, done"
   },
   "status-badge": {
     "approvedBy": "agent (approval delegated by the owner for session s05; owner reviews at session end)",
@@ -43,5 +43,20 @@
     "date": "2026-12-01",
     "note": "Looked at astra-dark and high-contrast-light images against the Tabler dropdown template. One open menu: header, normal, active, disabled, divider, top-left. Not covered: toggle button, opening/closing, icons, checkbox/radio rows, avatars.",
     "ownerConfirmed": "owner (CodenameTempest14), 2026-12-01 s06: agent approval confirmed"
+  },
+  "empty-state": {
+    "approvedBy": "agent (approval delegated by the owner for session s07; owner reviews at session end)",
+    "date": "2026-12-01",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler empty template. One empty state: inbox icon, title, one-line subtitle, primary action button, top-left. Not covered: illustrations, no-action variant, search-no-results variant."
+  },
+  "loading-indicator": {
+    "approvedBy": "agent (approval delegated by the owner for session s07; owner reviews at session end)",
+    "date": "2026-12-01",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler placeholder template. ONE static skeleton card (thick bar + two thin bars), no animation: spinner and glow animate and cannot be compared pixel by pixel. Not covered: spinner, glow, other skeleton shapes. Bars are faint in high-contrast-light: left for the P02-14 contrast scan."
+  },
+  "alert-validation": {
+    "approvedBy": "agent (approval delegated by the owner for session s07; owner reviews at session end)",
+    "date": "2026-12-01",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler alerts template. ONE danger alert used as a validation summary: icon, heading, bullet list of problems. Not covered: other colours, dismiss button, action link, important/minor styles."
   }
 }
