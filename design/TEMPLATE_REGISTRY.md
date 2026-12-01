@@ -68,7 +68,7 @@ Implemented/Verified/Baselined are set during the build phases. **Target** is th
 | `empty-state` | component | Empty State | P2 | Tabler | MIT | Approved | [image](templates/components/empty-state/approved/default__dark__1366x768.png) | — | — |
 | `loading-indicator` | component | Loading / Skeleton | P2 | Tabler | MIT | Approved | [image](templates/components/loading-indicator/approved/all-variants__dark__1366x768.png) | — | — |
 | `alert-validation` | component | Alert / Validation Summary | P2 | Tabler | MIT | Approved | [image](templates/components/alert-validation/approved/all-variants__dark__1366x768.png) | — | — |
-| `dropdown` | component | Dropdown Menu | P2 | Tabler | MIT | Approved | [image](templates/components/dropdown/approved/all-variants__dark__1366x768.png) | — | — |
+| `dropdown` | component | Dropdown Menu | P2 | Tabler | MIT | Approved | [image](templates/components/dropdown/approved/all-variants__dark__1366x768.png) | Approved (1 state) [files](targets/dropdown/) | No Mismatch 2026-12-01 [report](../design/captures/phase-02/2026-12-01_s06/dropdown/PASS_REPORT.md) |
 | `pagination` | component | Pagination | P2 | Tabler | MIT | Approved | [image](templates/components/pagination/approved/all-variants__dark__1366x768.png) | — | — |
 | `password-field` | component | Password Field | P4 | Tabler | MIT | Approved | [image](templates/components/password-field/approved/all-variants__dark__1366x768.png) | — | — |
 | `avatar` | component | Avatar | P4 | Tabler | MIT | Approved | [image](templates/components/avatar/approved/all-variants__dark__1366x768.png) | — | — |

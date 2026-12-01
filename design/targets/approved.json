@@ -33,5 +33,10 @@
     "approvedBy": "agent (approval delegated by the owner for session s06; owner reviews at session end)",
     "date": "2026-12-01",
     "note": "Looked at astra-dark and high-contrast-light images against the Tabler modal template. ONE static modal (title, close X, body, footer with Cancel left and a danger button right), laid out top-left without backdrop. Not covered: backdrop, centring in the window, focus trap, animation, Escape to close."
+  },
+  "dropdown": {
+    "approvedBy": "agent (approval delegated by the owner for session s06; owner reviews at session end)",
+    "date": "2026-12-01",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler dropdown template. One open menu: header, normal, active, disabled, divider, top-left. Not covered: toggle button, opening/closing, icons, checkbox/radio rows, avatars."
   }
 }
