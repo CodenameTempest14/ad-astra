@@ -98,3 +98,15 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** D-024 amended (16 px master). Session decisions in the Close Report.
 - **Next steps:** push `codenametempest14` + tag (owner's yes); PR into `main` (owner opens, Shem reviews); Phase 2 opening in plan mode with Opus 5.5.
 - **Owner explanation/review needed:** the s03 decisions in the Close Report; P02-OPEN-10 in the Phase 2 plan.
+
+
+## 2026-12-01 — P02 s01: Phase 2 plan approved; solution, logging, settings, SQLite and toolchain detection built
+
+- **Status:** Partially completed (by design). Phase 2 at 15/50. The owner approved the phase plan in plan mode and chose the target-image UI-GATE method (D-032) and the native dark title bar (D-031).
+- **Changes made:** Opening Report and brief; `theme-check` fixed (OPEN-09); `AdAstra.slnx` with 5 source projects and 2 test projects, central package pins (newest 10.x, not 11.x); WPF window with BlazorWebView (P02-02); Serilog logging and a JSON settings store wired into startup (P02-03/04); EF Core + SQLite with the Initial migration and plain-language start-up errors (P02-05); toolchain detection for the five languages (P02-06); `npm run app-smoke`; decisions D-025…D-032; 12 folder READMEs.
+- **Files affected:** see [session close report](phase-reports/phase-02-foundation/sessions/2026-12-01_s01_CLOSE.md).
+- **Build/tests run:** `dotnet build AdAstra.slnx` (0 warnings, 0 errors); `dotnet test --solution AdAstra.slnx` (30 passed, written test-first); offline restore check; `npm run app-smoke` (5 PASS, and a deliberate break made it FAIL); `theme-check` clean runs.
+- **Problems and diagnosis:** 11.x packages target .NET 11; `Application` name clash; xunit v3 needs the Microsoft.Testing.Platform opt-in on .NET 10; auto mode blocked a process kill and a screen capture (three caveats recorded in the Close Report).
+- **Decisions:** D-025 logging, D-026 settings, D-027 EF Core + SQLite, D-028 xUnit v3, D-029 Tabler bundled, D-030 TimeProvider, D-031 native dark title bar, D-032 target images.
+- **Next steps:** push (owner's yes); P02-08 visual-test mode, CI, Stop hook, CLAUDE.md commands; bundle Tabler and fonts; theme engine; OPEN-08 templates; target tooling; first component pass. Sonnet 5.5.
+- **Owner explanation/review needed:** the decisions list; look at the real window once (icon, title bar); the three caveats.
