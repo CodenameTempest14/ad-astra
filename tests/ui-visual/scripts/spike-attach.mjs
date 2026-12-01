@@ -1,0 +1,82 @@
+// P01-18 spike check: start the WPF + BlazorWebView window, attach Playwright to its WebView2 over CDP,
+// prove we can read the page, click a Blazor button and see the UI change, then capture a screenshot.
+//
+// Build first:  cd tests/ui-visual/spike/AdAstraSpike && dotnet build
+// Run:          cd tests/ui-visual && npm run spike-attach
+//
+// The debug port is opened only for this run, by the environment variable below, and only on localhost.
+// The real product must never set it (WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS is read from the environment of the
+// process that starts the app, so shipping builds are unaffected unless someone sets it on purpose).
+import { chromium } from '@playwright/test';
+import { spawn, execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const exe = path.join(root, 'tests', 'ui-visual', 'spike', 'AdAstraSpike', 'bin', 'Debug', 'net10.0-windows10.0.17763.0', 'AdAstraSpike.exe');
+const outDir = path.join(root, 'design', 'captures', 'phase-01', '2026-12-01_s01');
+const PORT = 9222;
+if (!fs.existsSync(exe)) { console.error(`Build the spike first: ${exe} not found`); process.exit(2); }
+fs.mkdirSync(outDir, { recursive: true });
+
+const app = spawn(exe, [], {
+  env: { ...process.env, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` },
+  stdio: 'ignore',
+});
+let failed = null;
+try {
+  // Wait for the WebView2 debug endpoint to come up.
+  let up = false;
+  for (let i = 0; i < 60 && !up; i++) {
+    try { up = (await fetch(`http://127.0.0.1:${PORT}/json/version`)).ok; } catch { await new Promise((r) => setTimeout(r, 500)); }
+  }
+  if (!up) throw new Error(`WebView2 debug port ${PORT} never opened`);
+
+  const browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
+  // The WebView2 may expose about:blank first; poll every page until the one that contains the Blazor app appears.
+  let page = null;
+  for (let i = 0; i < 40 && !page; i++) {
+    for (const p of browser.contexts().flatMap((c) => c.pages())) {
+      if (await p.$('#title').catch(() => null)) { page = p; break; }
+    }
+    if (!page) await new Promise((r) => setTimeout(r, 500));
+  }
+  if (!page) throw new Error('attached over CDP, but no page contains #title (Blazor UI never rendered)');
+  console.log(`attached to page: ${page.url()} title="${await page.title()}"`);
+
+  const results = [];
+  const check = (name, ok, detail) => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' - ' + detail : ''}`); };
+  const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+  // 1. Playwright can read the Blazor-rendered page.
+  const heading = await page.textContent('#title');
+  check('read the page over CDP', heading === 'Hello from Ad Astra', `heading "${heading}"`);
+
+  // 2. Capture (taken before the interaction checks so a failing check still leaves the evidence).
+  // The file name carries the REAL pixel size read from the PNG header: the window's client area is not
+  // automatically 1366x768 (display scaling and window chrome), and compare.mjs treats a size difference as a Mismatch.
+  const png = await page.screenshot();
+  const size = `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`;
+  const shot = path.join(outDir, `spike-webview2__dark__${size}.png`);
+  fs.writeFileSync(shot, png);
+  check('capture a screenshot', fs.existsSync(shot), `${path.relative(root, shot)} (template viewport is 1366x768)`);
+
+  // 3. .NET -> page: a timer inside the component updates the page by itself.
+  const t0 = Number(await page.textContent('#ticks')); await sleep(2500); const t1 = Number(await page.textContent('#ticks'));
+  check('host -> page updates (timer ticks)', t1 > t0, `ticks ${t0} -> ${t1}`);
+
+  // 4. page -> .NET: a real mouse click must run the C# handler and re-render. (P01-18a: FAILS in the s01 spike.)
+  await page.click('#click');
+  let after = await page.textContent('#count');
+  for (let i = 0; i < 20 && after !== '1'; i++) { await sleep(250); after = await page.textContent('#count'); }
+  check('page -> .NET event (button click)', after === '1', `counter reads "${after}", expected "1"`);
+  if (results.some((r) => !r.ok)) failed = new Error(results.filter((r) => !r.ok).map((r) => r.name).join('; '));
+  await browser.close();
+} catch (e) {
+  failed = e;
+} finally {
+  try { execFileSync('taskkill', ['/PID', String(app.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* already gone */ }
+}
+if (failed) { console.error('SPIKE CHECKS FAILED:', failed.message); process.exit(1); }
+console.log('SPIKE OK');

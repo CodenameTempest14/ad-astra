@@ -9,7 +9,8 @@
     "theme-check": "node scripts/theme-check.mjs",
     "export-icons": "node scripts/export-icons.mjs",
     "compare": "node scripts/compare.mjs",
-    "test-compare": "node --test scripts/compare.test.mjs"
+    "test-compare": "node --test scripts/compare.test.mjs",
+    "spike-attach": "node scripts/spike-attach.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1"
