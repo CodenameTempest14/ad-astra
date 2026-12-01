@@ -40,8 +40,8 @@
 ## Playwright tooling
 - [x] P01-17 tests/ui-visual set up with Playwright Test 1.56.1 + Chromium — evidence: tests/ui-visual/package.json, `npm run capture-templates` output
 - [ ] P01-18 Spike: minimal WPF + BlazorWebView window; Playwright attaches over CDP (`WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS=--remote-debugging-port=9222`) and captures it (unblocked 2026-10-29: .NET SDK 10.0.403 installed)
-- [ ] P01-19 Side-by-side + diff image generation script (template vs implementation) — tests/ui-visual/scripts/compare.mjs
-- [ ] P01-20 PASS_REPORT.md template — design/captures/README.md
+- [x] P01-19 Side-by-side + diff image generation script (template vs implementation) — tests/ui-visual/scripts/compare.mjs — evidence: compare.mjs written test-first: compare.test.mjs failed first (module missing), then 5/5 pass (`npm run test-compare`), answers computed by hand (a 10x10 square is exactly 100 of 10000 px). Also run on real images: identical pair → Match, exit 0; login vs dashboard → Mismatch, 114128 px (10.88%), exit 1; sheet viewed. Not yet run on a real implementation screenshot (none exists before P01-18/Phase 2)
+- [x] P01-20 PASS_REPORT.md template — design/captures/README.md — evidence: template and 'How to run a pass' steps added to design/captures/README.md 2026-12-01; not yet used on a real pass
 
 ## Closing
 - [ ] P01-CLOSE-01 Every inventory element Approved or deferred with a ruling
