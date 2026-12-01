@@ -6,7 +6,8 @@
   "scripts": {
     "capture-templates": "node scripts/capture-templates.mjs",
     "registry": "node scripts/build-registry.mjs",
-    "theme-check": "node scripts/theme-check.mjs"
+    "theme-check": "node scripts/theme-check.mjs",
+    "export-icons": "node scripts/export-icons.mjs"
   },
   "devDependencies": {
     "@playwright/test": "1.56.1"
