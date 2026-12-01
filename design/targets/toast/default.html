@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Target: toast / default</title>
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<style>html, body { margin: 0; }</style>
+</head>
+<body>
+<div class="toast-container position-static p-3" style="width: 382px;">
+ <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+  <div class="toast-header">
+   <span class="status-dot bg-success me-2"></span><strong class="me-auto">Saved</strong><small class="text-secondary">just now</small>
+   <button type="button" class="btn-close" aria-label="Close"></button>
+  </div>
+  <div class="toast-body">Your assessment was saved.</div>
+ </div>
+ <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+  <div class="toast-header">
+   <span class="status-dot bg-danger me-2"></span><strong class="me-auto">Error</strong><small class="text-secondary">just now</small>
+   <button type="button" class="btn-close" aria-label="Close"></button>
+  </div>
+  <div class="toast-body">The test run could not start.</div>
+ </div>
+ <div class="toast show" role="alert" aria-live="assertive" aria-atomic="true">
+  <div class="toast-header">
+   <span class="status-dot bg-info me-2"></span><strong class="me-auto">Info</strong><small class="text-secondary">just now</small>
+   <button type="button" class="btn-close" aria-label="Close"></button>
+  </div>
+  <div class="toast-body">Three students joined the session.</div>
+ </div>
+</div>
+</body>
+</html>

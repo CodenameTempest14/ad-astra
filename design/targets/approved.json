@@ -23,5 +23,10 @@
     "approvedBy": "agent (approval delegated by the owner for session s05; owner reviews at session end)",
     "date": "2026-12-01",
     "note": "Looked at astra-dark and high-contrast-light images against the Tabler badges template. Basic, light, outline, pill and count badges for primary/secondary/success/danger/warning/info. No icon badges, notification dots or blinking yet."
+  },
+  "toast": {
+    "approvedBy": "agent (approval delegated by the owner for session s05; owner reviews at session end)",
+    "date": "2026-12-01",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler toasts template. Three stacked toasts (success, error, info) bottom-right with status dot, title, time, close button. The close X looks faint in high-contrast-light: left for the P02-14 contrast scan. No slide-in animation, no stacking limit shown. STATUS: target approved, but the pass is NOT achieved (s05: 0.67-1.22 % differ, limit 0.5 %). Laid out top-left (not the real corner), see design/targets/toast/README.md."
   }
 }

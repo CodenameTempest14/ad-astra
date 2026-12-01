@@ -53,6 +53,7 @@ public partial class App : System.Windows.Application
         services.AddSingleton(paths);
         services.AddSingleton<ISettingsStore>(settingsStore);
         services.AddSingleton(settings.Settings);
+        services.AddSingleton<AdAstra.Application.Notifications.ToastService>();   // template `toast`: Show(...) from anywhere
         services.AddSingleton<ThemeService>();          // F-PLT-05: the selected theme, remembered in settings.json
         services.AddAdAstraLogging(paths.LogFolder);
         services.AddWpfBlazorWebView();                 // what the BlazorWebView control needs to run

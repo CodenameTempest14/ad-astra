@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-01",
+  "session": "s05",
+  "result": "MISMATCH",
+  "rehearsal": false,
+  "report": "design/captures/phase-02/2026-12-01_s05/toast/PASS_REPORT.md",
+  "counts": {
+    "match": 0,
+    "acceptable": 0,
+    "mismatch": 4
+  }
+}
