@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Target: form-controls / default</title>
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<style>html, body { margin: 0; }</style>
+</head>
+<body>
+<div style="padding: 32px;">
+ <div class="row">
+  <div class="col-4">
+   <h3>Text</h3>
+   <div class="mb-3">
+     <label class="form-label">Full name</label>
+     <input type="text" class="form-control" placeholder="Ada Lovelace">
+   </div>
+   <div class="mb-3">
+     <label class="form-label required">Email</label>
+     <input type="text" class="form-control" placeholder="you@school.edu">
+     <div class="form-hint">Used to sign in.</div>
+   </div>
+   <div class="mb-3">
+     <label class="form-label">Disabled</label>
+     <input type="text" class="form-control" placeholder="Not editable" disabled>
+   </div>
+   <div class="mb-3">
+     <label class="form-label">Read-only</label>
+     <input type="text" class="form-control" value="Section 10-A" readonly>
+   </div>
+   <div class="mb-3">
+     <label class="form-label">Notes</label>
+     <textarea class="form-control" rows="3" placeholder="Write a note"></textarea>
+   </div>
+  </div>
+  <div class="col-4">
+   <h3>Select and validation</h3>
+   <div class="mb-3">
+     <label class="form-label">Language</label>
+     <select class="form-select">
+       <option value="c">C</option>
+       <option value="cpp">C++</option>
+       <option value="java">Java</option>
+       <option value="python" selected>Python</option>
+       <option value="csharp">C#</option>
+     </select>
+   </div>
+   <div class="mb-3">
+     <label class="form-label">Valid</label>
+     <input type="text" class="form-control is-valid" value="student01">
+     <div class="valid-feedback">Looks good.</div>
+   </div>
+   <div class="mb-3">
+     <label class="form-label">Invalid</label>
+     <input type="text" class="form-control is-invalid" value="x">
+     <div class="invalid-feedback">Use at least 3 characters.</div>
+   </div>
+   <div class="mb-3">
+     <label class="form-label">Invalid select</label>
+     <select class="form-select is-invalid">
+       <option value="" selected>Choose a language</option>
+       <option value="c">C</option>
+     </select>
+     <div class="invalid-feedback">Pick a language.</div>
+   </div>
+  </div>
+  <div class="col-4">
+   <h3>Checks</h3>
+   <div class="mb-3">
+     <label class="form-check"><input class="form-check-input" type="checkbox"><span class="form-check-label">Unchecked</span></label>
+     <label class="form-check"><input class="form-check-input" type="checkbox" checked><span class="form-check-label">Checked</span></label>
+     <label class="form-check"><input class="form-check-input" type="checkbox" disabled><span class="form-check-label">Disabled</span></label>
+   </div>
+   <div class="mb-3">
+     <label class="form-check"><input class="form-check-input" type="radio" name="r"><span class="form-check-label">Option A</span></label>
+     <label class="form-check"><input class="form-check-input" type="radio" name="r" checked><span class="form-check-label">Option B</span></label>
+     <label class="form-check"><input class="form-check-input" type="radio" name="r" disabled><span class="form-check-label">Disabled</span></label>
+   </div>
+   <div class="mb-3">
+     <label class="form-check form-switch"><input class="form-check-input" type="checkbox"><span class="form-check-label">Off</span></label>
+     <label class="form-check form-switch"><input class="form-check-input" type="checkbox" checked><span class="form-check-label">On</span></label>
+     <label class="form-check form-switch"><input class="form-check-input" type="checkbox" disabled><span class="form-check-label">Disabled</span></label>
+   </div>
+  </div>
+ </div>
+</div>
+</body>
+</html>

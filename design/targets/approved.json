@@ -1,3 +1,12 @@
 {
-  "button": { "approvedBy": "owner (CodenameTempest14)", "date": "2026-12-01", "note": "Approved in session s04 against the Tabler button template; no icon buttons yet (waits for the icon component)." }
+  "button": {
+    "approvedBy": "owner (CodenameTempest14)",
+    "date": "2026-12-01",
+    "note": "Approved in session s04 against the Tabler button template; no icon buttons yet (waits for the icon component)."
+  },
+  "form-controls": {
+    "approvedBy": "owner (CodenameTempest14)",
+    "date": "2026-12-01",
+    "note": "Approved in session s04 against the Tabler form-elements template; text, textarea, select, validation, checkbox, radio, switch. No icons, focus or hover states yet."
+  }
 }

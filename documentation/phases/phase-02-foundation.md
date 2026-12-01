@@ -36,7 +36,7 @@
 
 ## Shared components (one at a time — UI-GATE)
 - [x] P02-UI-01 `button` — Playwright pass no Mismatch — evidence (2026-12-01, P02 s04): target `design/targets/button/default.html` approved by the owner (approved.json); `npm run pass -- button` in the real app, 4 themes, all Match (0.027–0.035 % px differ, limit 0.5 %); report `design/captures/phase-02/2026-12-01_s04/button/PASS_REPORT.md`. Built: Router + `/visual/{id}/{state}` specimen route, `AppButton`. No icon variants yet (icon component pending, D-033).
-- [ ] P02-UI-02 `form-controls` — Playwright pass no Mismatch
+- [x] P02-UI-02 `form-controls` — Playwright pass no Mismatch — evidence (2026-12-01, P02 s04): target `design/targets/form-controls/default.html` approved by the owner (approved.json); `npm run pass -- form-controls` in the real app, 4 themes, all Match (0.018–0.052 % px differ, limit 0.5 %); report `design/captures/phase-02/2026-12-01_s04/form-controls/PASS_REPORT.md`. Built `TextInput` (+ textarea), `SelectInput`, `CheckInput` (checkbox, radio, switch). Not covered: icons, focus/hover, typing behaviour (the pass is visual only).
 - [ ] P02-UI-03 `card` — Playwright pass no Mismatch
 - [ ] P02-UI-04 `data-table` + `pagination` — Playwright pass no Mismatch
 - [ ] P02-UI-05 `status-badge` — Playwright pass no Mismatch

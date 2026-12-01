@@ -1,0 +1,47 @@
+@* Specimen for the `form-controls` target (design/targets/form-controls/default.html): same content, built from the components. *@
+<div style="padding: 32px;">
+ <div class="row">
+  <div class="col-4">
+   <h3>Text</h3>
+   <TextInput Label="Full name" Placeholder="Ada Lovelace" />
+   <TextInput Label="Email" Required Placeholder="you@school.edu" Hint="Used to sign in." />
+   <TextInput Label="Disabled" Placeholder="Not editable" Disabled />
+   <TextInput Label="Read-only" Value="Section 10-A" ReadOnly />
+   <TextInput Label="Notes" Rows="3" Placeholder="Write a note" />
+  </div>
+  <div class="col-4">
+   <h3>Select and validation</h3>
+   <SelectInput Label="Language" Value="python">
+     <option value="c">C</option>
+     <option value="cpp">C++</option>
+     <option value="java">Java</option>
+     <option value="python" selected>Python</option>
+     <option value="csharp">C#</option>
+   </SelectInput>
+   <TextInput Label="Valid" Value="student01" Valid Feedback="Looks good." />
+   <TextInput Label="Invalid" Value="x" Invalid Feedback="Use at least 3 characters." />
+   <SelectInput Label="Invalid select" Invalid Feedback="Pick a language.">
+     <option value="" selected>Choose a language</option>
+     <option value="c">C</option>
+   </SelectInput>
+  </div>
+  <div class="col-4">
+   <h3>Checks</h3>
+   <div class="mb-3">
+     <CheckInput>Unchecked</CheckInput>
+     <CheckInput Checked>Checked</CheckInput>
+     <CheckInput Disabled>Disabled</CheckInput>
+   </div>
+   <div class="mb-3">
+     <CheckInput Kind="radio" Name="r">Option A</CheckInput>
+     <CheckInput Kind="radio" Name="r" Checked>Option B</CheckInput>
+     <CheckInput Kind="radio" Name="r" Disabled>Disabled</CheckInput>
+   </div>
+   <div class="mb-3">
+     <CheckInput Kind="switch">Off</CheckInput>
+     <CheckInput Kind="switch" Checked>On</CheckInput>
+     <CheckInput Kind="switch" Disabled>Disabled</CheckInput>
+   </div>
+  </div>
+ </div>
+</div>
