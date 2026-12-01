@@ -50,6 +50,6 @@
 ## Closing
 - [ ] P01-CLOSE-01 Every inventory element Approved or deferred with a ruling
 - [x] P01-CLOSE-02 Spike output committed (capture of the hello-world WebView2 window) — evidence (s02): `npm run spike-attach` 4/4 PASS incl. "CSS viewport 1366x768, image 1366x768"; design/captures/phase-01/2026-12-01_s02/spike-webview2__dark__1366x768.png committed and viewed (whole page, not cropped)
-- [ ] P01-CLOSE-03 Phase Closing Report + phase-report output + end-of-session question
+- [x] P01-CLOSE-03 Phase Closing Report + phase-report output + end-of-session question — evidence (s02): documentation/phase-reports/phase-01-design-system/PHASE_CLOSING.md written with acceptance criteria, the 30 deferred elements recomputed from MASTER-PLAN vs template-manifest.json, run/uncertain section; phase-report output in the s02 Close Report. Owner fields (CLOSE-01, 04, 05) marked pending
 - [ ] P01-CLOSE-04 Owner walkthrough of the registry and sign-off
 - [ ] P01-CLOSE-05 Tag `phase-01-complete`; CURRENT_STATE.md moved to Phase 2
