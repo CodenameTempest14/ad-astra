@@ -80,6 +80,16 @@ try {
 
   check('database created and migrated at start-up', fs.existsSync(path.join(dataFolder, 'adastra.db')) && logText.includes('Database ready'), 'adastra.db present, "Database ready" logged');
 
+  // P02 bundling: Tabler CSS applied, and both bundled fonts actually loaded from the app's own files (no network).
+  const assets = await page.evaluate(async () => {
+    await Promise.all([document.fonts.load('400 16px Inter'), document.fonts.load('400 16px "JetBrains Mono"')]);
+    const loaded = [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family.replace(/"/g, ''));
+    return { tabler: getComputedStyle(document.documentElement).getPropertyValue('--tblr-blue').trim() !== '',
+      bodyFont: getComputedStyle(document.body).fontFamily, loaded: [...new Set(loaded)] };
+  });
+  check('Tabler CSS bundled and applied', assets.tabler, assets.tabler ? '--tblr-blue defined' : '--tblr-blue missing');
+  check('Inter and JetBrains Mono loaded from bundled files', assets.loaded.includes('Inter') && assets.loaded.includes('JetBrains Mono'), `loaded: ${assets.loaded.join(', ')}; body font: ${assets.bodyFont}`);
+
   const shot = path.join(outDir, 'app-smoke.png');
   await page.screenshot({ path: shot });
   console.log(`      screenshot: ${shot}`);
