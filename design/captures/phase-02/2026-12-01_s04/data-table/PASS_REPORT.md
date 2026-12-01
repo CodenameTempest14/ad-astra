@@ -5,8 +5,8 @@ Target approval: agent (approval delegated by the owner for session s04; owner r
 
 | State | Theme | Verdict | Differing pixels | Evidence |
 |---|---|---|---|---|
-| default | astra-dark | **Match** | 107 (0.0102 %) | [side-by-side](compare/default__astra-dark/side-by-side.png) |
-| default | astra-light | **Match** | 108 (0.0103 %) | [side-by-side](compare/default__astra-light/side-by-side.png) |
+| default | astra-dark | **Match** | 106 (0.0101 %) | [side-by-side](compare/default__astra-dark/side-by-side.png) |
+| default | astra-light | **Match** | 107 (0.0102 %) | [side-by-side](compare/default__astra-light/side-by-side.png) |
 | default | high-contrast-dark | **Match** | 161 (0.0153 %) | [side-by-side](compare/default__high-contrast-dark/side-by-side.png) |
 | default | high-contrast-light | **Match** | 157 (0.015 %) | [side-by-side](compare/default__high-contrast-light/side-by-side.png) |
 
