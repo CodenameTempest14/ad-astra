@@ -18,5 +18,10 @@
     "approvedBy": "agent (approval delegated by the owner for session s04; owner reviews at session end)",
     "date": "2026-12-01",
     "note": "Looked at astra-dark and high-contrast-dark images against the Tabler table/pagination templates. Covers data-table + pagination (UI-04). Sticky header and sorting/paging clicks are not exercised by the image. Changed at the owner's request (s04, later): the card now fills the page height with the footer at the bottom and a 32 px margin below; re-captured and re-passed."
+  },
+  "status-badge": {
+    "approvedBy": "agent (approval delegated by the owner for session s05; owner reviews at session end)",
+    "date": "2026-12-01",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler badges template. Basic, light, outline, pill and count badges for primary/secondary/success/danger/warning/info. No icon badges, notification dots or blinking yet."
   }
 }
