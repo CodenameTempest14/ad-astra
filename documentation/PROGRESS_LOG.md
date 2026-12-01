@@ -110,3 +110,15 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** D-025 logging, D-026 settings, D-027 EF Core + SQLite, D-028 xUnit v3, D-029 Tabler bundled, D-030 TimeProvider, D-031 native dark title bar, D-032 target images.
 - **Next steps:** push (owner's yes); P02-08 visual-test mode, CI, Stop hook, CLAUDE.md commands; bundle Tabler and fonts; theme engine; OPEN-08 templates; target tooling; first component pass. Sonnet 5.5.
 - **Owner explanation/review needed:** the decisions list; look at the real window once (icon, title bar); the three caveats.
+
+
+## 2026-12-01 — P02 s02: visual-test mode, CI workflow, Stop hook, CLAUDE.md commands
+
+- **Status:** Partially completed (by design). Phase 2 at 18/50; P02-09 written, not ticked (no real GitHub run yet).
+- **Changes made:** `--visual-test` mode (frozen `TimeProvider`, fixed window, animations off, localhost debug port) with 6 tests written first; `app-smoke` gained `--visual-test` and `--expect-closed` modes; `.github/workflows/ci.yml`; Stop hook `.claude/hooks/fast-tests.sh`; commands table in CLAUDE.md.
+- **Files affected:** see [session close report](phase-reports/phase-02-foundation/sessions/2026-12-01_s02_CLOSE.md).
+- **Build/tests run:** build 0 warnings / 0 errors; 36 tests passed (26 Fast); `app-smoke` in three modes PASS; Stop hook green / red / already-active by hand.
+- **Problems and diagnosis:** zero Fast tests in a project exits 8 on Microsoft.Testing.Platform; fixed with `--ignore-exit-code 8`.
+- **Decisions:** only `--visual-test` opens the debug port; seeded data deferred to P04/P05; viewport comes from CDP emulation (details in the Close Report).
+- **Next steps:** ask to push, check CI, tick P02-09; bundle Tabler and fonts; theme engine. Sonnet 5.5.
+- **Owner explanation/review needed:** the s02 decisions; the push.

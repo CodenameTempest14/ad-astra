@@ -2,22 +2,21 @@
 
 > Overwritten at every session close. The first file read in every session (CLAUDE.md).
 
-**Current phase:** P02 — Foundation and App Shell, **in progress** (15/50). The owner approved the phase plan on 2026-12-01 (plan mode). Skeleton items P02-01…07 are done; UI-GATE work has not started.
-**Last session:** 2026-12-01 s01 — [close report](../phase-reports/phase-02-foundation/sessions/2026-12-01_s01_CLOSE.md) · [Opening Report](../phase-reports/phase-02-foundation/PHASE_OPENING.md) · [phase brief](phase-02-brief.md)
+**Current phase:** P02 — Foundation and App Shell, **in progress** (18/50). Skeleton items P02-01…08, 10, 11 are done; P02-09 (CI) is written but not ticked until a real GitHub run; UI-GATE work has not started.
+**Last session:** 2026-12-01 s02 — [close report](../phase-reports/phase-02-foundation/sessions/2026-12-01_s02_CLOSE.md) · s01 [close report](../phase-reports/phase-02-foundation/sessions/2026-12-01_s01_CLOSE.md) · [Opening Report](../phase-reports/phase-02-foundation/PHASE_OPENING.md) · [phase brief](phase-02-brief.md)
 **Branches:** owner works on `codenametempest14`, Shem Dumpor on `shem-dumpor`. `main` is at the merge of pull request #2 (`4a512ba`, Phase 0 closing). Later work reaches `main` only through a reviewed pull request. The s01 work is pushed to `codenametempest14` (owner approved, 2026-12-01, `4299e31`); only the small "push recorded" commit is local. Phase 1's pull request into `main` is still for the owner to open (Shem reviews; `gh` is not installed). See `git log -1` for the latest commit.
 **Status line:** run `node tools/phase-report.mjs` · progress table: `node tools/phase-report.mjs --md`
 **Phase builder:** Phase 2 is built by the owner only (confirmed s01; Shem reviews).
 **Working mode (CLAUDE.md, owner 2026-12-01):** autonomous inside a phase; the owner approves the design before a phase and decides at its end. Pushes, merges to `main`, new features and scope changes always need a yes.
 
 ## Recommended model for the next session (MDL-1)
-**Sonnet 5.5**: P02-08…15 follow the approved plan and are routine building. Switch to **Opus 5.5** if the first target-image comparison cannot be made to match (rendering differences between the target page and the app), or if a bug survives two attempts.
+**Sonnet 5.5**: bundling and the theme engine follow the approved plan and are routine building. Switch to **Opus 5.5** if the first target-image comparison cannot be made to match (rendering differences between the target page and the app), or if a bug survives two attempts.
 
 ## Next concrete step
-1. **P02-08 visual-test mode** (`--visual-test`: seeded data, frozen clock through `TimeProvider` (D-030), fixed 1366×768 viewport, animations off, CDP port on). Start with a test for the frozen clock.
-2. Then in order: P02-09 GitHub Actions (windows-latest: build + `dotnet test --solution AdAstra.slnx`), P02-10 Stop hook running `dotnet test --filter-trait "Category=Fast"` (check the exact xunit v3 filter syntax first), P02-11 CLAUDE.md commands (build/test/run/`app-smoke`/`dotnet dotnet-ef`).
-3. Then bundle Tabler CSS 1.7.1 and the Inter and JetBrains Mono fonts into `AdAstra.UI/wwwroot` (D-029, D-023, licences into `THIRD_PARTY_NOTICES.md`), the theme engine (P02-12 `tools/build-themes.mjs`, 13, 15), the OPEN-08 templates (`shell-title-bar`, `shell-status-bar`) and the target tooling (`capture-targets`, `pass`, registry "Target" column). Then `npm run pass` for the first component (P02-UI-01 `button`).
-4. Carry-overs: every Razor project needs `_Imports.razor`; capture by CDP viewport emulation (`tests/ui-visual/spike/README.md`); the 16 px icon comes from `assets/branding/source/ad-astra-icon-16.svg`.
-5. Delete the P1 spike `tests/ui-visual/spike/` only after asking (it is kept as a reference until the real app has its own pass script).
+1. **Ask the owner to approve a push to `codenametempest14`**, then look at the GitHub Actions run (`.github/workflows/ci.yml`); fix it if red; tick **P02-09** with the run link. Also confirm the Stop hook fired at the end of the s02 reply (P02-10 caveat).
+2. Bundle Tabler CSS 1.7.1 and the Inter and JetBrains Mono fonts into `AdAstra.UI/wwwroot` (D-029, D-023, licences into `THIRD_PARTY_NOTICES.md`), then the theme engine (P02-12 `tools/build-themes.mjs`, 13, 15), the OPEN-08 templates (`shell-title-bar`, `shell-status-bar`) and the target tooling (`capture-targets`, `pass`, registry "Target" column). Then `npm run pass` for the first component (P02-UI-01 `button`).
+3. Carry-overs: every Razor project needs `_Imports.razor`; capture by CDP viewport emulation (`tests/ui-visual/spike/README.md`); the 16 px icon comes from `assets/branding/source/ad-astra-icon-16.svg`; `--visual-test` has no data to seed yet (P04/P05).
+4. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ## Waiting on the owner
 - The pull request `codenametempest14` → `main` for Phase 1 (owner opens it on GitHub, Shem reviews).
@@ -28,7 +27,7 @@
 - 10 held features (V1.1/Later) are revisited after the coding portion; multiple choice is deferred.
 
 ## Known issues
-- **Caveats inside ticked items:** OPEN-09 (a real browser crash was never reproduced; the exit-code path was only exercised by a bug), P02-02 (icon on the real window and taskbar not seen by the agent), P02-03 (log flush on a normal exit not exercised).
+- **Caveats inside ticked items:** P02-10 (harness firing the Stop hook not yet seen), OPEN-09 (a real browser crash was never reproduced; the exit-code path was only exercised by a bug), P02-02 (icon on the real window and taskbar not seen by the agent), P02-03 (log flush on a normal exit not exercised).
 - Monaco playground capture timed out (`networkidle` and `load`) since 2026-12-01; the committed Monaco images are unchanged. Not diagnosed. Matters for P02-13 (Monaco is bundled locally in this phase).
 - `theme-check` does not cover the authored wireframes.
 - Re-running `npm run capture-templates -- <id>` overwrites committed template images from the live demo sites; restore unintended changes with `git checkout -- <file>` (see phase-01-brief.md).
