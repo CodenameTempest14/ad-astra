@@ -13,6 +13,7 @@
 - [x] P02-OPEN-06 .NET SDK (current LTS) installed — evidence: `dotnet --list-sdks` → `10.0.403 [C:\Program Files\dotnet\sdk]` (winget Microsoft.DotNet.SDK.10, 2026-10-29)
 - [ ] P02-OPEN-07 BlazorWebView WPF package support for the chosen .NET version verified
 - [ ] P02-OPEN-08 Templates captured or wireframed and Approved for the elements deferred by P01-CLOSE-01: `shell-title-bar`, `shell-status-bar` (built from the Approved app-shell templates)
+- [ ] P02-OPEN-09 `npm run theme-check` fixed: a browser crash (seen on `high-contrast-light` in P01 s02) must fail the run with a non-zero exit code instead of reporting success, and it must not overwrite committed theme captures (owner, 2026-12-01 s03)
 
 ## Solution
 - [ ] P02-01 Solution + projects created in the existing src/ and tests/ folders (READMEs kept)
