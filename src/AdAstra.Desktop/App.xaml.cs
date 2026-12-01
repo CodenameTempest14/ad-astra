@@ -1,4 +1,9 @@
+using AdAstra.Application;
+using AdAstra.Application.Settings;
+using AdAstra.Infrastructure.Logging;
+using AdAstra.Infrastructure.Settings;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
 
 namespace AdAstra.Desktop;
 
@@ -9,13 +14,32 @@ public partial class App : System.Windows.Application
     /// <summary>The composition root: every service the app uses is registered here (dependency injection).</summary>
     public IServiceProvider Services { get; private set; } = null!;
 
+    protected override void OnExit(System.Windows.ExitEventArgs e)
+    {
+        Services.GetRequiredService<ILogger<App>>().LogInformation("Ad Astra exiting with code {ExitCode}", e.ApplicationExitCode);
+        (Services as IDisposable)?.Dispose();           // flushes the log file
+        base.OnExit(e);
+    }
+
     protected override void OnStartup(System.Windows.StartupEventArgs e)
     {
         base.OnStartup(e);
 
+        var paths = AppPaths.ForCurrentUser();
+        var settingsStore = new JsonSettingsStore(paths.SettingsFile);
+        var settings = settingsStore.Load();            // never throws: a broken file gives defaults and a problem text
+
         var services = new ServiceCollection();
-        services.AddWpfBlazorWebView();           // what the BlazorWebView control needs to run
+        services.AddSingleton(paths);
+        services.AddSingleton<ISettingsStore>(settingsStore);
+        services.AddSingleton(settings.Settings);
+        services.AddAdAstraLogging(paths.LogFolder);
+        services.AddWpfBlazorWebView();                 // what the BlazorWebView control needs to run
         Services = services.BuildServiceProvider();
+
+        var log = Services.GetRequiredService<ILogger<App>>();
+        log.LogInformation("Ad Astra starting. Data folder: {DataFolder}", paths.DataFolder);
+        if (settings.Problem is not null) log.LogWarning("{Problem}", settings.Problem);
 
         new MainWindow(Services).Show();
     }

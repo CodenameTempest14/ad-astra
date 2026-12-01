@@ -6,6 +6,13 @@
     <RootNamespace>AdAstra.Infrastructure</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Logging" />
+    <PackageReference Include="Serilog" />
+    <PackageReference Include="Serilog.Extensions.Logging" />
+    <PackageReference Include="Serilog.Sinks.File" />
+    <PackageReference Include="Serilog.Formatting.Compact" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\AdAstra.Application\AdAstra.Application.csproj" />
   </ItemGroup>
 

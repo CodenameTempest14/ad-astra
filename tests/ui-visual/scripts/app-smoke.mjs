@@ -21,9 +21,10 @@ const PORT = 9333;
 if (!fs.existsSync(exe)) { console.error(`Build first: ${exe} not found`); process.exit(2); }
 fs.mkdirSync(outDir, { recursive: true });
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'adastra-wv2-'));
+const dataFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'adastra-data-'));   // the app's logs and settings go here, not into the real profile
 
 const app = spawn(exe, [], {
-  env: { ...process.env, WEBVIEW2_USER_DATA_FOLDER: profile, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` },
+  env: { ...process.env, ADASTRA_DATA_FOLDER: dataFolder, WEBVIEW2_USER_DATA_FOLDER: profile, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` },
   stdio: 'ignore',
 });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -57,6 +58,12 @@ try {
   const caption = execFileSync('powershell', ['-NoProfile', '-Command', `(Get-Process -Id ${app.pid}).MainWindowTitle`], { encoding: 'utf8' }).trim();
   check('window title is "Ad Astra"', caption === 'Ad Astra', `caption "${caption}"`);
 
+  // The app must have written its start-up line to the log folder (P02-03).
+  const logDir = path.join(dataFolder, 'logs');
+  const logFile = fs.existsSync(logDir) ? fs.readdirSync(logDir).find((f) => f.startsWith('adastra-')) : undefined;
+  const logText = logFile ? fs.readFileSync(path.join(logDir, logFile), 'utf8') : '';
+  check('log file written with the start-up line', logText.includes('Ad Astra starting'), logFile ? `${logFile}, ${logText.split(/\r?\n/).filter(Boolean).length} line(s)` : 'no log file');
+
   const shot = path.join(outDir, 'app-smoke.png');
   await page.screenshot({ path: shot });
   console.log(`      screenshot: ${shot}`);
@@ -66,7 +73,7 @@ try {
   failed = e;
 } finally {
   try { execFileSync('taskkill', ['/PID', String(app.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* already gone */ }
-  try { fs.rmSync(profile, { recursive: true, force: true }); } catch { /* profile still locked: harmless temp folder */ }
+  for (const d of [profile, dataFolder]) { try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* still locked: harmless temp folder */ } }
 }
 if (failed) { console.error('APP SMOKE FAILED:', failed.message); process.exit(1); }
 console.log('APP SMOKE OK');
