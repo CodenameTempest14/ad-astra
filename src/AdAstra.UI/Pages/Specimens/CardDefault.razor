@@ -1,0 +1,36 @@
+@* Specimen for the `card` target (design/targets/card/default.html): same content, built from AppCard. *@
+<div style="padding: 32px;">
+ <div class="row row-cards mb-4">
+  <div class="col-4">
+   <AppCard>Body only. Cards group related content on a surface.</AppCard>
+  </div>
+  <div class="col-4">
+   <AppCard Title="Header and body">The header carries the title; the body carries the content.</AppCard>
+  </div>
+  <div class="col-4">
+   <AppCard Title="Header, body, footer">
+    <ChildContent>The footer holds metadata or actions.</ChildContent>
+    <Footer>Last updated 3 mins ago</Footer>
+   </AppCard>
+  </div>
+ </div>
+ <div class="row row-cards">
+  <div class="col-4">
+   <AppCard Title="Top status" Status="success">A coloured edge marks the state of the card.</AppCard>
+  </div>
+  <div class="col-4">
+   <AppCard Title="Side status" Status="danger" StatusSide="start">The edge can sit on the left side too.</AppCard>
+  </div>
+  <div class="col-4">
+   <AppCard Title="Footer buttons" Status="warning" StatusSide="bottom">
+    <ChildContent>A footer can end with the card's actions.</ChildContent>
+    <Footer>
+     <div class="d-flex gap-2 justify-content-end">
+      <AppButton Variant="secondary" Ghost>Cancel</AppButton>
+      <AppButton>Save</AppButton>
+     </div>
+    </Footer>
+   </AppCard>
+  </div>
+ </div>
+</div>

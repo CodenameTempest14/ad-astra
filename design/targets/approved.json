@@ -8,5 +8,10 @@
     "approvedBy": "owner (CodenameTempest14)",
     "date": "2026-12-01",
     "note": "Approved in session s04 against the Tabler form-elements template; text, textarea, select, validation, checkbox, radio, switch. No icons, focus or hover states yet."
+  },
+  "card": {
+    "approvedBy": "owner (CodenameTempest14)",
+    "date": "2026-12-01",
+    "note": "Approved in session s04 against the Tabler cards template; plain, header, footer, top/side/bottom status edge, footer buttons. No ribbons, images or hover effects."
   }
 }

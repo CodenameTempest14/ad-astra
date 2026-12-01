@@ -84,8 +84,14 @@ try {
       const route = routeTemplate.replace('{id}', id).replace('{state}', state);
       const row = { state, theme: theme.id, route };
       try {
-        await page.evaluate((r) => window.Blazor.navigateTo(r), route);
-        await page.waitForSelector('[data-pass-ready]', { timeout: 10000 }).catch(() => { throw new Error(`Route ${route} never showed [data-pass-ready] (is the specimen screen built and reachable in visual-test mode?)`); });
+        // The very first navigation after start-up once timed out (s04, card) and worked on a rerun, so ask once more before
+        // calling it a failure. This only retries the navigation; the pixel comparison is never loosened.
+        let ready = false;
+        for (let attempt = 1; attempt <= 2 && !ready; attempt++) {
+          await page.evaluate((r) => window.Blazor.navigateTo(r), route);
+          ready = await page.waitForSelector('[data-pass-ready]', { timeout: 10000 }).then(() => true).catch(() => false);
+        }
+        if (!ready) throw new Error(`Route ${route} never showed [data-pass-ready] (is the specimen screen built and reachable in visual-test mode?)`);
         await page.evaluate(() => document.fonts.ready);
         await sleep(300);
         // Capture by CDP viewport emulation, not by window size: at 125 % Windows scaling the window is not 1366x768 (spike finding).
