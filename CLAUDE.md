@@ -87,7 +87,12 @@ the agent works on its own.
 | Check every folder has a README | `node tools/check-readmes.mjs` |
 | Capture template candidates | `cd tests/ui-visual && npm run capture-templates [-- <id>]` |
 | Rebuild template registry | `cd tests/ui-visual && npm run registry` |
-| Build / test (from Phase 2) | `dotnet build` · `dotnet test` |
+| Build (warnings are errors) | `dotnet build AdAstra.slnx` |
+| All tests (xUnit v3, Microsoft.Testing.Platform) | `dotnet test --solution AdAstra.slnx` |
+| Fast tests only (what the Stop hook runs) | `dotnet test --solution AdAstra.slnx --filter-trait "Category=Fast" --ignore-exit-code 8` |
+| Run the app | `src/AdAstra.Desktop/bin/Debug/net10.0-windows10.0.17763.0/AdAstra.exe` · add `--visual-test [--cdp-port=N]` for the repeatable mode (P02-08) |
+| Smoke-test the real app (Playwright over CDP) | `cd tests/ui-visual && npm run app-smoke` (also `-- --visual-test`, `-- --expect-closed`) |
+| EF Core migration | `dotnet dotnet-ef migrations add <Name> --project src/AdAstra.Infrastructure --output-dir Database/Migrations` |
 
 ## Context management (details: documentation/guides/CLAUDE-CODE-PLAYBOOK.md §4)
 - New unrelated task → `/clear`. Long session → `/compact focus on <task>` early.
