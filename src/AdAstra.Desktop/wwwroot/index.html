@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -8,10 +8,16 @@
     <link rel="stylesheet" href="_content/AdAstra.UI/lib/tabler/tabler.min.css" />
     <link rel="stylesheet" href="_content/AdAstra.UI/css/fonts.css" />
     <link rel="stylesheet" href="_content/AdAstra.UI/css/typography.css" />
+    <link rel="stylesheet" href="_content/AdAstra.UI/css/themes.css" />
     <style>html, body { margin: 0; }</style>
 </head>
 <body>
     <div id="app">Loading...</div>
+    <script>
+        // Called by Blazor (ThemeHost) at start and on every theme change. data-theme selects our generated block in
+        // themes.css; data-bs-theme makes Tabler pick its dark or light base styles.
+        window.adAstra = { applyTheme: (id, base) => { const h = document.documentElement; h.setAttribute('data-theme', id); h.setAttribute('data-bs-theme', base); } };
+    </script>
     <script src="_framework/blazor.webview.js"></script>
 </body>
 </html>

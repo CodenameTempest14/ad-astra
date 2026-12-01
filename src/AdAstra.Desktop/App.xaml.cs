@@ -1,5 +1,6 @@
 using AdAstra.Application;
 using AdAstra.Application.Settings;
+using AdAstra.Application.Theming;
 using AdAstra.Infrastructure.Database;
 using AdAstra.Infrastructure.Logging;
 using AdAstra.Infrastructure.Settings;
@@ -52,6 +53,7 @@ public partial class App : System.Windows.Application
         services.AddSingleton(paths);
         services.AddSingleton<ISettingsStore>(settingsStore);
         services.AddSingleton(settings.Settings);
+        services.AddSingleton<ThemeService>();          // F-PLT-05: the selected theme, remembered in settings.json
         services.AddAdAstraLogging(paths.LogFolder);
         services.AddWpfBlazorWebView();                 // what the BlazorWebView control needs to run
         Services = services.BuildServiceProvider();

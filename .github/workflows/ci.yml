@@ -30,6 +30,9 @@ jobs:
         with:
           global-json-file: global.json
 
+      - name: Theme files match themes.json
+        run: node tools/build-themes.mjs --check
+
       - name: Restore
         run: dotnet restore AdAstra.slnx
 

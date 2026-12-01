@@ -90,6 +90,32 @@ try {
   check('Tabler CSS bundled and applied', assets.tabler, assets.tabler ? '--tblr-blue defined' : '--tblr-blue missing');
   check('Inter and JetBrains Mono loaded from bundled files', assets.loaded.includes('Inter') && assets.loaded.includes('JetBrains Mono'), `loaded: ${assets.loaded.join(', ')}; body font: ${assets.bodyFont}`);
 
+  // P02-12 theme engine: choose each theme in the real window and compare what the browser computed with themes.json.
+  // The <select> is temporary scaffolding in AppRoot (the real switcher arrives with the top bar).
+  const themesCfg = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '../../../design/themes/themes.json'), 'utf8'));
+  const settingsFile = path.join(dataFolder, 'settings.json');
+  await page.mouse.move(1, 1);   // the earlier click left the pointer on the button, which shows Tabler's darker hover colour
+  for (const [id, t] of Object.entries(themesCfg.themes)) {
+    await page.selectOption('#theme', id);
+    await page.waitForFunction((want) => document.documentElement.getAttribute('data-theme') === want, id, { timeout: 5000 }).catch(() => {});
+    await sleep(600);   // Tabler buttons animate colour for 0.15 s; reading earlier gives a half-way colour
+    const got = await page.evaluate(() => {
+      // Tabler writes colours as oklch(); paint one pixel and read it back to get plain rgb for the comparison.
+      const toRgb = (c) => { const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); x.fillStyle = c; x.fillRect(0, 0, 1, 1); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; return `rgb(${r}, ${g}, ${b})`; };
+      const cs = getComputedStyle(document.documentElement);
+      const btn = getComputedStyle(document.getElementById('click'));
+      return { theme: document.documentElement.dataset.theme, bs: document.documentElement.dataset.bsTheme,
+        primary: cs.getPropertyValue('--tblr-primary').trim(), bodyBg: cs.getPropertyValue('--tblr-body-bg').trim(),
+        bodyPaint: getComputedStyle(document.body).backgroundColor, btnBg: toRgb(btn.backgroundColor), btnFg: toRgb(btn.color) };
+    });
+    const rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
+    const saved = fs.existsSync(settingsFile) ? JSON.parse(fs.readFileSync(settingsFile, 'utf8')).themeId ?? JSON.parse(fs.readFileSync(settingsFile, 'utf8')).ThemeId : undefined;
+    const ok = got.theme === id && got.bs === t.base && got.primary === t.semantic.primary.fill && got.bodyBg === t.vars['--tblr-body-bg']
+      && got.bodyPaint === rgb(t.vars['--tblr-body-bg']) && got.btnBg === rgb(t.semantic.primary.fill) && got.btnFg === rgb(t.semantic.primary.fg) && (saved === id || (id === themesCfg.default && saved === undefined));   // the default is never written until another theme is chosen
+    check(`theme ${id}: page colours match themes.json and the choice is saved`, ok,
+      `data-theme ${got.theme}/${got.bs}, primary ${got.primary}, body ${got.bodyPaint}, button ${got.btnBg} on ${got.btnFg}, saved "${saved}"`);
+  }
+
   const shot = path.join(outDir, 'app-smoke.png');
   await page.screenshot({ path: shot });
   console.log(`      screenshot: ${shot}`);

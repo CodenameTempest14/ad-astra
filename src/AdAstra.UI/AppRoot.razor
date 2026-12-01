@@ -1,9 +1,22 @@
 @* Root component shown by the BlazorWebView. Placeholder for P02-02: it proves the WebView renders and that
-   Razor events work. It is replaced by the router and the shell (UI-10..12) once their targets pass the UI-GATE. *@
+   Razor events work. It is replaced by the router and the shell (UI-10..12) once their targets pass the UI-GATE.
+   The theme <select> is temporary scaffolding that proves the theme engine end to end (P02-12); the real switcher
+   lives in the top bar (shell-top-bar, UI-11) and this one goes away with it. *@
+@using AdAstra.Application.Theming
+@inject ThemeService Themes
+
+<ThemeHost />
 <main id="app-root" style="padding: 32px;">
     <h1 id="title">Ad Astra</h1>
     <p id="status">The app window is running. Clicks: <strong id="count">@count</strong></p>
-    <button id="click" @onclick="Increment">Click</button>
+    <button id="click" class="btn btn-primary" @onclick="Increment">Click</button>
+    <select id="theme" class="form-select" style="width: 16rem; margin-top: 16px;" aria-label="Theme"
+            @onchange="e => Themes.Select(e.Value!.ToString()!)">
+        @foreach (var t in ThemeCatalog.All)
+        {
+            <option value="@t.Id" selected="@(t.Id == Themes.Current.Id)">@t.Label</option>
+        }
+    </select>
 </main>
 
 @code {
