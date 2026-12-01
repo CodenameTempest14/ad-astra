@@ -39,7 +39,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 3. P01-CLOSE-01: the owner reviews the deferral rulings in `phase-reports/phase-01-design-system/PHASE_OPENING.md` (30 plan-inventory elements deferred to their phase's OPEN-06). Then P01-CLOSE-02…05: spike capture committed, Closing Report, owner walkthrough and sign-off, tag `phase-01-complete`. **Do not start Phase 2 without the owner's decision.**
 
 ### Waiting on the owner
-- Push of the 8 unpushed commits to `codenametempest14` (every push needs a yes, own branch only), and later a pull request into `main` (the owner opens it; `gh` is not installed).
+- The pull request `codenametempest14` → `main` **after Phase 1 closes** (owner opens it, Shem reviews; `gh` is not installed). Every further push to `codenametempest14` still needs a yes. This close-out commit about the hold is not pushed yet.
 - Review of the s01 decisions listed in the Close Report (authored wireframes as templates, 30 deferred inventory elements, best-practice items not adopted).
 - Decision if P01-18a cannot be solved (Blazor Hybrid or another UI host).
 - Shem's GitHub username and collaborator access.
