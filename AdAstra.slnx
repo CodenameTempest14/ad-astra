@@ -1,0 +1,13 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/AdAstra.Application/AdAstra.Application.csproj" />
+    <Project Path="src/AdAstra.Desktop/AdAstra.Desktop.csproj" />
+    <Project Path="src/AdAstra.Execution/AdAstra.Execution.csproj" />
+    <Project Path="src/AdAstra.Infrastructure/AdAstra.Infrastructure.csproj" />
+    <Project Path="src/AdAstra.UI/AdAstra.UI.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/AdAstra.IntegrationTests/AdAstra.IntegrationTests.csproj" />
+    <Project Path="tests/AdAstra.UnitTests/AdAstra.UnitTests.csproj" />
+  </Folder>
+</Solution>

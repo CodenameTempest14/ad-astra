@@ -17,7 +17,7 @@
 - [ ] P02-OPEN-10 UI-GATE comparison method for adapted templates decided in the phase plan and approved by the owner. Templates are style references with other content, so a raw pixel compare against them reports Mismatch almost always. Likely answer: an Ad Astra target image per screen (the template redrawn with our content) to compare against (owner, 2026-12-01 s03)
 
 ## Solution
-- [ ] P02-01 Solution + projects created in the existing src/ and tests/ folders (READMEs kept)
+- [x] P02-01 Solution + projects created in the existing src/ and tests/ folders (READMEs kept) — evidence (2026-12-01, P02 s01): `AdAstra.slnx` with 7 projects (Application, Infrastructure, Execution, UI, Desktop, UnitTests, IntegrationTests); `global.json` pins SDK 10.0.403 and opts in to the Microsoft.Testing.Platform runner (needed by xunit v3 on .NET 10); central package pins in `Directory.Packages.props`. `dotnet build AdAstra.slnx` → 0 warnings, 0 errors (warnings are errors); `dotnet test --solution AdAstra.slnx` → 6 passed, 0 failed. Domain and Contracts not created yet, as planned. The "Application references no other project" test was not mutation-tested: any project reference added to Application would be circular and fail the build first.
 - [ ] P02-02 WPF host window with BlazorWebView; app icon on window and taskbar
 - [ ] P02-03 Structured logging (Microsoft.Extensions.Logging or Serilog — decision recorded)
 - [ ] P02-04 Application settings

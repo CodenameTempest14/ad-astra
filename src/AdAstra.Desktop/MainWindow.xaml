@@ -1,0 +1,8 @@
+<Window x:Class="AdAstra.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Ad Astra" Width="1366" Height="768"
+        WindowStartupLocation="CenterScreen">
+    <!-- P02-02 replaces this empty grid with the BlazorWebView. -->
+    <Grid />
+</Window>

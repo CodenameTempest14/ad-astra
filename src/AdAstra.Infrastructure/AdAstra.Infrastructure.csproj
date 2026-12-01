@@ -1,0 +1,12 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- SQLite, settings and logging setup (MASTER-PLAN §8). Packages are added as each item needs them. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AdAstra.Infrastructure</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AdAstra.Application\AdAstra.Application.csproj" />
+  </ItemGroup>
+
+</Project>
