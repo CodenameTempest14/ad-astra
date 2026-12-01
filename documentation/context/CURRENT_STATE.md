@@ -20,11 +20,11 @@
 4. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ## Waiting on the owner
-- **s05 + s06:** confirm or reject the agent's approvals of the `status-badge`, `toast`, `modal-dialog` and `dropdown` targets. Nothing from s05/s06 is pushed (commits are local; see `git log`).
-- **Tell me about the docked data-table** (window size, theme, how opened, rebuilt exe?) or say revert it.
+- ~~s05 + s06 target approvals~~ confirmed by the owner (s06). s05/s06 commits were pushed (3567cc3).
+- ~~data-table stretch~~ approved by the owner (s06); it stays.
 - **Review the s04 Close Report decisions and confirm or reject the `data-table` target approval** (made by the agent under your delegation; `approved.json`).
 - Push of the s04 close commit to `codenametempest14` (asked at the end of the session).
-- The pull request `codenametempest14` → `main` for Phase 1 (owner opens it on GitHub, Shem reviews).
+- The pull request `codenametempest14` → `main`: owner said yes (s06); `gh` is not installed, so the owner opens it via the GitHub compare link; Shem reviews.
 - Review of D-025…D-033 in DECISIONS.md.
 - **Look at the real window once:** icon, title, taskbar (P02-02 and P02-20). Run `src/AdAstra.Desktop/bin/Debug/net10.0-windows10.0.17763.0/AdAstra.exe` (after `dotnet build AdAstra.slnx`).
 - Decide whether to re-open the three caveats inside ticked items (Close Reports, "Unverified changes").

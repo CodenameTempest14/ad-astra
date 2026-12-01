@@ -17,26 +17,31 @@
   "data-table": {
     "approvedBy": "agent (approval delegated by the owner for session s04; owner reviews at session end)",
     "date": "2026-12-01",
-    "note": "Looked at astra-dark and high-contrast-dark images against the Tabler table/pagination templates. Covers data-table + pagination (UI-04). Sticky header and sorting/paging clicks are not exercised by the image. Changed at the owner's request (s04, later): the card now fills the page height with the footer at the bottom and a 32 px margin below; re-captured and re-passed."
+    "note": "Looked at astra-dark and high-contrast-dark images against the Tabler table/pagination templates. Covers data-table + pagination (UI-04). Sticky header and sorting/paging clicks are not exercised by the image. Changed at the owner's request (s04, later): the card now fills the page height with the footer at the bottom and a 32 px margin below; re-captured and re-passed.",
+    "ownerConfirmed": "owner (CodenameTempest14), 2026-12-01 s06: agent approval confirmed; stretched layout (63166a9) approved, kept"
   },
   "status-badge": {
     "approvedBy": "agent (approval delegated by the owner for session s05; owner reviews at session end)",
     "date": "2026-12-01",
-    "note": "Looked at astra-dark and high-contrast-light images against the Tabler badges template. Basic, light, outline, pill and count badges for primary/secondary/success/danger/warning/info. No icon badges, notification dots or blinking yet."
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler badges template. Basic, light, outline, pill and count badges for primary/secondary/success/danger/warning/info. No icon badges, notification dots or blinking yet.",
+    "ownerConfirmed": "owner (CodenameTempest14), 2026-12-01 s06: agent approval confirmed"
   },
   "toast": {
     "approvedBy": "agent (approval delegated by the owner for session s05; owner reviews at session end)",
     "date": "2026-12-01",
-    "note": "Looked at astra-dark and high-contrast-light images against the Tabler toasts template. ONE toast (success: status dot, title, time, close button), laid out top-left; the owner chose a single-toast target after three stacked toasts failed the pass (s05). Not covered: stacking, real corner placement, animation. The close X looks faint in high-contrast-light: left for the P02-14 contrast scan."
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler toasts template. ONE toast (success: status dot, title, time, close button), laid out top-left; the owner chose a single-toast target after three stacked toasts failed the pass (s05). Not covered: stacking, real corner placement, animation. The close X looks faint in high-contrast-light: left for the P02-14 contrast scan.",
+    "ownerConfirmed": "owner (CodenameTempest14), 2026-12-01 s06: agent approval confirmed"
   },
   "modal-dialog": {
     "approvedBy": "agent (approval delegated by the owner for session s06; owner reviews at session end)",
     "date": "2026-12-01",
-    "note": "Looked at astra-dark and high-contrast-light images against the Tabler modal template. ONE static modal (title, close X, body, footer with Cancel left and a danger button right), laid out top-left without backdrop. Not covered: backdrop, centring in the window, focus trap, animation, Escape to close."
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler modal template. ONE static modal (title, close X, body, footer with Cancel left and a danger button right), laid out top-left without backdrop. Not covered: backdrop, centring in the window, focus trap, animation, Escape to close.",
+    "ownerConfirmed": "owner (CodenameTempest14), 2026-12-01 s06: agent approval confirmed"
   },
   "dropdown": {
     "approvedBy": "agent (approval delegated by the owner for session s06; owner reviews at session end)",
     "date": "2026-12-01",
-    "note": "Looked at astra-dark and high-contrast-light images against the Tabler dropdown template. One open menu: header, normal, active, disabled, divider, top-left. Not covered: toggle button, opening/closing, icons, checkbox/radio rows, avatars."
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler dropdown template. One open menu: header, normal, active, disabled, divider, top-left. Not covered: toggle button, opening/closing, icons, checkbox/radio rows, avatars.",
+    "ownerConfirmed": "owner (CodenameTempest14), 2026-12-01 s06: agent approval confirmed"
   }
 }
