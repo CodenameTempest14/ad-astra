@@ -1,0 +1,26 @@
+@page "/dev/editor"
+@* Test-only page (visual-test mode): one MonacoEditor, so app-smoke can check the editor loads offline and follows the theme.
+   Not a product screen; the real editor panel comes with workspace-code-editor-panel. *@
+@using AdAstra.Application
+@using AdAstra.UI.Components.Editor
+@using AdAstra.Application.Theming
+@inject VisualTestMode VisualTest
+@inject ThemeService Themes
+
+@if (VisualTest.Enabled)
+{
+    <select id="dev-theme" class="form-select" style="width: 16rem; margin: 16px;" aria-label="Theme"
+            @onchange="e => Themes.Select(e.Value!.ToString()!)">
+        @foreach (var t in ThemeCatalog.All)
+        {
+            <option value="@t.Id" selected="@(t.Id == Themes.Current.Id)">@t.Label</option>
+        }
+    </select>
+    <div style="height: 480px; padding: 16px;">
+        <MonacoEditor Language="python" Value="print(&quot;Hello, Ad Astra&quot;)&#10;" />
+    </div>
+}
+else
+{
+    <p>Not available.</p>
+}

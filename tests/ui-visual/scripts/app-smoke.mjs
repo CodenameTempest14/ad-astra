@@ -124,6 +124,27 @@ try {
     check('visual-test: log says visual-test mode is on', logText.includes('Visual-test mode on'), 'log line found');
     const anim = await page.evaluate(() => { const b = document.getElementById('click'); b.style.transition = 'color 5s'; const cs = getComputedStyle(b); return [cs.transitionDuration, cs.animationName]; });
     check('visual-test: animations and transitions are off', anim[0] === '0s' && anim[1] === 'none', `transition ${anim[0]}, animation ${anim[1]}`);
+
+    // P02-13: Monaco is bundled and follows the theme. /dev/editor exists only in visual-test mode and has its own theme <select>.
+    const external = [];
+    // The app's own virtual host is https://0.0.0.N (BlazorWebView); anything else would be the network.
+    page.on('request', (r) => { if (!/^(https?:\/\/(0\.0\.0\.\d+|localhost|127\.0\.0\.1)[:/]|data:|blob:)/i.test(r.url())) external.push(r.url()); });
+    await page.evaluate(() => window.Blazor.navigateTo('/dev/editor'));
+    const loaded = await page.waitForSelector('.adastra-monaco .monaco-editor', { timeout: 20000 }).then(() => true).catch(() => false);
+    check('Monaco editor loads from the bundled files', loaded, loaded ? 'editor element drawn' : 'no .monaco-editor appeared in 20 s');
+    if (loaded) {
+      const typed = await page.evaluate(() => document.querySelector('.adastra-monaco .view-lines')?.textContent ?? '').then((s) => s.replace(/ /g, ' '));   // Monaco draws spaces as non-breaking spaces
+      check('Monaco shows the sample code (python)', typed.includes('Hello, Ad Astra'), `text "${typed.trim().slice(0, 40)}"`);
+      for (const [id, t] of Object.entries(themesCfg.themes)) {
+        await page.selectOption('#dev-theme', id);
+        const want = t.monacoTheme;
+        const ok = await page.waitForFunction((w) => document.querySelector('.adastra-monaco')?.dataset.monacoReady === w
+          && document.querySelector('.adastra-monaco .monaco-editor')?.classList.contains(w), want, { timeout: 5000 }).then(() => true).catch(() => false);
+        const cls = await page.evaluate(() => document.querySelector('.adastra-monaco .monaco-editor')?.className ?? '');
+        check(`Monaco theme follows ${id} (${want})`, ok, `editor classes: ${cls}`);
+      }
+    }
+    check('Monaco made no network request outside the app', external.length === 0, external.length ? external.slice(0, 3).join(', ') : 'none');
   } else if (!EXPECT_CLOSED) {
     const anim = await page.evaluate(() => { const b = document.getElementById('click'); b.style.transition = 'color 5s'; return getComputedStyle(b).transitionDuration; });
     check('normal mode: transitions are NOT disabled (the check above can fail)', anim === '5s', `transition ${anim}`);
