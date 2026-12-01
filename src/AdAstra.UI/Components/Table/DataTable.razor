@@ -1,11 +1,11 @@
 @* Template `data-table` (Tabler table inside a card): hover rows, a header that stays put while the body scrolls, and an optional
    footer (summary text + Pagination). Put <tr><th>... in Head (use SortHeader for sortable columns) and the <tr> rows as the body. *@
-<div class="@(Fill ? "card table-fill" : "card")">
+<div class="card">
     @if (Title is not null)
     {
         <div class="card-header"><h3 class="card-title">@Title</h3></div>
     }
-    <div class="table-responsive table-scroll" style="@(Fill ? null : $"max-height: {MaxHeight};")">
+    <div class="table-responsive table-scroll" style="@($"max-height: {MaxHeight};")">
         <table class="table table-vcenter table-hover card-table">
             <thead><tr>@Head</tr></thead>
             <tbody>@ChildContent</tbody>
@@ -19,8 +19,6 @@
 
 @code {
     [Parameter] public string? Title { get; set; }
-    /// <summary>Stretch the card to the height of its parent (the parent sets the height and the page margin); the body scrolls.</summary>
-    [Parameter] public bool Fill { get; set; }
     [Parameter] public string MaxHeight { get; set; } = "360px";
     [Parameter] public RenderFragment? Head { get; set; }
     [Parameter] public RenderFragment? Footer { get; set; }

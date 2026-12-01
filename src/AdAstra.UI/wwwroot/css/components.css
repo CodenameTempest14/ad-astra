@@ -3,7 +3,3 @@
 /* data-table: a header that stays visible while a long list scrolls. Put .table-scroll on the wrapper and give it a max-height. */
 .table-scroll { overflow: auto; }
 .table-scroll thead th { position: sticky; top: 0; z-index: 1; background: var(--tblr-bg-surface-secondary); }
-
-/* data-table that fills the page: header and footer keep their height, the body takes the rest and scrolls. */
-.table-fill { height: 100%; display: flex; flex-direction: column; }
-.table-fill .table-scroll { flex: 1 1 0; min-height: 0; }
