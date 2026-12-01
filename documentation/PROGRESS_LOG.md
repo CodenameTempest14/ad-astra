@@ -170,3 +170,12 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Changes made:** P02-UI-09: `AppEmptyState`, `AppSkeleton`/`AppPlaceholder`/`AppSpinner`, `AppAlert` (`Components/Feedback`), 5 icons; static targets approved by the agent, 4-theme passes all Match (max 0.10 %). Owner request: data-table reverted to its original (non-stretched) design, re-passed.
 - **Unverified:** behaviour of the new components (visual-only pass; spinner/glow animation not compared); `ToastHost`, `AppModal`, `AppDropdown` still not seen working. Not pushed (s06 close commit and this session's commits are local).
 - **Close Report:** [s07](phase-reports/phase-02-foundation/sessions/2026-12-01_s07_CLOSE.md)
+
+## 2026-12-01 — P02 s08: navigation sidebar; visual-test GPU drift fixed (auto-pilot)
+
+- **Status:** Completed for the planned scope (UI-10); closed at the owner's choice to refresh. P02 33/50 (66 %).
+- **Changes made:** P02-UI-10: `NavSidebar`, `NavSection`, `NavItem`, `SidebarUser`, `UserInitials` (7 unit tests), 6 icons, logo in `wwwroot/img`; teacher-role target approved by the agent; 4-theme pass Match. `pass.mjs` waits for `[data-pass-ready]` attached (fixed-position specimens).
+- **Problems and diagnosis:** re-passing older elements showed `button`/`card`/`form-controls` (s04) drifted to 0.9–2.9 %. Not s08's harness change (same result with the old script); targets re-render byte-identical; a CDP probe showed identical layout. Cause: GPU vs software painting of anti-aliased edges. Fix (owner chose "fix now"): `--disable-gpu` in `--visual-test` mode only. All 12 elements re-passed, 11 at 0 px.
+- **Build/tests run:** build 0 warnings; fast tests 46/46; app-smoke OK (normal and visual-test); registry 72; check-readmes.
+- **Unverified:** sidebar behaviour (not wired); why the GPU path changed. Not pushed.
+- **Close Report:** [s08](phase-reports/phase-02-foundation/sessions/2026-12-01_s08_CLOSE.md)
