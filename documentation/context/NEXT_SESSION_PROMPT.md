@@ -44,8 +44,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 ### Waiting on the owner
 - ~~s05 + s06 target approvals~~ confirmed by the owner (s06). s05/s06 commits were pushed (3567cc3).
 - ~~data-table stretch~~ approved in s06, then **reverted to the original design at the owner's request (s07)**.
-- **Review the s08 work:** the `shell-navigation-sidebar` target approval and decisions 1–7 in the [s08 Close Report](../phase-reports/phase-02-foundation/sessions/2026-12-01_s08_CLOSE.md) (notably `--disable-gpu` in visual-test mode).
-- **Push** of the s08 commits to `codenametempest14` (asked at the end of s08).
+- ~~Review of the s08 work~~ (sidebar approval + decisions 1–7, incl. `--disable-gpu` in visual-test mode): confirmed by the owner (s08). ~~Push of the s08 commits~~ done.
 - **Review the three s07 target approvals** (empty-state, loading-indicator, alert-validation) in `approved.json`.
 - ~~Push of the s06/s07 commits~~ done (origin was up to date at the start of s08).
 - **Review the s04 Close Report decisions and confirm or reject the `data-table` target approval** (made by the agent under your delegation; `approved.json`).

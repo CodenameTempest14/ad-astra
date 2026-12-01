@@ -4,7 +4,7 @@
 
 **Current phase:** P02 — Foundation and App Shell, **in progress** (33/50). s08 (auto-pilot): UI-10 `shell-navigation-sidebar` passed and ticked; the drift of `button`/`card`/`form-controls` was fixed (visual-test mode now paints without the GPU; all 12 elements re-passed, 11 at 0 px). s07 (auto-pilot): UI-09 `empty-state`, `loading-indicator`, `alert-validation` passed and ticked; data-table reverted to the original design at the owner's request. s06 (auto-pilot): UI-07 `modal-dialog` and UI-08 `dropdown` passed and ticked. s05: UI-05 `status-badge`, UI-06 `toast` (single-toast target). Earlier: UI-01..04 and P02-13 passed in s04.
 **Last session:** 2026-12-01 s08 — [close report](../phase-reports/phase-02-foundation/sessions/2026-12-01_s08_CLOSE.md) · s07 [close](../phase-reports/phase-02-foundation/sessions/2026-12-01_s07_CLOSE.md) · s06 [close](../phase-reports/phase-02-foundation/sessions/2026-12-01_s06_CLOSE.md) · s05 [close](../phase-reports/phase-02-foundation/sessions/2026-12-01_s05_CLOSE.md) · s04 [close](../phase-reports/phase-02-foundation/sessions/2026-12-01_s04_CLOSE.md) · s03 [close](../phase-reports/phase-02-foundation/sessions/2026-12-01_s03_CLOSE.md) · [Opening Report](../phase-reports/phase-02-foundation/PHASE_OPENING.md) · [phase brief](phase-02-brief.md)
-**Branches:** owner works on `codenametempest14`, Shem Dumpor on `shem-dumpor`. `main` is at the merge of pull request #2 (`4a512ba`, Phase 0 closing). Later work reaches `main` only through a reviewed pull request. Everything up to `6f40e4c` (s07) is pushed; the s08 commits are local until the owner approves a push (see `git status -sb`). Phase 1's pull request into `main` is still for the owner to open (Shem reviews; `gh` is not installed). See `git log -1` for the latest commit.
+**Branches:** owner works on `codenametempest14`, Shem Dumpor on `shem-dumpor`. `main` is at the merge of pull request #2 (`4a512ba`, Phase 0 closing). Later work reaches `main` only through a reviewed pull request. Everything up to the s08 close is pushed (owner approved, 2026-12-01 s08). Phase 1's pull request into `main` is still for the owner to open (Shem reviews; `gh` is not installed). See `git log -1` for the latest commit.
 **Status line:** run `node tools/phase-report.mjs` · progress table: `node tools/phase-report.mjs --md`
 **Phase builder:** Phase 2 is built by the owner only (confirmed s01; Shem reviews).
 **Working mode (CLAUDE.md, owner 2026-12-01):** autonomous inside a phase; the owner approves the design before a phase and decides at its end. Pushes, merges to `main`, new features and scope changes always need a yes.
@@ -22,8 +22,7 @@
 ## Waiting on the owner
 - ~~s05 + s06 target approvals~~ confirmed by the owner (s06). s05/s06 commits were pushed (3567cc3).
 - ~~data-table stretch~~ approved in s06, then **reverted to the original design at the owner's request (s07)**.
-- **Review the s08 work:** the `shell-navigation-sidebar` target approval and decisions 1–7 in the [s08 Close Report](../phase-reports/phase-02-foundation/sessions/2026-12-01_s08_CLOSE.md) (notably `--disable-gpu` in visual-test mode).
-- **Push** of the s08 commits to `codenametempest14` (asked at the end of s08).
+- ~~Review of the s08 work~~ (sidebar approval + decisions 1–7, incl. `--disable-gpu` in visual-test mode): confirmed by the owner (s08). ~~Push of the s08 commits~~ done.
 - **Review the three s07 target approvals** (empty-state, loading-indicator, alert-validation) in `approved.json`.
 - ~~Push of the s06/s07 commits~~ done (origin was up to date at the start of s08).
 - **Review the s04 Close Report decisions and confirm or reject the `data-table` target approval** (made by the agent under your delegation; `approved.json`).

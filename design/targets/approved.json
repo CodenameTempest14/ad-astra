@@ -62,6 +62,7 @@
   "shell-navigation-sidebar": {
     "approvedBy": "agent (approval delegated by the owner for session s08; owner reviews at session end)",
     "date": "2026-12-01",
-    "note": "Looked at astra-dark, astra-light and high-contrast-light images against the Tabler vertical-navbar template. Full-height sidebar: logo + name top-left, teacher rows in two sections (Teaching, Results), Dashboard active, placeholder user with Sign out button at the bottom. Not covered: other roles, hover/focus, collapsed form, routing. The active-row highlight is faint in the two light themes: left for the P02-14 contrast scan."
+    "note": "Looked at astra-dark, astra-light and high-contrast-light images against the Tabler vertical-navbar template. Full-height sidebar: logo + name top-left, teacher rows in two sections (Teaching, Results), Dashboard active, placeholder user with Sign out button at the bottom. Not covered: other roles, hover/focus, collapsed form, routing. The active-row highlight is faint in the two light themes: left for the P02-14 contrast scan.",
+    "ownerConfirmed": "owner (CodenameTempest14), 2026-12-01 s08: agent approval and s08 decisions 1-7 confirmed"
   }
 }
