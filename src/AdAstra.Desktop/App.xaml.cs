@@ -26,11 +26,29 @@ public partial class App : System.Windows.Application
     {
         base.OnStartup(e);
 
+        VisualTestMode visualTest;
+        try { visualTest = VisualTestMode.Parse(e.Args); }
+        catch (ArgumentException ex)
+        {
+            System.Windows.MessageBox.Show(ex.Message, "Ad Astra cannot start", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            Shutdown(1);
+            return;
+        }
+        if (visualTest.Enabled)
+        {
+            // Open WebView2's debug port on this PC only, for Playwright. Must be set before the first WebView2 is created.
+            // Only the explicit --visual-test flag does this; a normal start never opens a port.
+            Environment.SetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
+                $"--remote-debugging-port={visualTest.CdpPort} --remote-debugging-address=127.0.0.1");
+        }
+
         var paths = AppPaths.ForCurrentUser();
         var settingsStore = new JsonSettingsStore(paths.SettingsFile);
         var settings = settingsStore.Load();            // never throws: a broken file gives defaults and a problem text
 
         var services = new ServiceCollection();
+        services.AddSingleton(visualTest);
+        services.AddSingleton(visualTest.CreateTimeProvider());   // D-030: all code reads time from here, never DateTime.Now
         services.AddSingleton(paths);
         services.AddSingleton<ISettingsStore>(settingsStore);
         services.AddSingleton(settings.Settings);
@@ -40,6 +58,7 @@ public partial class App : System.Windows.Application
 
         var log = Services.GetRequiredService<ILogger<App>>();
         log.LogInformation("Ad Astra starting. Data folder: {DataFolder}", paths.DataFolder);
+        if (visualTest.Enabled) log.LogInformation("Visual-test mode on: frozen clock {Moment}, debug port {Port}", VisualTestMode.FrozenMoment, visualTest.CdpPort);
         if (settings.Problem is not null) log.LogWarning("{Problem}", settings.Problem);
 
         var database = new DatabaseInitializer(paths.DatabaseFile, Services.GetRequiredService<ILogger<DatabaseInitializer>>()).Initialize();

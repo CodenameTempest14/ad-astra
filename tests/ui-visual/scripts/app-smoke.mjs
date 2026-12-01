@@ -23,15 +23,29 @@ fs.mkdirSync(outDir, { recursive: true });
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'adastra-wv2-'));
 const dataFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'adastra-data-'));   // the app's logs and settings go here, not into the real profile
 
-const app = spawn(exe, [], {
-  env: { ...process.env, ADASTRA_DATA_FOLDER: dataFolder, WEBVIEW2_USER_DATA_FOLDER: profile, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` },
-  stdio: 'ignore',
-});
+// Modes:  (none) the script opens the debug port itself through the environment variable;
+//         --visual-test  starts the app with its own --visual-test flag and NO variable, so the APP must open the port (P02-08);
+//         --expect-closed  normal start without the flag or variable: the debug port must stay closed (a product never opens one).
+const VISUAL = process.argv.includes('--visual-test');
+const EXPECT_CLOSED = process.argv.includes('--expect-closed');
+const env = { ...process.env, ADASTRA_DATA_FOLDER: dataFolder, WEBVIEW2_USER_DATA_FOLDER: profile };
+delete env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
+if (!VISUAL && !EXPECT_CLOSED) env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = `--remote-debugging-port=${PORT}`;
+const app = spawn(exe, VISUAL ? ['--visual-test'] : [], { env, stdio: 'ignore' });
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' - ' + detail : ''}`); };
 let failed = null;
 try {
+  if (EXPECT_CLOSED) {
+    await sleep(8000);   // the app needs a few seconds to start; a port that opens at all would have opened by now
+    let open = false;
+    try { open = (await fetch(`http://127.0.0.1:${PORT}/json/version`)).ok; } catch { /* closed, as wanted */ }
+    check('debug port stays closed in a normal start', !open, open ? `port ${PORT} is OPEN` : `port ${PORT} closed`);
+    check('app is still running', app.exitCode === null);
+    if (results.some((r) => !r.ok)) throw new Error(results.filter((r) => !r.ok).map((r) => r.name).join('; '));
+    process.exitCode = 0;
+  } else {
   let up = false;
   for (let i = 0; i < 60 && !up; i++) {
     try { up = (await fetch(`http://127.0.0.1:${PORT}/json/version`)).ok; } catch { await sleep(500); }
@@ -69,7 +83,17 @@ try {
   const shot = path.join(outDir, 'app-smoke.png');
   await page.screenshot({ path: shot });
   console.log(`      screenshot: ${shot}`);
+  if (VISUAL) {
+    // P02-08: the app opened the port itself (we gave it no variable), logged the mode, and switched animations off.
+    check('visual-test: log says visual-test mode is on', logText.includes('Visual-test mode on'), 'log line found');
+    const anim = await page.evaluate(() => { const b = document.getElementById('click'); b.style.transition = 'color 5s'; const cs = getComputedStyle(b); return [cs.transitionDuration, cs.animationName]; });
+    check('visual-test: animations and transitions are off', anim[0] === '0s' && anim[1] === 'none', `transition ${anim[0]}, animation ${anim[1]}`);
+  } else if (!EXPECT_CLOSED) {
+    const anim = await page.evaluate(() => { const b = document.getElementById('click'); b.style.transition = 'color 5s'; return getComputedStyle(b).transitionDuration; });
+    check('normal mode: transitions are NOT disabled (the check above can fail)', anim === '5s', `transition ${anim}`);
+  }
   await browser.close();
+  } // end of the attach branch
   if (results.some((r) => !r.ok)) failed = new Error(results.filter((r) => !r.ok).map((r) => r.name).join('; '));
 } catch (e) {
   failed = e;
