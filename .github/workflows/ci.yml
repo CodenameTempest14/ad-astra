@@ -1,0 +1,34 @@
+# P02-09 (TST-9): build and run every test on each push and pull request.
+# Windows runner on purpose: the app is a WPF app (net10.0-windows) and cannot build on Linux.
+# Playwright / UI-GATE checks are NOT run here: they need the real window and a display (run locally).
+name: CI
+
+on:
+  push:
+    branches: [main, codenametempest14, shem-dumpor]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-test:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install the .NET SDK pinned in global.json
+        uses: actions/setup-dotnet@v4
+        with:
+          global-json-file: global.json
+
+      - name: Restore
+        run: dotnet restore AdAstra.slnx
+
+      - name: Build (warnings are errors)
+        run: dotnet build AdAstra.slnx --no-restore --configuration Release
+
+      - name: Test
+        run: dotnet test --solution AdAstra.slnx --no-build --configuration Release
