@@ -20,3 +20,5 @@ How it is used (from `tests/ui-visual`):
 5. `npm run pass -- <id>` starts the real app, captures each state and theme, compares with the target (at most 0.5 % of pixels differ) and writes `design/captures/phase-02/<date>_<session>/<id>/PASS_REPORT.md`. Exit code 1 means a Mismatch, which blocks the next element (UI-GATE).
 
 Rules: images are regenerated, never edited by hand. A changed target needs a new approval. A `Mismatch` is fixed in the app, not by loosening the limit.
+
+Stretched elements (a card that fills the page height) carry `data-pass-fill`. `npm run pass` then also checks, in the app, that at least 32 px stay free below the element (`--min-bottom-gap N` changes it) and that the page itself does not scroll; a violation is a Mismatch even if the pixels match. Limit: this runs in the emulated 1366x768 viewport, not in a window the owner resized.

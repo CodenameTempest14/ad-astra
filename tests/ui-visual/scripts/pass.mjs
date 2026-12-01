@@ -27,6 +27,7 @@ const onlyTheme = takeFlag(args, '--theme');
 const session = takeFlag(args, '--session', 'dev');
 const routeTemplate = takeFlag(args, '--route', '/visual/{id}/{state}');
 const allowUnapproved = takeSwitch(args, '--allow-unapproved');
+const minBottomGap = Number(takeFlag(args, '--min-bottom-gap', '32'));   // px a stretched ([data-pass-fill]) element must leave below it
 const id = args[0];
 if (!id) { console.error('Usage: npm run pass -- <element-id> [--state s] [--theme t] [--session sNN] [--allow-unapproved]'); process.exit(2); }
 
@@ -98,6 +99,15 @@ try {
         await cdp.send('Emulation.setDeviceMetricsOverride', { width: VIEWPORT.width, height: VIEWPORT.height, deviceScaleFactor: 1, mobile: false });
         await sleep(200);
         const shot = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: VIEWPORT.width, height: VIEWPORT.height, scale: 1 } });
+        // Layout check for elements that stretch to the page height (marked data-pass-fill): they must leave a bottom margin and
+        // the page itself must not scroll. A filled card that touches the bottom edge fails even if the pixels happen to match.
+        const layout = await page.evaluate((minGap) => {
+          const el = document.querySelector('[data-pass-fill]');
+          if (!el) return null;
+          const gap = Math.round(window.innerHeight - el.getBoundingClientRect().bottom);
+          const pageScrolls = document.documentElement.scrollHeight > window.innerHeight;
+          return { gap, pageScrolls, problem: gap < minGap ? `touches the bottom: ${gap}px below it, at least ${minGap}px required` : pageScrolls ? 'the page itself scrolls (the element is taller than the window)' : null };
+        }, minBottomGap);
         await cdp.send('Emulation.clearDeviceMetricsOverride');
         const actual = path.join(outRoot, `${key}__${VIEWPORT_NAME}.png`);
         fs.writeFileSync(actual, Buffer.from(shot.data, 'base64'));
@@ -105,6 +115,8 @@ try {
         row.result = result;
         row.verdict = result.verdict === 'Match' ? 'Match' : deviations[key] ? 'Acceptable deviation' : 'Mismatch';
         if (row.verdict === 'Acceptable deviation') row.reason = deviations[key];
+        if (layout) row.layoutNote = `bottom gap ${layout.gap}px`;
+        if (layout?.problem) { row.verdict = 'Mismatch'; row.error = `Layout: ${layout.problem}`; }
       } catch (e) { row.verdict = 'Mismatch'; row.error = e.message.split('\n')[0]; }
       rows.push(row);
       const r = row.result;

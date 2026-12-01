@@ -1,6 +1,6 @@
 @* Template `data-table` (Tabler table inside a card): hover rows, a header that stays put while the body scrolls, and an optional
    footer (summary text + Pagination). Put <tr><th>... in Head (use SortHeader for sortable columns) and the <tr> rows as the body. *@
-<div class="@(Fill ? "card table-fill" : "card")">
+<div class="@(Fill ? "card table-fill" : "card")" data-pass-fill="@(Fill ? "" : null)">
     @if (Title is not null)
     {
         <div class="card-header"><h3 class="card-title">@Title</h3></div>
