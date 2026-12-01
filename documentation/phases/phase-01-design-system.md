@@ -49,7 +49,7 @@
 
 ## Closing
 - [ ] P01-CLOSE-01 Every inventory element Approved or deferred with a ruling
-- [ ] P01-CLOSE-02 Spike output committed (capture of the hello-world WebView2 window)
+- [x] P01-CLOSE-02 Spike output committed (capture of the hello-world WebView2 window) — evidence (s02): `npm run spike-attach` 4/4 PASS incl. "CSS viewport 1366x768, image 1366x768"; design/captures/phase-01/2026-12-01_s02/spike-webview2__dark__1366x768.png committed and viewed (whole page, not cropped)
 - [ ] P01-CLOSE-03 Phase Closing Report + phase-report output + end-of-session question
 - [ ] P01-CLOSE-04 Owner walkthrough of the registry and sign-off
 - [ ] P01-CLOSE-05 Tag `phase-01-complete`; CURRENT_STATE.md moved to Phase 2

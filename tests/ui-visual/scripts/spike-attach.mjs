@@ -15,7 +15,7 @@ import { fileURLToPath } from 'node:url';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const exe = path.join(root, 'tests', 'ui-visual', 'spike', 'AdAstraSpike', 'bin', 'Debug', 'net10.0-windows10.0.17763.0', 'AdAstraSpike.exe');
-const outDir = path.join(root, 'design', 'captures', 'phase-01', '2026-12-01_s01');
+const outDir = path.join(root, 'design', 'captures', 'phase-01', '2026-12-01_s02');
 const PORT = 9222;
 if (!fs.existsSync(exe)) { console.error(`Build the spike first: ${exe} not found`); process.exit(2); }
 fs.mkdirSync(outDir, { recursive: true });
@@ -56,11 +56,22 @@ try {
   // 2. Capture (taken before the interaction checks so a failing check still leaves the evidence).
   // The file name carries the REAL pixel size read from the PNG header: the window's client area is not
   // automatically 1366x768 (display scaling and window chrome), and compare.mjs treats a size difference as a Mismatch.
-  const png = await page.screenshot();
+  // s02: s01 got 1690x914 (125 % display scaling). Sizing the window alone is not exact (1366 WPF units rounded to
+  // 1367 CSS px) and screenshot({ scale: 'css' }) is ignored over CDP. So, like Playwright's own viewport option, the
+  // capture emulates the template viewport (1366x768, device scale 1) through CDP and clears it afterwards.
+  const cdp = await page.context().newCDPSession(page);
+  await cdp.send('Emulation.setDeviceMetricsOverride', { width: 1366, height: 768, deviceScaleFactor: 1, mobile: false });
+  await sleep(300);
+  const [vp, dpr] = await page.evaluate(() => [`${window.innerWidth}x${window.innerHeight}`, window.devicePixelRatio]);
+  // The WebView2 still renders at the monitor's pixel ratio, so the clip is scaled down by it to get CSS-pixel output.
+  const { data } = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: 1366, height: 768, scale: 1 / dpr } });
+  const png = Buffer.from(data, 'base64');
+  await cdp.send('Emulation.clearDeviceMetricsOverride');
+  console.log(`      devicePixelRatio during capture: ${dpr}`);
   const size = `${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`;
   const shot = path.join(outDir, `spike-webview2__dark__${size}.png`);
   fs.writeFileSync(shot, png);
-  check('capture a screenshot', fs.existsSync(shot), `${path.relative(root, shot)} (template viewport is 1366x768)`);
+  check('capture a screenshot at the template viewport', vp === '1366x768' && size === '1366x768', `CSS viewport ${vp}, image ${size}, ${path.relative(root, shot)}`);
 
   // 3. .NET -> page: a timer inside the component updates the page by itself.
   const t0 = Number(await page.textContent('#ticks')); await sleep(2500); const t1 = Number(await page.textContent('#ticks'));
