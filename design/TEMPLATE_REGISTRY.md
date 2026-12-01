@@ -58,7 +58,7 @@ Implemented/Verified/Baselined are set during the build phases. **Target** is th
 | `workspace-question-navigator` | section | Workspace Question Navigator | P7 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/workspace-question-navigator/approved/default__dark__1366x768.png) | — | — |
 | `results-summary-panel` | section | Results Summary Panel | P7 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/results-summary-panel/approved/default__dark__1366x768.png) | — | — |
 | `workspace-output-console` | section | Workspace Output Console (input / output) | P7 | Judge0 IDE | MIT | Approved | [image](templates/sections/workspace-output-console/approved/default__dark__1366x768.png) | — | — |
-| `button` | component | Buttons | P2 | Tabler | MIT | Approved | [image](templates/components/button/approved/all-variants__dark__1366x768.png) | — | — |
+| `button` | component | Buttons | P2 | Tabler | MIT | Approved | [image](templates/components/button/approved/all-variants__dark__1366x768.png) | Approved (1 state) [files](targets/button/) | No Mismatch 2026-12-01 [report](../design/captures/phase-02/2026-12-01_s04/button/PASS_REPORT.md) |
 | `form-controls` | component | Form Controls (text, select, checkbox, radio, switch) | P2 | Tabler | MIT | Approved | [image](templates/components/form-controls/approved/all-variants__dark__1366x768.png) | — | — |
 | `card` | component | Card | P2 | Tabler | MIT | Approved | [image](templates/components/card/approved/all-variants__dark__1366x768.png) | — | — |
 | `data-table` | component | Data Table | P2 | Tabler | MIT | Approved | [image](templates/components/data-table/approved/all-variants__dark__1366x768.png) | — | — |

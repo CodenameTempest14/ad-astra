@@ -1,0 +1,31 @@
+@page "/visual/{Id}/{State}"
+@* UI-GATE specimen route (D-032): shows one state of one element so `npm run pass` can screenshot it and compare it with
+   the approved target. Reachable only in --visual-test mode. The wrapper sets data-pass-ready once rendered.
+   Add one case per element as each UI-xx item is built. *@
+@using AdAstra.Application
+@using AdAstra.UI.Pages.Specimens
+@inject VisualTestMode VisualTest
+
+@if (!VisualTest.Enabled)
+{
+    <p>Not available.</p>
+}
+else
+{
+    <div data-pass-ready="@(Id + "/" + State)">
+        @switch ((Id, State))
+        {
+            case ("button", "default"):
+                <ButtonDefault />
+                break;
+            default:
+                <p id="unknown-specimen">No specimen for @Id / @State.</p>
+                break;
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+    [Parameter] public string State { get; set; } = "";
+}

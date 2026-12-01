@@ -169,3 +169,9 @@ a reversed decision gets a new entry that references the old one.
 - **Decision:** templates are style references, so each element gets an Ad Astra *target* (the template's markup with our content, theme, bundled CSS and fonts). The owner approves the target against the template once. The real screen in visual-test mode must then match the approved target (`compareImages()`, at most 0.5 % differing pixels).
 - **Why:** a raw pixel compare against a template with other content reports Mismatch almost always; this keeps Mismatch automatic.
 - **Rejected:** a reviewed checklist only (every verdict a judgement call).
+
+## D-033 — Icons: inline SVG through one `Icon` component — 2026-12-01
+- **Decided by:** owner delegated the choice to the agent (s04, "proceed on your recommendation").
+- **Decision:** the Tabler CSS has no icon font, so icons are inline SVGs from the MIT-licensed `@tabler/icons` set, one `<Icon Name="..."/>` Razor component holding only the icons we use. Added when the first component needs one (UI-02 onward); the licence goes in THIRD_PARTY_NOTICES.md.
+- **Why:** offline, tiny (a few KB, not the ~1 MB webfont), colour follows `currentColor` so every theme works, no font-loading flash that would disturb screenshot comparisons.
+- **Rejected:** `@tabler/icons-webfont` (large, loads late). Template markup uses `ti ti-star` classes; we adapt that to `<Icon Name="star"/>`.

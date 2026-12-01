@@ -35,7 +35,7 @@
 - [x] P02-15 DESIGN.md states the colour rules: semantic colours only; dark themes = bright fills + dark text, light themes = dark fills + white text — evidence (2026-12-01, P02 s03): `design/DESIGN.md` §1 rule 5 states the fill/text pairing, next to rule 1 (semantic colours only); both rules are enforced by `tools/build-themes.mjs` output and the `-fg` variables, and the four themes were measured in the real window (`npm run app-smoke`: button fill and text equal themes.json for every theme).
 
 ## Shared components (one at a time — UI-GATE)
-- [ ] P02-UI-01 `button` — Playwright pass no Mismatch
+- [x] P02-UI-01 `button` — Playwright pass no Mismatch — evidence (2026-12-01, P02 s04): target `design/targets/button/default.html` approved by the owner (approved.json); `npm run pass -- button` in the real app, 4 themes, all Match (0.027–0.035 % px differ, limit 0.5 %); report `design/captures/phase-02/2026-12-01_s04/button/PASS_REPORT.md`. Built: Router + `/visual/{id}/{state}` specimen route, `AppButton`. No icon variants yet (icon component pending, D-033).
 - [ ] P02-UI-02 `form-controls` — Playwright pass no Mismatch
 - [ ] P02-UI-03 `card` — Playwright pass no Mismatch
 - [ ] P02-UI-04 `data-table` + `pagination` — Playwright pass no Mismatch

@@ -1,0 +1,23 @@
+@page "/"
+@* The temporary start screen (P02-02 placeholder). The theme <select> proves the theme engine (P02-12); the real
+   switcher lives in the top bar (UI-11) and this one goes away with it. app-smoke relies on #title #count #click #theme. *@
+@using AdAstra.Application.Theming
+@inject ThemeService Themes
+
+<main id="app-root" style="padding: 32px;">
+    <h1 id="title">Ad Astra</h1>
+    <p id="status">The app window is running. Clicks: <strong id="count">@count</strong></p>
+    <button id="click" class="btn btn-primary" @onclick="Increment">Click</button>
+    <select id="theme" class="form-select" style="width: 16rem; margin-top: 16px;" aria-label="Theme"
+            @onchange="e => Themes.Select(e.Value!.ToString()!)">
+        @foreach (var t in ThemeCatalog.All)
+        {
+            <option value="@t.Id" selected="@(t.Id == Themes.Current.Id)">@t.Label</option>
+        }
+    </select>
+</main>
+
+@code {
+    private int count;
+    private void Increment() => count++;
+}

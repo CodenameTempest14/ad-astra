@@ -1,1 +1,3 @@
-{}
+{
+  "button": { "approvedBy": "owner (CodenameTempest14)", "date": "2026-12-01", "note": "Approved in session s04 against the Tabler button template; no icon buttons yet (waits for the icon component)." }
+}
