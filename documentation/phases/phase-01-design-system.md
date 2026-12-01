@@ -5,7 +5,7 @@
 **Plan reference:** MASTER-PLAN.md §3, §13 Phase 1.
 
 ## Opening
-- [ ] P01-OPEN-01 Phase 0 Closing Report signed off; tag `phase-00-complete` exists
+- [x] P01-OPEN-01 Phase 0 Closing Report signed off; tag `phase-00-complete` exists — evidence: owner sign-off 2026-10-30 (PHASE_CLOSING.md); `git ls-remote --tags origin phase-00-complete` → tag object 1d99fb1 pointing at commit e5cbb28
 - [ ] P01-OPEN-02 Phase Opening Report written
 - [ ] P01-OPEN-03 Phase brief written — documentation/context/phase-01-brief.md
 - [ ] P01-OPEN-04 Best-practice sources re-checked (playbook header); changes recorded

@@ -60,6 +60,24 @@ phase brief says so. Re-reading every document fills the context for nothing.
   `documentation/specs/FEATURES.md`. Propose, then wait.
 - Deployment: teacher PC = Ad Astra Host (only database, hidden tests); lab PCs = Student app (D-008).
 
+## Working mode: autonomous inside a phase (owner, 2026-12-01)
+The owner approves the **design** before a phase starts and **decides at the end of it**. In between,
+the agent works on its own.
+- **Before the phase (owner approves):** the agent presents the phase plan (scope from the phase
+  checklist, the templates it will use, the design decisions that matter) and waits for approval.
+  Use plan mode for this.
+- **During the phase (no need to ask):** implementation details, file layout, naming, refactors inside
+  the phase's scope, bug fixes, test choices and template choices. Keep going through the checklist
+  without stopping for confirmation. Record each non-obvious decision (what, why, alternatives) in the
+  Session Close Report so the owner can review it later. Keep explaining while you work (owner is learning).
+- **Still stop and ask** for everything in the "Ask the owner before" list above, for anything outside
+  the approved phase plan, for new features (FEATURES.md rule), and when blocked or the plan turns out wrong.
+- **At the end of the phase (owner decides):** give a phase review — what was built, decisions made,
+  what was run vs. unverified, the Phase Progress table — then wait for the owner to accept, request
+  changes, or start the next phase. Never start the next phase on your own.
+- **Sdlc Assist plugin:** use it to identify the current SDLC phase and its QA gate. When its process
+  conflicts with this file, `documentation/phases/` or the UI-GATE, **this project's rules win**.
+
 ## Commands
 | What | Command |
 |---|---|
