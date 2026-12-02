@@ -57,6 +57,27 @@ public class ToastServiceTests
     }
 
     [Fact]
+    public void Trimming_keeps_an_unread_error_and_drops_the_oldest_non_error()
+    {
+        var service = new ToastService();
+        service.Show(ToastKind.Error, "Could not save.");
+        for (var i = 1; i <= ToastService.MaxVisible + 2; i++) service.Show(ToastKind.Info, $"m{i}");
+
+        Assert.Equal(ToastService.MaxVisible, service.Messages.Count);
+        Assert.Contains(service.Messages, m => m.Kind == ToastKind.Error && m.Text == "Could not save.");
+    }
+
+    [Fact]
+    public void When_every_toast_is_an_error_the_oldest_error_still_goes_so_the_limit_holds()
+    {
+        var service = new ToastService();
+        for (var i = 1; i <= ToastService.MaxVisible + 1; i++) service.Show(ToastKind.Error, $"e{i}");
+
+        Assert.Equal(ToastService.MaxVisible, service.Messages.Count);
+        Assert.Equal("e2", service.Messages[0].Text);
+    }
+
+    [Fact]
     public void Show_rejects_empty_text()
     {
         Assert.Throws<ArgumentException>(() => new ToastService().Show(ToastKind.Info, " "));

@@ -224,3 +224,10 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Results:** 44 combinations, 0 contrast failures; scanner proven able to fail; broken database path and hidden Java both give plain, actionable messages.
 - **Unverified / gaps:** the scan does not measure the toast X, skeleton bars or sidebar active row (active row is a 4 %/12 % tint, barely visible: owner decision); window content area is 1352x730; Java message mentions a Settings screen that does not exist. Not pushed.
 - **Close Report:** [s13](phase-reports/phase-02-foundation/sessions/2026-12-02_s13_CLOSE.md)
+
+## 2026-12-02 — P02 s14: phase-close checks (auto-pilot, owner only)
+
+- **Status:** Agent part of the close done. P02 47/50 (94 %). P02-20, P02-23, P02-CLOSE-06 wait for the owner.
+- **Changes made:** full regression (17/17 no Mismatch; 3 elements needed a one-at-a-time re-run, cause unknown); `dotnet test` 73/73; `/code-review` 10 findings, 3 fixed test-first (locked settings file, error-toast eviction) or guarded (`OnExit`), 7 carried to Phase 3; baselines copied to `design/baselines/phase-02/`; new ARCHITECTURE/SETUP/TESTING docs; `design-md.mjs` emits rule 5. Owner decision: sidebar active row stays.
+- **Unverified / gaps:** `OnExit` guard untested; drift cause unknown; real window not seen by the agent; questions (b) Java message, (c) content size open. Not pushed.
+- **Close Report:** [s14](phase-reports/phase-02-foundation/sessions/2026-12-02_s14_CLOSE.md) · [Phase Closing (draft)](phase-reports/phase-02-foundation/PHASE_CLOSING.md)

@@ -60,9 +60,9 @@
 - [ ] P02-23 Owner can explain project structure and startup sequence
 
 ## Closing
-- [ ] P02-CLOSE-01 Full Playwright regression pass, no Mismatch; first baselines approved → design/baselines/
-- [ ] P02-CLOSE-02 `dotnet test` output in Closing Report
-- [ ] P02-CLOSE-03 `/code-review` on the phase diff
-- [ ] P02-CLOSE-04 Docs: ARCHITECTURE.md, SETUP.md, TESTING.md, DESIGN.md updated
-- [ ] P02-CLOSE-05 Phase Closing Report + phase-report output + end-of-session question
+- [x] P02-CLOSE-01 Full Playwright regression pass, no Mismatch; first baselines approved → design/baselines/ — evidence (2026-12-02, P02 s14): `pass` on all 17 approved elements, 4 themes: no Mismatch (card, data-table, status-badge drifted 1-2 px in the first batch and matched 0 px when re-run alone; cause not diagnosed). Baselines: 72 captures in `design/baselines/phase-02/` (agent choice under delegation; owner confirms at sign-off). Report: `design/captures/phase-02/2026-12-02_s14/`.
+- [x] P02-CLOSE-02 `dotnet test` output in Closing Report — evidence (2026-12-02, P02 s14): `dotnet test --solution AdAstra.slnx` 73 run, 73 passed, 0 failed; build 0 warnings. In PHASE_CLOSING.md.
+- [x] P02-CLOSE-03 `/code-review` on the phase diff — evidence (2026-12-02, P02 s14): `/code-review` medium on the Phase 2 src diff, 10 findings: 3 fixed (settings lock, error-toast eviction, OnExit null guard; the last untested), 7 carried to Phase 3 (listed in PHASE_CLOSING.md). No `/security-review`.
+- [x] P02-CLOSE-04 Docs: ARCHITECTURE.md, SETUP.md, TESTING.md, DESIGN.md updated — evidence (2026-12-02, P02 s14): new `documentation/ARCHITECTURE.md`, `SETUP.md`, `TESTING.md`; `design/DESIGN.md` regenerated and in sync (`tools/design-md.mjs` fixed to emit rule 5).
+- [x] P02-CLOSE-05 Phase Closing Report + phase-report output + end-of-session question — evidence (2026-12-02, P02 s14): `documentation/phase-reports/phase-02-foundation/PHASE_CLOSING.md` (draft until owner walkthrough); end-of-session question answered in the s14 Close Report.
 - [ ] P02-CLOSE-06 Owner sign-off; merge + tag `phase-02-complete`

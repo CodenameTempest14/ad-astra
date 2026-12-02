@@ -18,7 +18,8 @@ public partial class App : System.Windows.Application
 
     protected override void OnExit(System.Windows.ExitEventArgs e)
     {
-        Services.GetRequiredService<ILogger<App>>().LogInformation("Ad Astra exiting with code {ExitCode}", e.ApplicationExitCode);
+        // Services is still null when start-up stopped early (for example a bad --cdp-port): nothing to log or dispose then.
+        Services?.GetService<ILogger<App>>()?.LogInformation("Ad Astra exiting with code {ExitCode}", e.ApplicationExitCode);
         (Services as IDisposable)?.Dispose();           // flushes the log file
         base.OnExit(e);
     }

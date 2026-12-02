@@ -67,4 +67,20 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.Contains("settings.json", result.Problem);
         Assert.Single(Directory.GetFiles(_folder, "settings.json.corrupt-*"));
     }
+
+    [Fact]
+    public void A_file_that_is_locked_is_not_treated_as_corrupt_and_stays_where_it_is()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(SettingsFile, "{ \"ThemeId\": \"astra-light\" }");
+
+        SettingsLoadResult result;
+        using (new FileStream(SettingsFile, FileMode.Open, FileAccess.Write, FileShare.Delete))   // another program is writing it: reads fail, but a move would succeed
+            result = new JsonSettingsStore(SettingsFile).Load();
+
+        AssertDefaults(result.Settings);
+        Assert.NotNull(result.Problem);
+        Assert.Empty(Directory.GetFiles(_folder, "settings.json.corrupt-*"));
+        Assert.Contains("astra-light", File.ReadAllText(SettingsFile));      // the good file was not moved away
+    }
 }
