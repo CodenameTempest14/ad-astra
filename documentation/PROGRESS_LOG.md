@@ -238,3 +238,4 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Changes made:** toolchain messages point to `ToolchainOverrides` in settings.json (test updated); P02-20 ticked from owner screenshots; P02-23 ticked by the owner; PR description written; push of s13-s15 to `codenametempest14` (owner yes).
 - **Unverified / gaps:** `OnExit` guard untested; rewording not seen in the running app.
 - **Close Report:** [s15](phase-reports/phase-02-foundation/sessions/2026-12-02_s15_CLOSE.md)
+- **Close (s15, later):** PR #5 merged into `main` (`52f4479`), tag `phase-02-complete` pushed, P02-CLOSE-06 ticked. Phase 2 is 50/50.
