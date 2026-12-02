@@ -5,8 +5,8 @@ using System.Text;
 namespace AdAstra.Execution.Running;
 
 // The runner for untrusted code: compilers and student programs (MASTER-PLAN §9, §10; P03-03).
-// NAME WARNING: "Sandboxed" names the role (the one place untrusted code is started, with limits), it is NOT a claim
-// that the program is isolated. What is and is not isolated is decided by evidence in SECURITY.md (P03-15).
+// Named "Untrusted" (owner, s17; was "Sandboxed"): it is the one place untrusted code is started, with limits. It makes NO
+// claim that the program is isolated; what is and is not isolated is decided by evidence in SECURITY.md (P03-15).
 // Built in slices: P03-03 start/stdin/capture/exit code/duration; P03-04 adds the timeout and the Job Object tree kill;
 // P03-05 the output cap; P03-06 cancellation.
 
@@ -28,12 +28,12 @@ public sealed record ProcessRunResult(ProcessEnd End, int? ExitCode, string StdO
     public static ProcessRunResult NotStarted(string why) => new(ProcessEnd.CouldNotStart, null, "", "", TimeSpan.Zero, why);
 }
 
-public interface ISandboxedProcessRunner
+public interface IUntrustedProcessRunner
 {
     Task<ProcessRunResult> RunAsync(ProcessSpec spec);
 }
 
-public sealed class SandboxedProcessRunner : ISandboxedProcessRunner
+public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
 {
     // UTF-8 both ways, without a byte-order mark. (.NET's Process also strips the BOM from stdin itself: in s17 swapping in
     // Encoding.UTF8 changed nothing in the tests. The explicit encoding documents the intent.)

@@ -7,10 +7,10 @@ namespace AdAstra.UnitTests.Execution;
 /// P03-03: the runner for student code. Starts AdAstra.FakeProgram (a stand-in whose behaviour each test chooses)
 /// so the tests are fast and need no compiler.
 /// </summary>
-public sealed class SandboxedProcessRunnerTests : IDisposable
+public sealed class UntrustedProcessRunnerTests : IDisposable
 {
     private readonly RunWorkspace _ws = RunWorkspace.Create(Path.Combine(Path.GetTempPath(), "adastra-tests-runs"), TimeSpan.Zero);
-    private readonly SandboxedProcessRunner _runner = new();
+    private readonly UntrustedProcessRunner _runner = new();
 
     public void Dispose() => _ws.Dispose();
 
