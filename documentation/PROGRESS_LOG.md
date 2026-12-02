@@ -197,3 +197,13 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; fast tests 58/58; app-smoke OK in all three modes; passes for 4 elements; registry 72; check-readmes.
 - **Unverified:** toast/modal/spinner/glow/alert still not seen working (no page triggers them); routed pages not used by a person. Not pushed.
 - **Close Report:** [s10](phase-reports/phase-02-foundation/sessions/2026-12-02_s10_CLOSE.md)
+
+## 2026-12-02 — P02 s11: startup splash, component test page, modal Escape fix (auto-pilot)
+
+- **Status:** Completed for the planned scope (UI-13 and the approved test page); stopped before P02-14 to ask about a refresh. P02 37/50 (74 %).
+- **Changes made:** P02-UI-13: `StartupSplash` component and the same static markup in `index.html` (replaces "Loading..."); target approved by the agent, 4-theme pass at 0 px. New `/dev/components` (visual-test mode only) and app-smoke checks for toast, modal, spinner, skeleton, alert. `AppModal` now takes focus when it opens.
+- **Problems and diagnosis:** Escape did not close the modal (found by the new check; no focus inside the dialog); the focus fix put a ring round the dialog and moved the modal pass to 2940 px (theme `:focus-visible` rule is `!important`; fixed with a more specific rule). The first splash pass was 0.2 % off because the splash was not centred (no height on the wrapper).
+- **Build/tests run:** build 0 warnings; 68 tests; app-smoke OK in `--visual-test` and normal mode; passes for splash and modal (0 px x4); registry 72; check-readmes.
+- **Unverified:** splash in the real window before Blazor boots; spinner/glow moving; toast auto-dismiss after 6 s. Not pushed.
+- **Close Report:** [s11](phase-reports/phase-02-foundation/sessions/2026-12-02_s11_CLOSE.md)
+

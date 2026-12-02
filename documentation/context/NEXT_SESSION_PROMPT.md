@@ -14,14 +14,14 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P02 · Foundation and App Shell · 36/50 done · 0 blocked · templates 72/72 · unverified 0]
+[P02 · Foundation and App Shell · 37/50 done · 0 blocked · templates 72/72 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
 |---|---|---|---|
 | P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
-| P2 Foundation and App Shell | 36 / 50 | ███████░░░ | 72% |
+| P2 Foundation and App Shell | 37 / 50 | ███████░░░ | 74% |
 | P3 Execution Engine | 0 / 32 | ░░░░░░░░░░ | 0% |
 | P4 Accounts and Persistence | 0 / 36 | ░░░░░░░░░░ | 0% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
@@ -29,20 +29,21 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 116 / 393 | ███░░░░░░░ | **30%** |
+| **Whole project** | 117 / 393 | ███░░░░░░░ | **30%** |
 
 ### Recommended model for this session
-**Sonnet 5.5** for UI-13 `shared-startup-splash` and the P02-14 contrast scan (known pattern); Opus 5.5 only if the contrast scan turns into theme-colour redesign. **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
+**Sonnet 5.5** for UI-14 `shared-toolchain-status` and UI-15 `shared-error-page` (same pattern); Opus 5.5 only if P02-14 (contrast scan) turns into theme-colour redesign. **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
 
 ### Next concrete step
 0. **Lessons:** (s08) pass drift came from GPU painting, not layout; `--visual-test` runs WebView2 with `--disable-gpu`. If a pass drifts again, probe boxes over CDP before changing a target. (s09) **Never run `pass` after a failed build**: chain commands so a build error stops them. Blazor re-renders after a round trip: in smoke checks, wait for elements, never read the page at once. (s10) A parameterless component serving several routes is **reused** by Blazor and never gets `OnParametersSet`: subscribe to `NavigationManager.LocationChanged` (as `SectionPage` and `ShellLayout` do).
-1. ~~UI-05..UI-12~~ (done). Next, one part at a time (UI-GATE): UI-13 `shared-startup-splash`; then P02-14 contrast scan (toast close "X", skeleton bars, sidebar active row look faint in the light themes). Per element: target html, `npm run capture-targets -- <id>`, target approval (per session mode), component, specimen case, `npm run pass -- <id> --session sNN`, tick, `npm run registry`, README per new folder, commit.
-2. **Decide with the owner how to see `ToastHost`, `AppModal` (close/Escape), `AppSpinner`, skeleton `Glow`, `AppAlert` working** (never seen in the app; no page triggers them; `AppModal` has no focus trap). Options: a test-only page in visual-test mode (like `/dev/editor`) or wait for the first real forms.
+1. ~~UI-05..UI-13~~ (done). Next, one part at a time (UI-GATE): UI-14 `shared-toolchain-status` (missing-toolchain state too; `IToolchainService` already exists), UI-15 `shared-error-page` (replaces the native start-up message box, see P02-05); then P02-14 contrast scan (toast close "X", skeleton bars, sidebar active row look faint in the light themes). Per element: target html, `npm run capture-targets -- <id>`, target approval (per session mode), component, specimen case, `npm run pass -- <id> --session sNN`, tick, `npm run registry`, README per new folder, commit.
+2. **Done (s11):** `/dev/components` (visual-test mode only, URL-only) shows `ToastHost`, `AppModal`, `AppSpinner`, skeleton, `AppAlert`; app-smoke checks them. Not yet seen moving: spinner and `Glow` (animations are off in visual-test mode). `AppModal` still has no full focus trap.
 3. The shell runs as a placeholder "Sample Teacher" with only the Teacher rows (`NavCatalog`, `ShellRole`); sidebar links work, Sign out is not wired. The Not Found page has no shell. Administrator rows arrive with the Admin Console; roles with accounts in P04.
 4. Carry-overs: `Icon.razor` lists only the icons used so far (add a line per icon, MIT Tabler Icons); the pass is visual only, so add behaviour tests where a component has logic.
 5. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ### Waiting on the owner
+- **Review of the s11 work:** `shared-startup-splash` target approval (agent, auto-pilot) and s11 decisions 1–6 (Close Report). **Push of the s11 commits to `codenametempest14`** (asked at the end of s11).
 - **Review of the s10 work:** `shell-content-area` target approval (agent, auto-pilot) and s10 decisions 1–8 (Close Report). **Push of the s10 commits to `codenametempest14`** (asked at the end of s10).
 - ~~Review of the s09 work~~ and ~~push of the s09 commits~~: push done at the start of s10 (owner approved); the review of the `shell-top-bar` approval and s09 decisions 1–7 still stands unless the owner says it is confirmed.
 - ~~s05 + s06 target approvals~~ confirmed by the owner (s06). s05/s06 commits were pushed (3567cc3).
