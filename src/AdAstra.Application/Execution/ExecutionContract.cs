@@ -32,7 +32,7 @@ public static class ExecutionOutcomeExtensions
 /// <summary>The limits for one run. Per-language values come from the assessment settings later (F-PLT-01); these defaults are for tests and first use.</summary>
 /// <param name="CompileTimeout">Wall-clock limit for the build step (Java and C# compile slowly on first use).</param>
 /// <param name="RunTimeout">Wall-clock limit for the program itself.</param>
-/// <param name="MaxOutputBytes">Cap on standard output plus standard error, each.</param>
+/// <param name="MaxOutputBytes">Cap on standard output and standard error together (one shared byte budget, P03-05).</param>
 /// <param name="MaxMemoryBytes">Per-process memory cap enforced through the Windows Job Object.</param>
 public sealed record ExecutionLimits(TimeSpan CompileTimeout, TimeSpan RunTimeout, int MaxOutputBytes, long MaxMemoryBytes)
 {

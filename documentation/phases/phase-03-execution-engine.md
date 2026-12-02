@@ -21,7 +21,7 @@
 - [x] P03-06 Cancellation — `RunAsync(spec, CancellationToken)`: the wait races program end / timeout / cancel; a cancel kills the job (whole tree) and returns `ProcessEnd.Cancelled` (not thrown; maps onto `ExecutionOutcome.Cancelled`); a token cancelled before the start starts nothing; `UntrustedProcessRunnerCancellationTests` 4 tests (red first: 2 ran to the 10 s timeout as `TimedOut`, the pre-cancelled one returned `CouldNotStart`; control passed). Phase 2 carry-over fixed with it: `SystemProcessRunner` now kills the tree on the caller's cancel before throwing (`SystemProcessRunnerTests`, red first: fake program still alive). `dotnet test` 115/115 (s19)
 
 ## Language adapters (one at a time; each with the full test matrix)
-- [ ] P03-07 Python adapter — matrix green
+- [x] P03-07 Python adapter — matrix green — `Languages/PythonAdapter.cs` + shared pipeline `LanguageExecutor` (`ILanguageAdapter`/`LanguagePlan`; run folder, build step, limits, mapping to `ExecutionOutcome`, cleanup, toolchains detected once): a `compile()` syntax-check step makes a syntax error a CompileError, run with `-X utf8 -I -B` by full path; fast tests with a fake runner (`LanguageExecutorTests`, `PythonAdapterTests`; red first: CS0234/CS0246) and 13 real-Python matrix tests in `PythonMatrixTests` (valid, syntax error, runtime error, exit code, wrong/empty/multi-line output, stdin + UTF-8, infinite loop, output flood, cancel + folder cleaned, isolated flags); mutations: no `-X utf8 -I` → 3 fail, no syntax-check step → 1 fails; `dotnet test` 148/148 (s20)
 - [ ] P03-08 C adapter — matrix green
 - [ ] P03-09 C++ adapter — matrix green
 - [ ] P03-10 Java adapter — matrix green
