@@ -1,0 +1,36 @@
+@page "/toolchains"
+@using AdAstra.Application.Toolchains
+@inject IToolchainService Detector
+@* Shows which compilers and interpreters Ad Astra found on this PC (template `shared-toolchain-status`). It has no sidebar row;
+   NavCatalog.Pages gives it its breadcrumb. "Check again" runs the detection once more (after the person installed one). *@
+<PageHeader Pretitle="System" Title="Toolchains">
+    <AppButton OnClick="CheckAsync" Loading="_checking" id="toolchains-check">Check again</AppButton>
+</PageHeader>
+<PageBody>
+    <div class="col-12">
+        @if (_statuses is null)
+        {
+            <AppCard>
+                <div class="d-flex align-items-center gap-2 text-secondary"><AppSpinner Small Label="Checking this PC…" /> Checking this PC…</div>
+            </AppCard>
+        }
+        else
+        {
+            <ToolchainTable Statuses="_statuses" />
+        }
+    </div>
+</PageBody>
+
+@code {
+    private IReadOnlyList<ToolchainStatus>? _statuses;
+    private bool _checking;
+
+    protected override Task OnInitializedAsync() => CheckAsync();
+
+    private async Task CheckAsync()
+    {
+        _checking = true;
+        try { _statuses = await Detector.DetectAllAsync(); }
+        finally { _checking = false; }
+    }
+}

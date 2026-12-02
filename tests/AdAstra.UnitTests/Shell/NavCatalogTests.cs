@@ -60,4 +60,23 @@ public sealed class NavCatalogTests
 
         Assert.Equal("Question bank", row?.Title);
     }
+
+    [Fact]
+    public void A_page_without_a_sidebar_row_still_has_a_breadcrumb_title()
+    {
+        var page = NavCatalog.FindPage(NavCatalog.For(ShellRole.Teacher), "toolchains");
+
+        Assert.NotNull(page);
+        Assert.Equal(("System", "Toolchains"), (page.Section, page.Title));
+        Assert.DoesNotContain(page, NavCatalog.For(ShellRole.Teacher));   // so no sidebar row lights up
+    }
+
+    [Fact]
+    public void FindPage_prefers_the_sidebar_row_and_returns_null_for_an_unknown_route()
+    {
+        var rows = NavCatalog.For(ShellRole.Teacher);
+
+        Assert.Equal("Gradebook", NavCatalog.FindPage(rows, "gradebook")!.Title);
+        Assert.Null(NavCatalog.FindPage(rows, "no-such-page"));
+    }
 }

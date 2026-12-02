@@ -82,5 +82,10 @@
     "approvedBy": "agent (approval delegated by the owner for session s11; owner reviews at session end)",
     "date": "2026-12-02",
     "note": "Looked at astra-dark and high-contrast-light images against the Tabler page-center template. Centred Ad Astra logo (64 px, added at the owner's request in s11; the template image has none), step text, thin progress bar. Not covered: the animated fill (animations are off in capture and visual-test mode), step text changing, narrow windows."
+  },
+  "shared-toolchain-status": {
+    "approvedBy": "agent (approval delegated by the owner for session s12; owner reviews at session end)",
+    "date": "2026-12-02",
+    "note": "Looked at astra-dark and astra-light images against the Tabler status-page template. Whole shell (no sidebar row active, breadcrumb System / Toolchains), page header with a Check again button, one card with a table of the five languages: four Ready (version + path), one Missing (what / why / fix). Not covered: all-ready or all-missing states, the checking state, narrow windows."
   }
 }

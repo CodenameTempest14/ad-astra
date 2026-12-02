@@ -58,6 +58,9 @@ public partial class App : System.Windows.Application
         services.AddSingleton(settings.Settings);
         services.AddSingleton<AdAstra.Application.Notifications.ToastService>();   // template `toast`: Show(...) from anywhere
         services.AddSingleton<ThemeService>();          // F-PLT-05: the selected theme, remembered in settings.json
+        services.AddSingleton<AdAstra.Execution.Toolchains.IExecutableLocator, AdAstra.Execution.Toolchains.PathExecutableLocator>();
+        services.AddSingleton<AdAstra.Execution.Toolchains.IProcessRunner, AdAstra.Execution.Toolchains.SystemProcessRunner>();
+        services.AddSingleton<AdAstra.Application.Toolchains.IToolchainService, AdAstra.Execution.Toolchains.ToolchainService>();   // template `shared-toolchain-status`
         services.AddAdAstraLogging(paths.LogFolder);
         services.AddWpfBlazorWebView();                 // what the BlazorWebView control needs to run
         Services = services.BuildServiceProvider();

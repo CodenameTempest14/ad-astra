@@ -21,7 +21,7 @@
         StateHasChanged();
     }
 
-    private void UpdateCurrent() => _current = NavCatalog.Find(Rows, Navigation.ToBaseRelativePath(Navigation.Uri));
+    private void UpdateCurrent() => _current = NavCatalog.FindPage(Rows, Navigation.ToBaseRelativePath(Navigation.Uri));
 
     public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
 }

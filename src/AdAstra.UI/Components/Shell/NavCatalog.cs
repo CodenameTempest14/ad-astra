@@ -24,6 +24,12 @@ public static class NavCatalog
         new("Results", "Clarifications", "message-circle", "clarifications"),
     ];
 
+    /// <summary>Pages that have no sidebar row but still need a breadcrumb (section + title). Never highlighted in the sidebar.</summary>
+    private static readonly NavEntry[] HiddenPages =
+    [
+        new("System", "Toolchains", "", "toolchains"),
+    ];
+
     /// <summary>The rows a role sees, in display order.</summary>
     public static IReadOnlyList<NavEntry> For(ShellRole role) => role switch
     {
@@ -38,6 +44,11 @@ public static class NavCatalog
         var path = Normalize(relativePath);
         return rows.FirstOrDefault(r => string.Equals(Normalize(r.Href), path, StringComparison.OrdinalIgnoreCase));
     }
+
+    /// <summary>Like <see cref="Find"/>, but also knows pages without a sidebar row (<c>HiddenPages</c>). Used for the breadcrumb;
+    /// the sidebar highlights a row only when the returned entry is one of <paramref name="rows"/>.</summary>
+    public static NavEntry? FindPage(IEnumerable<NavEntry> rows, string relativePath) =>
+        Find(rows, relativePath) ?? Find(HiddenPages, relativePath);
 
     private static string Normalize(string path)
     {

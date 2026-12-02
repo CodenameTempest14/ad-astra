@@ -226,6 +226,15 @@ try {
     check('Spinner and skeleton: drawn (they animate, which visual-test mode switches off)',
       (await page.locator('#dev-spinner .spinner-border[role=status]').count()) === 1 && (await page.locator('.placeholder-glow .placeholder').count()) >= 1, 'spinner + glow placeholders found');
     check('Alert: shown with its title', (await page.locator('.alert').first().innerText()).includes('Please fix the form'), 'alert text found');
+    // s12: the real Toolchains page asks IToolchainService about this PC (no fake data): five rows, each Ready or Missing.
+    await page.evaluate(() => window.Blazor.navigateTo('/toolchains'));
+    const rowsOk = await page.waitForFunction(() => document.querySelectorAll('tr[data-language]').length === 5, null, { timeout: 60000 }).then(() => true).catch(() => false);
+    const toolRows = rowsOk ? await page.$$eval('tr[data-language]', (trs) => trs.map((tr) => [...tr.children].map((c) => c.innerText.replace(/\s+/g, ' ').trim()).join(' | '))) : [];
+    check('Toolchains page: five languages listed, each Ready or Missing', rowsOk && toolRows.every((r) => /Ready|Missing/.test(r)), toolRows.join(' // ') || 'no rows appeared in 60 s');
+    check('Toolchains page: breadcrumb says System / Toolchains and no sidebar row is active',
+      (await page.locator('.breadcrumb').innerText()).replace(/\s+/g, ' ').includes('System') && (await page.locator('.navbar-vertical .nav-item.active').count()) === 0, 'breadcrumb + sidebar checked');
+    await page.click('#toolchains-check');
+    check('Toolchains page: "Check again" keeps the five rows', (await page.waitForFunction(() => document.querySelectorAll('tr[data-language]').length === 5, null, { timeout: 60000 }).then(() => true).catch(() => false)), 'rows after re-check');
     await page.screenshot({ path: path.join(outDir, 'dev-components.png') });
     console.log(`      screenshot: ${path.join(outDir, 'dev-components.png')}`);
   } else if (!EXPECT_CLOSED) {
