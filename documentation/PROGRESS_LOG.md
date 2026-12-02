@@ -296,3 +296,16 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Owner decision:** fix = options (a) and (b) merged, as the owner listed them: (a) pipe reads on their own long-running threads, (b) pipes opened for overlapped I/O; done next session (s22).
 - **Decisions 1–8 re-checked against the benchmark (owner request):** 1, 3, 4, 5, 6 (C), 8 confirmed; 2 confirmed with cost corrected (~51 ms); 7 revised (starvation). Follow-ups queued for s22 in CURRENT_STATE.
 - **Owner accepted the benchmark-based verdicts as the decisions (s21).** Python single-process option still needs an explicit yes.
+
+## 2026-12-02 — P03 s22: runner starvation fix (overlapped pipes)
+
+- **Status:** Completed (session goal); checklist unchanged at 14/32.
+- **Goal:** fix the s21 defect (thread-pool starvation at ~64 concurrent runs) per the owner's decision (b)+(a).
+- **Changes made:** `Running/ChildPipe.cs` (overlapped named pipes, one instance, remote clients refused; fallback anonymous pipes on dedicated threads); runner uses it; `Win32.cs` named-pipe calls; `UntrustedProcessRunnerLoadTests`; benchmark report s22.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s22_CLOSE.md).
+- **Build/tests run:** load test red ×2 on the old runner (6.5/6.6 s vs 3 s), green both modes; mutation caught (6.1 s); `dotnet test` 166/166; `node tools/pipeline-bench/run.mjs`: mixed x64 0 wrong of 400 (s21: 22), 0 of 2,041.
+- **Problems and diagnosis:** the first two test shapes passed on the broken runner; a probe showed 112 queued reads and a late-firing (starved) timeout timer, so the test asserts time-to-finish rather than outcome.
+- **Decisions:** s22 decisions 1–7 (Close Report), awaiting the owner's review.
+- **Next steps:** C-overhead measurement, P03-09 C++, P03-10 Java, P03-11 C#.
+- **Owner explanation/review needed:** s22 decisions; push of s22 commits.
+
