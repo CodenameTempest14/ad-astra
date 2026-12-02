@@ -39,6 +39,29 @@ switch (mode)
             Console.Error.Write(part);
         }
         return 0;
+    case "spawn-child": // start a copy of itself that sleeps <childMs>, print the child's id, then sleep <parentMs> and exit 0.
+    {                   // The child keeps running after the parent ends: the "escaped grandchild" the tree kill must catch (P03-04).
+        var child = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, ["sleep", rest[0]])
+        {
+            UseShellExecute = false,
+        })!;
+        Console.Out.WriteLine($"child {child.Id}");
+        Console.Out.Flush();
+        Thread.Sleep(int.Parse(rest[1]));
+        return 0;
+    }
+    case "alloc":       // commit this many MiB (touching every page), then print "allocated" and exit 0
+    {
+        var blocks = new List<byte[]>();
+        for (var i = 0; i < int.Parse(rest[0]); i++)
+        {
+            var block = new byte[1024 * 1024];
+            for (var p = 0; p < block.Length; p += 4096) block[p] = 1;
+            blocks.Add(block);
+        }
+        Console.Out.Write($"allocated {blocks.Count}");
+        return 0;
+    }
     default:
         Console.Error.WriteLine($"unknown mode '{mode}'");
         return 64;

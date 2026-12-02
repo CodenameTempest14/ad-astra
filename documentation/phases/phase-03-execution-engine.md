@@ -8,7 +8,7 @@
 - [x] P03-OPEN-01 Phase 2 signed off; tag exists
 - [x] P03-OPEN-02 Phase Opening Report written
 - [x] P03-OPEN-03 Phase brief written
-- [ ] P03-OPEN-04 Best-practice sources re-checked
+- [x] P03-OPEN-04 Best-practice sources re-checked — Microsoft Learn Job Object / CreateProcessW / attribute-list pages read before P03-04; findings in the Opening Report (s18)
 - [x] P03-OPEN-05 Repo-derived state table in the Opening Report
 - [x] P03-OPEN-06 All five toolchains installed on the dev machine (versions recorded) — Python 3.13.7, GCC 16.1.0, JDK 24.0.2, .NET SDK 10.0.403 (Opening Report)
 
@@ -16,7 +16,7 @@
 - [x] P03-01 Adapter contract explained to the owner, then written (inputs, normalised result) — contract in `ExecutionContract.cs`, `ExecutionContractTests` 9 tests, `dotnet test` 82/82 (s16)
 - [x] P03-02 Unique temp working directory per run + cleanup policy — `Running/RunWorkspace.cs` (random folder under `AppPaths.RunsFolder`, delete with retry in Dispose, never throws, start-up sweep of folders older than 10 min); `RunWorkspaceTests` 7 tests (red first: CS0234), `dotnet test` 89/89; app-smoke `--visual-test` sees the old leftover swept and the fresh one kept in the real app (s17)
 - [x] P03-03 Process runner: argument lists (no shell strings), stdout/stderr capture, exit code, duration — `Running/UntrustedProcessRunner.cs` (`IUntrustedProcessRunner`, `ProcessSpec`, `ProcessRunResult`; stdin + both outputs handled at once, UTF-8, `CouldNotStart` instead of a throw); stand-in program `tests/AdAstra.FakeProgram`; `UntrustedProcessRunnerTests` 11 tests (red first: CS0246; mutation: reading the outputs one after the other makes 2 tests fail), `dotnet test` 100/100 (s17)
-- [ ] P03-04 Timeouts + process-tree kill (Job Object)
+- [x] P03-04 Timeouts + process-tree kill (Job Object) — `Running/UntrustedProcessRunner.cs` + `JobObject.cs`/`Win32.cs`/`CommandLine.cs`: CreateProcessW starts the program inside its Job Object (job list, handle list), timeout → `TimedOut` and the job is killed, leftovers killed after a normal exit too, per-process memory cap, full path required (no PATH search); `UntrustedProcessRunnerLimitsTests` 5 tests + 1 PATH test (red first: 3 hung, 2 asserts failed); mutations: no kill after normal exit → 1 fails, no job list → 4 fail, no memory flag → 1 fails; `dotnet test` 106/106 (s18)
 - [ ] P03-05 Output size cap
 - [ ] P03-06 Cancellation
 

@@ -1,0 +1,52 @@
+using System.ComponentModel;
+using System.Runtime.InteropServices;
+
+namespace AdAstra.Execution.Running;
+
+/// <summary>
+/// One Windows Job Object per run (P03-04). The program is created inside it, and every program it starts joins it
+/// automatically and cannot leave (no breakaway flag is set). So "kill the job" kills the whole tree.
+/// What a job does NOT do: it does not stop file or network access. See SECURITY.md (P03-15).
+/// </summary>
+internal sealed class JobObject : IDisposable
+{
+    private readonly SafeJobHandle _handle;
+
+    private JobObject(SafeJobHandle handle) => _handle = handle;
+
+    public SafeJobHandle Handle => _handle;
+
+    /// <param name="maxProcessMemoryBytes">Per-process commit cap, or null for none.</param>
+    public static JobObject Create(long? maxProcessMemoryBytes)
+    {
+        var handle = Win32.CreateJobObjectW(IntPtr.Zero, null);
+        if (handle.IsInvalid) throw new Win32Exception(Marshal.GetLastWin32Error(), "CreateJobObject failed");
+
+        var info = new Win32.JOBOBJECT_EXTENDED_LIMIT_INFORMATION();
+        // KILL_ON_JOB_CLOSE: when our handle closes (normal end, exception, even Ad Astra crashing) Windows kills every
+        //   process still in the job. This is the safety net under the explicit TerminateJobObject calls.
+        // DIE_ON_UNHANDLED_EXCEPTION: a crashing program ends at once instead of showing the Windows "stopped working"
+        //   dialog, which on a lab PC would sit there until the timeout.
+        info.BasicLimitInformation.LimitFlags = Win32.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | Win32.JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION;
+        if (maxProcessMemoryBytes is { } max)
+        {
+            info.BasicLimitInformation.LimitFlags |= Win32.JOB_OBJECT_LIMIT_PROCESS_MEMORY;
+            info.ProcessMemoryLimit = (UIntPtr)(ulong)max;
+        }
+
+        if (!Win32.SetInformationJobObject(handle, Win32.JobObjectExtendedLimitInformation, ref info, Marshal.SizeOf<Win32.JOBOBJECT_EXTENDED_LIMIT_INFORMATION>()))
+        {
+            var error = Marshal.GetLastWin32Error();
+            handle.Dispose();
+            throw new Win32Exception(error, "SetInformationJobObject failed");
+        }
+        return new JobObject(handle);
+    }
+
+    /// <summary>Kills every process in the job now. Safe to call when they have all ended already.</summary>
+    public void KillAll() => Win32.TerminateJobObject(_handle, exitCode: 1);
+    // The return value is ignored on purpose: the only failure that matters (processes surviving) is still covered by
+    // KILL_ON_JOB_CLOSE when the handle is disposed.
+
+    public void Dispose() => _handle.Dispose();
+}

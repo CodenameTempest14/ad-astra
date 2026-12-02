@@ -26,7 +26,7 @@ public sealed class UntrustedProcessRunnerTests : IDisposable
         }
     }
 
-    private ProcessSpec Spec(string stdin, params string[] args) => new(FakeProgram, args, _ws.Folder, stdin);
+    private ProcessSpec Spec(string stdin, params string[] args) => new(FakeProgram, args, _ws.Folder, stdin, TimeSpan.FromSeconds(15));
 
     [Fact]
     [Trait("Category", "Fast")]
@@ -91,10 +91,21 @@ public sealed class UntrustedProcessRunnerTests : IDisposable
     [Trait("Category", "Fast")]
     public async Task A_program_that_cannot_start_is_reported_not_thrown()
     {
-        var spec = new ProcessSpec(Path.Combine(_ws.Folder, "does-not-exist.exe"), [], _ws.Folder, "");
+        var spec = new ProcessSpec(Path.Combine(_ws.Folder, "does-not-exist.exe"), [], _ws.Folder, "", TimeSpan.FromSeconds(15));
         var r = await _runner.RunAsync(spec);
         Assert.Equal(ProcessEnd.CouldNotStart, r.End);
         Assert.Null(r.ExitCode);
+    }
+
+    [Fact]
+    [Trait("Category", "Fast")]
+    public async Task A_program_name_without_a_folder_is_not_searched_on_PATH()
+    {
+        // "cmd.exe" exists on every PATH. Searching for it would let a planted cmd.exe in the working folder run instead.
+        var spec = new ProcessSpec("cmd.exe", ["/c", "echo hi"], _ws.Folder, "", TimeSpan.FromSeconds(15));
+        var r = await _runner.RunAsync(spec);
+        Assert.Equal(ProcessEnd.CouldNotStart, r.End);
+        Assert.Equal("", r.StdOut);
     }
 
     [Fact]
