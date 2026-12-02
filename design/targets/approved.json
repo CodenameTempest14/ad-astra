@@ -81,6 +81,6 @@
   "shared-startup-splash": {
     "approvedBy": "agent (approval delegated by the owner for session s11; owner reviews at session end)",
     "date": "2026-12-02",
-    "note": "Looked at astra-dark and high-contrast-light images against the Tabler page-center template (the approved image: centred step text above a thin progress bar, no logo). Not covered: the animated fill of the indeterminate bar (animations are off in capture and visual-test mode, so the bar shows its track only), step text changing, narrow windows."
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler page-center template. Centred Ad Astra logo (64 px, added at the owner's request in s11; the template image has none), step text, thin progress bar. Not covered: the animated fill (animations are off in capture and visual-test mode), step text changing, narrow windows."
   }
 }
