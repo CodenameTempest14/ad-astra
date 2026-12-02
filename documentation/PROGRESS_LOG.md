@@ -309,3 +309,15 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Next steps:** C-overhead measurement, P03-09 C++, P03-10 Java, P03-11 C#.
 - **Owner explanation/review needed:** s22 decisions; push of s22 commits.
 
+
+## 2026-12-02 — P03 s23: C overhead measured, P03-09 C++, abort fix
+
+- **Status:** Completed (session goal); checklist 14 → 15/32.
+- **Goal:** measure the s21 C overhead; P03-09 C++ adapter.
+- **Changes made:** `--overhead` experiment in `tools/pipeline-bench`; `CppAdapter` (`-std=c++17 -O1 -static`); `MinGwAbortHelper` + `LanguagePlan.ExtraFiles` (C and C++); new tests `CppAdapterTests`, `CppMatrixTests`, C assert test, executor extra-files test.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s23_CLOSE.md).
+- **Build/tests run:** overhead experiment 2 × 30 runs; objdump on dynamic vs static g++ builds; red first (CS0246; exit 0xC0000409 vs 3); two mutations caught; `dotnet test` 184/184 twice.
+- **Problems and diagnosis:** the C overhead (~72 ms) is the first start of each new exe, not folder deletion. The full suite showed an uncaught C++ exception ending TimedOut with main.exe locked: `abort()` fast-fails into Windows Error Reporting; fixed with a start-up helper.
+- **Decisions:** s23 decisions 1–5 (Close Report), awaiting the owner's review.
+- **Next steps:** P03-10 Java, P03-11 C#.
+- **Owner explanation/review needed:** s23 decisions (esp. `-static` and the abort helper); push of the s23 commits.
