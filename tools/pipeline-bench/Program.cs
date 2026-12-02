@@ -116,6 +116,50 @@ var cold = await Once(pyHello);
 for (var i = 0; i < 3; i++) await Once(pyHello);
 await Once(cHello);
 
+// ---- experiment (s23): where does the C per-run overhead go? ---------------------------------------------------------
+// Repeats the executor's steps by hand with a stopwatch on each: create folder, write source, compile, run the new exe
+// twice, delete the folder. The delete is retried every 5 ms (the app retries every 100 ms) and the failed attempts are
+// counted, to see whether a fresh main.exe stays locked for a while after it exits (e.g. an antivirus scan).
+if (args.Contains("--overhead"))
+{
+    var n = 30;
+    var rows = new List<double[]>();   // create, write, compileWall, compileProc, run1Wall, run1Proc, run2Wall, run2Proc, delete, deleteFails, copyWall, copyProc
+    var gcc = Tool("c");
+    for (var i = 0; i < n; i++)
+    {
+        var t = Stopwatch.StartNew();
+        double Lap() { var ms = t.Elapsed.TotalMilliseconds; t.Restart(); return ms; }
+        var folder = Path.Combine(runsRoot, "ovh-" + Guid.NewGuid().ToString("N"));
+        Directory.CreateDirectory(folder); var create = Lap();
+        File.WriteAllText(Path.Combine(folder, "main.c"), "#include <stdio.h>\nint main(void){ puts(\"hello\"); return 0; }\n"); var write = Lap();
+        var b = await runner.RunAsync(new ProcessSpec(gcc, ["-std=c17", "-O1", "-o", "main.exe", "main.c", "-lm"], folder, "", TimeSpan.FromSeconds(30), 512L * 1024 * 1024, 1024 * 1024)); var compile = Lap();
+        var exe = Path.Combine(folder, "main.exe");
+        var r1 = await runner.RunAsync(new ProcessSpec(exe, [], folder, "", TimeSpan.FromSeconds(5), 512L * 1024 * 1024, 1024 * 1024)); var run1 = Lap();
+        var r2 = await runner.RunAsync(new ProcessSpec(exe, [], folder, "", TimeSpan.FromSeconds(5), 512L * 1024 * 1024, 1024 * 1024)); var run2 = Lap();
+        var copy = Path.Combine(folder, "copy.exe"); File.Copy(exe, copy); Lap();     // same bytes, new file
+        var r3 = await runner.RunAsync(new ProcessSpec(copy, [], folder, "", TimeSpan.FromSeconds(5), 512L * 1024 * 1024, 1024 * 1024)); var run3 = Lap();
+        var fails = 0;
+        while (true)
+        {
+            try { Directory.Delete(folder, true); break; }
+            catch (Exception ex) when (ex is IOException or UnauthorizedAccessException) { if (++fails > 400) break; Thread.Sleep(5); }
+        }
+        var delete = Lap();
+        if (b.ExitCode != 0 || r1.ExitCode != 0 || r2.ExitCode != 0) Log($"  run {i}: unexpected exit codes {b.ExitCode}/{r1.ExitCode}/{r2.ExitCode}");
+        rows.Add([create, write, compile, b.Duration.TotalMilliseconds, run1, r1.Duration.TotalMilliseconds, run2, r2.Duration.TotalMilliseconds, delete, fails, run3, r3.Duration.TotalMilliseconds]);
+    }
+    string[] names = ["create folder", "write source", "compile (wall)", "compile (process)", "run #1 (wall)", "run #1 (process)", "run #2 (wall)", "run #2 (process)", "delete folder", "delete failures", "copy run (wall)", "copy run (process)"];
+    Console.WriteLine($"\nC overhead experiment, {n} runs (ms; failures = count)\n{"step",-20}{"p50",10}{"mean",10}{"max",10}");
+    for (var k = 0; k < names.Length; k++)
+    {
+        var v = rows.Select(r => r[k]).OrderBy(x => x).ToArray();
+        Console.WriteLine($"{names[k],-20}{v[v.Length / 2],10:F1}{v.Average(),10:F1}{v[^1],10:F1}");
+    }
+    Console.WriteLine($"runs where the first delete failed: {rows.Count(r => r[9] > 0)} of {n}");
+    if (Directory.Exists(runsRoot)) try { Directory.Delete(runsRoot, true); } catch { /* left for the OS temp cleanup */ }
+    return 0;
+}
+
 var pythonBefore = PythonProcessCount();
 
 // ---- 1 baseline: raw runner (1 process) vs pipeline (syntax check + run = 2 processes) --------------------------------
