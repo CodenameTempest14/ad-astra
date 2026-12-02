@@ -14,7 +14,7 @@
 
 ## Contract and pipeline (test-first — TST-1)
 - [x] P03-01 Adapter contract explained to the owner, then written (inputs, normalised result) — contract in `ExecutionContract.cs`, `ExecutionContractTests` 9 tests, `dotnet test` 82/82 (s16)
-- [ ] P03-02 Unique temp working directory per run + cleanup policy
+- [x] P03-02 Unique temp working directory per run + cleanup policy — `Running/RunWorkspace.cs` (random folder under `AppPaths.RunsFolder`, delete with retry in Dispose, never throws, start-up sweep of folders older than 10 min); `RunWorkspaceTests` 7 tests (red first: CS0234), `dotnet test` 89/89; app-smoke `--visual-test` sees the old leftover swept and the fresh one kept in the real app (s17)
 - [ ] P03-03 Process runner: argument lists (no shell strings), stdout/stderr capture, exit code, duration
 - [ ] P03-04 Timeouts + process-tree kill (Job Object)
 - [ ] P03-05 Output size cap
