@@ -216,3 +216,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; 70 tests; app-smoke OK normal, `--visual-test`, and new `--broken-db`; registry 72; check-readmes.
 - **Unverified:** the real service reporting a missing language (P02-22); error page in a GPU-painted window; other start-up failures (P02-21). Not pushed.
 - **Close Report:** [s12](phase-reports/phase-02-foundation/sessions/2026-12-02_s12_CLOSE.md)
+
+## 2026-12-02 — P02 s13: contrast scan of our own pages, broken-path and hidden-toolchain checks (auto-pilot)
+
+- **Status:** Completed for the planned scope (P02-14, P02-21, P02-22). P02 42/50 (84 %).
+- **Changes made:** shared `contrast-scan.mjs` (theme-check now imports it); new `npm run app-contrast` (real app, 4 themes x 11 states, `--inject-fault`); app-smoke modes `--broken-db-path` and `--hide-java`. No app code changed.
+- **Results:** 44 combinations, 0 contrast failures; scanner proven able to fail; broken database path and hidden Java both give plain, actionable messages.
+- **Unverified / gaps:** the scan does not measure the toast X, skeleton bars or sidebar active row (active row is a 4 %/12 % tint, barely visible: owner decision); window content area is 1352x730; Java message mentions a Settings screen that does not exist. Not pushed.
+- **Close Report:** [s13](phase-reports/phase-02-foundation/sessions/2026-12-02_s13_CLOSE.md)

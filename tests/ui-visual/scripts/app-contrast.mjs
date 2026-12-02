@@ -1,0 +1,109 @@
+// P02-14: the contrast scanner (shared with theme-check) run against Ad Astra's OWN pages in the real app over CDP.
+// For every theme in themes.json, at 1366x768, it visits each route and state below and measures text (WCAG 1.4.3)
+// and non-text parts (WCAG 1.4.11). Unlike theme-check there is NO exemption for Tabler demo colours: every failure counts.
+//
+// Build first: dotnet build AdAstra.slnx      Run (from tests/ui-visual): npm run app-contrast [-- --inject-fault]
+//   --inject-fault  proves the scanner can fail: makes one element's text nearly the same colour as its background
+//                   and expects the run to report it (exit 0 only if the fault IS found; the real scan is skipped).
+// Exit code: 0 only if every state was checked and nothing failed.
+import { chromium } from '@playwright/test';
+import { spawn, execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { scanContrast } from './contrast-scan.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const exe = path.join(root, 'src', 'AdAstra.Desktop', 'bin', 'Debug', 'net10.0-windows10.0.17763.0', 'AdAstra.exe');
+const cfg = JSON.parse(fs.readFileSync(path.join(root, 'design', 'themes', 'themes.json'), 'utf8'));
+const FAULT = process.argv.includes('--inject-fault');
+const PORT = 9333;
+const TOGGLE = 'header.navbar button[aria-label="Theme"]';
+if (!fs.existsSync(exe)) { console.error(`Build first: ${exe} not found`); process.exit(2); }
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'adastra-wv2-'));
+const dataFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'adastra-data-'));
+const env = { ...process.env, ADASTRA_DATA_FOLDER: dataFolder, WEBVIEW2_USER_DATA_FOLDER: profile };
+delete env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
+const app = spawn(exe, ['--visual-test'], { env, stdio: 'ignore' });   // the app itself opens the debug port in visual-test mode
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+let browser, exitCode = 1;
+try {
+  for (let i = 0, up = false; i < 60 && !up; i++) { try { up = (await fetch(`http://127.0.0.1:${PORT}/json/version`)).ok; } catch { await sleep(500); } if (i === 59 && !up) throw new Error('debug port never opened'); }
+  browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
+  let page;
+  for (let i = 0; i < 40 && !page; i++) {
+    for (const p of browser.contexts().flatMap((c) => c.pages())) if (await p.$('.page-header .page-title').catch(() => null)) page = p;
+    if (!page) await sleep(500);
+  }
+  if (!page) throw new Error('the shell never rendered');
+  const size = await page.evaluate(() => ({ w: innerWidth, h: innerHeight }));
+  console.log(`window content area ${size.w}x${size.h} (target 1366x768)`);
+
+  const nav = async (route, ready) => {
+    await page.evaluate((r) => window.Blazor.navigateTo(r), route);
+    await page.waitForSelector(ready, { timeout: 10000 });
+    await sleep(300);   // Blazor re-renders after the round trip
+  };
+  const openMenu = async () => { if (!(await page.locator('header.navbar [data-theme-id]').count())) await page.click(TOGGLE); await page.waitForSelector('header.navbar [data-theme-id]'); };
+  const gone = (sel) => page.waitForSelector(sel, { state: 'detached', timeout: 3000 }).catch(() => {});
+  // Each state: route, a selector proving it is drawn, an optional step that puts the page in the state, an optional cleanup.
+  const states = [
+    { name: 'Dashboard', route: '/', ready: '.page-header .page-title' },
+    { name: 'Assessments', route: '/assessments', ready: '.page-header .page-title' },
+    { name: 'Question bank', route: '/question-bank', ready: '.page-header .page-title' },
+    { name: 'Gradebook', route: '/gradebook', ready: '.page-header .page-title' },
+    { name: 'Clarifications', route: '/clarifications', ready: '.page-header .page-title' },
+    { name: 'Toolchains', route: '/toolchains', ready: '#toolchains-check' },
+    { name: 'Not found', route: '/no-such-page', ready: '.empty-title' },
+    { name: 'Components', route: '/dev/components', ready: '#dev-toast-error' },
+    { name: 'Components + toasts', route: '/dev/components', ready: '#dev-toast-error',
+      before: async () => { for (const id of ['error', 'success', 'info']) await page.click(`#dev-toast-${id}`); await page.waitForSelector('.toast-container .toast'); await sleep(300); },
+      after: async () => { while (await page.locator('.toast-container .btn-close').count()) { await page.locator('.toast-container .btn-close').first().click(); await sleep(150); } } },
+    { name: 'Components + modal', route: '/dev/components', ready: '#dev-toast-error',
+      before: async () => { await page.click('#dev-modal-open'); await page.waitForSelector('.modal[role=dialog]'); await sleep(300); },
+      after: async () => { await page.click('#dev-modal-ok'); await gone('.modal[role=dialog]'); } },
+    { name: 'Theme menu open', route: '/', ready: '.page-header .page-title',
+      before: async () => { await openMenu(); await sleep(300); },
+      after: async () => { await page.keyboard.press('Escape'); await sleep(200); if (await page.locator('header.navbar [data-theme-id]').count()) { await page.mouse.click(683, 600); await sleep(200); } } },
+  ];
+
+  const all = [];
+  for (const [themeId, t] of Object.entries(cfg.themes)) {
+    // choose the theme the way a person does: top-bar switcher (opens the menu, picks the row)
+    await openMenu();
+    await page.click(`header.navbar [data-theme-id="${themeId}"]`);
+    await page.waitForFunction((want) => document.documentElement.getAttribute('data-theme') === want, themeId, { timeout: 5000 });
+    await sleep(300);
+    for (const s of states) {
+      await nav(s.route, s.ready);
+      if (s.before) await s.before();
+      if (FAULT && s.name === 'Dashboard') await page.evaluate(() => {   // deliberately unreadable text, to prove the scanner can fail
+        const el = document.querySelector('.page-header .page-title');
+        el.style.color = getComputedStyle(el.closest('.page-header') ?? document.body).backgroundColor === 'rgba(0, 0, 0, 0)' ? getComputedStyle(document.body).backgroundColor : getComputedStyle(el.closest('.page-header')).backgroundColor;
+      });
+      const scan = await page.evaluate(scanContrast, { normalMin: cfg.thresholds.normalText, largeMin: cfg.thresholds.largeText, nonTextMin: cfg.thresholds.nonText });
+      if (s.after) await s.after();
+      const bad = scan.failures.length + scan.nonText.length;
+      all.push({ themeId, state: s.name, bad, scan });
+      console.log(`${themeId.padEnd(20)} ${s.name.padEnd(20)} text ${String(scan.checked).padStart(3)} checked, ${scan.failures.length} failing; non-text ${String(scan.nonTextChecked).padStart(3)} checked, ${scan.nonText.length} failing`);
+    }
+  }
+
+  const total = all.reduce((a, r) => a + r.bad, 0);
+  for (const r of all.filter((x) => x.bad)) {
+    console.log(`\n== ${r.themeId} / ${r.state}`);
+    for (const f of r.scan.failures) console.log(`  text   ${f.ratio}<${f.need}  ${f.el}  "${f.text}"  fg ${f.fg} on ${f.bg}`);
+    for (const f of r.scan.nonText) console.log(`  ${f.kind.padEnd(7)}${f.ratio}<${f.need}  ${f.el}  ${f.detail}`);
+  }
+  console.log(`\n${all.length} theme x state combinations checked. Total failures: ${total}.`);
+  if (FAULT) { console.log(total > 0 ? 'FAULT INJECTION: the scanner reported the broken colour, as it must.' : 'FAULT INJECTION FAILED: the scanner did not notice unreadable text.'); exitCode = total > 0 ? 0 : 1; }
+  else exitCode = total === 0 ? 0 : 1;
+} catch (e) {
+  console.error('ERROR: ' + e.message);
+} finally {
+  await browser?.close().catch(() => {});
+  try { execFileSync('taskkill', ['/PID', String(app.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* already gone */ }
+  process.exitCode = exitCode;
+}
