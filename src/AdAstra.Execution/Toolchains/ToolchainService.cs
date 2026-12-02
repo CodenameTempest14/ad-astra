@@ -63,20 +63,48 @@ public sealed partial class ToolchainService(IExecutableLocator locator, IProces
 
     /// <summary>Java needs its runtime as well as the compiler; everything else is complete once the main program answered.</summary>
     private async Task<ToolchainStatus> FinishAsync(Spec spec, string path, string version, CancellationToken ct)
+        => spec.Id == "java" ? await FinishJavaAsync(spec, path, version, ct) : new(spec.Id, spec.Display, true, path, version, null);
+
+    /// <summary>
+    /// The Java adapter runs <c>java.exe</c> from the same folder as <c>javac.exe</c>, so that is the runtime checked here:
+    /// never another <c>java</c> found on the PATH (P02 review carry-over #7: another version or a JRE could make a broken
+    /// JDK look complete). javac is first asked for its own JDK folder (<c>java.home</c>): Oracle's installer puts one
+    /// launcher stub on the PATH as javapath\javac.exe and java.exe, and every start through it costs ~50 ms (s24). When
+    /// both programs answer in that JDK's bin folder, that folder is used; otherwise the folder javac was found in.
+    /// </summary>
+    private async Task<ToolchainStatus> FinishJavaAsync(Spec spec, string javac, string version, CancellationToken ct)
     {
-        if (spec.Id == "java")
+        var home = await JavaHomeAsync(javac, ct);
+        if (home is not null)
         {
-            var sibling = Path.Combine(Path.GetDirectoryName(path) ?? "", "java.exe");
-            var java = locator.Find("java") ?? (File.Exists(sibling) ? sibling : null);
-            var ok = java is not null && (await ProbeAsync(spec, java, ct)).Version is not null;
-            if (!ok)
-                return new(spec.Id, spec.Display, false, null, null, new UserFacingProblem(
-                    "Java cannot be used.",
-                    $"The Java compiler (javac) was found at {path}, but the Java runtime (java) was not found or did not answer.",
-                    $"{spec.InstallHint}, and make sure its bin folder is on the PATH (or set its path under ToolchainOverrides in settings.json). Then restart Ad Astra."));
+            var realJavac = Path.Combine(home, "bin", "javac.exe");
+            var sameFile = string.Equals(Path.GetFullPath(realJavac), Path.GetFullPath(javac), StringComparison.OrdinalIgnoreCase);
+            if (sameFile || (await ProbeAsync(spec, realJavac, ct)).Version is not null)
+                if ((await ProbeAsync(spec, Path.Combine(home, "bin", "java.exe"), ct)).Version is not null)
+                    return new(spec.Id, spec.Display, true, realJavac, version, null);
         }
-        return new(spec.Id, spec.Display, true, path, version, null);
+
+        var sibling = Path.Combine(Path.GetDirectoryName(javac) ?? "", "java.exe");
+        if ((await ProbeAsync(spec, sibling, ct)).Version is not null)
+            return new(spec.Id, spec.Display, true, javac, version, null);
+
+        return new(spec.Id, spec.Display, false, null, null, new UserFacingProblem(
+            "Java cannot be used.",
+            $"The Java compiler (javac) was found at {javac}, but the Java runtime (java.exe) in the same folder was not found or did not answer.",
+            $"{spec.InstallHint}, and make sure its bin folder is on the PATH (or set its path under ToolchainOverrides in settings.json). Then restart Ad Astra."));
     }
+
+    /// <summary>The JDK folder javac runs from, read from <c>javac -J-XshowSettings:properties -version</c>; null when it does not say.</summary>
+    private async Task<string?> JavaHomeAsync(string javac, CancellationToken ct)
+    {
+        var result = await runner.RunAsync(javac, ["-J-XshowSettings:properties", "-version"], ProbeTimeout, ct);
+        if (!result.Started || result.TimedOut || result.ExitCode != 0) return null;
+        var match = JavaHomePattern().Match(result.StdErr + "\n" + result.StdOut);
+        return match.Success ? match.Groups[1].Value.Trim() : null;
+    }
+
+    [GeneratedRegex(@"^\s*java\.home = (.+)$", RegexOptions.Multiline)]
+    private static partial Regex JavaHomePattern();
 
     private async Task<(string? Version, bool TimedOut)> ProbeAsync(Spec spec, string path, CancellationToken ct)
     {

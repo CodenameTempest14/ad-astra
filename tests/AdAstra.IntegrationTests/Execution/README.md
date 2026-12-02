@@ -1,1 +1,1 @@
-Real-language matrix tests (need the toolchains on this PC): `PythonMatrixTests` (P03-07), `CMatrixTests` (P03-08).
+Real-language matrix tests (need the toolchains on this PC): `PythonMatrixTests` (P03-07), `CMatrixTests` (P03-08), `CppMatrixTests` (P03-09), `JavaMatrixTests` (P03-10: also a 128 MB memory cap, OutOfMemoryError, a JVM fatal error, UTF-8 both ways).
