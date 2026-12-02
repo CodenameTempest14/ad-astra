@@ -207,3 +207,12 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Unverified:** splash in the real window before Blazor boots; spinner/glow moving; toast auto-dismiss after 6 s. Not pushed.
 - **Close Report:** [s11](phase-reports/phase-02-foundation/sessions/2026-12-02_s11_CLOSE.md)
 
+
+## 2026-12-02 — P02 s12: toolchain status page and error page (auto-pilot)
+
+- **Status:** Completed for the planned scope (UI-14, UI-15); stopped before P02-14. P02 39/50 (78 %).
+- **Changes made:** P02-UI-14: `ToolchainTable` and page `/toolchains` (no sidebar row; `NavCatalog.FindPage` for the breadcrumb), `ToolchainService` registered in the app (it was not), "Check again". P02-UI-15: `ErrorPage`, Not Found page uses it, a start-up database failure now shows the error page in the window instead of a message box and exit. Targets approved by the agent; both 4-theme passes Match.
+- **Problems and diagnosis:** the first error-page pass showed 0.17 %: a real text difference ("Go back" vs "go back"), found from the diff image; `container-slim` squeezed the text column (target re-captured).
+- **Build/tests run:** build 0 warnings; 70 tests; app-smoke OK normal, `--visual-test`, and new `--broken-db`; registry 72; check-readmes.
+- **Unverified:** the real service reporting a missing language (P02-22); error page in a GPU-painted window; other start-up failures (P02-21). Not pushed.
+- **Close Report:** [s12](phase-reports/phase-02-foundation/sessions/2026-12-02_s12_CLOSE.md)
