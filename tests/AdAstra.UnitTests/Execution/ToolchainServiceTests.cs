@@ -149,7 +149,7 @@ public class ToolchainServiceTests
         var failed = await DetectAsync(pc, "python", broken);
         Assert.False(failed.Found);                                // does NOT silently fall back to PATH: the override is a deliberate choice
         Assert.Contains(@"D:\Missing\python.exe", failed.Problem!.Why);
-        Assert.Contains("Settings", failed.Problem.Fix);
+        Assert.Contains("settings.json", failed.Problem.Fix);
     }
 
     [Fact]

@@ -57,7 +57,7 @@ public sealed partial class ToolchainService(IExecutableLocator locator, IProces
                 probe.TimedOut
                     ? $"The program set in Settings for {spec.Display} ({path}) did not answer in time."
                     : $"The program set in Settings for {spec.Display} ({path}) cannot be started or is not {spec.Needs}.",
-                "Correct or remove the path under Settings > Toolchains. If you remove it, Ad Astra searches the PATH again."));
+                "Correct or remove this tool's entry under ToolchainOverrides in settings.json, then restart Ad Astra. The Toolchains page shows the result. If you remove it, Ad Astra searches the PATH again."));
         return await FinishAsync(spec, path, probe.Version, ct);
     }
 
@@ -73,7 +73,7 @@ public sealed partial class ToolchainService(IExecutableLocator locator, IProces
                 return new(spec.Id, spec.Display, false, null, null, new UserFacingProblem(
                     "Java cannot be used.",
                     $"The Java compiler (javac) was found at {path}, but the Java runtime (java) was not found or did not answer.",
-                    $"{spec.InstallHint}, and make sure its bin folder is on the PATH (or set the path under Settings > Toolchains). Then restart Ad Astra."));
+                    $"{spec.InstallHint}, and make sure its bin folder is on the PATH (or set its path under ToolchainOverrides in settings.json). Then restart Ad Astra."));
         }
         return new(spec.Id, spec.Display, true, path, version, null);
     }
@@ -100,7 +100,7 @@ public sealed partial class ToolchainService(IExecutableLocator locator, IProces
         return new(spec.Id, spec.Display, false, null, null, new UserFacingProblem(
             $"{spec.Display} programs cannot be run.",
             why,
-            $"{spec.InstallHint}, and make sure its bin folder is on the PATH (or set the path under Settings > Toolchains). Then restart Ad Astra."));
+            $"{spec.InstallHint}, and make sure its bin folder is on the PATH (or set its path under ToolchainOverrides in settings.json). Then restart Ad Astra."));
     }
 
     // First dotted number in the output: "gcc ... 13.2.0", "javac 21.0.2", "Python 3.12.1", "10.0.403".
