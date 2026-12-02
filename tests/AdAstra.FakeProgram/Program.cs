@@ -26,6 +26,11 @@ switch (mode)
     case "sleep":       // wait this many milliseconds, then exit 0
         Thread.Sleep(int.Parse(rest[0]));
         return 0;
+    case "write-pid":   // write this process's id to <file>, then sleep <ms> and exit 0. For runners that hand back no
+                        // output when cancelled (SystemProcessRunner throws), so the test can still check the process died.
+        File.WriteAllText(rest[0], Environment.ProcessId.ToString());
+        Thread.Sleep(int.Parse(rest[1]));
+        return 0;
     case "cwd":         // print the working directory
         Console.Out.Write(Environment.CurrentDirectory);
         return 0;

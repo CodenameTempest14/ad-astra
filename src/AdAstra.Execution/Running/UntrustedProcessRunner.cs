@@ -11,7 +11,7 @@ namespace AdAstra.Execution.Running;
 // Named "Untrusted" (owner, s17; was "Sandboxed"): it is the one place untrusted code is started, with limits. It makes NO
 // claim that the program is isolated; what is and is not isolated is decided by evidence in SECURITY.md (P03-15).
 // Built in slices: P03-03 start/stdin/capture/exit code/duration; P03-04 the timeout, the Job Object tree kill and the
-// memory cap; P03-05 the output cap; P03-06 cancellation.
+// memory cap; P03-05 the output cap; P03-06 cancellation (same job kill as the timeout, reported as Cancelled).
 
 /// <summary>How a process run ended, from the runner's point of view (the adapter turns this into an <c>ExecutionOutcome</c>).</summary>
 public enum ProcessEnd
@@ -25,6 +25,9 @@ public enum ProcessEnd
     /// <summary>stdout + stderr together went past <see cref="ProcessSpec.MaxOutputBytes"/>; the program and everything it
     /// started were killed. The output kept is the first <see cref="ProcessSpec.MaxOutputBytes"/> bytes.</summary>
     OutputLimitExceeded,
+    /// <summary>The caller cancelled (e.g. the student pressed Stop, or the exam ended); the program and everything it
+    /// started were killed. A cancel that arrives before the start means nothing was started.</summary>
+    Cancelled,
 }
 
 /// <summary>What to start, and its limits.</summary>
@@ -51,7 +54,9 @@ public sealed record ProcessRunResult(ProcessEnd End, int? ExitCode, string StdO
 
 public interface IUntrustedProcessRunner
 {
-    Task<ProcessRunResult> RunAsync(ProcessSpec spec);
+    /// <summary>Runs the program to its end. Never throws for anything the program does, and not for a cancel either:
+    /// cancelling <paramref name="ct"/> kills the run and returns <see cref="ProcessEnd.Cancelled"/>.</summary>
+    Task<ProcessRunResult> RunAsync(ProcessSpec spec, CancellationToken ct = default);
 }
 
 /// <summary>
@@ -64,8 +69,11 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
 {
     // UTF-8 both ways, without a byte-order mark.
     private static readonly Encoding Utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
-    public async Task<ProcessRunResult> RunAsync(ProcessSpec spec)
+    public async Task<ProcessRunResult> RunAsync(ProcessSpec spec, CancellationToken ct = default)
     {
+        // Cancelled before we began: start nothing at all.
+        if (ct.IsCancellationRequested) return new ProcessRunResult(ProcessEnd.Cancelled, null, "", "", TimeSpan.Zero);
+
         // A bare name like "gcc.exe" would make Windows search folders, starting with ours; a planted file could run instead.
         if (!Path.IsPathFullyQualified(spec.FileName))
             return ProcessRunResult.NotStarted($"'{spec.FileName}' is not a full path; the runner never searches PATH.");
@@ -107,13 +115,16 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
                 var stdin = WriteInputAsync(new StreamWriter(stdinPipe, Utf8), spec.StandardInput);
                 var exited = WaitForExitAsync(process);
 
+                // Wait for whichever comes first: the program's own end, the timeout, or the caller's cancel.
                 var timedOut = false;
-                try { await exited.WaitAsync(spec.Timeout); }
+                var cancelled = false;
+                try { await exited.WaitAsync(spec.Timeout, ct); }
                 catch (TimeoutException) { timedOut = true; }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { cancelled = true; }
 
-                // The run is over either way. On a timeout this kills the program and everything it started; after a normal
-                // exit it kills only what the program left running (such a leftover also holds our output pipes open, so
-                // without this the reads below would wait for it).
+                // The run is over either way. On a timeout or a cancel this kills the program and everything it started;
+                // after a normal exit it kills only what the program left running (such a leftover also holds our output
+                // pipes open, so without this the reads below would wait for it).
                 job.KillAll();
                 await exited;
                 clock.Stop();
@@ -123,6 +134,7 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
                 var errors = await stderr;
                 // The cap kills the job the moment it is crossed, so the process "exits" before the timeout: check it first.
                 if (budget.Exceeded) return new ProcessRunResult(ProcessEnd.OutputLimitExceeded, null, output, errors, clock.Elapsed);
+                if (cancelled) return new ProcessRunResult(ProcessEnd.Cancelled, null, output, errors, clock.Elapsed);
                 if (timedOut) return new ProcessRunResult(ProcessEnd.TimedOut, null, output, errors, clock.Elapsed);
 
                 if (!Win32.GetExitCodeProcess(process, out var code))

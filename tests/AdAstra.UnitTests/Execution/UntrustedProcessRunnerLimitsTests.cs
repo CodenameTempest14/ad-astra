@@ -28,7 +28,7 @@ public sealed class UntrustedProcessRunnerLimitsTests : IDisposable
         new(UntrustedProcessRunnerTests.FakeProgram, args, _ws.Folder, "", timeout, maxMemory);
 
     /// <summary>The fake program with this id, or null when it no longer runs. The name check guards against id reuse.</summary>
-    private static Process? TryGetFakeProgram(int id)
+    internal static Process? TryGetFakeProgram(int id)
     {
         try
         {
@@ -53,7 +53,7 @@ public sealed class UntrustedProcessRunnerLimitsTests : IDisposable
     [Trait("Category", "Fast")]
     public async Task A_program_that_never_ends_is_stopped_at_the_timeout()
     {
-        var r = await _runner.RunAsync(Spec(TimeSpan.FromMilliseconds(500), null, "sleep", "30000"))
+        var r = await _runner.RunAsync(Spec(TimeSpan.FromMilliseconds(500), null, "sleep", "30000"), TestContext.Current.CancellationToken)
             .WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
 
         Assert.Equal(ProcessEnd.TimedOut, r.End);
@@ -66,7 +66,7 @@ public sealed class UntrustedProcessRunnerLimitsTests : IDisposable
     public async Task A_timeout_also_kills_the_programs_the_program_started()
     {
         // Parent sleeps 30 s (past the timeout), its child sleeps 30 s too.
-        var r = await _runner.RunAsync(Spec(TimeSpan.FromMilliseconds(1500), null, "spawn-child", "30000", "30000"))
+        var r = await _runner.RunAsync(Spec(TimeSpan.FromMilliseconds(1500), null, "spawn-child", "30000", "30000"), TestContext.Current.CancellationToken)
             .WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
 
         Assert.Equal(ProcessEnd.TimedOut, r.End);
@@ -79,7 +79,7 @@ public sealed class UntrustedProcessRunnerLimitsTests : IDisposable
     public async Task A_child_that_outlives_its_parent_is_killed_when_the_run_ends()
     {
         // The parent exits at once; its child would sleep for 30 s, holding the output pipe open the whole time.
-        var r = await _runner.RunAsync(Spec(TimeSpan.FromSeconds(10), null, "spawn-child", "30000", "0"))
+        var r = await _runner.RunAsync(Spec(TimeSpan.FromSeconds(10), null, "spawn-child", "30000", "0"), TestContext.Current.CancellationToken)
             .WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
 
         Assert.Equal(ProcessEnd.Exited, r.End);
@@ -94,7 +94,7 @@ public sealed class UntrustedProcessRunnerLimitsTests : IDisposable
     public async Task A_program_over_the_memory_cap_fails_instead_of_using_the_memory()
     {
         // 128 MiB cap, the program tries to commit 512 MiB: its allocation fails and it ends with an error.
-        var r = await _runner.RunAsync(Spec(TimeSpan.FromSeconds(15), 128L * 1024 * 1024, "alloc", "512"))
+        var r = await _runner.RunAsync(Spec(TimeSpan.FromSeconds(15), 128L * 1024 * 1024, "alloc", "512"), TestContext.Current.CancellationToken)
             .WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
 
         Assert.Equal(ProcessEnd.Exited, r.End);
@@ -107,7 +107,7 @@ public sealed class UntrustedProcessRunnerLimitsTests : IDisposable
     public async Task The_same_program_under_a_generous_cap_runs_normally()
     {
         // Control for the test above: proves the failure there comes from the cap, not from the fake program.
-        var r = await _runner.RunAsync(Spec(TimeSpan.FromSeconds(15), 1024L * 1024 * 1024, "alloc", "64"))
+        var r = await _runner.RunAsync(Spec(TimeSpan.FromSeconds(15), 1024L * 1024 * 1024, "alloc", "64"), TestContext.Current.CancellationToken)
             .WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
 
         Assert.Equal(ProcessEnd.Exited, r.End);

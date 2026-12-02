@@ -33,7 +33,7 @@ public sealed class UntrustedProcessRunnerTests : IDisposable
     public async Task Arguments_arrive_exactly_as_given_and_no_shell_interprets_them()
     {
         string[] tricky = ["two words", "", "quote\"inside", @"C:\path with\trailing\", "a & echo hacked", "|more", "%PATH%"];
-        var r = await _runner.RunAsync(Spec("", ["args", .. tricky]));
+        var r = await _runner.RunAsync(Spec("", ["args", .. tricky]), TestContext.Current.CancellationToken);
 
         Assert.Equal(ProcessEnd.Exited, r.End);
         var lines = r.StdOut.Split(Environment.NewLine, StringSplitOptions.RemoveEmptyEntries);
@@ -45,7 +45,7 @@ public sealed class UntrustedProcessRunnerTests : IDisposable
     public async Task Standard_input_reaches_the_program_including_non_ASCII_text()
     {
         const string input = "3\n1 2 3\nnaïve café ✓\n";
-        var r = await _runner.RunAsync(Spec(input, "echo-stdin"));
+        var r = await _runner.RunAsync(Spec(input, "echo-stdin"), TestContext.Current.CancellationToken);
         Assert.Equal(input, r.StdOut);
     }
 
@@ -53,7 +53,7 @@ public sealed class UntrustedProcessRunnerTests : IDisposable
     [Trait("Category", "Fast")]
     public async Task Standard_error_is_captured_separately()
     {
-        var r = await _runner.RunAsync(Spec("", "stderr", "boom"));
+        var r = await _runner.RunAsync(Spec("", "stderr", "boom"), TestContext.Current.CancellationToken);
         Assert.Equal("boom", r.StdErr);
         Assert.Equal("", r.StdOut);
     }
@@ -65,7 +65,7 @@ public sealed class UntrustedProcessRunnerTests : IDisposable
     [InlineData(42)]
     public async Task The_exit_code_is_returned(int code)
     {
-        var r = await _runner.RunAsync(Spec("", "exit", code.ToString()));
+        var r = await _runner.RunAsync(Spec("", "exit", code.ToString()), TestContext.Current.CancellationToken);
         Assert.Equal(ProcessEnd.Exited, r.End);
         Assert.Equal(code, r.ExitCode);
     }
@@ -74,7 +74,7 @@ public sealed class UntrustedProcessRunnerTests : IDisposable
     [Trait("Category", "Fast")]
     public async Task Duration_covers_the_time_the_program_ran()
     {
-        var r = await _runner.RunAsync(Spec("", "sleep", "300"));
+        var r = await _runner.RunAsync(Spec("", "sleep", "300"), TestContext.Current.CancellationToken);
         Assert.True(r.Duration >= TimeSpan.FromMilliseconds(300), $"duration {r.Duration}");
         Assert.True(r.Duration < TimeSpan.FromSeconds(10), $"duration {r.Duration}");
     }
@@ -83,7 +83,7 @@ public sealed class UntrustedProcessRunnerTests : IDisposable
     [Trait("Category", "Fast")]
     public async Task The_program_runs_in_the_given_working_folder()
     {
-        var r = await _runner.RunAsync(Spec("", "cwd"));
+        var r = await _runner.RunAsync(Spec("", "cwd"), TestContext.Current.CancellationToken);
         Assert.Equal(_ws.Folder.TrimEnd('\\'), r.StdOut.TrimEnd('\\'), ignoreCase: true);
     }
 
@@ -92,7 +92,7 @@ public sealed class UntrustedProcessRunnerTests : IDisposable
     public async Task A_program_that_cannot_start_is_reported_not_thrown()
     {
         var spec = new ProcessSpec(Path.Combine(_ws.Folder, "does-not-exist.exe"), [], _ws.Folder, "", TimeSpan.FromSeconds(15));
-        var r = await _runner.RunAsync(spec);
+        var r = await _runner.RunAsync(spec, TestContext.Current.CancellationToken);
         Assert.Equal(ProcessEnd.CouldNotStart, r.End);
         Assert.Null(r.ExitCode);
     }
@@ -103,7 +103,7 @@ public sealed class UntrustedProcessRunnerTests : IDisposable
     {
         // "cmd.exe" exists on every PATH. Searching for it would let a planted cmd.exe in the working folder run instead.
         var spec = new ProcessSpec("cmd.exe", ["/c", "echo hi"], _ws.Folder, "", TimeSpan.FromSeconds(15));
-        var r = await _runner.RunAsync(spec);
+        var r = await _runner.RunAsync(spec, TestContext.Current.CancellationToken);
         Assert.Equal(ProcessEnd.CouldNotStart, r.End);
         Assert.Equal("", r.StdOut);
     }
@@ -113,7 +113,7 @@ public sealed class UntrustedProcessRunnerTests : IDisposable
     public async Task A_program_that_ignores_a_large_input_does_not_hang_or_throw()
     {
         var bigInput = new string('1', 2 * 1024 * 1024);
-        var r = await _runner.RunAsync(Spec(bigInput, "exit", "0")).WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
+        var r = await _runner.RunAsync(Spec(bigInput, "exit", "0"), TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
         Assert.Equal(ProcessEnd.Exited, r.End);
         Assert.Equal(0, r.ExitCode);
     }
@@ -123,7 +123,7 @@ public sealed class UntrustedProcessRunnerTests : IDisposable
     public async Task Large_output_on_both_streams_does_not_deadlock()
     {
         const int bytes = 512 * 1024;   // far beyond the 4 KiB pipe buffer: a sequential reader would block here
-        var r = await _runner.RunAsync(Spec("", "big-output", bytes.ToString())).WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
+        var r = await _runner.RunAsync(Spec("", "big-output", bytes.ToString()), TestContext.Current.CancellationToken).WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
         Assert.Equal(bytes, r.StdOut.Length);
         Assert.Equal(bytes, r.StdErr.Length);
     }

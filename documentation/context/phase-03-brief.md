@@ -10,4 +10,4 @@
   - Application errors (`InternalError`) and student errors (compile error, runtime error, timeout) are different outcomes.
   - Test-first for the comparer, the scorer and the runner limits; watch each test fail first.
   - Fast tests use fake processes; tests that need real compilers go in `AdAstra.IntegrationTests`.
-- **Carry-overs from the Phase 2 review that belong here:** `SystemProcessRunner` does not kill the child on cancel; `ToolchainService` may probe a different `java` than the javac's.
+- **Carry-overs from the Phase 2 review that belong here:** ~~`SystemProcessRunner` does not kill the child on cancel~~ (fixed s19, with P03-06); `ToolchainService` may probe a different `java` than the javac's.

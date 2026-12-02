@@ -15,7 +15,7 @@ public sealed class UntrustedProcessRunnerOutputCapTests : IDisposable
     public void Dispose() => _ws.Dispose();
 
     private Task<ProcessRunResult> Run(int? maxOutput, params string[] args) =>
-        _runner.RunAsync(new ProcessSpec(UntrustedProcessRunnerTests.FakeProgram, args, _ws.Folder, "", TimeSpan.FromSeconds(15), null, maxOutput))
+        _runner.RunAsync(new ProcessSpec(UntrustedProcessRunnerTests.FakeProgram, args, _ws.Folder, "", TimeSpan.FromSeconds(15), null, maxOutput), TestContext.Current.CancellationToken)
             .WaitAsync(TimeSpan.FromSeconds(30), TestContext.Current.CancellationToken);
 
     [Fact]
