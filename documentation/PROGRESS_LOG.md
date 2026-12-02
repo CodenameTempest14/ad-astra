@@ -321,3 +321,15 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** s23 decisions 1–5 (Close Report), awaiting the owner's review.
 - **Next steps:** P03-10 Java, P03-11 C#.
 - **Owner explanation/review needed:** s23 decisions (esp. `-static` and the abort helper); push of the s23 commits.
+
+## 2026-12-02 — P03 s24: P03-10 Java adapter, carry-over #7
+
+- **Status:** Completed (session goal); checklist 15 → 16/32.
+- **Goal:** P03-10 Java adapter; fix carry-over #7 (`ToolchainService` java probe).
+- **Changes made:** `JavaAdapter` (`javac` → `java -cp . Main` from the same JDK folder; heap 3/4 of the memory cap; UTF-8 flags; SerialGC, no perf data, no core dump; C1-only javac); `ToolchainService` checks only the java next to javac and resolves Oracle's javapath stub via `java.home`; tests `JavaAdapterTests`, `JavaMatrixTests`, 2 `ToolchainServiceTests`.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s24_CLOSE.md).
+- **Build/tests run:** experiments through the real runner (memory caps, encoding, JVM crash, timings); red first (stub adapter; #7 test found the PATH java); two mutations caught; real detection resolved `jdk-24\bin\javac.exe`; `dotnet test` 208/208 twice.
+- **Problems and diagnosis:** without `-Xmx` the JVM commits 1/64 of RAM at start and failed under a 128 MB Job Object cap (would have been the student's error); piped stdout was Cp1252. Both fixed and covered by tests.
+- **Decisions:** s24 decisions 1–6 (Close Report), awaiting the owner's review.
+- **Next steps:** P03-11 C# (measure first), then P03-12.
+- **Owner explanation/review needed:** s24 decisions (esp. heap 3/4 and `public class Main`); push of the s24 commits.
