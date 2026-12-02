@@ -14,14 +14,14 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P02 · Foundation and App Shell · 47/50 done · 0 blocked · templates 72/72 · unverified 0]
+[P02 · Foundation and App Shell · 49/50 done · 0 blocked · templates 72/72 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
 |---|---|---|---|
 | P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
-| P2 Foundation and App Shell | 47 / 50 | █████████░ | 94% |
+| P2 Foundation and App Shell | 49 / 50 | ██████████ | 98% |
 | P3 Execution Engine | 0 / 32 | ░░░░░░░░░░ | 0% |
 | P4 Accounts and Persistence | 0 / 36 | ░░░░░░░░░░ | 0% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
@@ -29,7 +29,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 127 / 393 | ███░░░░░░░ | **32%** |
+| **Whole project** | 129 / 393 | ███░░░░░░░ | **33%** |
 
 ### Recommended model for this session
 **Sonnet 5.5** for the owner walkthrough (P02-20, P02-23), sign-off and the pull request; Opus 5.5 only if Phase 3 (Execution Engine) planning starts in the same session. **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**

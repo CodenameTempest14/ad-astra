@@ -1,4 +1,4 @@
-# Phase 02 — Foundation and App Shell — Closing Report — 2026-12-02 (DRAFT: waits for P02-20, P02-23 and owner sign-off)
+# Phase 02 — Foundation and App Shell — Closing Report — 2026-12-02 (waits only for the owner sign-off, P02-CLOSE-06)
 
 [P02 · Foundation and App Shell · 47/50 done after this commit · 0 blocked · templates 72/72 · unverified 1]
 
@@ -12,5 +12,5 @@
 - **Known limitations and technical debt:** the 7 carried findings; `AppModal` has no full focus trap; spinner/glow never seen moving; passes are visual only; visual-test mode paints without the GPU (owner's real window may differ slightly); Sign out not wired; `/toolchains` has no sidebar row; Java missing-message mentions a Settings screen that does not exist (owner question b open); content area 1352x730 vs 1366x768 (owner question c open).
 - **Carried into the next phase:** the list above.
 - **Which parts were actually run, and what is uncertain:** run — build, 73 tests, all 17 passes, app-smoke. Not run — the real GPU-painted window by a person (icon, taskbar, sidebar seen by the owner only), the `OnExit` fix, `/security-review`. Uncertain — the cause of the first-batch drift.
-- **Owner walkthrough:** pending (P02-23).
-- **Owner decisions this session:** sidebar active row stays as is (target unchanged).
+- **Owner walkthrough:** P02-23 ticked by the owner themselves (s15) after the agent walked through ARCHITECTURE.md; self-attestation, not tested.
+- **Owner decisions:** sidebar active row stays as is (s14). s15: Java/toolchain message reworded to point to `ToolchainOverrides` in settings.json (the page has no editor); content area 1352x730 and the baselines accepted; P02-20 seen by the owner (six screenshots, icon, title and taskbar fine).
