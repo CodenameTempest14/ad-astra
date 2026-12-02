@@ -231,3 +231,10 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Changes made:** full regression (17/17 no Mismatch; 3 elements needed a one-at-a-time re-run, cause unknown); `dotnet test` 73/73; `/code-review` 10 findings, 3 fixed test-first (locked settings file, error-toast eviction) or guarded (`OnExit`), 7 carried to Phase 3; baselines copied to `design/baselines/phase-02/`; new ARCHITECTURE/SETUP/TESTING docs; `design-md.mjs` emits rule 5. Owner decision: sidebar active row stays.
 - **Unverified / gaps:** `OnExit` guard untested; drift cause unknown; real window not seen by the agent; questions (b) Java message, (c) content size open. Not pushed.
 - **Close Report:** [s14](phase-reports/phase-02-foundation/sessions/2026-12-02_s14_CLOSE.md) · [Phase Closing (draft)](phase-reports/phase-02-foundation/PHASE_CLOSING.md)
+
+## 2026-12-02 — P02 s15: owner checks and PR preparation (auto-pilot, owner only)
+
+- **Status:** P02 49/50 (98 %). Only CLOSE-06 (PR, Shem's review, merge, tag) is left.
+- **Changes made:** toolchain messages point to `ToolchainOverrides` in settings.json (test updated); P02-20 ticked from owner screenshots; P02-23 ticked by the owner; PR description written; push of s13-s15 to `codenametempest14` (owner yes).
+- **Unverified / gaps:** `OnExit` guard untested; rewording not seen in the running app.
+- **Close Report:** [s15](phase-reports/phase-02-foundation/sessions/2026-12-02_s15_CLOSE.md)
