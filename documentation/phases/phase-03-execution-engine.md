@@ -13,7 +13,7 @@
 - [x] P03-OPEN-06 All five toolchains installed on the dev machine (versions recorded) — Python 3.13.7, GCC 16.1.0, JDK 24.0.2, .NET SDK 10.0.403 (Opening Report)
 
 ## Contract and pipeline (test-first — TST-1)
-- [ ] P03-01 Adapter contract explained to the owner, then written (inputs, normalised result)
+- [x] P03-01 Adapter contract explained to the owner, then written (inputs, normalised result) — contract in `ExecutionContract.cs`, `ExecutionContractTests` 9 tests, `dotnet test` 82/82 (s16)
 - [ ] P03-02 Unique temp working directory per run + cleanup policy
 - [ ] P03-03 Process runner: argument lists (no shell strings), stdout/stderr capture, exit code, duration
 - [ ] P03-04 Timeouts + process-tree kill (Job Object)

@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P02 · Foundation and App Shell · 50/50 done · 0 blocked · templates 72/72 · unverified 0]
+[P03 · Execution Engine · 6/32 done · 0 blocked · templates 72/72 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -22,21 +22,21 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
-| P3 Execution Engine | 0 / 32 | ░░░░░░░░░░ | 0% |
+| P3 Execution Engine | 6 / 32 | ██░░░░░░░░ | 19% |
 | P4 Accounts and Persistence | 0 / 36 | ░░░░░░░░░░ | 0% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 130 / 393 | ███░░░░░░░ | **33%** |
+| **Whole project** | 136 / 393 | ████░░░░░░ | **35%** |
 
 ### Recommended model for this session
-**Sonnet 5.5** for the owner walkthrough (P02-20, P02-23), sign-off and the pull request; Opus 5.5 only if Phase 3 (Execution Engine) planning starts in the same session. **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
+**Sonnet 5.5** for P03-02..06 (temp folder, process runner, timeout and Job Object, output cap, cancellation) and the adapters; switch to **Opus 5.5** for the isolation evaluation (P03-15, SECURITY.md). **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
 
 ### Next concrete step
 0. **Lessons:** (s08) pass drift came from GPU painting, not layout; `--visual-test` runs WebView2 with `--disable-gpu`. If a pass drifts again, probe boxes over CDP before changing a target. (s09) **Never run `pass` after a failed build**: chain commands so a build error stops them. Blazor re-renders after a round trip: in smoke checks, wait for elements, never read the page at once. (s10) A parameterless component serving several routes is **reused** by Blazor and never gets `OnParametersSet`: subscribe to `NavigationManager.LocationChanged` (as `SectionPage` and `ShellLayout` do).
-1. **Phase 3 (Execution Engine):** plan it in plan mode with Opus 5.5 and wait for the owner's approval (CLAUDE.md). Carry-overs: the 7 review findings in `PHASE_CLOSING.md`. First sync: `git checkout codenametempest14 && git pull origin main` (branch is behind `main` by the merge commit).
+1. **Phase 3, next items (approved plan):** P03-02 unique temp folder per run + cleanup, P03-03 process runner (new `ISandboxedProcessRunner`, argument lists, stdin, capture), P03-04 timeout + Job Object tree kill (read the Win32 Job Object docs then and tick OPEN-04), P03-05 output cap, P03-06 cancellation. Test-first, fake processes first. Fix carry-over #2 (`SystemProcessRunner` does not kill on cancel) and #7 (`ToolchainService` java probe) in this phase; the other five Phase 2 findings are UI items for P05/P07 (owner may move them earlier). P03-UI-01 `dev-execution-sandbox` to be marked RULED (needs a ruling line in the checklist). **s16 left 2 commits from s15 plus the s16 commits unpushed: the owner said not to push yet.**
 2. **Done (s11):** `/dev/components` (visual-test mode only, URL-only) shows `ToastHost`, `AppModal`, `AppSpinner`, skeleton, `AppAlert`; app-smoke checks them. Not yet seen moving: spinner and `Glow` (animations are off in visual-test mode). `AppModal` still has no full focus trap.
 3. **s12:** `/toolchains` has no sidebar row or top-bar link (URL only); decide how people reach it. The error page's database title carries the full file path (P02-05 text): owner may want it moved into the "why" line. Every `ErrorPage` `Fix` must start in lower case (the component adds "What to do:").
 3b. The shell runs as a placeholder "Sample Teacher" with only the Teacher rows (`NavCatalog`, `ShellRole`); sidebar links work, Sign out is not wired. The Not Found page has no shell. Administrator rows arrive with the Admin Console; roles with accounts in P04.

@@ -239,3 +239,10 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Unverified / gaps:** `OnExit` guard untested; rewording not seen in the running app.
 - **Close Report:** [s15](phase-reports/phase-02-foundation/sessions/2026-12-02_s15_CLOSE.md)
 - **Close (s15, later):** PR #5 merged into `main` (`52f4479`), tag `phase-02-complete` pushed, P02-CLOSE-06 ticked. Phase 2 is 50/50.
+
+## 2026-12-02 — P03 s16: Phase 3 opened, adapter contract
+
+- **Status:** Partially completed (auto-pilot, owner only, no push by the owner's request)
+- **Goal:** plan Phase 3 with the owner, open it, write the execution contract.
+- **Changes made:** Phase 3 plan approved in plan mode; Opening Report and brief; P03-OPEN-01/02/03/05/06 and P03-01 ticked (OPEN-04 left open); `ExecutionContract.cs` with 9 tests (82/82 pass).
+- **Next:** P03-02..06, test-first. Close Report: `documentation/phase-reports/phase-03-execution-engine/sessions/2026-12-02_s16_CLOSE.md`.
