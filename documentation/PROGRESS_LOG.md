@@ -288,3 +288,8 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** s20 decisions 1–8 in the Close Report.
 - **Next steps:** C++ (P03-09), Java (P03-10), C# (P03-11); then grading (P03-12..14).
 - **Owner explanation/review needed:** decisions 1–8; push of `bf4a566` and the s20 commits.
+
+## 2026-12-02 — P03 s21: pipeline performance benchmark (owner request)
+
+- **Status:** Completed (no checklist item ticked). **Changes:** `tools/pipeline-bench/` (stand-alone benchmark + SVG report); results in `documentation/phase-reports/phase-03-execution-engine/performance/`.
+- **Result:** pipeline overhead ≈ 14 ms/run; Python 111 ms, C 289 ms typical; 47 / 16 runs/s peak; no leaks. **Defect found:** thread-pool starvation at 64 concurrent runs (false `TimedOut`); proven by experiment; fix awaits the owner's decision ([s21 close](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s21_CLOSE.md)).
