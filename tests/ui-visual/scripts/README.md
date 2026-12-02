@@ -4,3 +4,5 @@
 - `build-registry.mjs` copies approved images, writes every template folder's README, and regenerates `design/TEMPLATE_REGISTRY.md`.
 
 Planned: `compare.mjs`, which makes side-by-side and diff images for Playwright passes (P01-19).
+
+`app-smoke.mjs -- --visual-test --broken-db` (s12): writes a text file as the database and checks that the window opens on the error page (what / why / what to do / log folder), with no shell, the file untouched and the app still running.

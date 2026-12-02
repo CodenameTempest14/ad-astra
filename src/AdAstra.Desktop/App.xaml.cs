@@ -54,6 +54,7 @@ public partial class App : System.Windows.Application
         services.AddSingleton(visualTest);
         services.AddSingleton(visualTest.CreateTimeProvider());   // D-030: all code reads time from here, never DateTime.Now
         services.AddSingleton(paths);
+        services.AddSingleton<StartupState>();          // set when start-up fails; AppRoot then shows the error page
         services.AddSingleton<ISettingsStore>(settingsStore);
         services.AddSingleton(settings.Settings);
         services.AddSingleton<AdAstra.Application.Notifications.ToastService>();   // template `toast`: Show(...) from anywhere
@@ -73,12 +74,10 @@ public partial class App : System.Windows.Application
         var database = new DatabaseInitializer(paths.DatabaseFile, Services.GetRequiredService<ILogger<DatabaseInitializer>>()).Initialize();
         if (!database.Success)
         {
-            // The WebView is not up yet, so a native message box is the fallback. The error page (shared-error-page, UI-15) takes over later.
-            var p = database.Problem!;
-            System.Windows.MessageBox.Show($"{p.What}\n\nWhy: {p.Why}\n\nWhat to do: {p.Fix}\n\nDetails are in the log folder:\n{paths.LogFolder}",
-                "Ad Astra cannot start", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
-            Shutdown(1);
-            return;
+            // The window still opens: AppRoot sees the StartupProblem and shows the error page (shared-error-page) instead of
+            // the app, so the person reads what / why / what to do in the app's own look. Nothing is deleted or repaired.
+            log.LogError("Start-up problem: {What} {Why}", database.Problem!.What, database.Problem.Why);
+            Services.GetRequiredService<StartupState>().Problem = new StartupProblem(database.Problem, paths.LogFolder);
         }
 
         new MainWindow(Services).Show();

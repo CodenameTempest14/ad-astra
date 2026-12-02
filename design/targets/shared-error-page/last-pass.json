@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-02",
+  "session": "s12",
+  "result": "No Mismatch",
+  "rehearsal": false,
+  "report": "design/captures/phase-02/2026-12-02_s12/shared-error-page/PASS_REPORT.md",
+  "counts": {
+    "match": 8,
+    "acceptable": 0,
+    "mismatch": 0
+  }
+}

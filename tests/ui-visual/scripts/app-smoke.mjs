@@ -25,9 +25,12 @@ const dataFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'adastra-data-'));   //
 
 // Modes:  (none) the script opens the debug port itself through the environment variable;
 //         --visual-test  starts the app with its own --visual-test flag and NO variable, so the APP must open the port (P02-08);
+//         --broken-db  (use with --visual-test) the data folder holds a text file as the database: the window must open on the error page;
 //         --expect-closed  normal start without the flag or variable: the debug port must stay closed (a product never opens one).
 const VISUAL = process.argv.includes('--visual-test');
 const EXPECT_CLOSED = process.argv.includes('--expect-closed');
+const BROKEN = process.argv.includes('--broken-db');   // with --visual-test: the database file is text, so start-up must show the error page (P02-21 / UI-15)
+if (BROKEN) fs.writeFileSync(path.join(dataFolder, 'adastra.db'), 'this is not a database');
 const env = { ...process.env, ADASTRA_DATA_FOLDER: dataFolder, WEBVIEW2_USER_DATA_FOLDER: profile };
 delete env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
 if (!VISUAL && !EXPECT_CLOSED) env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = `--remote-debugging-port=${PORT}`;
@@ -35,7 +38,7 @@ const launch = () => spawn(exe, VISUAL ? ['--visual-test'] : [], { env, stdio: '
 let app = launch();   // replaced once by the restart check (P02-12: the theme choice survives a restart)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Wait for the debug port, attach over CDP and return the page that shows the shell (the page header's title).
-async function attach() {
+async function attach(readySelector = '.page-header .page-title') {
   let up = false;
   for (let i = 0; i < 60 && !up; i++) {
     try { up = (await fetch(`http://127.0.0.1:${PORT}/json/version`)).ok; } catch { await sleep(500); }
@@ -43,7 +46,7 @@ async function attach() {
   if (!up) throw new Error(`WebView2 debug port ${PORT} never opened (did the app start? is it already crashed?)`);
   const browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
   for (let i = 0; i < 40; i++) {
-    for (const p of browser.contexts().flatMap((c) => c.pages())) if (await p.$('.page-header .page-title').catch(() => null)) return { browser, page: p };
+    for (const p of browser.contexts().flatMap((c) => c.pages())) if (await p.$(readySelector).catch(() => null)) return { browser, page: p };
     await sleep(500);
   }
   throw new Error('attached over CDP, but no page shows the page title of the shell (the Blazor root never rendered)');
@@ -52,7 +55,20 @@ const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' - ' + detail : ''}`); };
 let failed = null;
 try {
-  if (EXPECT_CLOSED) {
+  if (BROKEN) {
+    const { browser, page } = await attach('.empty-title');
+    const t = (sel) => page.$eval(sel, (e) => e.innerText.replace(/\s+/g, ' ').trim()).catch(() => '');
+    const title = await t('.empty-title');
+    check('Broken database: the window opens on the error page with what happened', /database/i.test(title), `title "${title}"`);
+    const body = await t('.empty');
+    check('Broken database: why, what to do and the log folder are shown', /What to do:/.test(body) && body.includes(path.join(dataFolder, 'logs')), `text "${body.slice(0, 160)}"`);
+    check('Broken database: the app shell is not shown', (await page.locator('.navbar-vertical').count()) === 0, 'no sidebar');
+    check('Broken database: the file was not changed or deleted', fs.readFileSync(path.join(dataFolder, 'adastra.db'), 'utf8') === 'this is not a database', 'adastra.db still holds the same text');
+    check('Broken database: the app is still running', app.exitCode === null, 'process alive');
+    await page.screenshot({ path: path.join(outDir, 'broken-db.png') });
+    console.log(`      screenshot: ${path.join(outDir, 'broken-db.png')}`);
+    await browser.close();
+  } else if (EXPECT_CLOSED) {
     await sleep(8000);   // the app needs a few seconds to start; a port that opens at all would have opened by now
     let open = false;
     try { open = (await fetch(`http://127.0.0.1:${PORT}/json/version`)).ok; } catch { /* closed, as wanted */ }
@@ -233,6 +249,15 @@ try {
     check('Toolchains page: five languages listed, each Ready or Missing', rowsOk && toolRows.every((r) => /Ready|Missing/.test(r)), toolRows.join(' // ') || 'no rows appeared in 60 s');
     check('Toolchains page: breadcrumb says System / Toolchains and no sidebar row is active',
       (await page.locator('.breadcrumb').innerText()).replace(/\s+/g, ' ').includes('System') && (await page.locator('.navbar-vertical .nav-item.active').count()) === 0, 'breadcrumb + sidebar checked');
+    // UI-15: an unknown address shows the Not Found page (no shell), and its button leads back to the Dashboard.
+    await page.evaluate(() => window.Blazor.navigateTo('/no-such-page'));
+    const nf = await page.waitForFunction(() => document.querySelector('.empty-title')?.textContent.trim() === 'This page was not found', null, { timeout: 5000 }).then(() => true).catch(() => false);
+    check('Not Found page: an unknown address shows it, without the shell', nf && (await page.locator('.navbar-vertical').count()) === 0, nf ? 'title shown, no sidebar' : 'page not shown');
+    await page.click('a.btn:has-text("Take me home")');
+    const home = await page.waitForFunction(() => document.querySelector('.page-header .page-title')?.textContent.trim() === 'Dashboard', null, { timeout: 5000 }).then(() => true).catch(() => false);
+    check('Not Found page: "Take me home" opens the Dashboard', home, home ? 'Dashboard shown' : 'still on the error page');
+    await page.evaluate(() => window.Blazor.navigateTo('/toolchains'));
+    await page.waitForFunction(() => document.querySelectorAll('tr[data-language]').length === 5, null, { timeout: 60000 }).catch(() => {});
     await page.click('#toolchains-check');
     check('Toolchains page: "Check again" keeps the five rows', (await page.waitForFunction(() => document.querySelectorAll('tr[data-language]').length === 5, null, { timeout: 60000 }).then(() => true).catch(() => false)), 'rows after re-check');
     await page.screenshot({ path: path.join(outDir, 'dev-components.png') });

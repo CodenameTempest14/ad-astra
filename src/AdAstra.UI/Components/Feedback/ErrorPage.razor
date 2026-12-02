@@ -1,0 +1,30 @@
+@* Template `shared-error-page` (Tabler `empty` on a bare centred page, no shell). Says what happened (title), why, and what to
+   do: the three parts of a UserFacingProblem. LogFolder (optional) names where the technical details are; ActionText +
+   ActionHref (optional) add one button, for example "Take me home". The icon and the words carry the meaning, not colour. *@
+<div class="page page-center" style="min-height: 100vh;" role="alert">
+    <div class="container container-tight py-4">
+        <div class="empty" style="max-width: 100%;">
+            <div class="empty-icon"><Icon Name="alert-circle" /></div>
+            <p class="empty-title">@What</p>
+            <p class="empty-subtitle text-secondary">@Why</p>
+            <p class="empty-subtitle">What to do: @Fix</p>
+            @if (!string.IsNullOrEmpty(LogFolder))
+            {
+                <p class="small text-secondary">Details are in the log folder: <code>@LogFolder</code></p>
+            }
+            @if (!string.IsNullOrEmpty(ActionText))
+            {
+                <div class="empty-action"><a href="@ActionHref" class="btn btn-primary"><Icon Name="arrow-left" /> @ActionText</a></div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public string What { get; set; } = "";
+    [Parameter, EditorRequired] public string Why { get; set; } = "";
+    [Parameter, EditorRequired] public string Fix { get; set; } = "";
+    [Parameter] public string? LogFolder { get; set; }
+    [Parameter] public string? ActionText { get; set; }
+    [Parameter] public string? ActionHref { get; set; }
+}

@@ -64,6 +64,10 @@ else
             case ("shared-toolchain-status", "default"):
                 <SharedToolchainStatusDefault />
                 break;
+            case ("shared-error-page", "default"):
+            case ("shared-error-page", "not-found"):
+                <SharedErrorPageDefault NotFound="@(State == "not-found")" />
+                break;
             default:
                 <p id="unknown-specimen">No specimen for @Id / @State.</p>
                 break;

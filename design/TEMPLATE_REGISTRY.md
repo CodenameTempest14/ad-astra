@@ -8,7 +8,7 @@ Implemented/Verified/Baselined are set during the build phases. **Target** is th
 | ID | Level | Name | Phase | Source | License | Status | Template image | Target (D-032) | Last visual pass |
 |---|---|---|---|---|---|---|---|---|---|
 | `shared-startup-splash` | page | Startup / Splash | P2 | Tabler | MIT | Approved | [image](templates/pages/shared-startup-splash/approved/default__dark__1366x768.png) | Approved (1 state) [files](targets/shared-startup-splash/) | No Mismatch 2026-12-02 [report](../design/captures/phase-02/2026-12-02_s11/shared-startup-splash/PASS_REPORT.md) |
-| `shared-error-page` | page | Error Page | P2 | Tabler | MIT | Approved | [image](templates/pages/shared-error-page/approved/not-found__dark__1366x768.png) | — | — |
+| `shared-error-page` | page | Error Page | P2 | Tabler | MIT | Approved | [image](templates/pages/shared-error-page/approved/not-found__dark__1366x768.png) | Approved (2 states) [files](targets/shared-error-page/) | No Mismatch 2026-12-02 [report](../design/captures/phase-02/2026-12-02_s12/shared-error-page/PASS_REPORT.md) |
 | `shared-toolchain-status` | page | Toolchain Status | P2 | Tabler | MIT | Approved | [image](templates/pages/shared-toolchain-status/approved/default__dark__1366x768.png) | Approved (1 state) [files](targets/shared-toolchain-status/) | No Mismatch 2026-12-02 [report](../design/captures/phase-02/2026-12-02_s12/shared-toolchain-status/PASS_REPORT.md) |
 | `shared-login` | page | Login | P4 | Tabler | MIT | Approved | [image](templates/pages/shared-login/approved/default__dark__1366x768.png) | — | — |
 | `teacher-account-management` | page | Account Management | P4 | Tabler | MIT | Approved | [image](templates/pages/teacher-account-management/approved/default__dark__1366x768.png) | — | — |

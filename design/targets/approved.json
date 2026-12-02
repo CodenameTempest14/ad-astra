@@ -87,5 +87,10 @@
     "approvedBy": "agent (approval delegated by the owner for session s12; owner reviews at session end)",
     "date": "2026-12-02",
     "note": "Looked at astra-dark and astra-light images against the Tabler status-page template. Whole shell (no sidebar row active, breadcrumb System / Toolchains), page header with a Check again button, one card with a table of the five languages: four Ready (version + path), one Missing (what / why / fix). Not covered: all-ready or all-missing states, the checking state, narrow windows."
+  },
+  "shared-error-page": {
+    "approvedBy": "agent (approval delegated by the owner for session s12; owner reviews at session end)",
+    "date": "2026-12-02",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler error-page template (not-found and server-error images). Bare centred page, no shell: alert icon, title (what), why, 'What to do', then the log-folder path (state default = start-up problem) or a 'Take me home' button (state not-found). The Tabler illustrations are not used (an icon instead). Not covered: the server-error illustration variant, narrow windows, other error kinds."
   }
 }
