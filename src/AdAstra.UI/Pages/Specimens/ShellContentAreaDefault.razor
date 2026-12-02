@@ -1,0 +1,17 @@
+@* Specimen for the `shell-content-area` target (design/targets/shell-content-area/default.html): the whole shell with
+   Dashboard active, a page header with one action, and one card holding an empty state. Built from AppShell, PageHeader,
+   PageBody, AppCard and AppEmptyState. *@
+<AppShell Current="@NavCatalog.Find(NavCatalog.For(ShellRole.Teacher), "")">
+    <PageHeader Pretitle="Teaching" Title="Dashboard">
+        <AppButton>New assessment</AppButton>
+    </PageHeader>
+    <PageBody>
+        <div class="col-12">
+            <AppCard>
+                <AppEmptyState Icon="inbox" Title="No assessments yet" Subtitle="Create your first assessment to see it here.">
+                    <AppButton>Create assessment</AppButton>
+                </AppEmptyState>
+            </AppCard>
+        </div>
+    </PageBody>
+</AppShell>

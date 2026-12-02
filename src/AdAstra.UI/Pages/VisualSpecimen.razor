@@ -1,4 +1,5 @@
 @page "/visual/{Id}/{State}"
+@layout BareLayout
 @* UI-GATE specimen route (D-032): shows one state of one element so `npm run pass` can screenshot it and compare it with
    the approved target. Reachable only in --visual-test mode. The wrapper sets data-pass-ready once rendered.
    Add one case per element as each UI-xx item is built. *@
@@ -53,6 +54,9 @@ else
                 break;
             case ("shell-top-bar", "default"):
                 <ShellTopBarDefault />
+                break;
+            case ("shell-content-area", "default"):
+                <ShellContentAreaDefault />
                 break;
             default:
                 <p id="unknown-specimen">No specimen for @Id / @State.</p>

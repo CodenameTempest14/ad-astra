@@ -1,0 +1,27 @@
+@inherits LayoutComponentBase
+@implements IDisposable
+@inject NavigationManager Navigation
+@* The layout of every signed-in page: AppShell around the page (@Body). It only works out which sidebar row the
+   current route belongs to (NavCatalog.Find) and re-works it whenever the route changes. *@
+<AppShell Current="_current">@Body</AppShell>
+
+@code {
+    private static readonly IReadOnlyList<NavEntry> Rows = NavCatalog.For(ShellRole.Teacher);
+    private NavEntry? _current;
+
+    protected override void OnInitialized()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+        UpdateCurrent();
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        UpdateCurrent();
+        StateHasChanged();
+    }
+
+    private void UpdateCurrent() => _current = NavCatalog.Find(Rows, Navigation.ToBaseRelativePath(Navigation.Uri));
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

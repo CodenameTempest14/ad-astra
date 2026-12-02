@@ -72,5 +72,10 @@
     "approvedBy": "agent (approval delegated by the owner for session s09; owner reviews at session end)",
     "date": "2026-12-01",
     "note": "Looked at astra-dark and high-contrast-light images against the Tabler top-bar template. Slim header, full width: breadcrumb left (section as plain text, current page bold), theme switcher (palette icon button, menu closed) right. Not covered: open theme menu, toolchain and sync status indicators (UI-14 / Phase 6), the bar next to the sidebar (UI-12)."
+  },
+  "shell-content-area": {
+    "approvedBy": "agent (approval delegated by the owner for session s10; owner reviews at session end)",
+    "date": "2026-12-02",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler blank-page template (page header + fluid card grid). Whole shell: sidebar (Dashboard active) + top bar + page header (pretitle Teaching, title Dashboard, one action button) + one card holding an empty state. The template's footer and horizontal navbar are not used (sidebar layout chosen in s08). Not covered: other pages, scrolling content, narrow windows, the footer."
   }
 }

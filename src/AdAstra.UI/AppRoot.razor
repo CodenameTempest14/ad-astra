@@ -1,9 +1,9 @@
 @* Root component shown by the BlazorWebView: the theme host plus the router. Pages live in Pages/ (and later Shell/,
-   Components/ per the template IDs). The shell layout arrives with UI-10..12 once their targets pass the UI-GATE. *@
+   Components/ per the template IDs). Every page is framed by ShellLayout (sidebar, top bar) unless it names BareLayout. *@
 <ThemeHost />
 <Router AppAssembly="typeof(AppRoot).Assembly">
     <Found Context="routeData">
-        <RouteView RouteData="routeData" />
+        <RouteView RouteData="routeData" DefaultLayout="typeof(ShellLayout)" />
     </Found>
     <NotFound>
         <main style="padding: 32px;"><h1>Page not found</h1></main>

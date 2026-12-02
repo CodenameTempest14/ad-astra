@@ -1,0 +1,30 @@
+@* Page header (template `shell-content-area`, Tabler `.page-header`): small pretitle above the page title on the left,
+   page actions (ChildContent, usually one AppButton) on the right. Put it first inside the shell's content area. *@
+<div class="page-header d-print-none">
+    <div class="container-xl">
+        <div class="row g-2 align-items-center">
+            <div class="col">
+                @if (!string.IsNullOrEmpty(Pretitle))
+                {
+                    <div class="page-pretitle">@Pretitle</div>
+                }
+                <h2 class="page-title">@Title</h2>
+            </div>
+            @if (ChildContent is not null)
+            {
+                <div class="col-auto ms-auto d-print-none">@ChildContent</div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    /// <summary>Small text above the title, usually the sidebar section ("Teaching").</summary>
+    [Parameter] public string? Pretitle { get; set; }
+
+    /// <summary>The page's name.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+
+    /// <summary>Actions on the right of the header.</summary>
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

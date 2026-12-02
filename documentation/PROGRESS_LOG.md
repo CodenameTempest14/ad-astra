@@ -188,3 +188,12 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; fast tests 46/46; app-smoke OK in all three modes; passes for 13 elements; registry 72; check-readmes.
 - **Unverified:** the switcher used by a person in the real window; the top bar next to the sidebar (UI-12). Not pushed.
 - **Close Report:** [s09](phase-reports/phase-02-foundation/sessions/2026-12-01_s09_CLOSE.md)
+
+## 2026-12-02 — P02 s10: shell layout (sidebar + top bar + content), routing (auto-pilot)
+
+- **Status:** Completed for the planned scope (UI-12); stopped before UI-13 to ask about a refresh. P02 36/50 (72 %).
+- **Changes made:** P02-UI-12: `AppShell`, `ShellLayout`, `BareLayout`, `PageHeader`, `PageBody`, `NavCatalog`/`ShellRole` (Teacher rows, unit-tested), `SectionPage` placeholder for the five sidebar routes; `Home.razor` removed; `ToastHost` in the shell. Target approved by the agent, 4-theme pass at 0 px; sidebar, top bar and card re-passed at 0 px. app-smoke now clicks every sidebar row and checks active row, breadcrumb, title and layout geometry. s09 commits pushed at the start.
+- **Problems and diagnosis:** `SectionPage` kept a stale title when the route changed (parameterless component reused by Blazor); found by app-smoke, fixed with a LocationChanged handler.
+- **Build/tests run:** build 0 warnings; fast tests 58/58; app-smoke OK in all three modes; passes for 4 elements; registry 72; check-readmes.
+- **Unverified:** toast/modal/spinner/glow/alert still not seen working (no page triggers them); routed pages not used by a person. Not pushed.
+- **Close Report:** [s10](phase-reports/phase-02-foundation/sessions/2026-12-02_s10_CLOSE.md)

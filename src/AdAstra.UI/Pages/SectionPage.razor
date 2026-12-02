@@ -1,0 +1,44 @@
+@page "/"
+@page "/assessments"
+@page "/question-bank"
+@page "/gradebook"
+@page "/clarifications"
+@implements IDisposable
+@inject NavigationManager Navigation
+@* Placeholder for every sidebar row until its real page is built (Phases 5-8): page header plus an empty state, so the
+   shell can be walked row by row. Each real page replaces its @page line here and gets its own file. *@
+@if (_row is not null)
+{
+    <PageHeader Pretitle="@_row.Section" Title="@_row.Title" />
+    <PageBody>
+        <div class="col-12">
+            <AppCard>
+                <AppEmptyState Icon="inbox" Title="@($"{_row.Title} is not built yet")"
+                               Subtitle="This page arrives in a later phase." />
+            </AppCard>
+        </div>
+    </PageBody>
+}
+
+@code {
+    private NavEntry? _row;
+
+    // One component serves every route above and has no parameters, so Blazor keeps the same instance (and does not call
+    // OnParametersSet) when the route changes between them: follow the location ourselves.
+    protected override void OnInitialized()
+    {
+        Navigation.LocationChanged += OnLocationChanged;
+        UpdateRow();
+    }
+
+    private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
+    {
+        UpdateRow();
+        StateHasChanged();
+    }
+
+    private void UpdateRow() =>
+        _row = NavCatalog.Find(NavCatalog.For(ShellRole.Teacher), Navigation.ToBaseRelativePath(Navigation.Uri));
+
+    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+}

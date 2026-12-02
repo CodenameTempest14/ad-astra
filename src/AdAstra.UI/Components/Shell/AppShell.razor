@@ -1,0 +1,38 @@
+@inject NavigationManager Navigation
+@* The shell frame (template `shell-content-area` around `shell-navigation-sidebar` and `shell-top-bar`): sidebar on the left,
+   top bar and the page's content (ChildContent) on the right. Rows come from NavCatalog for the role; Current is the row
+   of the page being shown (active row + breadcrumb). Until accounts exist (Phase 4) the user is a placeholder teacher.
+   ToastHost lives here, once, so any page can show toasts. ShellLayout decides Current from the route; the UI-GATE
+   specimen passes it directly. *@
+<div class="page">
+    <NavSidebar BrandHref="@Navigation.BaseUri">
+        <ChildContent>
+            @foreach (var section in _rows.GroupBy(r => r.Section))
+            {
+                <NavSection Title="@section.Key">
+                    @foreach (var row in section)
+                    {
+                        <NavItem IconName="@row.IconName" Title="@row.Title" Href="@row.Href" Active="@(row == Current)" />
+                    }
+                </NavSection>
+            }
+        </ChildContent>
+        <Footer>
+            <SidebarUser Name="Sample Teacher" Role="Teacher" />
+        </Footer>
+    </NavSidebar>
+    <div class="page-wrapper">
+        <TopBar Section="@Current?.Section" Title="@(Current?.Title ?? "")" />
+        @ChildContent
+    </div>
+</div>
+<ToastHost />
+
+@code {
+    private readonly IReadOnlyList<NavEntry> _rows = NavCatalog.For(ShellRole.Teacher);
+
+    /// <summary>The sidebar row of the page being shown, or null when the page has no row (nothing is highlighted).</summary>
+    [Parameter] public NavEntry? Current { get; set; }
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

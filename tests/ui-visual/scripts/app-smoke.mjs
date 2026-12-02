@@ -34,7 +34,7 @@ if (!VISUAL && !EXPECT_CLOSED) env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = `--re
 const launch = () => spawn(exe, VISUAL ? ['--visual-test'] : [], { env, stdio: 'ignore' });
 let app = launch();   // replaced once by the restart check (P02-12: the theme choice survives a restart)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
-// Wait for the debug port, attach over CDP and return the page that shows the start screen (#title).
+// Wait for the debug port, attach over CDP and return the page that shows the shell (the page header's title).
 async function attach() {
   let up = false;
   for (let i = 0; i < 60 && !up; i++) {
@@ -43,10 +43,10 @@ async function attach() {
   if (!up) throw new Error(`WebView2 debug port ${PORT} never opened (did the app start? is it already crashed?)`);
   const browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
   for (let i = 0; i < 40; i++) {
-    for (const p of browser.contexts().flatMap((c) => c.pages())) if (await p.$('#title').catch(() => null)) return { browser, page: p };
+    for (const p of browser.contexts().flatMap((c) => c.pages())) if (await p.$('.page-header .page-title').catch(() => null)) return { browser, page: p };
     await sleep(500);
   }
-  throw new Error('attached over CDP, but no page contains #title (the Blazor root never rendered)');
+  throw new Error('attached over CDP, but no page shows the page title of the shell (the Blazor root never rendered)');
 }
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' - ' + detail : ''}`); };
@@ -63,14 +63,40 @@ try {
   } else {
   const { browser, page } = await attach();
 
-  check('Blazor root rendered', (await page.textContent('#title')) === 'Ad Astra', `heading "${await page.textContent('#title')}"`);
+  // Blazor root + shell: the sidebar brand, the Dashboard page and its breadcrumb are drawn (UI-12, replaces the old start screen).
+  const text = (sel) => page.$eval(sel, (e) => e.textContent.trim()).catch(() => null);
+  const crumb = () => page.$$eval('header.navbar .breadcrumb-item', (els) => els.map((e) => e.textContent.trim()).join(' / ')).catch(() => '');
+  const activeNav = () => page.$$eval('.navbar-vertical .nav-item.active .nav-link-title', (els) => els.map((e) => e.textContent.trim()).join(',')).catch(() => '');
+  const brand = await text('.navbar-vertical .navbar-brand');
+  check('Blazor root rendered: shell with sidebar brand, Dashboard title, breadcrumb',
+    brand === 'Ad Astra' && (await text('.page-header .page-title')) === 'Dashboard' && (await crumb()) === 'Teaching / Dashboard' && (await activeNav()) === 'Dashboard',
+    `brand "${brand}", title "${await text('.page-header .page-title')}", breadcrumb "${await crumb()}", active row "${await activeNav()}"`);
 
-  // Page -> .NET: count the clicks that reach the button and compare with the C# counter (see spike-attach.mjs).
-  const before = await page.evaluate(() => { window.__c = 0; document.getElementById('click').addEventListener('click', () => { window.__c++; }, true); return Number(document.getElementById('count').textContent); });
-  await page.click('#click');
-  let net = -1, dom = -2;
-  for (let i = 0; i < 20 && net !== dom; i++) { await sleep(250); [net, dom] = await page.evaluate(() => [Number(document.getElementById('count').textContent), window.__c]); net -= before; }
-  check('click reaches the C# handler', dom >= 1 && net === dom, `.NET counter rose by ${net}, page saw ${dom}`);
+  // Routing (page -> .NET -> page): click each other sidebar row; the active row, breadcrumb and page title must follow the
+  // route, with exactly one active row at a time. Blazor re-renders after the round trip, so wait for the title, never read at once.
+  const rows = await page.$$eval('.navbar-vertical .nav-link', (els) => els.map((e) => e.querySelector('.nav-link-title').textContent.trim()));
+  const sectionOf = { Dashboard: 'Teaching', Assessments: 'Teaching', 'Question bank': 'Teaching', Gradebook: 'Results', Clarifications: 'Results' };
+  let routeOk = rows.length === 5, routeDetail = [];
+  for (const row of [...rows].reverse()) {   // last row first, so the first click really changes the page
+    await page.click(`.navbar-vertical .nav-link:has(.nav-link-title:text-is("${row}"))`);
+    const arrived = await page.waitForFunction((t) => document.querySelector('.page-header .page-title')?.textContent.trim() === t, row, { timeout: 4000 }).then(() => true).catch(() => false);
+    const ok = arrived && (await activeNav()) === row && (await crumb()) === `${sectionOf[row]} / ${row}`;
+    routeDetail.push(`${row}${ok ? '' : ' FAILED (active "' + await activeNav() + '", crumb "' + await crumb() + '")'}`);
+    routeOk &&= ok;
+  }
+  check('sidebar routing: every row opens its page; active row, breadcrumb and title follow', routeOk, `${rows.length} rows: ${routeDetail.join(', ')}`);
+
+  // Layout: the content area fills the window beside the sidebar, and the page itself does not scroll.
+  const layout = await page.evaluate(() => {
+    const side = document.querySelector('.navbar-vertical').getBoundingClientRect();
+    const wrap = document.querySelector('.page-wrapper').getBoundingClientRect();
+    return { sideRight: Math.round(side.right), wrapLeft: Math.round(wrap.left), wrapRight: Math.round(wrap.right), vw: innerWidth,
+      scrolls: document.documentElement.scrollHeight > innerHeight + 1, toastHost: !!document.querySelector('.toast-container') };
+  });
+  check('layout: content area starts at the sidebar edge, reaches the window edge, page does not scroll',
+    layout.wrapLeft === layout.sideRight && layout.wrapRight === layout.vw && !layout.scrolls, JSON.stringify(layout));
+  await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Dashboard"))');
+  await page.waitForFunction(() => document.querySelector('.page-header .page-title')?.textContent.trim() === 'Dashboard', null, { timeout: 4000 }).catch(() => {});
 
   // The window caption, read from Windows for THIS process id only.
   const caption = execFileSync('powershell', ['-NoProfile', '-Command', `(Get-Process -Id ${app.pid}).MainWindowTitle`], { encoding: 'utf8' }).trim();
@@ -111,7 +137,7 @@ try {
   const escClosed = await menuBecomes(false);
   await page.click(toggle);
   const reopened = await menuBecomes(true);
-  await page.mouse.click(683, 600);   // an empty spot below the start screen's content
+  await page.mouse.click(683, 600);   // an empty spot below the card, inside the content area
   const outsideClosed = reopened && await menuBecomes(false);
   check('theme switcher: opens, marks the current theme, Escape and an outside click close it',
     opened && marked === themesCfg.default && escClosed && outsideClosed,
@@ -128,10 +154,11 @@ try {
       // Tabler writes colours as oklch(); paint one pixel and read it back to get plain rgb for the comparison.
       const toRgb = (c) => { const x = document.createElement('canvas').getContext('2d', { willReadFrequently: true }); x.fillStyle = c; x.fillRect(0, 0, 1, 1); const [r, g, b] = x.getImageData(0, 0, 1, 1).data; return `rgb(${r}, ${g}, ${b})`; };
       const cs = getComputedStyle(document.documentElement);
-      const btn = getComputedStyle(document.getElementById('click'));
+      const probe = document.body.appendChild(Object.assign(document.createElement('button'), { className: 'btn btn-primary' }));   // the Dashboard has no primary button yet
+      const btn = getComputedStyle(probe);
       return { theme: document.documentElement.dataset.theme, bs: document.documentElement.dataset.bsTheme,
         primary: cs.getPropertyValue('--tblr-primary').trim(), bodyBg: cs.getPropertyValue('--tblr-body-bg').trim(),
-        bodyPaint: getComputedStyle(document.body).backgroundColor, btnBg: toRgb(btn.backgroundColor), btnFg: toRgb(btn.color) };
+        bodyPaint: getComputedStyle(document.body).backgroundColor, btnBg: toRgb(btn.backgroundColor), btnFg: toRgb(btn.color), probeGone: probe.remove() };
     });
     const rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
     const saved = fs.existsSync(settingsFile) ? JSON.parse(fs.readFileSync(settingsFile, 'utf8')).themeId ?? JSON.parse(fs.readFileSync(settingsFile, 'utf8')).ThemeId : undefined;
@@ -147,7 +174,7 @@ try {
   if (VISUAL) {
     // P02-08: the app opened the port itself (we gave it no variable), logged the mode, and switched animations off.
     check('visual-test: log says visual-test mode is on', logText.includes('Visual-test mode on'), 'log line found');
-    const anim = await page.evaluate(() => { const b = document.getElementById('click'); b.style.transition = 'color 5s'; const cs = getComputedStyle(b); return [cs.transitionDuration, cs.animationName]; });
+    const anim = await page.evaluate(() => { const b = document.querySelector('.navbar-vertical .nav-link'); b.style.transition = 'color 5s'; const cs = getComputedStyle(b); return [cs.transitionDuration, cs.animationName]; });
     check('visual-test: animations and transitions are off', anim[0] === '0s' && anim[1] === 'none', `transition ${anim[0]}, animation ${anim[1]}`);
 
     // P02-13: Monaco is bundled and follows the theme. /dev/editor exists only in visual-test mode and has its own theme <select>.
@@ -171,7 +198,7 @@ try {
     }
     check('Monaco made no network request outside the app', external.length === 0, external.length ? external.slice(0, 3).join(', ') : 'none');
   } else if (!EXPECT_CLOSED) {
-    const anim = await page.evaluate(() => { const b = document.getElementById('click'); b.style.transition = 'color 5s'; return getComputedStyle(b).transitionDuration; });
+    const anim = await page.evaluate(() => { const b = document.querySelector('.navbar-vertical .nav-link'); b.style.transition = 'color 5s'; return getComputedStyle(b).transitionDuration; });
     check('normal mode: transitions are NOT disabled (the check above can fail)', anim === '5s', `transition ${anim}`);
   }
   await browser.close();
