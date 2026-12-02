@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P03 · Execution Engine · 16/32 done · 0 blocked · templates 72/72 · unverified 0]
+[P03 · Execution Engine · 17/32 done · 0 blocked · templates 72/72 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -22,21 +22,22 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
-| P3 Execution Engine | 16 / 32 | █████░░░░░ | 50% |
+| P3 Execution Engine | 17 / 32 | █████░░░░░ | 53% |
 | P4 Accounts and Persistence | 0 / 36 | ░░░░░░░░░░ | 0% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 146 / 393 | ████░░░░░░ | **37%** |
+| **Whole project** | 147 / 393 | ████░░░░░░ | **37%** |
 
 ### Recommended model for this session
-**Opus 5.5** for P03-11 C# (`dotnet build` restores packages and starts slowly the first time; it must work offline and fit the 30 s compile limit; the program needs a project file and its own folder layout; the `dotnet` host may go through WER on a crash). Sonnet 5.5 is fine afterwards for P03-12 comparison policies (pure logic, tests first). **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
+**Sonnet 5.5** for P03-12 comparison policies (exact, whitespace-normalised, numeric tolerance): pure logic, tests first, no unknown tools. Opus 5.5 again for P03-14/15/16 (security and sandbox evidence). **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
 
 ### Next concrete step
-**s24 done** (P03-10 Java + carry-over #7; [s24 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s24_CLOSE.md)). Next, in order:
-(1) **P03-11 C#**: measure first (by hand, through the real runner, as in s24): `dotnet build` of a minimal console project offline (restore without network, first build vs later builds, time vs the 30 s compile limit, memory under the Job Object cap), the run (`dotnet main.dll` vs the apphost exe, UTF-8 output, a crash: exit code, WER, deletable folder). Then tests red first, then the adapter. Then **P03-12** comparison policies (tests first).
+**s25 done** (P03-11 C#; [s25 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s25_CLOSE.md)). Next, in order:
+(1) **P03-12** output comparison policies (exact, whitespace-normalised, numeric tolerance): tests first. Then P03-13 scoring (tests first).
+Watch for (s25): the runner tests `A_timeout_also_kills_the_programs_the_program_started` / `Cancelling_also_kills_the_programs_the_program_started` each failed once under full-suite load (child id not printed in time), passed in every later run; why WER joined a .NET stack overflow only under some parallel load is not understood (the guard removes that path); the guard is x64 only; `DOTNET_*` variables reach the program (SECURITY.md, P03-15). **At the start of every session check `ListAgents` and `git status` for another live session on this folder** (s25 lesson).
 Watch for (s24): only JDK 24 tested (older JDKs: encoding flags, JDK 8 `jre` home); `JAVA_TOOL_OPTIONS`/`JDK_JAVA_OPTIONS` on a lab PC would be picked up (the runner passes the parent environment): note for SECURITY.md (P03-15) and consider an explicit environment for the runner. The same question applies to `DOTNET_*` variables for C#.
 Watch for (s23): the C# runtime on a fatal error may also go through Windows Error Reporting (the C/C++ abort fast-fail did; Java checked in s24: no WER): test a crashing program for exit code and a deletable run folder. If the abort helper must work with clang or msvcrt MinGW, test it there (only GCC UCRT64 tested).
 Still open from s21: (2) when the executor is wired in (P05/P07), run toolchain detection at start-up; (3) **ask the owner** whether to build the Python single-process option (saves ~51 ms per run; changes decision 2): **do not build without a yes**; (5) record in SECURITY.md (P03-15/16) that wall-clock limits are unfair under load and that the timeout timer depends on a healthy thread pool (s22 finding).
@@ -49,7 +50,8 @@ Still open from s21: (2) when the executor is wired in (P05/P07), run toolchain 
 5. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ### Waiting on the owner
-- **Review of the s24 work:** P03-10 tick, carry-over #7 fix and s24 decisions 1–6 in the [s24 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s24_CLOSE.md), especially 1 (heap 3/4 of the cap) and 2 (class must be `public class Main`). **Push of the s24 commits** to `codenametempest14`.
+- **Review of the s25 work:** P03-11 tick and s25 decisions 1–5 in the [s25 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s25_CLOSE.md), especially 2 (`-optimize-`: exact lines, slower loops) and 4 (stack-overflow guard as machine code; students see only "Stack overflow."). **Push of the s25 commits** to `codenametempest14`.
+- **Review of the s24 work:** P03-10 tick, carry-over #7 fix and s24 decisions 1–6 in the [s24 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s24_CLOSE.md), especially 1 (heap 3/4 of the cap) and 2 (class must be `public class Main`). ~~Push of the s24 commits~~ done at the start of s25 (owner said yes).
 - **Review of the s23 work:** P03-09 tick and s23 decisions 1–5 in the [s23 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s23_CLOSE.md), especially 1 (C++ `-static`) and 2 (the abort helper compiled into every C/C++ program). ~~Push of the s23 commits~~ done at the start of s24 (owner said yes).
 - **Review of the s22 work:** decisions 1–7 in the [s22 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s22_CLOSE.md) (named pipes secured by one instance + random name, fallback per run, 64 KiB buffers, load test not Fast). ~~Push of the s22 commits~~ done at the start of s23 (owner said yes).
 - **s20 decisions 1–8: checked against the s21 benchmark** (table in the [s21 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s21_CLOSE.md)): 1, 3, 4, 5, 6 (C only), 8 confirmed; **2** kept but costs ~51 ms (not ~30), single-process option waits for the owner; **7 revised** (starvation turns our slowness into the student's TimedOut: the s22 fix is a requirement of it). **Accepted by the owner (s21): the evidence-based verdicts are the decisions.** Not covered: the Python single-process option still needs an explicit yes.
