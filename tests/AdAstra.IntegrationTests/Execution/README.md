@@ -1,1 +1,1 @@
-Real-language matrix tests (needs the toolchains on this PC): `PythonMatrixTests` (P03-07).
+Real-language matrix tests (need the toolchains on this PC): `PythonMatrixTests` (P03-07), `CMatrixTests` (P03-08).

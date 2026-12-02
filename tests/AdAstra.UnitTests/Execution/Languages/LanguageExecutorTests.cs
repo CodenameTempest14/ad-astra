@@ -268,4 +268,24 @@ public sealed class LanguageExecutorTests : IDisposable
 
         Assert.Equal(1, toolchains.Detections);
     }
+
+    [Fact]
+    [Trait("Category", "Fast")]
+    public async Task A_relative_program_name_is_resolved_inside_the_run_folder()
+    {
+        var runner = new ScriptedRunner(_ => Ended(0), _ => Ended(0));
+        var executor = new LanguageExecutor(new FakeToolchains(), runner, [new RelativeRunAdapter()], _runsRoot, TimeSpan.Zero);
+
+        await executor.ExecuteAsync(Request(), TestContext.Current.CancellationToken);
+
+        Assert.Equal(@"C:\tools\fake.exe", runner.Calls[0].FileName);                      // a full path stays as it is
+        Assert.Equal(Path.Combine(runner.Calls[1].WorkingDirectory, "built.exe"), runner.Calls[1].FileName);
+    }
+
+    private sealed class RelativeRunAdapter : ILanguageAdapter
+    {
+        public string Language => "fake";
+        public LanguagePlan CreatePlan(ExecutionRequest request, string toolchainPath)
+            => new("code.txt", new BuildStep(toolchainPath, ["build"]), new BuildStep("built.exe", []));
+    }
 }

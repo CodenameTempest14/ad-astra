@@ -1,1 +1,1 @@
-The shared pipeline (`LanguageExecutor`, the `ICodeExecutor` implementation) and one small adapter per language (`ILanguageAdapter` builds the file name and argument lists only). Python: P03-07; C, C++, Java, C# follow in P03-08..11.
+The shared pipeline (`LanguageExecutor`, the `ICodeExecutor` implementation) and one small adapter per language (`ILanguageAdapter` builds the file name and argument lists only). Done: Python (P03-07), C (P03-08); C++, Java, C# follow in P03-09..11.

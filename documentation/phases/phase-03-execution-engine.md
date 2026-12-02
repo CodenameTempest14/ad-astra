@@ -22,7 +22,7 @@
 
 ## Language adapters (one at a time; each with the full test matrix)
 - [x] P03-07 Python adapter — matrix green — `Languages/PythonAdapter.cs` + shared pipeline `LanguageExecutor` (`ILanguageAdapter`/`LanguagePlan`; run folder, build step, limits, mapping to `ExecutionOutcome`, cleanup, toolchains detected once): a `compile()` syntax-check step makes a syntax error a CompileError, run with `-X utf8 -I -B` by full path; fast tests with a fake runner (`LanguageExecutorTests`, `PythonAdapterTests`; red first: CS0234/CS0246) and 13 real-Python matrix tests in `PythonMatrixTests` (valid, syntax error, runtime error, exit code, wrong/empty/multi-line output, stdin + UTF-8, infinite loop, output flood, cancel + folder cleaned, isolated flags); mutations: no `-X utf8 -I` → 3 fail, no syntax-check step → 1 fails; `dotnet test` 148/148 (s20)
-- [ ] P03-08 C adapter — matrix green
+- [x] P03-08 C adapter — matrix green — `Languages/CAdapter.cs` (`gcc -std=c17 -O1 -o main.exe main.c -lm`, then `main.exe` from the run folder; `LanguageExecutor` now resolves a relative step name inside the run folder); `CAdapterTests` 3 + 1 executor test (fast), `CMatrixTests` 10 tests with real GCC 16.1.0 (valid, compile error with gcc message, exit code + stderr, access-violation crash = RuntimeError, empty/multi-line, scanf stdin, math.h, infinite loop, output flood, cancel + folder deleted); mutations: no folder resolution → 6 fail, no -lm → only the argument unit test fails (MinGW links sqrt without -lm, so the integration test cannot prove -lm); `dotnet test` 162/162 (s20)
 - [ ] P03-09 C++ adapter — matrix green
 - [ ] P03-10 Java adapter — matrix green
 - [ ] P03-11 C# adapter — matrix green

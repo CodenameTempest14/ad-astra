@@ -69,7 +69,7 @@ public sealed class LanguageExecutor : ICodeExecutor
         if (plan.Compile is { } build)
         {
             var built = await _runner.RunAsync(
-                new ProcessSpec(build.FileName, build.Arguments, workspace.Folder, "", limits.CompileTimeout, limits.MaxMemoryBytes, limits.MaxOutputBytes), ct);
+                new ProcessSpec(InFolder(workspace.Folder, build.FileName), build.Arguments, workspace.Folder, "", limits.CompileTimeout, limits.MaxMemoryBytes, limits.MaxOutputBytes), ct);
             compileTime = built.Duration;
             compileOutput = Join(built.StdOut, built.StdErr);
 
@@ -86,7 +86,7 @@ public sealed class LanguageExecutor : ICodeExecutor
         }
 
         var ran = await _runner.RunAsync(
-            new ProcessSpec(plan.Run.FileName, plan.Run.Arguments, workspace.Folder, request.StandardInput, limits.RunTimeout, limits.MaxMemoryBytes, limits.MaxOutputBytes), ct);
+            new ProcessSpec(InFolder(workspace.Folder, plan.Run.FileName), plan.Run.Arguments, workspace.Folder, request.StandardInput, limits.RunTimeout, limits.MaxMemoryBytes, limits.MaxOutputBytes), ct);
 
         return ran.End switch
         {
@@ -99,6 +99,9 @@ public sealed class LanguageExecutor : ICodeExecutor
             _ => ExecutionResult.Internal($"Unknown process end {ran.End}."),
         };
     }
+
+    // A step may name a program the build just made ("main.exe"): a relative name lives in the run folder; a full path is kept.
+    private static string InFolder(string folder, string fileName) => Path.Combine(folder, fileName);
 
     private static ExecutionResult StartFailure(ProcessRunResult r)
         => ExecutionResult.Internal($"Could not start the program: {r.StartError}");
