@@ -117,6 +117,40 @@ internal static class Win32
     [DllImport("kernel32.dll", SetLastError = true, ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool CloseHandle(IntPtr handle);
+
+    // Named pipes for the program's stdin/stdout/stderr (s22): our end overlapped, the program's end synchronous.
+    // Sources (read 2026-12-02): Microsoft Learn CreateNamedPipeW, CreateFileW, "Named Pipe Type, Read, and Wait Modes",
+    // "Synchronous and Overlapped Input and Output". The same layout libuv uses for child-process stdio.
+    public const uint PIPE_ACCESS_INBOUND = 0x00000001;
+    public const uint PIPE_ACCESS_OUTBOUND = 0x00000002;
+    public const uint FILE_FLAG_FIRST_PIPE_INSTANCE = 0x00080000;
+    public const uint FILE_FLAG_OVERLAPPED = 0x40000000;
+    public const uint PIPE_TYPE_BYTE_READMODE_BYTE_WAIT = 0x00000000;
+    public const uint PIPE_REJECT_REMOTE_CLIENTS = 0x00000008;
+    public const uint GENERIC_READ = 0x80000000;
+    public const uint GENERIC_WRITE = 0x40000000;
+    public const uint FILE_READ_ATTRIBUTES = 0x00000080;
+    public const uint FILE_WRITE_ATTRIBUTES = 0x00000100;
+    public const uint OPEN_EXISTING = 3;
+    public static readonly IntPtr INVALID_HANDLE_VALUE = -1;
+
+    [StructLayout(LayoutKind.Sequential)]
+    public struct SECURITY_ATTRIBUTES
+    {
+        public int nLength;
+        public IntPtr lpSecurityDescriptor;
+        [MarshalAs(UnmanagedType.Bool)] public bool bInheritHandle;
+    }
+
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    public static extern IntPtr CreateNamedPipeW(
+        string lpName, uint dwOpenMode, uint dwPipeMode, uint nMaxInstances, uint nOutBufferSize, uint nInBufferSize,
+        uint nDefaultTimeOut, IntPtr lpSecurityAttributes);
+
+    [DllImport("kernel32.dll", SetLastError = true, CharSet = CharSet.Unicode, ExactSpelling = true)]
+    public static extern IntPtr CreateFileW(
+        string lpFileName, uint dwDesiredAccess, uint dwShareMode, ref SECURITY_ATTRIBUTES lpSecurityAttributes,
+        uint dwCreationDisposition, uint dwFlagsAndAttributes, IntPtr hTemplateFile);
 }
 
 /// <summary>Owns a Job Object handle; closing it is what triggers KILL_ON_JOB_CLOSE.</summary>

@@ -69,6 +69,18 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
 {
     // UTF-8 both ways, without a byte-order mark.
     private static readonly Encoding Utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+
+    private readonly PipeTransport _preferred;
+    private static long _fallbacks;
+
+    /// <summary>How many runs in this process had to fall back from overlapped pipes (tests check it stays 0).</summary>
+    internal static long Fallbacks => Interlocked.Read(ref _fallbacks);
+
+    public UntrustedProcessRunner() : this(PipeTransport.Overlapped) { }
+
+    /// <summary>Tests force <see cref="PipeTransport.DedicatedThreads"/> to prove the fallback holds under load too.</summary>
+    internal UntrustedProcessRunner(PipeTransport preferred) => _preferred = preferred;
+
     public async Task<ProcessRunResult> RunAsync(ProcessSpec spec, CancellationToken ct = default)
     {
         // Cancelled before we began: start nothing at all.
@@ -82,15 +94,16 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
         try { job = JobObject.Create(spec.MaxMemoryBytes); }
         catch (Win32Exception ex) { return ProcessRunResult.NotStarted(ex.Message); }
 
+        var (transport, stdinPipe, stdoutPipe, stderrPipe) = CreatePipes(_preferred);
         using (job)   // disposing the job is the safety net: KILL_ON_JOB_CLOSE ends anything still alive, even on an exception
-        using (var stdinPipe = new AnonymousPipeServerStream(PipeDirection.Out, HandleInheritability.Inheritable))
-        using (var stdoutPipe = new AnonymousPipeServerStream(PipeDirection.In, HandleInheritability.Inheritable))
-        using (var stderrPipe = new AnonymousPipeServerStream(PipeDirection.In, HandleInheritability.Inheritable))
+        using (stdinPipe)
+        using (stdoutPipe)
+        using (stderrPipe)
         {
             SafeProcessHandle process;
             try
             {
-                process = Launch(spec, job, stdinPipe.ClientSafePipeHandle, stdoutPipe.ClientSafePipeHandle, stderrPipe.ClientSafePipeHandle);
+                process = Launch(spec, job, stdinPipe.Theirs, stdoutPipe.Theirs, stderrPipe.Theirs);
             }
             catch (Win32Exception ex)
             {
@@ -99,9 +112,9 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
             finally
             {
                 // Our copies of the program's pipe ends must go, or the output pipes never report "end" to our readers.
-                stdinPipe.DisposeLocalCopyOfClientHandle();
-                stdoutPipe.DisposeLocalCopyOfClientHandle();
-                stderrPipe.DisposeLocalCopyOfClientHandle();
+                stdinPipe.ReleaseTheirs();
+                stdoutPipe.ReleaseTheirs();
+                stderrPipe.ReleaseTheirs();
             }
 
             using (process)
@@ -110,9 +123,9 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
                 // All three pipes at once. One after another can deadlock: the program blocks writing a full stdout pipe
                 // while we block writing its stdin (pipe buffers are only a few KiB).
                 var budget = new OutputBudget(spec.MaxOutputBytes, job);
-                var stdout = ReadAllAsync(stdoutPipe, budget);
-                var stderr = ReadAllAsync(stderrPipe, budget);
-                var stdin = WriteInputAsync(new StreamWriter(stdinPipe, Utf8), spec.StandardInput);
+                var stdout = ReadAll(stdoutPipe.Ours, budget, transport);
+                var stderr = ReadAll(stderrPipe.Ours, budget, transport);
+                var stdin = WriteInput(stdinPipe.Ours, spec.StandardInput, transport);
                 var exited = WaitForExitAsync(process);
 
                 // Wait for whichever comes first: the program's own end, the timeout, or the caller's cancel.
@@ -224,25 +237,80 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
             SafeWaitHandle = new SafeWaitHandle(process.DangerousGetHandle(), ownsHandle: false);
     }
 
+    /// <summary>
+    /// The three pipes, overlapped if possible. Any failure (named pipes unavailable, or a stranger opened one of ours
+    /// first) falls back to anonymous pipes on dedicated threads for this run: never a reason not to run the program.
+    /// </summary>
+    private static (PipeTransport, ChildPipe StdIn, ChildPipe StdOut, ChildPipe StdErr) CreatePipes(PipeTransport preferred)
+    {
+        if (preferred == PipeTransport.Overlapped)
+        {
+            var made = new List<ChildPipe>(3);
+            try
+            {
+                made.Add(ChildPipe.Create(programReads: true, PipeTransport.Overlapped));
+                made.Add(ChildPipe.Create(programReads: false, PipeTransport.Overlapped));
+                made.Add(ChildPipe.Create(programReads: false, PipeTransport.Overlapped));
+                return (PipeTransport.Overlapped, made[0], made[1], made[2]);
+            }
+            catch (Exception ex) when (ex is Win32Exception or IOException)
+            {
+                foreach (var pipe in made) pipe.Dispose();
+                Interlocked.Increment(ref _fallbacks);
+            }
+        }
+        return (PipeTransport.DedicatedThreads,
+            ChildPipe.Create(programReads: true, PipeTransport.DedicatedThreads),
+            ChildPipe.Create(programReads: false, PipeTransport.DedicatedThreads),
+            ChildPipe.Create(programReads: false, PipeTransport.DedicatedThreads));
+    }
+
+    /// <summary>Runs blocking pipe work on a thread of its own (LongRunning = a new thread, not a pool thread).</summary>
+    private static Task<T> OnOwnThread<T>(Func<T> work) =>
+        Task.Factory.StartNew(work, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+
     /// <summary>Writes the input, then closes the pipe so a program reading "until end of input" finishes.</summary>
-    private static async Task WriteInputAsync(StreamWriter stdin, string input)
+    private static Task WriteInput(Stream pipe, string input, PipeTransport transport)
+    {
+        if (input.Length == 0) { ClosePipe(pipe); return Task.CompletedTask; }   // nothing to send: no thread, no I/O
+        return transport == PipeTransport.Overlapped ? WriteInputAsync(pipe, input) : OnOwnThread(() => WriteInputBlocking(pipe, input));
+    }
+
+    private static async Task WriteInputAsync(Stream pipe, string input)
     {
         try
         {
-            await stdin.WriteAsync(input);
-            await stdin.FlushAsync();
+            await pipe.WriteAsync(Utf8.GetBytes(input));
+            await pipe.FlushAsync();
         }
         catch (IOException) { /* the program exited without reading all of it: normal, not an error */ }
-        finally
+        finally { ClosePipe(pipe); }
+    }
+
+    private static bool WriteInputBlocking(Stream pipe, string input)
+    {
+        try
         {
-            try { stdin.Close(); } catch (IOException) { /* same: pipe already closed by the other end */ }
+            pipe.Write(Utf8.GetBytes(input));
+            pipe.Flush();
         }
+        catch (IOException) { /* same as above */ }
+        finally { ClosePipe(pipe); }
+        return true;
+    }
+
+    private static void ClosePipe(Stream pipe)
+    {
+        try { pipe.Dispose(); } catch (IOException) { /* pipe already closed by the other end */ }
     }
 
     /// <summary>
     /// Reads a pipe to its end, keeping only what the shared budget allows. Bytes, not characters: the cap is about what the
     /// program wrote. Text is decoded once at the end (a multi-byte character cut by the cap becomes U+FFFD).
     /// </summary>
+    private static Task<string> ReadAll(Stream pipe, OutputBudget budget, PipeTransport transport) =>
+        transport == PipeTransport.Overlapped ? ReadAllAsync(pipe, budget) : OnOwnThread(() => ReadAllBlocking(pipe, budget));
+
     private static async Task<string> ReadAllAsync(Stream pipe, OutputBudget budget)
     {
         var kept = new MemoryStream();
@@ -250,6 +318,21 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
         int read;
         while ((read = await pipe.ReadAsync(buffer)) > 0)
             kept.Write(buffer, 0, budget.Take(read));   // past the cap we keep reading (and dropping) until the killed program's pipe closes
+        return Decode(kept);
+    }
+
+    private static string ReadAllBlocking(Stream pipe, OutputBudget budget)
+    {
+        var kept = new MemoryStream();
+        var buffer = new byte[8192];
+        int read;
+        while ((read = pipe.Read(buffer)) > 0)
+            kept.Write(buffer, 0, budget.Take(read));
+        return Decode(kept);
+    }
+
+    private static string Decode(MemoryStream kept)
+    {
         kept.Position = 0;
         using var reader = new StreamReader(kept, Utf8);   // also drops a UTF-8 byte-order mark, as the P03-03 reader did
         return reader.ReadToEnd();

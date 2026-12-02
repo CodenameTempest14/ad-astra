@@ -6,6 +6,10 @@
     <RootNamespace>AdAstra.Execution</RootNamespace>
   </PropertyGroup>
   <ItemGroup>
+    <!-- s22: the load test forces the dedicated-thread fallback (internal PipeTransport). -->
+    <InternalsVisibleTo Include="AdAstra.UnitTests" />
+  </ItemGroup>
+  <ItemGroup>
     <ProjectReference Include="..\AdAstra.Application\AdAstra.Application.csproj" />
   </ItemGroup>
 
