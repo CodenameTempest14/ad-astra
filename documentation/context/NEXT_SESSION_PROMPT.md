@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P03 · Execution Engine · 11/32 done · 0 blocked · templates 72/72 · unverified 0]
+[P03 · Execution Engine · 14/32 done · 0 blocked · templates 72/72 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -22,14 +22,14 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
-| P3 Execution Engine | 11 / 32 | ███░░░░░░░ | 34% |
+| P3 Execution Engine | 14 / 32 | ████░░░░░░ | 44% |
 | P4 Accounts and Persistence | 0 / 36 | ░░░░░░░░░░ | 0% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 141 / 393 | ████░░░░░░ | **36%** |
+| **Whole project** | 144 / 393 | ████░░░░░░ | **37%** |
 
 ### Recommended model for this session
 **Sonnet 5.5** for P03-06 (cancellation) and the Python adapter (P03-07): the hard Win32 part is done and tested. **Opus 5.5** for the isolation evaluation (P03-15, SECURITY.md) or if the C/C++ adapters hit native-memory or quoting surprises. **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**

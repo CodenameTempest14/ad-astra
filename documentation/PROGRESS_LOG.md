@@ -273,3 +273,18 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
   no PATH search, required timeout, no crash dialog, shared output budget, no process-count limit yet).
 - **Next steps:** P03-06 cancellation (+ carry-over #2), then the Python adapter (P03-07).
 - **Owner explanation/review needed:** decisions 1–8; `UntrustedProcessRunner.cs`, `JobObject.cs`.
+
+## 2026-12-02 — P03 s19 (reconstructed in s20): P03-06 cancellation
+
+- **Status:** Completed. **Changes:** `RunAsync(spec, CancellationToken)` → `ProcessEnd.Cancelled`, whole job killed; `SystemProcessRunner` kills the tree on cancel (Phase 2 carry-over). **Tests:** `dotnet test` 115/115 (re-run in s20). Close Report was missing; reconstructed: [s19 close](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s19_CLOSE.md).
+
+## 2026-12-02 — P03 s20: shared LanguageExecutor, P03-07 Python, P03-08 C
+
+- **Status:** Partially completed (by design: few items, auto-pilot, owner only, Sonnet 5.5)
+- **Changes made:** `LanguageExecutor` + `ILanguageAdapter` (run folder, build step, limits, outcome mapping, cleanup); `PythonAdapter` (syntax-check step, `-X utf8 -I -B`); `CAdapter`.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s20_CLOSE.md).
+- **Build/tests run:** build 0/0; `dotnet test` 162/162 incl. real Python and GCC matrices; mutations caught (one `-lm` caveat).
+- **Problems:** heredoc mangled `\n` in C test sources (fixed with a script file); a stray `python` Store-stub call hung and was killed.
+- **Decisions:** s20 decisions 1–8 in the Close Report.
+- **Next steps:** C++ (P03-09), Java (P03-10), C# (P03-11); then grading (P03-12..14).
+- **Owner explanation/review needed:** decisions 1–8; push of `bf4a566` and the s20 commits.
