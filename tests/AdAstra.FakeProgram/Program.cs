@@ -39,6 +39,8 @@ switch (mode)
             Console.Error.Write(part);
         }
         return 0;
+    case "flood":       // write lines to stdout forever: the endless print loop (P03-05)
+        while (true) Console.Out.Write("flood flood flood flood flood flood flood flood\n");
     case "spawn-child": // start a copy of itself that sleeps <childMs>, print the child's id, then sleep <parentMs> and exit 0.
     {                   // The child keeps running after the parent ends: the "escaped grandchild" the tree kill must catch (P03-04).
         var child = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, ["sleep", rest[0]])

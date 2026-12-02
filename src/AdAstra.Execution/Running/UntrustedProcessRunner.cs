@@ -22,6 +22,9 @@ public enum ProcessEnd
     CouldNotStart,
     /// <summary>The program was still running at <see cref="ProcessSpec.Timeout"/>; it and every process it started were killed.</summary>
     TimedOut,
+    /// <summary>stdout + stderr together went past <see cref="ProcessSpec.MaxOutputBytes"/>; the program and everything it
+    /// started were killed. The output kept is the first <see cref="ProcessSpec.MaxOutputBytes"/> bytes.</summary>
+    OutputLimitExceeded,
 }
 
 /// <summary>What to start, and its limits.</summary>
@@ -30,13 +33,15 @@ public enum ProcessEnd
 /// <param name="Timeout">Wall-clock limit. Every run has one: a program that never ends must never hang the caller.</param>
 /// <param name="MaxMemoryBytes">Per-process committed-memory cap through the Job Object; null = no cap. Going over makes the
 /// program's next allocation fail (Windows does not kill it), so it usually ends with its own out-of-memory error.</param>
+/// <param name="MaxOutputBytes">Cap on stdout + stderr together, in bytes as written; null = no cap. Going over kills the run.</param>
 public sealed record ProcessSpec(
     string FileName,
     IReadOnlyList<string> Arguments,
     string WorkingDirectory,
     string StandardInput,
     TimeSpan Timeout,
-    long? MaxMemoryBytes = null);
+    long? MaxMemoryBytes = null,
+    int? MaxOutputBytes = null);
 
 /// <summary>What happened. <paramref name="ExitCode"/> is null when the program never ran to an exit of its own.</summary>
 public sealed record ProcessRunResult(ProcessEnd End, int? ExitCode, string StdOut, string StdErr, TimeSpan Duration, string? StartError = null)
@@ -96,8 +101,9 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
                 var clock = Stopwatch.StartNew();   // real elapsed time, not the app clock (visual-test mode freezes that one)
                 // All three pipes at once. One after another can deadlock: the program blocks writing a full stdout pipe
                 // while we block writing its stdin (pipe buffers are only a few KiB).
-                var stdout = ReadAllAsync(new StreamReader(stdoutPipe, Utf8));
-                var stderr = ReadAllAsync(new StreamReader(stderrPipe, Utf8));
+                var budget = new OutputBudget(spec.MaxOutputBytes, job);
+                var stdout = ReadAllAsync(stdoutPipe, budget);
+                var stderr = ReadAllAsync(stderrPipe, budget);
                 var stdin = WriteInputAsync(new StreamWriter(stdinPipe, Utf8), spec.StandardInput);
                 var exited = WaitForExitAsync(process);
 
@@ -115,6 +121,8 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
                 await stdin;
                 var output = await stdout;
                 var errors = await stderr;
+                // The cap kills the job the moment it is crossed, so the process "exits" before the timeout: check it first.
+                if (budget.Exceeded) return new ProcessRunResult(ProcessEnd.OutputLimitExceeded, null, output, errors, clock.Elapsed);
                 if (timedOut) return new ProcessRunResult(ProcessEnd.TimedOut, null, output, errors, clock.Elapsed);
 
                 if (!Win32.GetExitCodeProcess(process, out var code))
@@ -219,13 +227,39 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
         }
     }
 
-    /// <summary>Reads a stream to its end. One place, so the output cap (P03-05) is added here.</summary>
-    private static async Task<string> ReadAllAsync(StreamReader reader)
+    /// <summary>
+    /// Reads a pipe to its end, keeping only what the shared budget allows. Bytes, not characters: the cap is about what the
+    /// program wrote. Text is decoded once at the end (a multi-byte character cut by the cap becomes U+FFFD).
+    /// </summary>
+    private static async Task<string> ReadAllAsync(Stream pipe, OutputBudget budget)
     {
-        var text = new StringBuilder();
-        var buffer = new char[8192];
+        var kept = new MemoryStream();
+        var buffer = new byte[8192];
         int read;
-        while ((read = await reader.ReadAsync(buffer)) > 0) text.Append(buffer, 0, read);
-        return text.ToString();
+        while ((read = await pipe.ReadAsync(buffer)) > 0)
+            kept.Write(buffer, 0, budget.Take(read));   // past the cap we keep reading (and dropping) until the killed program's pipe closes
+        kept.Position = 0;
+        using var reader = new StreamReader(kept, Utf8);   // also drops a UTF-8 byte-order mark, as the P03-03 reader did
+        return reader.ReadToEnd();
+    }
+
+    /// <summary>One byte budget shared by stdout and stderr (each read on its own thread, hence Interlocked).</summary>
+    private sealed class OutputBudget(int? max, JobObject job)
+    {
+        private long _used;
+        private int _exceeded;
+
+        public bool Exceeded => Volatile.Read(ref _exceeded) == 1;
+
+        /// <summary>Counts <paramref name="count"/> new bytes; returns how many of them may be kept. Kills the run on the first byte over.</summary>
+        public int Take(int count)
+        {
+            if (max is not { } limit) return count;
+            var after = Interlocked.Add(ref _used, count);
+            var before = after - count;
+            if (after <= limit) return count;
+            if (Interlocked.Exchange(ref _exceeded, 1) == 0) job.KillAll();
+            return (int)Math.Clamp(limit - before, 0, count);
+        }
     }
 }
