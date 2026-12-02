@@ -13,7 +13,17 @@
     <style>html, body { margin: 0; }</style>
 </head>
 <body>
-    <div id="app">Loading...</div>
+    <div id="app">
+        <!-- Static copy of the StartupSplash component (template shared-startup-splash): visible until Blazor replaces #app. -->
+        <div class="page page-center" style="min-height: 100vh;" role="status" aria-live="polite">
+            <div class="container container-slim py-4">
+                <div class="text-center">
+                    <div class="text-secondary mb-3">Preparing application</div>
+                    <div class="progress progress-sm"><div class="progress-bar progress-bar-indeterminate"></div></div>
+                </div>
+            </div>
+        </div>
+    </div>
     <script>
         // Called by Blazor (ThemeHost) at start and on every theme change. data-theme selects our generated block in
         // themes.css; data-bs-theme makes Tabler pick its dark or light base styles.

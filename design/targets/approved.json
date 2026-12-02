@@ -77,5 +77,10 @@
     "approvedBy": "agent (approval delegated by the owner for session s10; owner reviews at session end)",
     "date": "2026-12-02",
     "note": "Looked at astra-dark and high-contrast-light images against the Tabler blank-page template (page header + fluid card grid). Whole shell: sidebar (Dashboard active) + top bar + page header (pretitle Teaching, title Dashboard, one action button) + one card holding an empty state. The template's footer and horizontal navbar are not used (sidebar layout chosen in s08). Not covered: other pages, scrolling content, narrow windows, the footer."
+  },
+  "shared-startup-splash": {
+    "approvedBy": "agent (approval delegated by the owner for session s11; owner reviews at session end)",
+    "date": "2026-12-02",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler page-center template (the approved image: centred step text above a thin progress bar, no logo). Not covered: the animated fill of the indeterminate bar (animations are off in capture and visual-test mode, so the bar shows its track only), step text changing, narrow windows."
   }
 }

@@ -7,7 +7,7 @@ Implemented/Verified/Baselined are set during the build phases. **Target** is th
 
 | ID | Level | Name | Phase | Source | License | Status | Template image | Target (D-032) | Last visual pass |
 |---|---|---|---|---|---|---|---|---|---|
-| `shared-startup-splash` | page | Startup / Splash | P2 | Tabler | MIT | Approved | [image](templates/pages/shared-startup-splash/approved/default__dark__1366x768.png) | — | — |
+| `shared-startup-splash` | page | Startup / Splash | P2 | Tabler | MIT | Approved | [image](templates/pages/shared-startup-splash/approved/default__dark__1366x768.png) | Approved (1 state) [files](targets/shared-startup-splash/) | No Mismatch 2026-12-02 [report](../design/captures/phase-02/2026-12-02_s11/shared-startup-splash/PASS_REPORT.md) |
 | `shared-error-page` | page | Error Page | P2 | Tabler | MIT | Approved | [image](templates/pages/shared-error-page/approved/not-found__dark__1366x768.png) | — | — |
 | `shared-toolchain-status` | page | Toolchain Status | P2 | Tabler | MIT | Approved | [image](templates/pages/shared-toolchain-status/approved/default__dark__1366x768.png) | — | — |
 | `shared-login` | page | Login | P4 | Tabler | MIT | Approved | [image](templates/pages/shared-login/approved/default__dark__1366x768.png) | — | — |
