@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P03 · Execution Engine · 6/32 done · 0 blocked · templates 72/72 · unverified 0]
+[P03 · Execution Engine · 8/32 done · 0 blocked · templates 72/72 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -22,21 +22,21 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
-| P3 Execution Engine | 6 / 32 | ██░░░░░░░░ | 19% |
+| P3 Execution Engine | 8 / 32 | ███░░░░░░░ | 25% |
 | P4 Accounts and Persistence | 0 / 36 | ░░░░░░░░░░ | 0% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 136 / 393 | ████░░░░░░ | **35%** |
+| **Whole project** | 138 / 393 | ████░░░░░░ | **35%** |
 
 ### Recommended model for this session
-**Sonnet 5.5** for P03-02..06 (temp folder, process runner, timeout and Job Object, output cap, cancellation) and the adapters; switch to **Opus 5.5** for the isolation evaluation (P03-15, SECURITY.md). **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
+**Opus 5.5** for P03-04 (Win32 Job Object P/Invoke, start-suspended race, handle lifetime: easy to get subtly wrong); **Sonnet 5.5** is fine again for P03-05/06 and the adapters; **Opus 5.5** for the isolation evaluation (P03-15, SECURITY.md). **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
 
 ### Next concrete step
 0. **Lessons:** (s08) pass drift came from GPU painting, not layout; `--visual-test` runs WebView2 with `--disable-gpu`. If a pass drifts again, probe boxes over CDP before changing a target. (s09) **Never run `pass` after a failed build**: chain commands so a build error stops them. Blazor re-renders after a round trip: in smoke checks, wait for elements, never read the page at once. (s10) A parameterless component serving several routes is **reused** by Blazor and never gets `OnParametersSet`: subscribe to `NavigationManager.LocationChanged` (as `SectionPage` and `ShellLayout` do).
-1. **Phase 3, next items (approved plan):** P03-02 unique temp folder per run + cleanup, P03-03 process runner (new `ISandboxedProcessRunner`, argument lists, stdin, capture), P03-04 timeout + Job Object tree kill (read the Win32 Job Object docs then and tick OPEN-04), P03-05 output cap, P03-06 cancellation. Test-first, fake processes first. Fix carry-over #2 (`SystemProcessRunner` does not kill on cancel) and #7 (`ToolchainService` java probe) in this phase; the other five Phase 2 findings are UI items for P05/P07 (owner may move them earlier). P03-UI-01 `dev-execution-sandbox` to be marked RULED (needs a ruling line in the checklist). **s16 left 2 commits from s15 plus the s16 commits unpushed: the owner said not to push yet.**
+1. **Phase 3, next items (approved plan):** P03-02 and P03-03 done (s17). Next: **P03-04** timeout + Job Object tree kill: first do the OPEN-04 web check (Win32 Job Object docs: `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, start suspended then assign, memory limit) and tick OPEN-04; add a FakeProgram `spawn-child` mode (a child that outlives its parent) and write the failing tree-kill test first. Then P03-05 output cap (in the runner's `ReadAllAsync`), P03-06 cancellation (adds the `CancellationToken` to `RunAsync`). The Python adapter must force UTF-8 (`PYTHONUTF8=1` / `-X utf8`). **Owner question from s17:** rename `ISandboxedProcessRunner` to `IUntrustedProcessRunner` (s17 decision 5)? Fix carry-over #2 (`SystemProcessRunner` does not kill on cancel) and #7 (`ToolchainService` java probe) in this phase; the other five Phase 2 findings are UI items for P05/P07 (owner may move them earlier). P03-UI-01 `dev-execution-sandbox` to be marked RULED (needs a ruling line in the checklist). **s16 left 2 commits from s15 plus the s16 commits unpushed: the owner said not to push yet.**
 2. **Done (s11):** `/dev/components` (visual-test mode only, URL-only) shows `ToastHost`, `AppModal`, `AppSpinner`, skeleton, `AppAlert`; app-smoke checks them. Not yet seen moving: spinner and `Glow` (animations are off in visual-test mode). `AppModal` still has no full focus trap.
 3. **s12:** `/toolchains` has no sidebar row or top-bar link (URL only); decide how people reach it. The error page's database title carries the full file path (P02-05 text): owner may want it moved into the "why" line. Every `ErrorPage` `Fix` must start in lower case (the component adds "What to do:").
 3b. The shell runs as a placeholder "Sample Teacher" with only the Teacher rows (`NavCatalog`, `ShellRole`); sidebar links work, Sign out is not wired. The Not Found page has no shell. Administrator rows arrive with the Admin Console; roles with accounts in P04.
@@ -44,6 +44,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 5. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ### Waiting on the owner
+- **Review of the s17 work:** P03-02 and P03-03 ticks, s17 decisions 1–7 (Close Report), esp. the rename question (5). Push of the s15–s17 commits (7 ahead of origin) when the owner says so.
 - **Review of the s13/s14 work:** P02-14/21/22 and CLOSE-01..05 ticks, s13 decisions 1-5, s14 decisions 1-4, questions (b) and (c); `OnExit` fix is the one unverified change.
 - **Review of the s12 work:** `shared-toolchain-status` and `shared-error-page` target approvals (agent, auto-pilot) and s12 decisions 1-7 (Close Report), esp. decision 5 (start-up failure no longer exits).
 - **Review of the s11 work:** `shared-startup-splash` target approval (agent, auto-pilot) and s11 decisions 1–6 (Close Report).

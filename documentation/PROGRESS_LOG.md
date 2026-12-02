@@ -246,3 +246,15 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Goal:** plan Phase 3 with the owner, open it, write the execution contract.
 - **Changes made:** Phase 3 plan approved in plan mode; Opening Report and brief; P03-OPEN-01/02/03/05/06 and P03-01 ticked (OPEN-04 left open); `ExecutionContract.cs` with 9 tests (82/82 pass).
 - **Next:** P03-02..06, test-first. Close Report: `documentation/phase-reports/phase-03-execution-engine/sessions/2026-12-02_s16_CLOSE.md`.
+
+## 2026-12-02 — P03 s17: per-run folder (P03-02) and process runner (P03-03)
+
+- **Status:** Partially completed (Phase 3 at 8/32; auto-pilot, owner only; stopped at a clean point before P03-04)
+- **Goal:** P03-02 and P03-03 test-first; P03-04 if room (left for a fresh session).
+- **Changes made:** `RunWorkspace` (random folder per run under `AppPaths.RunsFolder`, delete with retry, start-up sweep of leftovers older than 10 min, wired in `App.xaml.cs`); `SandboxedProcessRunner` (argument list, stdin, both outputs read at once, exit code, duration, `CouldNotStart`); stand-in program `tests/AdAstra.FakeProgram`; app-smoke checks the sweep in the real app.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s17_CLOSE.md).
+- **Build/tests run:** `dotnet build` 0 warnings; `dotnet test` 100/100 (18 new, red first); mutation: sequential output reads make 2 runner tests fail (deadlock); `npm run app-smoke -- --visual-test` APP SMOKE OK.
+- **Problems and diagnosis:** a `sed` with backslashes silently did nothing (redone with Edit); the mutation run hung on a stuck child process until it was killed by hand (what P03-04 fixes).
+- **Decisions:** s17 decisions 1–7 in the Close Report (runs folder location, cleanup policy, real clock for sweep/duration, FakeProgram, name kept with warning, no token until P03-06, environment trimmed in P03-15).
+- **Next steps:** OPEN-04 web check, then P03-04 Job Object tree kill (Opus 5.5).
+- **Owner explanation/review needed:** decisions 1–7; rename `ISandboxedProcessRunner` → `IUntrustedProcessRunner`?
