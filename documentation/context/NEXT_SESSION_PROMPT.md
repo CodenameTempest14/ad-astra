@@ -1,4 +1,4 @@
-# Continue Ad Astra (prompt generated 2026-12-01)
+# Continue Ad Astra (prompt generated 2026-12-02)
 
 You are continuing **Ad Astra**, a Windows programming-assessment desktop app (teachers build coding assessments, students solve them in C, C++, Java, Python or C#). Repo: https://github.com/CodenameTempest14/ad-astra.git. Your branch: `codenametempest14` (work and push only there; see `git log -1` for the latest commit). Start with `git checkout codenametempest14` and `git pull`.
 
@@ -14,14 +14,14 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P02 · Foundation and App Shell · 35/50 done · 0 blocked · templates 72/72 · unverified 0]
+[P02 · Foundation and App Shell · 36/50 done · 0 blocked · templates 72/72 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
 |---|---|---|---|
 | P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
-| P2 Foundation and App Shell | 35 / 50 | ███████░░░ | 70% |
+| P2 Foundation and App Shell | 36 / 50 | ███████░░░ | 72% |
 | P3 Execution Engine | 0 / 32 | ░░░░░░░░░░ | 0% |
 | P4 Accounts and Persistence | 0 / 36 | ░░░░░░░░░░ | 0% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
@@ -29,20 +29,22 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 115 / 393 | ███░░░░░░░ | **29%** |
+| **Whole project** | 116 / 393 | ███░░░░░░░ | **30%** |
 
 ### Recommended model for this session
-**Opus 5.5** for UI-12 (the shell layout combines sidebar, top bar and content; routing and role-based rows; several components seen working for the first time); Sonnet 5.5 for UI-13 and the checks. **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
+**Sonnet 5.5** for UI-13 `shared-startup-splash` and the P02-14 contrast scan (known pattern); Opus 5.5 only if the contrast scan turns into theme-colour redesign. **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
 
 ### Next concrete step
-0. **Lessons:** (s08) pass drift came from GPU painting, not layout; `--visual-test` runs WebView2 with `--disable-gpu`. If a pass drifts again, probe boxes over CDP before changing a target. The s05 "stacked toasts fail" lesson was probably the same effect (the owner may retry the three-toast target). (s09) **Never run `pass` after a failed build**: chain commands so a build error stops them (a stale exe now gives a Mismatch for a new id, but an old specimen would still be compared). Blazor re-renders after a round trip: in smoke checks, wait for elements, never read the page at once.
-1. ~~UI-05..UI-11~~ (done). Next, one part at a time (UI-GATE): UI-12 `shell-content-area`, UI-13 `shared-startup-splash`; then P02-14 contrast scan (toast close "X", skeleton bars, sidebar active row look faint in the light themes). Per element: target html, `npm run capture-targets -- <id>`, target approval (per session mode), component, specimen case, `npm run pass -- <id> --session sNN`, tick, `npm run registry`, README per new folder, commit.
-2. UI-12 is where the shell layout comes together: `NavSidebar` (s08) + `TopBar` (s09) + content; the active row and the breadcrumb follow the route; the rows depend on the role. `Home.razor` (start screen with `<TopBar Title="Home" />`) is replaced by the layout; keep `#title #count #click` or move app-smoke with it. Put `ToastHost` in the shell and check by hand: toast dismiss/close, `AppModal` close/Escape (no focus trap yet), `AppSpinner`, skeleton `Glow`, `AppAlert` colours. (`AppDropdown` open/close/Escape/outside click is now checked by app-smoke through the theme switcher.)
-3. Carry-overs: `Icon.razor` lists only the icons used so far (add a line per icon, MIT Tabler Icons); the pass is visual only, so add behaviour tests where a component has logic.
-4. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
+0. **Lessons:** (s08) pass drift came from GPU painting, not layout; `--visual-test` runs WebView2 with `--disable-gpu`. If a pass drifts again, probe boxes over CDP before changing a target. (s09) **Never run `pass` after a failed build**: chain commands so a build error stops them. Blazor re-renders after a round trip: in smoke checks, wait for elements, never read the page at once. (s10) A parameterless component serving several routes is **reused** by Blazor and never gets `OnParametersSet`: subscribe to `NavigationManager.LocationChanged` (as `SectionPage` and `ShellLayout` do).
+1. ~~UI-05..UI-12~~ (done). Next, one part at a time (UI-GATE): UI-13 `shared-startup-splash`; then P02-14 contrast scan (toast close "X", skeleton bars, sidebar active row look faint in the light themes). Per element: target html, `npm run capture-targets -- <id>`, target approval (per session mode), component, specimen case, `npm run pass -- <id> --session sNN`, tick, `npm run registry`, README per new folder, commit.
+2. **Decide with the owner how to see `ToastHost`, `AppModal` (close/Escape), `AppSpinner`, skeleton `Glow`, `AppAlert` working** (never seen in the app; no page triggers them; `AppModal` has no focus trap). Options: a test-only page in visual-test mode (like `/dev/editor`) or wait for the first real forms.
+3. The shell runs as a placeholder "Sample Teacher" with only the Teacher rows (`NavCatalog`, `ShellRole`); sidebar links work, Sign out is not wired. The Not Found page has no shell. Administrator rows arrive with the Admin Console; roles with accounts in P04.
+4. Carry-overs: `Icon.razor` lists only the icons used so far (add a line per icon, MIT Tabler Icons); the pass is visual only, so add behaviour tests where a component has logic.
+5. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ### Waiting on the owner
-- **Review of the s09 work:** `shell-top-bar` target approval (agent, auto-pilot) and s09 decisions 1–7 (Close Report), incl. the two `pass.mjs` fixes. **Push of the s09 commits to `codenametempest14`** (asked at the end of s09).
+- **Review of the s10 work:** `shell-content-area` target approval (agent, auto-pilot) and s10 decisions 1–8 (Close Report). **Push of the s10 commits to `codenametempest14`** (asked at the end of s10).
+- ~~Review of the s09 work~~ and ~~push of the s09 commits~~: push done at the start of s10 (owner approved); the review of the `shell-top-bar` approval and s09 decisions 1–7 still stands unless the owner says it is confirmed.
 - ~~s05 + s06 target approvals~~ confirmed by the owner (s06). s05/s06 commits were pushed (3567cc3).
 - ~~data-table stretch~~ approved in s06, then **reverted to the original design at the owner's request (s07)**.
 - ~~Review of the s08 work~~ (sidebar approval + decisions 1–7, incl. `--disable-gpu` in visual-test mode): confirmed by the owner (s08). ~~Push of the s08 commits~~ done.
