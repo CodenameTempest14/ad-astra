@@ -61,17 +61,20 @@ public sealed class LanguageExecutor : ICodeExecutor
         var plan = adapter.CreatePlan(request, toolPath);
         var limits = request.Limits;
         using var workspace = RunWorkspace.Create(_runsRoot, _cleanupRetryDelay);
+        // Already in long form (no 8.3 short names such as MJBUTA~1): RunWorkspace uses Path.GetFullPath, which expands
+        // them on Windows. The C# compiler compares its -pathmap against long paths (s25).
+        var folder = workspace.Folder;
         // UTF-8 without a byte-order mark: compilers and Python read it the same way.
-        await File.WriteAllTextAsync(Path.Combine(workspace.Folder, plan.SourceFileName), request.SourceCode, new System.Text.UTF8Encoding(false), ct);
+        await File.WriteAllTextAsync(Path.Combine(folder, plan.SourceFileName), request.SourceCode, new System.Text.UTF8Encoding(false), ct);
         foreach (var (name, text) in plan.ExtraFiles)
-            await File.WriteAllTextAsync(Path.Combine(workspace.Folder, name), text, new System.Text.UTF8Encoding(false), ct);
+            await File.WriteAllTextAsync(Path.Combine(folder, name), text, new System.Text.UTF8Encoding(false), ct);
 
         var compileOutput = "";
         var compileTime = TimeSpan.Zero;
         if (plan.Compile is { } build)
         {
             var built = await _runner.RunAsync(
-                new ProcessSpec(InFolder(workspace.Folder, build.FileName), build.Arguments, workspace.Folder, "", limits.CompileTimeout, limits.MaxMemoryBytes, limits.MaxOutputBytes), ct);
+                new ProcessSpec(InFolder(folder, build.FileName), Fill(build.Arguments, folder), folder, "", limits.CompileTimeout, limits.MaxMemoryBytes, limits.MaxOutputBytes), ct);
             compileTime = built.Duration;
             compileOutput = Join(built.StdOut, built.StdErr);
 
@@ -88,7 +91,7 @@ public sealed class LanguageExecutor : ICodeExecutor
         }
 
         var ran = await _runner.RunAsync(
-            new ProcessSpec(InFolder(workspace.Folder, plan.Run.FileName), plan.Run.Arguments, workspace.Folder, request.StandardInput, limits.RunTimeout, limits.MaxMemoryBytes, limits.MaxOutputBytes), ct);
+            new ProcessSpec(InFolder(folder, plan.Run.FileName), Fill(plan.Run.Arguments, folder), folder, request.StandardInput, limits.RunTimeout, limits.MaxMemoryBytes, limits.MaxOutputBytes), ct);
 
         return ran.End switch
         {
@@ -104,6 +107,10 @@ public sealed class LanguageExecutor : ICodeExecutor
 
     // A step may name a program the build just made ("main.exe"): a relative name lives in the run folder; a full path is kept.
     private static string InFolder(string folder, string fileName) => Path.Combine(folder, fileName);
+
+    // LanguagePlan.RunFolder in an argument becomes the run folder (the plan is made before the folder exists).
+    private static string[] Fill(IReadOnlyList<string> arguments, string folder)
+        => [.. arguments.Select(a => a.Replace(LanguagePlan.RunFolder, folder, StringComparison.Ordinal))];
 
     private static ExecutionResult StartFailure(ProcessRunResult r)
         => ExecutionResult.Internal($"Could not start the program: {r.StartError}");

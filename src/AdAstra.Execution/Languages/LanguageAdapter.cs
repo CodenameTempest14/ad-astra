@@ -13,6 +13,10 @@ public sealed record LanguagePlan(string SourceFileName, BuildStep? Compile, Bui
 {
     /// <summary>Files of our own written next to the source before the build (name → text), e.g. <see cref="MinGwAbortHelper"/>.</summary>
     public IReadOnlyDictionary<string, string> ExtraFiles { get; init; } = new Dictionary<string, string>();
+
+    /// <summary>Stands for the run folder inside a step's arguments; the executor puts in the folder's full, long-form
+    /// path (no 8.3 short names) once the folder exists. C# needs it for <c>-pathmap</c>.</summary>
+    public const string RunFolder = "{run-folder}";
 }
 
 /// <summary>

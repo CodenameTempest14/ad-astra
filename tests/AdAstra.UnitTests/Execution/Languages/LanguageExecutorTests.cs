@@ -302,6 +302,40 @@ public sealed class LanguageExecutorTests : IDisposable
         Assert.Equal("/* helper */", seen);
     }
 
+    /// <summary>s25 (C#): the compiler needs the run folder's path (-pathmap), which exists only after the plan is made.</summary>
+    [Fact]
+    [Trait("Category", "Fast")]
+    public async Task The_run_folder_placeholder_in_step_arguments_becomes_the_run_folders_full_path()
+    {
+        // The raw TEMP variable is often an 8.3 short path (C:\Users\MJBUTA~1\...); Path.GetTempPath() already expands it,
+        // so start from TEMP to prove a short root still gives a long run folder (RunWorkspace's Path.GetFullPath expands it;
+        // a configured data folder could be short).
+        var shortRoot = Path.Combine(Environment.GetEnvironmentVariable("TEMP") ?? Path.GetTempPath(), "adastra-tests-short-" + Guid.NewGuid().ToString("N"));
+        var runner = new ScriptedRunner(_ => Ended(0), _ => Ended(0));
+        var executor = new LanguageExecutor(new FakeToolchains(), runner, [new PlaceholderAdapter()], shortRoot, TimeSpan.Zero);
+        try
+        {
+            await executor.ExecuteAsync(Request(), TestContext.Current.CancellationToken);
+        }
+        finally
+        {
+            if (Directory.Exists(shortRoot)) Directory.Delete(shortRoot, recursive: true);
+        }
+
+        var folder = runner.Calls[0].WorkingDirectory;
+        Assert.Equal(["-pathmap:" + folder + "=.", "plain"], runner.Calls[0].Arguments);
+        Assert.Equal([folder + @"\x"], runner.Calls[1].Arguments);
+        Assert.DoesNotContain("~", folder);                         // long form: the compiler compares against long paths
+    }
+
+    private sealed class PlaceholderAdapter : ILanguageAdapter
+    {
+        public string Language => "fake";
+        public LanguagePlan CreatePlan(ExecutionRequest request, string toolchainPath)
+            => new("code.txt", new BuildStep(toolchainPath, ["-pathmap:" + LanguagePlan.RunFolder + "=.", "plain"]),
+                new BuildStep(toolchainPath, [LanguagePlan.RunFolder + @"\x"]));
+    }
+
     private sealed class ExtraFileAdapter : ILanguageAdapter
     {
         public string Language => "fake";
