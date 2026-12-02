@@ -94,6 +94,64 @@ public sealed class CSharpAdapter(Func<string, DotnetLayout?>? findLayout = null
                 global::System.Globalization.CultureInfo.DefaultThreadCurrentUICulture = invariant;
                 global::System.Globalization.CultureInfo.CurrentCulture = invariant;
                 global::System.Globalization.CultureInfo.CurrentUICulture = invariant;
+                AdAstraStackOverflowGuard.Install();
+            }
+        }
+
+        // A stack overflow ends the program at once: "Stack overflow." on stderr, exit code 0xC00000FD. Without this the
+        // .NET runtime's own path ends in a fail-fast that can go through Windows Error Reporting, which runs outside the
+        // sandbox, holds the program past its time limit and keeps main.dll locked (s25). The handler is a few bytes of
+        // x64 machine code because the runtime refuses to run C# code inside its exception dispatch. Other exceptions
+        // pass through untouched. Other processor types keep the runtime's behaviour.
+        internal static class AdAstraStackOverflowGuard
+        {
+            [global::System.Runtime.InteropServices.DllImport("kernel32.dll")]
+            private static extern nint AddVectoredExceptionHandler(uint first, nint handler);
+            [global::System.Runtime.InteropServices.DllImport("kernel32.dll")]
+            private static extern nint VirtualAlloc(nint address, nuint size, uint type, uint protect);
+            [global::System.Runtime.InteropServices.DllImport("kernel32.dll")]
+            private static extern bool VirtualProtect(nint address, nuint size, uint protect, out uint old);
+            [global::System.Runtime.InteropServices.DllImport("kernel32.dll")]
+            private static extern nint GetStdHandle(int which);
+            [global::System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = global::System.Runtime.InteropServices.CharSet.Ansi)]
+            private static extern nint GetProcAddress(nint module, string name);
+            [global::System.Runtime.InteropServices.DllImport("kernel32.dll", CharSet = global::System.Runtime.InteropServices.CharSet.Unicode)]
+            private static extern nint GetModuleHandleW(string name);
+
+            internal static void Install()
+            {
+                if (global::System.Runtime.InteropServices.RuntimeInformation.ProcessArchitecture != global::System.Runtime.InteropServices.Architecture.X64) return;
+                var kernel32 = GetModuleHandleW("kernel32.dll");
+                var writeFile = GetProcAddress(kernel32, "WriteFile");
+                var terminate = GetProcAddress(kernel32, "TerminateProcess");
+                var page = VirtualAlloc(0, 4096, 0x3000, 0x04);                        // commit + reserve, read/write
+                if (page == 0 || writeFile == 0 || terminate == 0) return;
+                var message = global::System.Text.Encoding.ASCII.GetBytes("Stack overflow.\n");
+                var text = page + 2048;
+                global::System.Runtime.InteropServices.Marshal.Copy(message, 0, text, message.Length);
+
+                var code = new global::System.Collections.Generic.List<byte>();
+                void Bytes(params byte[] b) => code.AddRange(b);
+                void Address(nint value) => code.AddRange(global::System.BitConverter.GetBytes((long)value));
+                Bytes(0x48, 0x8B, 0x01);                                               // mov rax,[rcx]   the exception record
+                Bytes(0x81, 0x38, 0xFD, 0x00, 0x00, 0xC0);                             // cmp dword [rax],0xC00000FD
+                var jump = code.Count; Bytes(0x75, 0x00);                              // jne pass
+                Bytes(0x48, 0x83, 0xEC, 0x38);                                         // sub rsp,0x38    shadow space + 5th argument
+                Bytes(0x48, 0xB9); Address(GetStdHandle(-12));                         // mov rcx,stderr
+                Bytes(0x48, 0xBA); Address(text);                                      // mov rdx,text
+                Bytes(0x41, 0xB8); code.AddRange(global::System.BitConverter.GetBytes(message.Length)); // mov r8d,length
+                Bytes(0x4C, 0x8D, 0x4C, 0x24, 0x30);                                   // lea r9,[rsp+0x30]  bytes written
+                Bytes(0x48, 0xC7, 0x44, 0x24, 0x20, 0x00, 0x00, 0x00, 0x00);           // mov qword [rsp+0x20],0  no overlapped
+                Bytes(0x48, 0xB8); Address(writeFile); Bytes(0xFF, 0xD0);              // call WriteFile
+                Bytes(0x48, 0xC7, 0xC1, 0xFF, 0xFF, 0xFF, 0xFF);                       // mov rcx,-1      this process
+                Bytes(0xBA, 0xFD, 0x00, 0x00, 0xC0);                                   // mov edx,0xC00000FD
+                Bytes(0x48, 0xB8); Address(terminate); Bytes(0xFF, 0xD0);              // call TerminateProcess
+                code[jump + 1] = (byte)(code.Count - (jump + 2));
+                Bytes(0x31, 0xC0, 0xC3);                                               // pass: xor eax,eax; ret  (keep searching)
+
+                global::System.Runtime.InteropServices.Marshal.Copy(code.ToArray(), 0, page, code.Count);
+                if (!VirtualProtect(page, 4096, 0x20, out _)) return;                  // execute/read only
+                AddVectoredExceptionHandler(1, page);
             }
         }
 

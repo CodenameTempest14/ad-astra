@@ -333,3 +333,15 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** s24 decisions 1–6 (Close Report), awaiting the owner's review.
 - **Next steps:** P03-11 C# (measure first), then P03-12.
 - **Owner explanation/review needed:** s24 decisions (esp. heap 3/4 and `public class Main`); push of the s24 commits.
+
+## 2026-12-02 — P03 s25: P03-11 C# adapter, stack-overflow guard
+
+- **Status:** Completed (session goal); checklist 16 → 17/32.
+- **Goal:** P03-11 C# adapter, matrix green.
+- **Changes made:** `CSharpAdapter` (csc.dll on the dotnet host with a response file, `-optimize-`, `-pathmap`, then `dotnet main.dll`); `DotnetLayout`; `LanguagePlan.RunFolder` placeholder filled by `LanguageExecutor`; helper file with implicit usings, UTF-8, invariant culture and a stack-overflow guard; tests `CSharpAdapterTests`, `DotnetLayoutTests`, `CSharpMatrixTests`, 1 executor test.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s25_CLOSE.md).
+- **Build/tests run:** measurements by hand (`dotnet build` vs csc, optimisation vs line numbers, encoding, crashes); two mutations caught; stack-overflow test red first; integration project 3/3 and `dotnet test` 240/240 twice after the fix, no new WER report.
+- **Problems and diagnosis:** `dotnet build` compiled in a shared server outside the Job Object (not used). Under parallel load a .NET stack overflow went through Windows Error Reporting (TimedOut, main.dll locked); a managed handler is refused by the runtime, so a small x64 machine-code handler ends the program first. Two sessions (`ad-astra-90` and a recovery session) worked on the same files at once; resolved by hand-over, nothing lost.
+- **Decisions:** s25 decisions 1–5 (Close Report), awaiting the owner's review.
+- **Next steps:** P03-12 comparison policies (tests first), then P03-13.
+- **Owner explanation/review needed:** s25 decisions (esp. `-optimize-` and the machine-code guard); push of the s25 commits.

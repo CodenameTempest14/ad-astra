@@ -164,6 +164,10 @@ public sealed class CSharpMatrixTests : IDisposable
         Assert.Equal(unchecked((int)0xC00000FD), r.ExitCode);
         Assert.Equal("before\n", Lf(r.StdOut));
         Assert.Contains("Stack overflow", r.StdErr);
+        // s25: the runtime's own stack-overflow path (it prints "Repeated N times: at …") ends in a fail-fast that, under
+        // load, went through Windows Error Reporting: TimedOut and main.dll locked. Our helper's handler must end the
+        // program first, so the runtime's trace never appears.
+        Assert.DoesNotContain("Repeated", r.StdErr);
         AssertRunFolderDeleted();
     }
 
