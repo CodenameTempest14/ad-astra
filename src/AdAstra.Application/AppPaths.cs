@@ -1,0 +1,21 @@
+namespace AdAstra.Application;
+
+/// <summary>The folders and files Ad Astra uses on this PC. One place, so no code builds paths on its own.</summary>
+public sealed record AppPaths(string DataFolder)
+{
+    public string LogFolder => Path.Combine(DataFolder, "logs");
+    public string SettingsFile => Path.Combine(DataFolder, "settings.json");
+    public string DatabaseFile => Path.Combine(DataFolder, "adastra.db");
+
+    /// <summary>Environment variable that moves all app data elsewhere (tests, and breaking the path on purpose in P02-21).</summary>
+    public const string DataFolderVariable = "ADASTRA_DATA_FOLDER";
+
+    /// <summary>The normal location: %LOCALAPPDATA%\AdAstra of the current Windows user, unless the variable above is set.</summary>
+    public static AppPaths ForCurrentUser()
+    {
+        var overridden = Environment.GetEnvironmentVariable(DataFolderVariable);
+        return new(!string.IsNullOrWhiteSpace(overridden)
+            ? overridden
+            : Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "AdAstra"));
+    }
+}

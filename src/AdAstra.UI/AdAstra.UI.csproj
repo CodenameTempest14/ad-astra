@@ -1,0 +1,16 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!-- Razor class library: pages, shell sections and components, plus wwwroot (CSS, fonts, Monaco).
+       The folder layout mirrors the template IDs (MASTER-PLAN §8). Needs _Imports.razor (P01-18a). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AdAstra.UI</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.Web" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AdAstra.Application\AdAstra.Application.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,0 +1,8 @@
+@* A titled group of NavItem rows inside NavSidebar (Tabler .nav-section-title). *@
+<li class="nav-section-title">@Title</li>
+@ChildContent
+
+@code {
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

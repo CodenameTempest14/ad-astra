@@ -9,6 +9,7 @@ Single reference for how Ad Astra looks. The colours below are the values in `de
 2. **Every theme must work.** A component is not done until it passes in all four themes (D-020). Colour is never the only signal: pair it with an icon or text (errors, pass/fail, flags).
 3. **Ad Astra branding overrides the template** (colours, logo, fonts); the template supplies layout and structure only (MASTER-PLAN §3).
 4. **Templates first.** No page, section or component without an Approved entry in `design/TEMPLATE_REGISTRY.md`.
+5. **Fill and text pair up by theme type.** Dark themes use bright fills with dark text (`--tblr-<name>-fg` is dark); light themes use dark fills with white text. Solid buttons, badges and alerts take their text colour from the `-fg` variable, never Tabler's fixed white. Both come from `themes.json`; `tools/build-themes.mjs` turns it into `themes.css`, so a colour is changed in one place only (§7).
 
 ## 2. Themes
 

@@ -1,0 +1,18 @@
+@* Template `shared-startup-splash` (Tabler page-center + thin indeterminate progress bar). Shown while the app starts;
+   Message names the current step. The same markup sits in Desktop/wwwroot/index.html so it appears before Blazor boots.
+   The animated fill is not covered by the UI-GATE pass (animations are off in visual-test mode). *@
+<div class="page page-center" style="min-height: 100vh;" role="status" aria-live="polite">
+    <div class="container container-slim py-4">
+        <div class="text-center">
+            <img src="_content/AdAstra.UI/img/ad-astra-logo.svg" width="64" height="64" alt="Ad Astra" class="mb-3">
+            <div class="text-secondary mb-3">@Message</div>
+            <div class="progress progress-sm">
+                <div class="progress-bar progress-bar-indeterminate"></div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string Message { get; set; } = "Preparing application";
+}

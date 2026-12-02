@@ -1,0 +1,36 @@
+@* Template `form-controls`: label + select. Options go in as child content (<option> elements). *@
+@using Microsoft.AspNetCore.Components.Web
+<div class="mb-3">
+    @if (Label is not null)
+    {
+        <label class="@(Required ? "form-label required" : "form-label")" for="@Id">@Label</label>
+    }
+    <select id="@Id" class="@Classes" disabled="@Disabled" @onchange="OnChange" @attributes="Attributes">@ChildContent</select>
+    @if (Feedback is not null)
+    {
+        <div class="@(Invalid ? "invalid-feedback" : "valid-feedback")">@Feedback</div>
+    }
+</div>
+
+@code {
+    private static int next;
+    private readonly string autoId = "sel" + Interlocked.Increment(ref next);
+
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Value { get; set; }
+    [Parameter] public EventCallback<string?> ValueChanged { get; set; }
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool Valid { get; set; }
+    [Parameter] public bool Invalid { get; set; }
+    [Parameter] public string? Feedback { get; set; }
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Attributes { get; set; }
+
+    protected override void OnParametersSet() => Id ??= autoId;
+
+    private string Classes => "form-select" + (Invalid ? " is-invalid" : Valid ? " is-valid" : "");
+
+    private Task OnChange(ChangeEventArgs e) => ValueChanged.InvokeAsync(e.Value?.ToString());
+}

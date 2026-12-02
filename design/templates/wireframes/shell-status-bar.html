@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Shell status bar (wireframe)</title>
+<!-- Uses the app's own bundled CSS (Tabler 1.7.1, Inter, generated theme), so the wireframe renders offline and like the app. -->
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--tblr-body-bg); color: var(--tblr-body-color); font-family: var(--tblr-font-sans-serif); }
+  #frame { width: 1366px; }
+  .caption { color: var(--tblr-secondary-color); font-size: 12px; margin: 12px 0 4px; }
+  /* The status bar: one thin strip at the bottom of the window, below the content area. */
+  .statusbar { display: flex; align-items: center; gap: 16px; height: 28px; padding: 0 16px; font-size: 12px;
+    background: var(--tblr-bg-surface); border-top: 1px solid var(--tblr-border-color); color: var(--tblr-secondary-color); }
+  .statusbar .item { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+  .statusbar .ms-auto { margin-left: auto; }
+  .statusbar svg { width: 14px; height: 14px; flex: none; }
+  .ok svg { color: var(--tblr-success); } .warn svg { color: var(--tblr-warning); } .bad svg { color: var(--tblr-danger); }
+  .ok, .warn, .bad { color: var(--tblr-body-color); }
+</style>
+</head>
+<body><div id="frame">
+<!-- State is never colour alone: each state has its own icon shape and its own words. -->
+<div class="caption">Ready</div>
+<div class="statusbar">
+  <span class="item ok"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm3.7 5.8-4.4 5a.75.75 0 0 1-1.1.03L4.3 8.9a.75.75 0 1 1 1.06-1.06l1.35 1.35 3.87-4.4a.75.75 0 1 1 1.12 1Z"/></svg>Ready</span>
+  <span class="item">Data folder: C:\Users\teacher\AppData\Local\AdAstra</span>
+  <span class="item ms-auto">Toolchains: 5 of 5 found</span>
+  <span class="item">Ad Astra 0.1.0</span>
+</div>
+<div class="caption">Toolchain missing (warning)</div>
+<div class="statusbar">
+  <span class="item warn"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8.9 1.5a1 1 0 0 0-1.8 0L.2 13.6a1 1 0 0 0 .9 1.5h13.8a1 1 0 0 0 .9-1.5L8.9 1.5ZM8 5.2c.4 0 .75.35.7.75l-.25 3.6a.45.45 0 0 1-.9 0L7.3 5.95A.7.7 0 0 1 8 5.2Zm0 6.1a.85.85 0 1 1 0 1.7.85.85 0 0 1 0-1.7Z"/></svg>Attention</span>
+  <span class="item">Data folder: C:\Users\teacher\AppData\Local\AdAstra</span>
+  <span class="item ms-auto">Toolchains: 3 of 5 found</span>
+  <span class="item">Ad Astra 0.1.0</span>
+</div>
+<div class="caption">Problem (error)</div>
+<div class="statusbar">
+  <span class="item bad"><svg viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M8 0a8 8 0 1 0 0 16A8 8 0 0 0 8 0Zm2.8 9.74a.75.75 0 1 1-1.06 1.06L8 9.06 6.26 10.8A.75.75 0 1 1 5.2 9.74L6.94 8 5.2 6.26A.75.75 0 0 1 6.26 5.2L8 6.94l1.74-1.74a.75.75 0 1 1 1.06 1.06L9.06 8l1.74 1.74Z"/></svg>Problem</span>
+  <span class="item">The database could not be opened. See the log folder.</span>
+  <span class="item ms-auto">Toolchains: not checked</span>
+  <span class="item">Ad Astra 0.1.0</span>
+</div>
+<div class="caption" style="margin-top:16px">Left: state (icon + word) and a short message. Right: toolchain summary (from shared-toolchain-status) and the app version. Height 28 px, full width, below the content area.</div>
+</div></body></html>

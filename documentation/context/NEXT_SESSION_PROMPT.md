@@ -1,4 +1,4 @@
-# Continue Ad Astra (prompt generated 2026-10-30)
+# Continue Ad Astra (prompt generated 2026-12-02)
 
 You are continuing **Ad Astra**, a Windows programming-assessment desktop app (teachers build coding assessments, students solve them in C, C++, Java, Python or C#). Repo: https://github.com/CodenameTempest14/ad-astra.git. Your branch: `codenametempest14` (work and push only there; see `git log -1` for the latest commit). Start with `git checkout codenametempest14` and `git pull`.
 
@@ -10,38 +10,54 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 5. No new feature is planned or built until the owner approves it in documentation/specs/FEATURES.md.
 6. **Push only to your own branch** (owner: `codenametempest14`, Shem Dumpor: `shem-dumpor`) and **ask before every push**. Never push to `main` or the other person's branch.
 7. **Ask before every merge to `main`**, naming the target; `main` changes only by a pull request that the other person reviews. In your first reply ask: *"Is this phase being built only by you, or is Shem also working on it?"* (Shem normally only reviews and pushes only when the owner asks).
-8. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
+8. **Working mode (HARD RULE 5):** in your first reply ask the owner: *"Auto-pilot or step-by-step approval for this session?"* Auto-pilot = you approve UI-GATE targets (marked as agent-approved in `approved.json`) and the owner reviews everything at the end; do not overdo it. Step-by-step = you ask for approval each time, then proceed. Either mode: if the session runs long, stop at a clean point and ask whether to refresh.
+9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P00 · Kickoff, Requirements, and Working System · 39/45 done · 0 blocked · templates 60/60 · unverified 0]
+[P02 · Foundation and App Shell · 39/50 done · 0 blocked · templates 72/72 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
 |---|---|---|---|
-| P0 Kickoff, Requirements, and Working System | 39 / 45 | █████████░ | 87% |
-| P1 Brand, Design System, and Template Acquisition | 16 / 34 | █████░░░░░ | 47% |
-| P2 Foundation and App Shell | 1 / 47 | ░░░░░░░░░░ | 2% |
+| P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
+| P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
+| P2 Foundation and App Shell | 39 / 50 | ████████░░ | 78% |
 | P3 Execution Engine | 0 / 32 | ░░░░░░░░░░ | 0% |
-| P4 Accounts and Persistence | 0 / 35 | ░░░░░░░░░░ | 0% |
+| P4 Accounts and Persistence | 0 / 36 | ░░░░░░░░░░ | 0% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
-| P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 40 | ░░░░░░░░░░ | 0% |
+| P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 56 / 387 | █░░░░░░░░░ | **14%** |
+| **Whole project** | 119 / 393 | ███░░░░░░░ | **30%** |
 
 ### Recommended model for this session
-**Sonnet 5.5**, because the work is the hook check, closing Phase 0, writing the Phase 1 opening documents, and the logo exports (scripted image conversion). Switch to **Opus 5.5** at P01-18 (WPF + Blazor spike) or when Phase 2 starts.
+**Sonnet 5.5** for P02-14 (contrast scan) and the remaining Phase 2 items (P02-21, P02-22, phase checks); Opus 5.5 only if the contrast scan turns into theme-colour redesign. **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
 
 ### Next concrete step
-0. **First thing (P00-29):** the agent must say which rules the every-turn gates hook sent (progress table + continuation prompt, own-branch pushes, UI-GATE, ask-before-merge-to-main, phase-owner question). If the agent cannot quote them, the hook is not running in this VS Code environment: the owner checks `/hooks`; then fix, or rule P00-29 out with a reason.
-1. The enhanced D1 logo is approved (P01-01 done; masters in `assets/branding/source/`). Next: P01-02 exports (16/32/48/256 PNG + .ico; small-size master for 16–32), P01-03 legibility check, P01-04 README.
-2. Close Phase 0: P00-CLOSE-01…05 (closing report, owner sign-off, tag `phase-00-complete` with approval; open the pull request into `main` for Shem's review, ask first). Then write the Phase 1 Opening Report and brief (P01-OPEN-02…05).
-3. Owner adds Shem's GitHub username to COLLABORATION.md and adds him as a collaborator.
-4. Then remaining Phase 1: P01-14/15 missing section templates and states, P01-18 WPF+Blazor spike (Opus), P01-19/20 compare script and PASS_REPORT.
+0. **Lessons:** (s08) pass drift came from GPU painting, not layout; `--visual-test` runs WebView2 with `--disable-gpu`. If a pass drifts again, probe boxes over CDP before changing a target. (s09) **Never run `pass` after a failed build**: chain commands so a build error stops them. Blazor re-renders after a round trip: in smoke checks, wait for elements, never read the page at once. (s10) A parameterless component serving several routes is **reused** by Blazor and never gets `OnParametersSet`: subscribe to `NavigationManager.LocationChanged` (as `SectionPage` and `ShellLayout` do).
+1. ~~UI-05..UI-15~~ (all element passes done). Next: P02-14 contrast scan (toast close "X", skeleton bars, sidebar active row look faint in the light themes; run it on the new pages too), then the remaining unticked P02 items (read the checklist: P02-21 database init errors by breaking the path, P02-22 hide a toolchain, phase-close checks). Per element lessons above still apply.
+2. **Done (s11):** `/dev/components` (visual-test mode only, URL-only) shows `ToastHost`, `AppModal`, `AppSpinner`, skeleton, `AppAlert`; app-smoke checks them. Not yet seen moving: spinner and `Glow` (animations are off in visual-test mode). `AppModal` still has no full focus trap.
+3. **s12:** `/toolchains` has no sidebar row or top-bar link (URL only); decide how people reach it. The error page's database title carries the full file path (P02-05 text): owner may want it moved into the "why" line. Every `ErrorPage` `Fix` must start in lower case (the component adds "What to do:").
+3b. The shell runs as a placeholder "Sample Teacher" with only the Teacher rows (`NavCatalog`, `ShellRole`); sidebar links work, Sign out is not wired. The Not Found page has no shell. Administrator rows arrive with the Admin Console; roles with accounts in P04.
+4. Carry-overs: `Icon.razor` lists only the icons used so far (add a line per icon, MIT Tabler Icons); the pass is visual only, so add behaviour tests where a component has logic.
+5. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ### Waiting on the owner
-- Push of the unpushed commits to `codenametempest14` (every push needs a yes, own branch only).
-- Phase 0 sign-off and tag; `main` merge only via a reviewed pull request.
+- **Review of the s12 work:** `shared-toolchain-status` and `shared-error-page` target approvals (agent, auto-pilot) and s12 decisions 1-7 (Close Report), esp. decision 5 (start-up failure no longer exits).
+- **Review of the s11 work:** `shared-startup-splash` target approval (agent, auto-pilot) and s11 decisions 1–6 (Close Report).
+- **Review of the s10 work:** `shell-content-area` target approval (agent, auto-pilot) and s10 decisions 1–8 (Close Report).
+- ~~Review of the s09 work~~ and ~~push of the s09 commits~~: push done at the start of s10 (owner approved); the review of the `shell-top-bar` approval and s09 decisions 1–7 still stands unless the owner says it is confirmed.
+- ~~s05 + s06 target approvals~~ confirmed by the owner (s06). s05/s06 commits were pushed (3567cc3).
+- ~~data-table stretch~~ approved in s06, then **reverted to the original design at the owner's request (s07)**.
+- ~~Review of the s08 work~~ (sidebar approval + decisions 1–7, incl. `--disable-gpu` in visual-test mode): confirmed by the owner (s08). ~~Push of the s08 commits~~ done.
+- ~~Review the three s07 target approvals~~ (empty-state, loading-indicator, alert-validation): confirmed by the owner (s08).
+- ~~Push of the s06/s07 commits~~ done (origin was up to date at the start of s08).
+- ~~`data-table` target approval~~: confirmed by the owner (s06), and the reverted original design confirmed (s08).
+- Push of the s04 close commit to `codenametempest14` (asked at the end of the session).
+- The pull request `codenametempest14` → `main`: owner said yes (s06); `gh` is not installed, so the owner opens it via the GitHub compare link; Shem reviews.
+- ~~Review of D-025…D-033~~ approved by the owner (s06).
+- **Look at the real window once:** icon, title, taskbar (P02-02 and P02-20). Run `src/AdAstra.Desktop/bin/Debug/net10.0-windows10.0.17763.0/AdAstra.exe` (after `dotnet build AdAstra.slnx`).
+- Decide whether to re-open the three caveats inside ticked items (Close Reports, "Unverified changes").
 - Shem's GitHub username and collaborator access.
 - 10 held features (V1.1/Later) are revisited after the coding portion; multiple choice is deferred.

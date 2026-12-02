@@ -17,6 +17,17 @@
     ]
   },
   "hooks": {
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "bash \"$CLAUDE_PROJECT_DIR/.claude/hooks/fast-tests.sh\"",
+            "timeout": 180
+          }
+        ]
+      }
+    ],
     "UserPromptSubmit": [
       {
         "hooks": [

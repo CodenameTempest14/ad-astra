@@ -1,0 +1,36 @@
+@* Code editor (Monaco, bundled in wwwroot/lib/monaco). The Monaco theme follows the selected Ad Astra theme:
+   themes.json names it per theme (vs-dark / vs / hc-black / hc-light) and ThemeService tells us when it changes. *@
+@using AdAstra.Application.Theming
+@using Microsoft.JSInterop
+@implements IAsyncDisposable
+@inject ThemeService Themes
+@inject IJSRuntime Js
+
+<div @ref="host" class="adastra-monaco" style="@Style"></div>
+
+@code {
+    [Parameter] public string Language { get; set; } = "python";   // c, cpp, java, python, csharp
+    [Parameter] public string Value { get; set; } = "";
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public string Style { get; set; } = "height: 100%; min-height: 240px;";
+
+    private ElementReference host;
+    private int? editorId;
+
+    protected override void OnInitialized() => Themes.Changed += OnThemeChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender)
+            editorId = await Js.InvokeAsync<int>("adAstra.monaco.create", host, Language, Value, Themes.Current.MonacoTheme, ReadOnly);
+    }
+
+    private void OnThemeChanged(ThemeInfo theme) =>
+        _ = InvokeAsync(async () => await Js.InvokeVoidAsync("adAstra.monaco.setTheme", theme.MonacoTheme));
+
+    public async ValueTask DisposeAsync()
+    {
+        Themes.Changed -= OnThemeChanged;
+        if (editorId is { } id) await Js.InvokeVoidAsync("adAstra.monaco.dispose", id);
+    }
+}

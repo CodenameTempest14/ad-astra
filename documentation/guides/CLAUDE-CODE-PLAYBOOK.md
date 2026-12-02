@@ -229,3 +229,23 @@ each phase opening (`Pxx-OPEN-04`), because models change.
 
 `% done = done / (total − ruled)`. Read BLOCKED first: it is the list of things
 only the owner can unblock.
+
+## 6. Working from your phone (owner note, 2026-12-02)
+
+Two separate things; neither has been tested from the phone yet.
+
+**Notifications (ntfy).** `.claude/settings.local.json` (git-ignored, so the topic name stays private) has two hooks that
+`curl` a push to an ntfy topic:
+- `Notification` → "ad-astra needs you" (high priority) when Claude waits for approval or input.
+- `Stop` → "ad-astra session finished" when a turn ends (it fires after every turn, not only at session end).
+
+To receive them: install the **ntfy** app, subscribe to the topic name written in that file, allow notifications. Test it
+once: run the `curl` line from the file by hand and check the phone buzzes. Do not copy the topic into `settings.json`,
+the docs or commits: anyone who knows the topic name can read and send to it. If it leaks, pick a new topic in both hooks.
+
+**Remote Control (use the session from the phone).** It is a per-session switch, not a project setting, so it must be turned
+on in each session: type `/remote-control` in the session, then open that session from the Claude app. The PC must stay
+awake and the session open. Use the phone to answer approvals and read reports; do big reviews (UI-GATE images, diffs) on the PC.
+
+**Rules that still apply from the phone:** HARD RULES 3-4 (ask before every push and merge, name the target) and the
+auto-pilot / step-by-step choice (HARD RULE 5). An approval tapped on the phone is still an approval for that one action only.

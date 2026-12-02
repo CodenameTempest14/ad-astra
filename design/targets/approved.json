@@ -1,0 +1,96 @@
+{
+  "button": {
+    "approvedBy": "owner (CodenameTempest14)",
+    "date": "2026-12-01",
+    "note": "Approved in session s04 against the Tabler button template; no icon buttons yet (waits for the icon component)."
+  },
+  "form-controls": {
+    "approvedBy": "owner (CodenameTempest14)",
+    "date": "2026-12-01",
+    "note": "Approved in session s04 against the Tabler form-elements template; text, textarea, select, validation, checkbox, radio, switch. No icons, focus or hover states yet."
+  },
+  "card": {
+    "approvedBy": "owner (CodenameTempest14)",
+    "date": "2026-12-01",
+    "note": "Approved in session s04 against the Tabler cards template; plain, header, footer, top/side/bottom status edge, footer buttons. No ribbons, images or hover effects."
+  },
+  "data-table": {
+    "approvedBy": "agent (approval delegated by the owner for session s04; owner reviews at session end)",
+    "date": "2026-12-01",
+    "note": "Looked at astra-dark and high-contrast-dark images against the Tabler table/pagination templates. Covers data-table + pagination (UI-04). Sticky header and sorting/paging clicks are not exercised by the image. s07: the owner asked to go back to the ORIGINAL design (fixed max-height 360 px, 32 px padding); the stretched layout (fill the page height) was removed and the target re-captured and re-passed.",
+    "ownerConfirmed": "owner (CodenameTempest14), 2026-12-01 s06: agent approval confirmed; s07: owner asked to revert to the original (non-stretched) design, done; s08: owner confirmed the reverted (original, non-stretched) design"
+  },
+  "status-badge": {
+    "approvedBy": "agent (approval delegated by the owner for session s05; owner reviews at session end)",
+    "date": "2026-12-01",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler badges template. Basic, light, outline, pill and count badges for primary/secondary/success/danger/warning/info. No icon badges, notification dots or blinking yet.",
+    "ownerConfirmed": "owner (CodenameTempest14), 2026-12-01 s06: agent approval confirmed"
+  },
+  "toast": {
+    "approvedBy": "agent (approval delegated by the owner for session s05; owner reviews at session end)",
+    "date": "2026-12-01",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler toasts template. ONE toast (success: status dot, title, time, close button), laid out top-left; the owner chose a single-toast target after three stacked toasts failed the pass (s05). Not covered: stacking, real corner placement, animation. The close X looks faint in high-contrast-light: left for the P02-14 contrast scan.",
+    "ownerConfirmed": "owner (CodenameTempest14), 2026-12-01 s06: agent approval confirmed"
+  },
+  "modal-dialog": {
+    "approvedBy": "agent (approval delegated by the owner for session s06; owner reviews at session end)",
+    "date": "2026-12-01",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler modal template. ONE static modal (title, close X, body, footer with Cancel left and a danger button right), laid out top-left without backdrop. Not covered: backdrop, centring in the window, focus trap, animation, Escape to close.",
+    "ownerConfirmed": "owner (CodenameTempest14), 2026-12-01 s06: agent approval confirmed"
+  },
+  "dropdown": {
+    "approvedBy": "agent (approval delegated by the owner for session s06; owner reviews at session end)",
+    "date": "2026-12-01",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler dropdown template. One open menu: header, normal, active, disabled, divider, top-left. Not covered: toggle button, opening/closing, icons, checkbox/radio rows, avatars.",
+    "ownerConfirmed": "owner (CodenameTempest14), 2026-12-01 s06: agent approval confirmed"
+  },
+  "empty-state": {
+    "approvedBy": "agent (approval delegated by the owner for session s07; owner reviews at session end)",
+    "date": "2026-12-01",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler empty template. One empty state: inbox icon, title, one-line subtitle, primary action button, top-left. Not covered: illustrations, no-action variant, search-no-results variant.",
+    "ownerConfirmed": "owner (CodenameTempest14), 2026-12-01 s08: agent approval (s07) confirmed"
+  },
+  "loading-indicator": {
+    "approvedBy": "agent (approval delegated by the owner for session s07; owner reviews at session end)",
+    "date": "2026-12-01",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler placeholder template. ONE static skeleton card (thick bar + two thin bars), no animation: spinner and glow animate and cannot be compared pixel by pixel. Not covered: spinner, glow, other skeleton shapes. Bars are faint in high-contrast-light: left for the P02-14 contrast scan.",
+    "ownerConfirmed": "owner (CodenameTempest14), 2026-12-01 s08: agent approval (s07) confirmed"
+  },
+  "alert-validation": {
+    "approvedBy": "agent (approval delegated by the owner for session s07; owner reviews at session end)",
+    "date": "2026-12-01",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler alerts template. ONE danger alert used as a validation summary: icon, heading, bullet list of problems. Not covered: other colours, dismiss button, action link, important/minor styles.",
+    "ownerConfirmed": "owner (CodenameTempest14), 2026-12-01 s08: agent approval (s07) confirmed"
+  },
+  "shell-navigation-sidebar": {
+    "approvedBy": "agent (approval delegated by the owner for session s08; owner reviews at session end)",
+    "date": "2026-12-01",
+    "note": "Looked at astra-dark, astra-light and high-contrast-light images against the Tabler vertical-navbar template. Full-height sidebar: logo + name top-left, teacher rows in two sections (Teaching, Results), Dashboard active, placeholder user with Sign out button at the bottom. Not covered: other roles, hover/focus, collapsed form, routing. The active-row highlight is faint in the two light themes: left for the P02-14 contrast scan.",
+    "ownerConfirmed": "owner (CodenameTempest14), 2026-12-01 s08: agent approval and s08 decisions 1-7 confirmed"
+  },
+  "shell-top-bar": {
+    "approvedBy": "agent (approval delegated by the owner for session s09; owner reviews at session end)",
+    "date": "2026-12-01",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler top-bar template. Slim header, full width: breadcrumb left (section as plain text, current page bold), theme switcher (palette icon button, menu closed) right. Not covered: open theme menu, toolchain and sync status indicators (UI-14 / Phase 6), the bar next to the sidebar (UI-12)."
+  },
+  "shell-content-area": {
+    "approvedBy": "agent (approval delegated by the owner for session s10; owner reviews at session end)",
+    "date": "2026-12-02",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler blank-page template (page header + fluid card grid). Whole shell: sidebar (Dashboard active) + top bar + page header (pretitle Teaching, title Dashboard, one action button) + one card holding an empty state. The template's footer and horizontal navbar are not used (sidebar layout chosen in s08). Not covered: other pages, scrolling content, narrow windows, the footer."
+  },
+  "shared-startup-splash": {
+    "approvedBy": "agent (approval delegated by the owner for session s11; owner reviews at session end)",
+    "date": "2026-12-02",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler page-center template. Centred Ad Astra logo (64 px, added at the owner's request in s11; the template image has none), step text, thin progress bar. Not covered: the animated fill (animations are off in capture and visual-test mode), step text changing, narrow windows."
+  },
+  "shared-toolchain-status": {
+    "approvedBy": "agent (approval delegated by the owner for session s12; owner reviews at session end)",
+    "date": "2026-12-02",
+    "note": "Looked at astra-dark and astra-light images against the Tabler status-page template. Whole shell (no sidebar row active, breadcrumb System / Toolchains), page header with a Check again button, one card with a table of the five languages: four Ready (version + path), one Missing (what / why / fix). Not covered: all-ready or all-missing states, the checking state, narrow windows."
+  },
+  "shared-error-page": {
+    "approvedBy": "agent (approval delegated by the owner for session s12; owner reviews at session end)",
+    "date": "2026-12-02",
+    "note": "Looked at astra-dark and high-contrast-light images against the Tabler error-page template (not-found and server-error images). Bare centred page, no shell: alert icon, title (what), why, 'What to do', then the log-folder path (state default = start-up problem) or a 'Take me home' button (state not-found). The Tabler illustrations are not used (an icon instead). Not covered: the server-error illustration variant, narrow windows, other error kinds."
+  }
+}

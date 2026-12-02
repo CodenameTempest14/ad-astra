@@ -1,0 +1,18 @@
+@* Specimen for the `shell-navigation-sidebar` target (design/targets/shell-navigation-sidebar/default.html): teacher role,
+   placeholder user, Dashboard active. Built from NavSidebar / NavSection / NavItem / SidebarUser. *@
+<NavSidebar BrandHref="#">
+    <ChildContent>
+        <NavSection Title="Teaching">
+            <NavItem IconName="home" Title="Dashboard" Href="#" Active="true" />
+            <NavItem IconName="file-code" Title="Assessments" Href="#" />
+            <NavItem IconName="database" Title="Question bank" Href="#" />
+        </NavSection>
+        <NavSection Title="Results">
+            <NavItem IconName="table" Title="Gradebook" Href="#" />
+            <NavItem IconName="message-circle" Title="Clarifications" Href="#" />
+        </NavSection>
+    </ChildContent>
+    <Footer>
+        <SidebarUser Name="Sample Teacher" Role="Teacher" />
+    </Footer>
+</NavSidebar>

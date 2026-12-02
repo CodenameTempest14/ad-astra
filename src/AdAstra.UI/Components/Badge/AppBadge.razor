@@ -1,0 +1,21 @@
+@* Template `status-badge` (Tabler badges; colours come from the theme). Variant = Tabler colour name (primary, success,
+   danger, warning, info, secondary). Light = tinted background, Outline = border only, Pill = rounded ends.
+   Meaning must not rely on colour alone: always give the badge a text label. *@
+<span class="@Classes" @attributes="Attributes">@ChildContent</span>
+
+@code {
+    [Parameter] public string Variant { get; set; } = "primary";
+    [Parameter] public bool Light { get; set; }
+    [Parameter] public bool Outline { get; set; }
+    [Parameter] public bool Pill { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Attributes { get; set; }
+
+    private string Classes =>
+        string.Join(' ', new[]
+        {
+            "badge",
+            Outline ? $"badge-outline text-{Variant}" : Light ? $"bg-{Variant}-lt" : $"bg-{Variant} text-{Variant}-fg",
+            Pill ? "badge-pill" : null,
+        }.Where(c => c is not null));
+}

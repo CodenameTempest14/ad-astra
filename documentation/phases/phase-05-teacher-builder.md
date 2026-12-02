@@ -10,7 +10,7 @@
 - [ ] P05-OPEN-03 Phase brief written
 - [ ] P05-OPEN-04 Best-practice sources re-checked
 - [ ] P05-OPEN-05 Repo-derived state table in the Opening Report
-- [ ] P05-OPEN-06 Missing section templates captured (question-list-sidebar, test-case-table, comparison-policy-panel, assessment-settings-panel)
+- [ ] P05-OPEN-06 Missing templates captured or wireframed and Approved. (question-list-sidebar, test-case-table, comparison-policy-panel, assessment-settings-panel are already Approved in Phase 1, see design/TEMPLATE_REGISTRY.md.) Still needed, deferred by P01-CLOSE-01: `assessment-details-form`, `problem-statement-editor`, `starter-code-editor`, `publish-assessment-dialog` (built from form-controls, Monaco, modal-dialog). `teacher-assessment-preview` is covered by P05-UI-06.
 
 ## Work items (test-first)
 - [ ] P05-01 Assessment + Question + TestCase entities and migrations

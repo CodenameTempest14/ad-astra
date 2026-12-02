@@ -1,0 +1,6 @@
+/* Font stacks (D-023). Loaded after Tabler so these win. The theme engine (P02-12) keeps these two variables
+   out of themes.json: fonts do not change with the theme. Fallbacks: Segoe UI / Cascadia Mono / Consolas. */
+:root {
+  --tblr-font-sans-serif: 'Inter', 'Segoe UI', system-ui, sans-serif;
+  --tblr-font-monospace: 'JetBrains Mono', 'Cascadia Mono', Consolas, monospace;
+}

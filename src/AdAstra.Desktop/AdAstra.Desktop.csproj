@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk.Razor">
+
+  <!-- WPF host window with a BlazorWebView (D-001). Sdk.Razor is needed because the project owns wwwroot/index.html
+       for the WebView. The -windows10.0.17763.0 suffix is required: a plain net10.0-windows crashed in the P01 spike. -->
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <TargetFramework>net10.0-windows10.0.17763.0</TargetFramework>
+    <UseWPF>true</UseWPF>
+    <RootNamespace>AdAstra.Desktop</RootNamespace>
+    <AssemblyName>AdAstra</AssemblyName>
+    <ApplicationIcon>..\..\assets\branding\exports\ad-astra.ico</ApplicationIcon>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.AspNetCore.Components.WebView.Wpf" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AdAstra.UI\AdAstra.UI.csproj" />
+    <ProjectReference Include="..\AdAstra.Application\AdAstra.Application.csproj" />
+    <ProjectReference Include="..\AdAstra.Infrastructure\AdAstra.Infrastructure.csproj" />
+    <ProjectReference Include="..\AdAstra.Execution\AdAstra.Execution.csproj" />
+  </ItemGroup>
+
+</Project>

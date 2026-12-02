@@ -1,0 +1,81 @@
+@page "/visual/{Id}/{State}"
+@layout BareLayout
+@* UI-GATE specimen route (D-032): shows one state of one element so `npm run pass` can screenshot it and compare it with
+   the approved target. Reachable only in --visual-test mode. The wrapper sets data-pass-ready once rendered.
+   Add one case per element as each UI-xx item is built. *@
+@using AdAstra.Application
+@using AdAstra.UI.Pages.Specimens
+@inject VisualTestMode VisualTest
+
+@if (!VisualTest.Enabled)
+{
+    <p>Not available.</p>
+}
+else
+{
+    <div data-pass-ready="@(Id + "/" + State)">
+        @switch ((Id, State))
+        {
+            case ("button", "default"):
+                <ButtonDefault />
+                break;
+            case ("form-controls", "default"):
+                <FormControlsDefault />
+                break;
+            case ("card", "default"):
+                <CardDefault />
+                break;
+            case ("data-table", "default"):
+                <DataTableDefault />
+                break;
+            case ("status-badge", "default"):
+                <StatusBadgeDefault />
+                break;
+            case ("toast", "default"):
+                <ToastDefault />
+                break;
+            case ("modal-dialog", "default"):
+                <ModalDialogDefault />
+                break;
+            case ("dropdown", "default"):
+                <DropdownDefault />
+                break;
+            case ("empty-state", "default"):
+                <EmptyStateDefault />
+                break;
+            case ("loading-indicator", "default"):
+                <LoadingIndicatorDefault />
+                break;
+            case ("alert-validation", "default"):
+                <AlertValidationDefault />
+                break;
+            case ("shell-navigation-sidebar", "default"):
+                <ShellNavigationSidebarDefault />
+                break;
+            case ("shell-top-bar", "default"):
+                <ShellTopBarDefault />
+                break;
+            case ("shell-content-area", "default"):
+                <ShellContentAreaDefault />
+                break;
+            case ("shared-startup-splash", "default"):
+                <SharedStartupSplashDefault />
+                break;
+            case ("shared-toolchain-status", "default"):
+                <SharedToolchainStatusDefault />
+                break;
+            case ("shared-error-page", "default"):
+            case ("shared-error-page", "not-found"):
+                <SharedErrorPageDefault NotFound="@(State == "not-found")" />
+                break;
+            default:
+                <p id="unknown-specimen">No specimen for @Id / @State.</p>
+                break;
+        }
+    </div>
+}
+
+@code {
+    [Parameter] public string Id { get; set; } = "";
+    [Parameter] public string State { get; set; } = "";
+}

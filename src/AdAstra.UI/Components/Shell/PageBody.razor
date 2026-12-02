@@ -1,0 +1,13 @@
+@* The content area under the PageHeader (Tabler `.page-body` + a fluid `container-xl` card grid). Children are usually
+   `<div class="col-12">`/`col-md-*` wrappers around AppCard, because the grid is a Tabler `row-cards`. *@
+<div class="page-body">
+    <div class="container-xl">
+        <div class="row row-cards">
+            @ChildContent
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

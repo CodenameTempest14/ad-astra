@@ -1,0 +1,10 @@
+<!doctype html><html lang="en" data-bs-theme="dark"><head><meta charset="utf-8"><title>Comparison policy panel (wireframe)</title><link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/core@1.4.0/dist/css/tabler.min.css"><style>body{padding:24px}#frame{width:520px}</style></head><body><div id="frame">
+<div class="card"><div class="card-header"><h3 class="card-title">How output is compared</h3></div><div class="card-body">
+<label class="form-check"><input class="form-check-input" type="radio" name="p" checked><span class="form-check-label"><strong>Exact match</strong><span class="form-check-description">Every character must be identical.</span></span></label>
+<label class="form-check"><input class="form-check-input" type="radio" name="p"><span class="form-check-label"><strong>Ignore trailing whitespace</strong><span class="form-check-description">Spaces and blank lines at the end of lines and file are ignored.</span></span></label>
+<label class="form-check"><input class="form-check-input" type="radio" name="p"><span class="form-check-label"><strong>Normalise whitespace</strong><span class="form-check-description">Any run of spaces or tabs counts as one space.</span></span></label>
+<label class="form-check"><input class="form-check-input" type="radio" name="p"><span class="form-check-label"><strong>Numeric tolerance</strong><span class="form-check-description">Numbers match within the tolerance below.</span></span></label>
+<div class="mb-3 ms-4"><input class="form-control" style="width:160px" value="0.001" disabled></div>
+<label class="form-check form-switch"><input class="form-check-input" type="checkbox" checked><span class="form-check-label">Case sensitive</span></label>
+<div class="alert alert-info mt-3 mb-0"><div>Policy in effect: <strong>Exact match</strong>, case sensitive. Students are told this in the problem panel.</div></div></div></div>
+</div></body></html>

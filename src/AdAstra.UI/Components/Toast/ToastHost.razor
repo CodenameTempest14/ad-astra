@@ -1,0 +1,45 @@
+@* Template `toast`: put ONE ToastHost in the app shell. It shows the toasts of ToastService in the bottom-right corner and
+   removes each one when its time is up (errors stay until closed). *@
+@using AdAstra.Application.Notifications
+@implements IDisposable
+@inject ToastService Toasts
+
+<div class="toast-container position-fixed bottom-0 end-0 p-3">
+    @foreach (var message in Toasts.Messages)
+    {
+        <AppToast @key="message.Id" Variant="@VariantOf(message.Kind)" Title="@message.Title" OnClose="() => Toasts.Dismiss(message.Id)">@message.Text</AppToast>
+    }
+</div>
+
+@code {
+    private readonly HashSet<int> _timed = [];
+
+    protected override void OnInitialized()
+    {
+        Toasts.Changed += OnChanged;
+        OnChanged();   // toasts shown before this host existed
+    }
+
+    private void OnChanged()
+    {
+        foreach (var message in Toasts.Messages)
+            if (message.AutoDismissAfter is { } after && _timed.Add(message.Id))
+                _ = DismissLater(message.Id, after);
+        _ = InvokeAsync(StateHasChanged);
+    }
+
+    private async Task DismissLater(int id, TimeSpan after)
+    {
+        await Task.Delay(after);
+        Toasts.Dismiss(id);
+    }
+
+    private static string VariantOf(ToastKind kind) => kind switch
+    {
+        ToastKind.Success => "success",
+        ToastKind.Error => "danger",
+        _ => "info",
+    };
+
+    public void Dispose() => Toasts.Changed -= OnChanged;
+}

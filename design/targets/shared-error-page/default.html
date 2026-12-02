@@ -1,0 +1,25 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Target: shared-error-page / default</title>
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<style>html, body { margin: 0; }</style>
+</head>
+<body>
+<div class="page page-center" style="min-height: 100vh;" role="alert">
+ <div class="container container-tight py-4">
+  <div class="empty" style="max-width: 100%;">
+   <div class="empty-icon"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0 M12 8v4 M12 16h.01" /></svg></div>
+   <p class="empty-title">Ad Astra could not open its database</p>
+   <p class="empty-subtitle text-secondary">The data file is not a database Ad Astra can read, so nothing was changed or deleted.</p>
+   <p class="empty-subtitle">What to do: restore the file from a backup, or choose another data folder, then start Ad Astra again.</p>
+   <p class="small text-secondary">Details are in the log folder: <code>C:\Users\Teacher\AppData\Local\AdAstra\logs</code></p>
+  </div>
+ </div>
+</div>
+</body>
+</html>

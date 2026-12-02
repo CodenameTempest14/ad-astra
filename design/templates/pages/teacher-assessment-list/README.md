@@ -14,7 +14,7 @@
 Filterable table with status badges, search, pagination and row actions.
 
 ## What Ad Astra changes
-Columns: title, language(s), status (draft/published/closed), questions, attempts, updated.
+Columns: title, language(s), status (draft/published/closed), questions, attempts, updated. States drawn as authored wireframes (P01-15): empty.
 
 Ad Astra branding (plan §1.1) always overrides template colours and logos.
 
@@ -23,7 +23,9 @@ Ad Astra branding (plan §1.1) always overrides template colours and logos.
   - `default` — https://preview.tabler.io/datatables.html?theme=dark — capture: OK
 - **shadcn-ui** — shadcn/ui examples (MIT, https://github.com/shadcn-ui/ui)
   - `default` — https://ui.shadcn.com/examples/tasks — capture: OK
+- **ad-astra-wireframe** — Ad Astra authored wireframe (built from Tabler 1.4.0 components) (MIT, https://github.com/tabler/tabler)
+  - `empty` — design/templates/wireframes/state-assessment-list-empty.html (element `#frame`) — capture: OK
 
 ## Approved images
 - [approved/default__dark__1366x768.png](approved/default__dark__1366x768.png)
-- [approved/README.md](approved/README.md)
+- [approved/empty__dark__1366x768.png](approved/empty__dark__1366x768.png)

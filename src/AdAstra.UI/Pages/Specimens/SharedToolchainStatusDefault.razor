@@ -1,0 +1,29 @@
+@* Specimen for the `shared-toolchain-status` target (design/targets/shared-toolchain-status/default.html): the whole shell
+   (no sidebar row active) with the toolchain table. Fixed made-up data, so the pass is the same on every PC: C, C++, Python
+   and C# ready, Java missing. The real page (Pages/Toolchains.razor) feeds the same table from IToolchainService. *@
+@using AdAstra.Application
+@using AdAstra.Application.Toolchains
+<AppShell Current="@NavCatalog.FindPage(NavCatalog.For(ShellRole.Teacher), "toolchains")">
+    <PageHeader Pretitle="System" Title="Toolchains">
+        <AppButton>Check again</AppButton>
+    </PageHeader>
+    <PageBody>
+        <div class="col-12">
+            <ToolchainTable Statuses="_statuses" />
+        </div>
+    </PageBody>
+</AppShell>
+
+@code {
+    private static readonly IReadOnlyList<ToolchainStatus> _statuses =
+    [
+        new("c", "C", true, @"C:\tools\mingw64\bin\gcc.exe", "13.2.0", null),
+        new("cpp", "C++", true, @"C:\tools\mingw64\bin\g++.exe", "13.2.0", null),
+        new("java", "Java", false, null, null, new UserFacingProblem(
+            "The Java compiler (javac) was not found.",
+            "Ad Astra looked on this PC's PATH and found nothing.",
+            "Install a JDK (the Java Development Kit, not only the JRE), for example Eclipse Temurin, then choose Check again.")),
+        new("python", "Python", true, @"C:\Python312\python.exe", "3.12.4", null),
+        new("csharp", "C#", true, @"C:\Program Files\dotnet\dotnet.exe", "10.0.100", null),
+    ];
+}

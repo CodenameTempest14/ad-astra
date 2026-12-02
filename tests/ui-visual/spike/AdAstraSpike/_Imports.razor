@@ -1,0 +1,4 @@
+@* P01-18a fix: without Microsoft.AspNetCore.Components.Web the Razor compiler does not know @onclick
+   and emits it as plain markup, so clicks never reach .NET. Every Blazor project template ships these usings. *@
+@using Microsoft.AspNetCore.Components
+@using Microsoft.AspNetCore.Components.Web

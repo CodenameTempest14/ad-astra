@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Use cases and service interfaces. References nothing: the inner layer (MASTER-PLAN §8). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AdAstra.Application</RootNamespace>
+  </PropertyGroup>
+
+</Project>

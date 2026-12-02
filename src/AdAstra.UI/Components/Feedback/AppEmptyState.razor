@@ -1,0 +1,24 @@
+@* Template `empty-state` (Tabler .empty). Shown where a list or page has nothing to show yet: icon, title, one line of
+   explanation and (ChildContent) an optional action such as a button. *@
+<div class="empty">
+    @if (Icon is not null)
+    {
+        <div class="empty-icon"><Icon Name="@Icon" /></div>
+    }
+    <p class="empty-title">@Title</p>
+    @if (Subtitle is not null)
+    {
+        <p class="empty-subtitle text-secondary">@Subtitle</p>
+    }
+    @if (ChildContent is not null)
+    {
+        <div class="empty-action">@ChildContent</div>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Icon { get; set; }
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Subtitle { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

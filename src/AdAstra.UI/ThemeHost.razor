@@ -1,0 +1,22 @@
+@* Keeps the page's theme attributes in step with ThemeService: sets them after the first render and again whenever
+   the theme changes. Renders nothing. Put it once at the top of the root layout. *@
+@using AdAstra.Application.Theming
+@using Microsoft.JSInterop
+@implements IDisposable
+@inject ThemeService Themes
+@inject IJSRuntime Js
+
+@code {
+    protected override void OnInitialized() => Themes.Changed += OnChanged;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (firstRender) await ApplyAsync(Themes.Current);
+    }
+
+    private void OnChanged(ThemeInfo theme) => _ = InvokeAsync(() => ApplyAsync(theme));
+
+    private async Task ApplyAsync(ThemeInfo theme) => await Js.InvokeVoidAsync("adAstra.applyTheme", theme.Id, theme.Base);
+
+    public void Dispose() => Themes.Changed -= OnChanged;
+}

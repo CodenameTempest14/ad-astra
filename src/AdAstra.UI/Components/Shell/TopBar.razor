@@ -1,0 +1,27 @@
+@* Top bar (template `shell-top-bar`, Tabler 1.7 `header.navbar`; target design/targets/shell-top-bar).
+   Breadcrumb on the left: the sidebar section as plain text (sections are not pages), then the current page.
+   Right: the theme switcher. Toolchain and sync status indicators join it later (UI-14, Phase 6). *@
+<header class="navbar navbar-expand-md d-print-none">
+    <div class="container-fluid">
+        <ol class="breadcrumb" aria-label="Breadcrumb">
+            @if (!string.IsNullOrEmpty(Section))
+            {
+                <li class="breadcrumb-item">@Section</li>
+            }
+            <li class="breadcrumb-item active" aria-current="page">@Title</li>
+        </ol>
+        <div class="navbar-nav flex-row ms-auto">
+            <div class="nav-item">
+                <ThemeSwitcher />
+            </div>
+        </div>
+    </div>
+</header>
+
+@code {
+    /// <summary>The sidebar section the page belongs to (for example "Teaching"); left out when empty.</summary>
+    [Parameter] public string? Section { get; set; }
+
+    /// <summary>The current page's name.</summary>
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+}

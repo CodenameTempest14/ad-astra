@@ -1,0 +1,21 @@
+@* Template `toast` (Tabler / Bootstrap toast). One notification: a coloured dot, a title, an optional time, a close
+   button and the text. Variant = Tabler colour name. The title carries the meaning, the dot only adds to it. *@
+<div class="toast show" role="@(Variant == "danger" ? "alert" : "status")" aria-atomic="true">
+    <div class="toast-header">
+        <span class="@($"status-dot bg-{Variant} me-2")"></span><strong class="me-auto">@Title</strong>
+        @if (Time is not null)
+        {
+            <small class="text-secondary">@Time</small>
+        }
+        <button type="button" class="btn-close" aria-label="Close" @onclick="OnClose"></button>
+    </div>
+    <div class="toast-body">@ChildContent</div>
+</div>
+
+@code {
+    [Parameter] public string Variant { get; set; } = "info";
+    [Parameter, EditorRequired] public string Title { get; set; } = "";
+    [Parameter] public string? Time { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

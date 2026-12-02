@@ -1,0 +1,19 @@
+@* Template `form-controls`: checkbox, radio or switch with its label (Tabler markup). Kind = "checkbox" | "radio" | "switch". *@
+@using Microsoft.AspNetCore.Components.Web
+<label class="@(Kind == "switch" ? "form-check form-switch" : "form-check")">
+    <input class="form-check-input" type="@(Kind == "radio" ? "radio" : "checkbox")" name="@Name" checked="@Checked" disabled="@Disabled"
+           @onchange="OnChange" @attributes="Attributes" />
+    <span class="form-check-label">@ChildContent</span>
+</label>
+
+@code {
+    [Parameter] public string Kind { get; set; } = "checkbox";
+    [Parameter] public string? Name { get; set; }           // radios with the same Name form one group
+    [Parameter] public bool Checked { get; set; }
+    [Parameter] public EventCallback<bool> CheckedChanged { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Attributes { get; set; }
+
+    private Task OnChange(ChangeEventArgs e) => CheckedChanged.InvokeAsync(e.Value is true);
+}

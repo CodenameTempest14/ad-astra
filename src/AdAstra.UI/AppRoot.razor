@@ -1,0 +1,31 @@
+@using AdAstra.Application
+@inject StartupState Startup
+@inject NavigationManager Navigation
+@* Root component shown by the BlazorWebView: the theme host plus the router. Pages live in Pages/ (and later Shell/,
+   Components/ per the template IDs). Every page is framed by ShellLayout (sidebar, top bar) unless it names BareLayout.
+   If start-up failed (StartupState holds a problem, for example the database could not be opened) the router is not
+   used at all: the error page explains the problem instead (template `shared-error-page`). *@
+<ThemeHost />
+@if (_startupProblem is not null)
+{
+    <ErrorPage What="@_startupProblem.Problem.What" Why="@_startupProblem.Problem.Why" Fix="@_startupProblem.Problem.Fix"
+               LogFolder="@_startupProblem.LogFolder" />
+}
+else
+{
+    <Router AppAssembly="typeof(AppRoot).Assembly">
+        <Found Context="routeData">
+            <RouteView RouteData="routeData" DefaultLayout="typeof(ShellLayout)" />
+        </Found>
+        <NotFound>
+            <ErrorPage What="This page was not found" Why="The address does not match any page in Ad Astra."
+                       Fix="go back to the start page." ActionText="Take me home" ActionHref="@Navigation.BaseUri" />
+        </NotFound>
+    </Router>
+}
+
+@code {
+    private StartupProblem? _startupProblem;
+
+    protected override void OnInitialized() => _startupProblem = Startup.Problem;
+}

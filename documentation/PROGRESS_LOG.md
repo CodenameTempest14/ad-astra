@@ -54,3 +54,165 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** theme-check 4 themes x 10 pages: 0 text and 0 non-text failures (first non-text run 267 failures on Ad Astra Dark); DESIGN.md generator 60 ratios, none below threshold; README check; hook JSON check; push to codenametempest14 (f520217) verified with git ls-remote.
 - **Problems:** focus ring read mid-transition (false failures); hidden and wrapped inputs (false failures); one edit batch half applied and then re-applied; gates hook not observed in session.
 - **Next steps:** P00-29 hook check; P01-02 exports; close Phase 0 and open the pull request for Shem's review; Phase 1 opening documents.
+
+## 2026-10-30 — P00 s04: gates hook verified, Phase 0 closed and signed off
+
+- **Status:** Completed (tag `phase-00-complete` waits for the owner's approval)
+- **Goal:** verify the gates hook (P00-29) and close Phase 0.
+- **Changes made:** P00-29 ticked with evidence; Phase 0 Closing Report; P00-CLOSE-01, -02, -03, -05 ticked; PHASE_INDEX and CURRENT_STATE moved to Phase 1; pull request #2 (owner opened and merged it) put the closing report on `main`.
+- **Build/tests run:** hook script output compared with the agent's quote (match); phase report; README check; two pushes to `codenametempest14`; `git fetch` showed the merge on `origin/main`.
+- **Problems:** `gh` not installed, so the owner opened the pull request from the compare link.
+- **Next steps:** owner approves the tag; Phase 1 Opening Report and brief; P01-02 logo exports.
+
+## 2026-12-01 — P01 s01: logo exports, opening documents, 15 new templates, compare tool, WebView2 spike
+
+- **Status:** Partially completed (Phase 1 at 29/35; closing items and P01-18a open; commits not pushed)
+- **Goal:** continue Phase 1 in the new autonomous working mode (owner approves the design, agent works through the checklist).
+- **Changes made:** logo PNG/.ico exports and legibility check; Phase 1 Opening Report and brief; 10 section templates and 5 state templates (registry 70/70 Approved); `compare.mjs` (test-first) and the PASS_REPORT template; WPF + BlazorWebView spike with Playwright attach and capture.
+- **Files affected:** see [session close report](phase-reports/phase-01-design-system/sessions/2026-12-01_s01_CLOSE.md).
+- **Build/tests run:** `npm run export-icons`, `npm run test-compare` (5/5), `npm run capture-templates`, `npm run registry`, `dotnet build` (spike), `npm run spike-attach` (3 of 4 checks pass), `node tools/check-readmes.mjs`. Not run: theme-check on the new wireframes.
+- **Problems and diagnosis:** spike needed the Windows-versioned target framework and the 10.0.x package; a button click in the BlazorWebView never reaches .NET (cause unknown, P01-18a); a re-capture overwrote two template images (restored); Monaco capture times out.
+- **Decisions:** authored wireframes for missing sections; 30 inventory elements deferred by ruling; compare script without new dependencies; best-practice items listed, none adopted. Details in the Close Report.
+- **Next steps:** P01-18a with Opus 5.5; then closing items with the owner.
+- **Owner explanation/review needed:** the decisions in the Close Report; the Blazor Hybrid click risk.
+
+## 2026-12-01 — P01 s02: Blazor Hybrid clicks fixed, spike capture 1366x768, Phase 1 Closing Report
+
+- **Status:** Completed (agent side). Phase 1 at 32/35; the three open items are owner decisions.
+- **Changes made:** P01-18a solved — the spike lacked `_Imports.razor`, so `@onclick` compiled to plain markup; added it. Click check rebuilt to count page-side clicks. Spike captured at 1366x768 via CDP viewport emulation (P01-CLOSE-02). Phase Closing Report draft with the 30 deferred inventory elements (P01-CLOSE-03).
+- **Files affected:** see [session close report](phase-reports/phase-01-design-system/sessions/2026-12-01_s02_CLOSE.md).
+- **Build/tests run:** `dotnet build` (with generated files inspected); `npm run spike-attach` 4/4 PASS, and FAIL with the fix removed; `npm run theme-check` (0 failures where it ran, crashed on high-contrast-light); `node tools/check-readmes.mjs`.
+- **Problems and diagnosis:** extra trusted mouse clicks (the owner clicking by hand); `scale: 'css'` ignored over CDP; theme-check crash hidden by exit 0.
+- **Decisions:** none recorded in DECISIONS.md (D-002 Blazor Hybrid confirmed workable). Session decisions in the Close Report.
+- **Next steps:** owner walkthrough, deferral ruling, sign-off, tag `phase-01-complete`, push and PR into `main`.
+- **Owner explanation/review needed:** PHASE_CLOSING.md, especially the deferral table and `dev-ai-assistant`.
+
+
+## 2026-12-01 — P01 s03: Phase 1 ruling, walkthrough, sign-off, tag `phase-01-complete`
+
+- **Status:** Completed. Phase 1 signed off by the owner (35/35) and tagged `phase-01-complete`; CURRENT_STATE moved to Phase 2 (not opened).
+- **Changes made:** CLOSE-01 ruling — 29 deferred elements named in P02-OPEN-08, P04-OPEN-07, P05-OPEN-06 (+ P05-UI-06), P07-OPEN-06, P08-OPEN-06; `dev-ai-assistant` parked. 16 px icon redrawn as a pixel-grid master (star as a 2x2 point; D-024 amended). Guided walkthrough (brand, themes, templates, tooling). New P02-OPEN-09 (theme-check fix) and P02-OPEN-10 (UI-GATE comparison method). Stale P05/P07-OPEN-06 lists corrected.
+- **Files affected:** see [session close report](phase-reports/phase-01-design-system/sessions/2026-12-01_s03_CLOSE.md).
+- **Build/tests run:** deferred-name check script (30/30 found); `npm run export-icons` (only 16 px + .ico changed); renders of the legibility sheet, icon variants, themes and templates viewed; `node tools/phase-report.mjs`; `node tools/check-readmes.mjs`.
+- **Problems and diagnosis:** "defer to OPEN-06" did not match the checklists (corrected); 16 px star read as "A+"; pixel compare cannot reach Match against style templates with other content (moved to the Phase 2 plan).
+- **Decisions:** D-024 amended (16 px master). Session decisions in the Close Report.
+- **Next steps:** push `codenametempest14` + tag (owner's yes); PR into `main` (owner opens, Shem reviews); Phase 2 opening in plan mode with Opus 5.5.
+- **Owner explanation/review needed:** the s03 decisions in the Close Report; P02-OPEN-10 in the Phase 2 plan.
+
+
+## 2026-12-01 — P02 s01: Phase 2 plan approved; solution, logging, settings, SQLite and toolchain detection built
+
+- **Status:** Partially completed (by design). Phase 2 at 15/50. The owner approved the phase plan in plan mode and chose the target-image UI-GATE method (D-032) and the native dark title bar (D-031).
+- **Changes made:** Opening Report and brief; `theme-check` fixed (OPEN-09); `AdAstra.slnx` with 5 source projects and 2 test projects, central package pins (newest 10.x, not 11.x); WPF window with BlazorWebView (P02-02); Serilog logging and a JSON settings store wired into startup (P02-03/04); EF Core + SQLite with the Initial migration and plain-language start-up errors (P02-05); toolchain detection for the five languages (P02-06); `npm run app-smoke`; decisions D-025…D-032; 12 folder READMEs.
+- **Files affected:** see [session close report](phase-reports/phase-02-foundation/sessions/2026-12-01_s01_CLOSE.md).
+- **Build/tests run:** `dotnet build AdAstra.slnx` (0 warnings, 0 errors); `dotnet test --solution AdAstra.slnx` (30 passed, written test-first); offline restore check; `npm run app-smoke` (5 PASS, and a deliberate break made it FAIL); `theme-check` clean runs.
+- **Problems and diagnosis:** 11.x packages target .NET 11; `Application` name clash; xunit v3 needs the Microsoft.Testing.Platform opt-in on .NET 10; auto mode blocked a process kill and a screen capture (three caveats recorded in the Close Report).
+- **Decisions:** D-025 logging, D-026 settings, D-027 EF Core + SQLite, D-028 xUnit v3, D-029 Tabler bundled, D-030 TimeProvider, D-031 native dark title bar, D-032 target images.
+- **Next steps:** push (owner's yes); P02-08 visual-test mode, CI, Stop hook, CLAUDE.md commands; bundle Tabler and fonts; theme engine; OPEN-08 templates; target tooling; first component pass. Sonnet 5.5.
+- **Owner explanation/review needed:** the decisions list; look at the real window once (icon, title bar); the three caveats.
+
+
+## 2026-12-01 — P02 s02: visual-test mode, CI workflow, Stop hook, CLAUDE.md commands
+
+- **Status:** Partially completed (by design). Phase 2 at 18/50; P02-09 written, not ticked (no real GitHub run yet).
+- **Changes made:** `--visual-test` mode (frozen `TimeProvider`, fixed window, animations off, localhost debug port) with 6 tests written first; `app-smoke` gained `--visual-test` and `--expect-closed` modes; `.github/workflows/ci.yml`; Stop hook `.claude/hooks/fast-tests.sh`; commands table in CLAUDE.md.
+- **Files affected:** see [session close report](phase-reports/phase-02-foundation/sessions/2026-12-01_s02_CLOSE.md).
+- **Build/tests run:** build 0 warnings / 0 errors; 36 tests passed (26 Fast); `app-smoke` in three modes PASS; Stop hook green / red / already-active by hand.
+- **Problems and diagnosis:** zero Fast tests in a project exits 8 on Microsoft.Testing.Platform; fixed with `--ignore-exit-code 8`.
+- **Decisions:** only `--visual-test` opens the debug port; seeded data deferred to P04/P05; viewport comes from CDP emulation (details in the Close Report).
+- **Next steps:** ask to push, check CI, tick P02-09; bundle Tabler and fonts; theme engine. Sonnet 5.5.
+- **Owner explanation/review needed:** the s02 decisions; the push.
+
+
+## 2026-12-01 — P02 s03: CI green, Tabler + fonts bundled, theme engine, shell templates, UI-GATE target tooling
+
+- **Status:** Partially completed (by design). Phase 2 at 22/50 (44 %). P02-09, P02-15, P02-OPEN-08, P02-OPEN-10 ticked; P02-12 engine done, not ticked.
+- **Changes made:** Tabler 1.7.1 CSS and Inter / JetBrains Mono bundled offline; `tools/build-themes.mjs` → `themes.css` + `ThemeCatalog`; `ThemeService` (test-first) and live theme apply; native dark title-bar tint; `shell-status-bar` wireframe and `shell-title-bar` screenshots (both Approved); `capture-targets`, `pass`, registry Target column; CI fixed (LFS icon) and green.
+- **Files affected:** see [session close report](phase-reports/phase-02-foundation/sessions/2026-12-01_s03_CLOSE.md).
+- **Build/tests run:** build 0 warnings; 44 tests passed; `app-smoke` OK (fonts, Tabler, 4 themes in the real window); GitHub CI run 46600384762 `success`; `capture-targets` and `pass` failure paths run.
+- **Problems and diagnosis:** push rejected (credential lacked `workflow` scope; re-authenticated); CI CS7065 (LFS icon pointer on the runner; fetch that file in CI); three false failures in the new smoke check (transition, oklch, hover).
+- **Decisions:** nested `:root[data-theme]` CSS without `!important`; themes.json single source + CI `--check`; latin/latin-ext fonts only; PrintWindow capture of the app's own window; target approval in `approved.json` (details in the Close Report).
+- **Next steps:** P02-UI-01 `button`: Router + specimen route, target page, owner approves target, build, `npm run pass -- button`. Sonnet 5.5.
+- **Owner explanation/review needed:** s03 decisions; Tabler icons decision; the Phase 1 pull request; look at the dark title bar once.
+
+
+
+## 2026-12-01 — P02 s04: first UI-GATE passes (button, form-controls, card, data-table), Monaco bundled
+
+- **Status:** Partially completed (by design). Phase 2 at 27/50 (54 %). P02-UI-01 to UI-04 and P02-13 ticked.
+- **Changes made:** Router + visual-test-only specimen route `/visual/{id}/{state}`; components `AppButton`, `TextInput`/`SelectInput`/`CheckInput`, `AppCard`, `DataTable`/`SortHeader`/`Pagination`, first `Icon` (D-033); targets for four elements; Monaco 0.58.0 bundled offline with `MonacoEditor` following the theme; `capture-targets` shows scrollbars; `pass` retries the first navigation once.
+- **Files affected:** see [session close report](phase-reports/phase-02-foundation/sessions/2026-12-01_s04_CLOSE.md).
+- **Build/tests run:** build 0 warnings; 44 tests passed; `app-smoke` ×3 OK (incl. Monaco); four Playwright passes, all Match (max 0.052 % of pixels).
+- **Problems and diagnosis:** card first run timed out once (cause unknown, retry added); data-table real Mismatch from hidden scrollbars in targets (tool fixed); shell heredoc quirks.
+- **Decisions:** D-033 inline SVG icons; Monaco 14 MB bundle with trimmed languages; Tabler class names as component API; data-table target approved by the agent under the owner's delegation (owner reviews).
+- **Next steps:** UI-05 `status-badge` onwards, one at a time; P02-12 switcher with UI-11; P02-14. Sonnet 5.5; start a fresh session.
+- **Owner explanation/review needed:** the s04 decisions, the data-table approval, pushes, Phase 1 pull request.
+
+- **s04 addendum:** CLAUDE.md HARD RULE 5 (session working mode, don't overdo, ask to refresh) added with hook and continuation-prompt support; data-table stretched / reverted / restored at the owner's request; `pass` gained a bottom-gap layout check for stretched elements; the owner's real window shows a smaller bottom margin than the test window (unreproduced, 1 unverified). See the Close Report addendum.
+
+## 2026-12-01 s05 (Phase 02, auto-pilot)
+- **Done:** UI-05 `status-badge` (`AppBadge`) and UI-06 `toast` (`AppToast`, `ToastHost`, `ToastService` + 5 unit tests) passed and ticked, 4 themes each.
+- **Problems and diagnosis:** toast with three stacked toasts failed (0.67-1.22 %): fractional layout in the real app at 125 % scaling (hypothesis, measured via CDP) accumulating per toast; whole-pixel close button did nothing; the owner chose a single-toast target, which matched (0.14-0.31 %).
+- **Decisions:** agent approved both targets (auto-pilot); errors never auto-dismiss; 0.5 % limit not raised; stacking and corner placement are not covered by the pass.
+- **Next steps:** UI-07 `modal-dialog` onwards. Sonnet 5.5.
+- **Owner review needed:** the two target approvals. Nothing pushed.
+
+## 2026-12-01 — P02 s06: modal-dialog and dropdown (auto-pilot)
+
+- **Status:** Completed for the planned scope. P02 31/50 (62 %).
+- **Changes made:** P02-UI-07 `modal-dialog` (AppModal) and P02-UI-08 `dropdown` (AppDropdown, AppDropdownItem): static top-left targets approved by the agent, 4-theme passes all Match; READMEs added for folders missing them.
+- **Unverified:** interactive behaviour of both components and ToastHost; the data-table stretch (s04). Nothing pushed.
+- **Close Report:** [s06](phase-reports/phase-02-foundation/sessions/2026-12-01_s06_CLOSE.md)
+
+## 2026-12-01 — P02 s07: empty-state, loading-indicator, alert-validation; data-table reverted (auto-pilot)
+
+- **Status:** Completed for the planned scope. P02 32/50 (64 %).
+- **Changes made:** P02-UI-09: `AppEmptyState`, `AppSkeleton`/`AppPlaceholder`/`AppSpinner`, `AppAlert` (`Components/Feedback`), 5 icons; static targets approved by the agent, 4-theme passes all Match (max 0.10 %). Owner request: data-table reverted to its original (non-stretched) design, re-passed.
+- **Unverified:** behaviour of the new components (visual-only pass; spinner/glow animation not compared); `ToastHost`, `AppModal`, `AppDropdown` still not seen working. Not pushed (s06 close commit and this session's commits are local).
+- **Close Report:** [s07](phase-reports/phase-02-foundation/sessions/2026-12-01_s07_CLOSE.md)
+
+## 2026-12-01 — P02 s08: navigation sidebar; visual-test GPU drift fixed (auto-pilot)
+
+- **Status:** Completed for the planned scope (UI-10); closed at the owner's choice to refresh. P02 33/50 (66 %).
+- **Changes made:** P02-UI-10: `NavSidebar`, `NavSection`, `NavItem`, `SidebarUser`, `UserInitials` (7 unit tests), 6 icons, logo in `wwwroot/img`; teacher-role target approved by the agent; 4-theme pass Match. `pass.mjs` waits for `[data-pass-ready]` attached (fixed-position specimens).
+- **Problems and diagnosis:** re-passing older elements showed `button`/`card`/`form-controls` (s04) drifted to 0.9–2.9 %. Not s08's harness change (same result with the old script); targets re-render byte-identical; a CDP probe showed identical layout. Cause: GPU vs software painting of anti-aliased edges. Fix (owner chose "fix now"): `--disable-gpu` in `--visual-test` mode only. All 12 elements re-passed, 11 at 0 px.
+- **Build/tests run:** build 0 warnings; fast tests 46/46; app-smoke OK (normal and visual-test); registry 72; check-readmes.
+- **Unverified:** sidebar behaviour (not wired); why the GPU path changed. Not pushed.
+- **Close Report:** [s08](phase-reports/phase-02-foundation/sessions/2026-12-01_s08_CLOSE.md)
+
+## 2026-12-01 — P02 s09: top bar and theme switcher; two pass-harness faults fixed (auto-pilot)
+
+- **Status:** Completed for the planned scope (UI-11, P02-12); closed at the owner's choice to refresh. P02 35/50 (70 %).
+- **Changes made:** P02-UI-11: `TopBar` (breadcrumb + switcher), target approved by the agent, 4-theme pass at 0 px. P02-12: `ThemeSwitcher` (palette button + `AppDropdown` of the four themes) replaces the temporary `<select>`; app-smoke drives it and checks the choice survives a restart. `AppDropdown` gained `ToggleContent`/`MenuEnd`; `AppDropdownItem` passes extra attributes.
+- **Problems and diagnosis:** a failed build let `pass` run the old exe, whose "No specimen" page matched the mostly empty target at 0.39 %: a missing specimen is now always a Mismatch. The first captured theme was 1 px low because viewport emulation came after the first navigation: now set before it. All 13 elements re-passed (12 at 0 px).
+- **Build/tests run:** build 0 warnings; fast tests 46/46; app-smoke OK in all three modes; passes for 13 elements; registry 72; check-readmes.
+- **Unverified:** the switcher used by a person in the real window; the top bar next to the sidebar (UI-12). Not pushed.
+- **Close Report:** [s09](phase-reports/phase-02-foundation/sessions/2026-12-01_s09_CLOSE.md)
+
+## 2026-12-02 — P02 s10: shell layout (sidebar + top bar + content), routing (auto-pilot)
+
+- **Status:** Completed for the planned scope (UI-12); stopped before UI-13 to ask about a refresh. P02 36/50 (72 %).
+- **Changes made:** P02-UI-12: `AppShell`, `ShellLayout`, `BareLayout`, `PageHeader`, `PageBody`, `NavCatalog`/`ShellRole` (Teacher rows, unit-tested), `SectionPage` placeholder for the five sidebar routes; `Home.razor` removed; `ToastHost` in the shell. Target approved by the agent, 4-theme pass at 0 px; sidebar, top bar and card re-passed at 0 px. app-smoke now clicks every sidebar row and checks active row, breadcrumb, title and layout geometry. s09 commits pushed at the start.
+- **Problems and diagnosis:** `SectionPage` kept a stale title when the route changed (parameterless component reused by Blazor); found by app-smoke, fixed with a LocationChanged handler.
+- **Build/tests run:** build 0 warnings; fast tests 58/58; app-smoke OK in all three modes; passes for 4 elements; registry 72; check-readmes.
+- **Unverified:** toast/modal/spinner/glow/alert still not seen working (no page triggers them); routed pages not used by a person. Not pushed.
+- **Close Report:** [s10](phase-reports/phase-02-foundation/sessions/2026-12-02_s10_CLOSE.md)
+
+## 2026-12-02 — P02 s11: startup splash, component test page, modal Escape fix (auto-pilot)
+
+- **Status:** Completed for the planned scope (UI-13 and the approved test page); stopped before P02-14 to ask about a refresh. P02 37/50 (74 %).
+- **Changes made:** P02-UI-13: `StartupSplash` component and the same static markup in `index.html` (replaces "Loading..."); target approved by the agent, 4-theme pass at 0 px. New `/dev/components` (visual-test mode only) and app-smoke checks for toast, modal, spinner, skeleton, alert. `AppModal` now takes focus when it opens.
+- **Problems and diagnosis:** Escape did not close the modal (found by the new check; no focus inside the dialog); the focus fix put a ring round the dialog and moved the modal pass to 2940 px (theme `:focus-visible` rule is `!important`; fixed with a more specific rule). The first splash pass was 0.2 % off because the splash was not centred (no height on the wrapper).
+- **Build/tests run:** build 0 warnings; 68 tests; app-smoke OK in `--visual-test` and normal mode; passes for splash and modal (0 px x4); registry 72; check-readmes.
+- **Unverified:** splash in the real window before Blazor boots; spinner/glow moving; toast auto-dismiss after 6 s. Not pushed.
+- **Close Report:** [s11](phase-reports/phase-02-foundation/sessions/2026-12-02_s11_CLOSE.md)
+
+
+## 2026-12-02 — P02 s12: toolchain status page and error page (auto-pilot)
+
+- **Status:** Completed for the planned scope (UI-14, UI-15); stopped before P02-14. P02 39/50 (78 %).
+- **Changes made:** P02-UI-14: `ToolchainTable` and page `/toolchains` (no sidebar row; `NavCatalog.FindPage` for the breadcrumb), `ToolchainService` registered in the app (it was not), "Check again". P02-UI-15: `ErrorPage`, Not Found page uses it, a start-up database failure now shows the error page in the window instead of a message box and exit. Targets approved by the agent; both 4-theme passes Match.
+- **Problems and diagnosis:** the first error-page pass showed 0.17 %: a real text difference ("Go back" vs "go back"), found from the diff image; `container-slim` squeezed the text column (target re-captured).
+- **Build/tests run:** build 0 warnings; 70 tests; app-smoke OK normal, `--visual-test`, and new `--broken-db`; registry 72; check-readmes.
+- **Unverified:** the real service reporting a missing language (P02-22); error page in a GPU-painted window; other start-up failures (P02-21). Not pushed.
+- **Close Report:** [s12](phase-reports/phase-02-foundation/sessions/2026-12-02_s12_CLOSE.md)

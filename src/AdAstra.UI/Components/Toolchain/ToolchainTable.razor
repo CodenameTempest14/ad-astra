@@ -1,0 +1,55 @@
+@* Template `shared-toolchain-status` (target design/targets/shared-toolchain-status): one card with a row per programming
+   language. A language that was found shows "Ready", its version and the full path of the program that will be used; one
+   that was not found shows "Missing" and the three parts of its UserFacingProblem (what / why / fix). The words Ready and
+   Missing carry the meaning, not the badge colour alone. *@
+@using AdAstra.Application.Toolchains
+<div class="card">
+    <div class="card-header">
+        <h3 class="card-title">Programming languages</h3>
+        <div class="card-actions">
+            @if (MissingCount > 0)
+            {
+                <AppBadge Variant="warning" Light>@MissingCount of @Statuses.Count missing</AppBadge>
+            }
+            else
+            {
+                <AppBadge Variant="success" Light>All ready</AppBadge>
+            }
+        </div>
+    </div>
+    <div class="table-responsive">
+        <table class="table table-vcenter card-table">
+            <thead><tr><th>Language</th><th>Status</th><th>Version</th><th>Location</th></tr></thead>
+            <tbody>
+                @foreach (var s in Statuses)
+                {
+                    <tr data-language="@s.Language">
+                        <td class="fw-medium">@s.DisplayName</td>
+                        @if (s.Found)
+                        {
+                            <td><AppBadge Variant="success" Light>Ready</AppBadge></td>
+                            <td>@s.Version</td>
+                            <td class="text-secondary text-break">@s.Path</td>
+                        }
+                        else
+                        {
+                            <td><AppBadge Variant="danger" Light>Missing</AppBadge></td>
+                            <td colspan="2">
+                                <div class="fw-medium">@s.Problem?.What</div>
+                                <div class="text-secondary">@s.Problem?.Why</div>
+                                <div class="text-secondary">@s.Problem?.Fix</div>
+                            </td>
+                        }
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    /// <summary>The result of <c>IToolchainService.DetectAllAsync</c>, in display order.</summary>
+    [Parameter, EditorRequired] public IReadOnlyList<ToolchainStatus> Statuses { get; set; } = [];
+
+    private int MissingCount => Statuses.Count(s => !s.Found);
+}

@@ -8,7 +8,7 @@ The Ad Astra themes and the proof that each one works with the templates (owner 
 | `THEME_REPORT.md` | Generated. Contrast results per theme × page. |
 | `captures/<theme>/` | Generated screenshots of real Tabler pages with the theme applied. Overwritten on each run; not baselines. |
 
-**Check everything after any change:** `cd tests/ui-visual && npm run theme-check` (about 5 minutes; needs internet because it loads the Tabler demo pages). It exits with an error if any theme has a contrast failure or a page could not be checked.
+**Check everything after any change:** `cd tests/ui-visual && npm run theme-check` (about 5 minutes; needs internet because it loads the Tabler demo pages). It exits with an error if any theme has a contrast failure, a page could not be checked, or the browser crashed. A normal run writes its screenshots and report to a temp folder and leaves the files here alone; add `--update` (`npm run theme-check -- --update`) to refresh `captures/` and `THEME_REPORT.md` on purpose.
 
 **Rules that keep themes safe**
 - Dark themes: bright fills with dark text. Light themes: dark fills with white text.

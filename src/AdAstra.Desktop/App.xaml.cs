@@ -1,0 +1,85 @@
+using AdAstra.Application;
+using AdAstra.Application.Settings;
+using AdAstra.Application.Theming;
+using AdAstra.Infrastructure.Database;
+using AdAstra.Infrastructure.Logging;
+using AdAstra.Infrastructure.Settings;
+using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Logging;
+
+namespace AdAstra.Desktop;
+
+// Written as System.Windows.Application on purpose: inside the AdAstra.* namespaces the bare name
+// "Application" means our own AdAstra.Application layer (MASTER-PLAN §8), not WPF's Application class.
+public partial class App : System.Windows.Application
+{
+    /// <summary>The composition root: every service the app uses is registered here (dependency injection).</summary>
+    public IServiceProvider Services { get; private set; } = null!;
+
+    protected override void OnExit(System.Windows.ExitEventArgs e)
+    {
+        Services.GetRequiredService<ILogger<App>>().LogInformation("Ad Astra exiting with code {ExitCode}", e.ApplicationExitCode);
+        (Services as IDisposable)?.Dispose();           // flushes the log file
+        base.OnExit(e);
+    }
+
+    protected override void OnStartup(System.Windows.StartupEventArgs e)
+    {
+        base.OnStartup(e);
+
+        VisualTestMode visualTest;
+        try { visualTest = VisualTestMode.Parse(e.Args); }
+        catch (ArgumentException ex)
+        {
+            System.Windows.MessageBox.Show(ex.Message, "Ad Astra cannot start", System.Windows.MessageBoxButton.OK, System.Windows.MessageBoxImage.Error);
+            Shutdown(1);
+            return;
+        }
+        if (visualTest.Enabled)
+        {
+            // Open WebView2's debug port on this PC only, for Playwright. Must be set before the first WebView2 is created.
+            // Only the explicit --visual-test flag does this; a normal start never opens a port.
+            // --disable-gpu: paint in software like the Playwright target captures. With the GPU on, anti-aliased edges at
+            // fractional positions came out differently depending on the PC's GPU state, and three passed elements drifted to
+            // 0.9-2.9 % (s08); with it off every element matched at 0-0.002 %. Normal starts keep the GPU.
+            Environment.SetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS",
+                $"--remote-debugging-port={visualTest.CdpPort} --remote-debugging-address=127.0.0.1 --disable-gpu");
+        }
+
+        var paths = AppPaths.ForCurrentUser();
+        var settingsStore = new JsonSettingsStore(paths.SettingsFile);
+        var settings = settingsStore.Load();            // never throws: a broken file gives defaults and a problem text
+
+        var services = new ServiceCollection();
+        services.AddSingleton(visualTest);
+        services.AddSingleton(visualTest.CreateTimeProvider());   // D-030: all code reads time from here, never DateTime.Now
+        services.AddSingleton(paths);
+        services.AddSingleton<StartupState>();          // set when start-up fails; AppRoot then shows the error page
+        services.AddSingleton<ISettingsStore>(settingsStore);
+        services.AddSingleton(settings.Settings);
+        services.AddSingleton<AdAstra.Application.Notifications.ToastService>();   // template `toast`: Show(...) from anywhere
+        services.AddSingleton<ThemeService>();          // F-PLT-05: the selected theme, remembered in settings.json
+        services.AddSingleton<AdAstra.Execution.Toolchains.IExecutableLocator, AdAstra.Execution.Toolchains.PathExecutableLocator>();
+        services.AddSingleton<AdAstra.Execution.Toolchains.IProcessRunner, AdAstra.Execution.Toolchains.SystemProcessRunner>();
+        services.AddSingleton<AdAstra.Application.Toolchains.IToolchainService, AdAstra.Execution.Toolchains.ToolchainService>();   // template `shared-toolchain-status`
+        services.AddAdAstraLogging(paths.LogFolder);
+        services.AddWpfBlazorWebView();                 // what the BlazorWebView control needs to run
+        Services = services.BuildServiceProvider();
+
+        var log = Services.GetRequiredService<ILogger<App>>();
+        log.LogInformation("Ad Astra starting. Data folder: {DataFolder}", paths.DataFolder);
+        if (visualTest.Enabled) log.LogInformation("Visual-test mode on: frozen clock {Moment}, debug port {Port}", VisualTestMode.FrozenMoment, visualTest.CdpPort);
+        if (settings.Problem is not null) log.LogWarning("{Problem}", settings.Problem);
+
+        var database = new DatabaseInitializer(paths.DatabaseFile, Services.GetRequiredService<ILogger<DatabaseInitializer>>()).Initialize();
+        if (!database.Success)
+        {
+            // The window still opens: AppRoot sees the StartupProblem and shows the error page (shared-error-page) instead of
+            // the app, so the person reads what / why / what to do in the app's own look. Nothing is deleted or repaired.
+            log.LogError("Start-up problem: {What} {Why}", database.Problem!.What, database.Problem.Why);
+            Services.GetRequiredService<StartupState>().Problem = new StartupProblem(database.Problem, paths.LogFolder);
+        }
+
+        new MainWindow(Services).Show();
+    }
+}

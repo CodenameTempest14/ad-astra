@@ -1,0 +1,9 @@
+@* A sortable column header (<th>). Direction is "asc", "desc" or null (sortable but not sorted). Clicking raises OnSort. *@
+<th class="@(Class)"><button type="button" class="@(Direction is null ? "table-sort" : $"table-sort {Direction}")" @onclick="OnSort">@ChildContent</button></th>
+
+@code {
+    [Parameter] public string? Direction { get; set; }
+    [Parameter] public string? Class { get; set; }          // for example "text-end" on numeric columns
+    [Parameter] public EventCallback OnSort { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

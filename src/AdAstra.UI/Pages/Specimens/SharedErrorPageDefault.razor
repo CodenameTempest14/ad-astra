@@ -1,0 +1,20 @@
+@* Specimen for the `shared-error-page` targets (design/targets/shared-error-page/default.html and not-found.html).
+   Default = a start-up problem with the log folder; NotFound = the "Take me home" page. Fixed made-up text. *@
+@if (NotFound)
+{
+    <ErrorPage What="This page was not found" Why="The address does not match any page in Ad Astra."
+               Fix="go back to the start page." ActionText="Take me home" ActionHref="#" />
+}
+else
+{
+    <ErrorPage What="Ad Astra could not open its database"
+               Why="The data file is not a database Ad Astra can read, so nothing was changed or deleted."
+               Fix="restore the file from a backup, or choose another data folder, then start Ad Astra again."
+               LogFolder="@LogPath" />
+}
+
+@code {
+    private const string LogPath = @"C:\Users\Teacher\AppData\Local\AdAstra\logs";
+
+    [Parameter] public bool NotFound { get; set; }
+}

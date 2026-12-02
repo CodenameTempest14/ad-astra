@@ -16,6 +16,10 @@ async function walk(dir) {
     missing.push(path.relative(repoRoot, dir).replaceAll('\\', '/') || '.');
   }
   for (const e of entries) {
+    // Generated or vendored trees do not get READMEs inside: dated Playwright capture runs, and the bundled Monaco build
+    // (its own folder, wwwroot/lib/monaco, has one that explains the contents).
+    const rel = path.relative(repoRoot, path.join(dir, e.name)).replaceAll('\\', '/');
+    if (/^design\/captures\/phase-\d+\/[^/]+$/.test(rel) || rel === 'src/AdAstra.UI/wwwroot/lib/monaco/vs') continue;
     if (e.isDirectory() && !skip.has(e.name)) await walk(path.join(dir, e.name));
   }
 }

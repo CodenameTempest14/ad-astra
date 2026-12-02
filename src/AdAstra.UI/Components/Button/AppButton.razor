@@ -1,0 +1,30 @@
+@* Template `button` (Tabler buttons; Ad Astra colours come from the theme). One component for every button in the app.
+   Variant = Tabler colour name (primary, secondary, danger...). Outline / Ghost change the style; Size is sm, lg or xl;
+   Pill and Square change the shape. Loading shows Tabler's spinner and blocks clicks. *@
+<button type="@Type" class="@Classes" disabled="@(Disabled || Loading)" @onclick="OnClick" @attributes="Attributes">@ChildContent</button>
+
+@code {
+    [Parameter] public string Variant { get; set; } = "primary";
+    [Parameter] public bool Outline { get; set; }
+    [Parameter] public bool Ghost { get; set; }
+    [Parameter] public string? Size { get; set; }
+    [Parameter] public bool Pill { get; set; }
+    [Parameter] public bool Square { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool Loading { get; set; }
+    [Parameter] public string Type { get; set; } = "button";
+    [Parameter] public EventCallback<Microsoft.AspNetCore.Components.Web.MouseEventArgs> OnClick { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Attributes { get; set; }
+
+    private string Classes =>
+        string.Join(' ', new[]
+        {
+            "btn",
+            Outline ? $"btn-outline-{Variant}" : Ghost ? $"btn-ghost-{Variant}" : $"btn-{Variant}",
+            Size is null ? null : $"btn-{Size}",
+            Pill ? "btn-pill" : null,
+            Square ? "btn-square" : null,
+            Loading ? "btn-loading" : null,
+        }.Where(c => c is not null));
+}
