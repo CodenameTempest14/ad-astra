@@ -105,6 +105,7 @@ the agent works on its own.
 | Fast tests only (what the Stop hook runs) | `dotnet test --solution AdAstra.slnx --filter-trait "Category=Fast" --ignore-exit-code 8` |
 | Run the app | `src/AdAstra.Desktop/bin/Debug/net10.0-windows10.0.17763.0/AdAstra.exe` · add `--visual-test [--cdp-port=N]` for the repeatable mode (P02-08) |
 | Smoke-test the real app (Playwright over CDP) | `cd tests/ui-visual && npm run app-smoke` (also `-- --visual-test`, `-- --expect-closed`) |
+| Contrast scan of our own pages | `cd tests/ui-visual && npm run app-contrast` (also `-- --inject-fault`); app-smoke also takes `--broken-db-path` and `--hide-java` with `--visual-test` |
 | EF Core migration | `dotnet dotnet-ef migrations add <Name> --project src/AdAstra.Infrastructure --output-dir Database/Migrations` |
 
 ## Context management (details: documentation/guides/CLAUDE-CODE-PLAYBOOK.md §4)

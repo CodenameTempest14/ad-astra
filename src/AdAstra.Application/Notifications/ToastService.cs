@@ -8,7 +8,7 @@ public sealed record ToastMessage(int Id, ToastKind Kind, string Title, string T
 /// <summary>
 /// The list of toasts on screen (template `toast`). Anything in the app calls <see cref="Show"/>; the UI's ToastHost shows
 /// the list and removes entries when their time is up. Errors do not disappear by themselves: a message the user may
-/// need to read or report must not vanish. At most <see cref="MaxVisible"/> toasts are kept; the oldest is dropped first.
+/// need to read or report must not vanish. At most <see cref="MaxVisible"/> toasts are kept; the oldest non-error is dropped first, an error only when all are errors.
 /// </summary>
 public sealed class ToastService
 {
@@ -32,7 +32,12 @@ public sealed class ToastService
         {
             id = _nextId++;
             _messages.Add(new ToastMessage(id, kind, title ?? DefaultTitle(kind), text, kind == ToastKind.Error ? null : DefaultLifetime));
-            while (_messages.Count > MaxVisible) _messages.RemoveAt(0);
+            while (_messages.Count > MaxVisible)
+            {
+                // Drop the oldest toast that is not an error; only when every toast is an error does the oldest error go.
+                var drop = _messages.FindIndex(m => m.Kind != ToastKind.Error);
+                _messages.RemoveAt(drop < 0 ? 0 : drop);
+            }
         }
         Changed?.Invoke();
         return id;

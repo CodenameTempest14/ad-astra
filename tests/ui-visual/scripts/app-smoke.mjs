@@ -30,10 +30,14 @@ const dataFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'adastra-data-'));   //
 const VISUAL = process.argv.includes('--visual-test');
 const EXPECT_CLOSED = process.argv.includes('--expect-closed');
 const BROKEN = process.argv.includes('--broken-db');   // with --visual-test: the database file is text, so start-up must show the error page (P02-21 / UI-15)
-if (BROKEN) fs.writeFileSync(path.join(dataFolder, 'adastra.db'), 'this is not a database');
+const BROKEN_PATH = process.argv.includes('--broken-db-path');   // the database path is a FOLDER, so the file cannot be opened at all (P02-21)
+if (BROKEN_PATH) fs.mkdirSync(path.join(dataFolder, 'adastra.db'));
+else if (BROKEN) fs.writeFileSync(path.join(dataFolder, 'adastra.db'), 'this is not a database');
 const env = { ...process.env, ADASTRA_DATA_FOLDER: dataFolder, WEBVIEW2_USER_DATA_FOLDER: profile };
 delete env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
 if (!VISUAL && !EXPECT_CLOSED) env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = `--remote-debugging-port=${PORT}`;
+const HIDE_JAVA = process.argv.includes('--hide-java');   // with --visual-test: start with a PATH that has no java.exe, so the Toolchains page must report Java missing (P02-22)
+if (HIDE_JAVA) env.PATH = (env.PATH ?? env.Path ?? '').split(path.delimiter).filter((d) => d && !fs.existsSync(path.join(d, 'java.exe'))).join(path.delimiter);
 const launch = () => spawn(exe, VISUAL ? ['--visual-test'] : [], { env, stdio: 'ignore' });
 let app = launch();   // replaced once by the restart check (P02-12: the theme choice survives a restart)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -55,7 +59,28 @@ const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' - ' + detail : ''}`); };
 let failed = null;
 try {
-  if (BROKEN) {
+  if (HIDE_JAVA) {
+    const { browser, page } = await attach();
+    await page.evaluate(() => window.Blazor.navigateTo('/toolchains'));
+    await page.waitForFunction(() => document.querySelectorAll('tr[data-language]').length === 5, null, { timeout: 60000 });
+    const rows = Object.fromEntries(await page.$$eval('tr[data-language]', (els) => els.map((e) => [e.getAttribute('data-language'), e.innerText.replace(/\s+/g, ' ').trim()])));
+    const javaKey = Object.keys(rows).find((k) => /java$/i.test(k) || /^java/i.test(k) && !/script/i.test(k));
+    check('Hidden Java: its row says Missing', /Missing/.test(rows[javaKey] ?? ''), `Java row "${rows[javaKey]}"`);
+    check('Hidden Java: the row says what is wrong and what to do', /install|add|path/i.test(rows[javaKey] ?? '') && !/Exception|\bat [A-Z][\w.]+\(/.test(rows[javaKey] ?? ''), `Java row "${rows[javaKey]}"`);
+    const others = Object.entries(rows).filter(([k]) => k !== javaKey).map(([k, v]) => k + ': ' + (/Ready/.test(v) ? 'Ready' : /Missing/.test(v) ? 'Missing' : '?'));
+    check('Hidden Java: the other four languages are still reported on their own', others.length === 4 && others.every((o) => /Ready|Missing/.test(o)), others.join(', '));
+    await page.screenshot({ path: path.join(outDir, 'hidden-java.png') });
+    console.log(`      screenshot: ${path.join(outDir, 'hidden-java.png')}`);
+    await browser.close();
+  } else if (BROKEN_PATH) {
+    const { browser, page } = await attach('.empty-title');
+    const body = await page.$eval('.empty', (e) => e.innerText.replace(/\s+/g, ' ').trim()).catch(() => '');
+    check('Broken database path: the window opens on the error page, in plain words, no stack trace', /database/i.test(body) && /What to do:/.test(body) && !/\bat [A-Z][\w.]+\(|Exception/.test(body), `text "${body.slice(0, 260)}"`);
+    check('Broken database path: the app shell is not shown and the app is still running', (await page.locator('.navbar-vertical').count()) === 0 && app.exitCode === null, 'no sidebar, process alive');
+    await page.screenshot({ path: path.join(outDir, 'broken-db-path.png') });
+    console.log(`      screenshot: ${path.join(outDir, 'broken-db-path.png')}`);
+    await browser.close();
+  } else if (BROKEN) {
     const { browser, page } = await attach('.empty-title');
     const t = (sel) => page.$eval(sel, (e) => e.innerText.replace(/\s+/g, ' ').trim()).catch(() => '');
     const title = await t('.empty-title');

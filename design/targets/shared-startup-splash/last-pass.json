@@ -1,9 +1,9 @@
 {
   "date": "2026-12-02",
-  "session": "s11",
+  "session": "s14",
   "result": "No Mismatch",
   "rehearsal": false,
-  "report": "design/captures/phase-02/2026-12-02_s11/shared-startup-splash/PASS_REPORT.md",
+  "report": "design/captures/phase-02/2026-12-02_s14/shared-startup-splash/PASS_REPORT.md",
   "counts": {
     "match": 4,
     "acceptable": 0,
