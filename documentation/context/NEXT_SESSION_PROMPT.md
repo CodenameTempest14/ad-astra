@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P03 · Execution Engine · 14/32 done · 0 blocked · templates 72/72 · unverified 0]
+[P03 · Execution Engine · 15/32 done · 0 blocked · templates 72/72 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -22,22 +22,22 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
-| P3 Execution Engine | 14 / 32 | ████░░░░░░ | 44% |
+| P3 Execution Engine | 15 / 32 | █████░░░░░ | 47% |
 | P4 Accounts and Persistence | 0 / 36 | ░░░░░░░░░░ | 0% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 144 / 393 | ████░░░░░░ | **37%** |
+| **Whole project** | 145 / 393 | ████░░░░░░ | **37%** |
 
 ### Recommended model for this session
-**Sonnet 5.5** for P03-09 C++ (a copy of the C adapter), the C-overhead measurement and P03-10 Java / P03-11 C#. Switch to **Opus 5.5** if Java (`-Xmx`, class names) or C# (`dotnet` project/restore, 30 s compile limit) hit surprises, or for the isolation evaluation (P03-15, SECURITY.md). **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
+**Sonnet 5.5** for P03-10 Java (`javac`, then `java -Xmx..` by full path, `Main` class; find `java.exe` next to `javac.exe`; fix carry-over #7, the `ToolchainService` java probe). Switch to **Opus 5.5** if the JVM's memory reservation collides with the Job Object memory cap, for P03-11 C# (`dotnet` restore vs the 30 s compile limit) if it gets tricky, or for the isolation evaluation (P03-15). **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
 
 ### Next concrete step
-**s22 fix done** (overlapped pipes + dedicated-thread fallback; [s22 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s22_CLOSE.md)). Next, in order:
-(1) **Measure the C run overhead** (s21 finding: ~72–82 ms vs ~14 ms for Python; hypothesis: Windows Defender scanning the new `main.exe`). Time CreateProcess and folder deletion separately (a small experiment in `tools/pipeline-bench`, not app code).
-(2) **P03-09 C++ adapter** (copy `CAdapter`: `g++ -std=c++17`, `main.cpp`, add `CppMatrixTests`), then **P03-10 Java** (`javac`, then `java -Xmx..` by full path, `Main` class; find `java.exe` next to `javac.exe`; fix carry-over #7, the `ToolchainService` java probe; re-check compile caps and times, s21 follow-up 4), then **P03-11 C#**.
+**s23 done** (C overhead measured, P03-09 C++, abort fix; [s23 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s23_CLOSE.md)). Next, in order:
+(1) **P03-10 Java** (`javac`, then `java -Xmx..` by full path, `Main` class; find `java.exe` next to `javac.exe`; fix carry-over #7, the `ToolchainService` java probe; re-check compile caps and times, s21 follow-up 4), then **P03-11 C#**.
+Watch for (s23): Java/C# runtimes on a fatal error may also go through Windows Error Reporting (the C/C++ abort fast-fail did): test a crashing program for exit code and a deletable run folder. If the abort helper must work with clang or msvcrt MinGW, test it there (only GCC UCRT64 tested).
 Still open from s21: (2) when the executor is wired in (P05/P07), run toolchain detection at start-up; (3) **ask the owner** whether to build the Python single-process option (saves ~51 ms per run; changes decision 2): **do not build without a yes**; (5) record in SECURITY.md (P03-15/16) that wall-clock limits are unfair under load and that the timeout timer depends on a healthy thread pool (s22 finding).
 0. **Lessons:** (s08) pass drift came from GPU painting, not layout; `--visual-test` runs WebView2 with `--disable-gpu`. If a pass drifts again, probe boxes over CDP before changing a target. (s09) **Never run `pass` after a failed build**: chain commands so a build error stops them. Blazor re-renders after a round trip: in smoke checks, wait for elements, never read the page at once. (s10) A parameterless component serving several routes is **reused** by Blazor and never gets `OnParametersSet`: subscribe to `NavigationManager.LocationChanged` (as `SectionPage` and `ShellLayout` do). (s18) For mutation checks, never switch off warnings-as-errors: write the mutation so it compiles cleanly (e.g. a `static readonly bool` switch, not `if (false && …)`).
 1. **Phase 3, next items (s20):** P03-06, 07, 08 done. Next: **P03-09 C++ adapter** (copy `CAdapter`: `g++ -std=c++17`, `main.cpp`, add `CppMatrixTests`), **P03-10 Java** (`javac` then `java -Xmx..` by full path, `Main` class; the adapter must find `java.exe` next to `javac.exe`; fix carry-over #7, the `ToolchainService` java probe), **P03-11 C#** (`dotnet` build/run, long first start vs the 30 s compile limit). Register `LanguageExecutor` + adapters in DI only when something needs it (P05/P07). Old s18 note kept for reference: P03-06 cancellation: first write the failing test (cancel a `sleep 30000` run, and a `spawn-child` run, after 300 ms; expect the end within a few seconds and the child gone), then add a `CancellationToken` to `RunAsync` that kills the job (probably a new `ProcessEnd.Cancelled`). Fix carry-over #2 (`SystemProcessRunner` does not kill on cancel) with it, and #7 (`ToolchainService` java probe) in this phase. Then the **Python adapter (P03-07)**: it must pass a **full path** (the runner never searches PATH, s18 decision 4) and force UTF-8 (`PYTHONUTF8=1` / `-X utf8`). Java needs `-Xmx` below the job memory cap. Known gaps to put into SECURITY.md (P03-15): WMI-started processes escape the job; a concurrent `Process.Start` elsewhere in the app can inherit our pipe ends; no process-count limit yet (s18 decision 8); the job does not limit files or network. P03-UI-01 `dev-execution-sandbox` to be marked RULED (needs a ruling line in the checklist). Phase 3 work goes to `main` only by a PR at the phase close.
@@ -48,9 +48,10 @@ Still open from s21: (2) when the executor is wired in (P05/P07), run toolchain 
 5. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ### Waiting on the owner
-- **Review of the s22 work:** decisions 1–7 in the [s22 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s22_CLOSE.md) (named pipes secured by one instance + random name, fallback per run, 64 KiB buffers, load test not Fast). **Push of the s22 commits** to `codenametempest14`.
+- **Review of the s23 work:** P03-09 tick and s23 decisions 1–5 in the [s23 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s23_CLOSE.md), especially 1 (C++ `-static`) and 2 (the abort helper compiled into every C/C++ program). **Push of the s23 commits** to `codenametempest14`.
+- **Review of the s22 work:** decisions 1–7 in the [s22 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s22_CLOSE.md) (named pipes secured by one instance + random name, fallback per run, 64 KiB buffers, load test not Fast). ~~Push of the s22 commits~~ done at the start of s23 (owner said yes).
 - **s20 decisions 1–8: checked against the s21 benchmark** (table in the [s21 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s21_CLOSE.md)): 1, 3, 4, 5, 6 (C only), 8 confirmed; **2** kept but costs ~51 ms (not ~30), single-process option waits for the owner; **7 revised** (starvation turns our slowness into the student's TimedOut: the s22 fix is a requirement of it). **Accepted by the owner (s21): the evidence-based verdicts are the decisions.** Not covered: the Python single-process option still needs an explicit yes.
-- **Review of the s18 work:** P03-OPEN-04, P03-04, P03-05 ticks and s18 decisions 1–8 (Close Report), especially 1 (own CreateProcessW), 4 (no PATH search), 7 (shared output budget). **Push of the s18 commits** to `codenametempest14` (asked at the end of s18).
+- **Review of the s18 work:** P03-OPEN-04, P03-04, P03-05 ticks and s18 decisions 1–8 (Close Report), especially 1 (own CreateProcessW), 4 (no PATH search), 7 (shared output budget). ~~Push of the s18 commits~~ (on origin; confirmed at the start of s23).
 - ~~**Review of the s17 work:**~~ P03-02 and P03-03 ticks, s17 decisions 1–7: **all confirmed by the owner** (5 = rename, done; 1–4, 6, 7 confirmed as built). ~~Push of the s15–s17 commits~~ done at the end of s17 (owner asked: "push to codenametempest14").
 - **Review of the s13/s14 work:** P02-14/21/22 and CLOSE-01..05 ticks, s13 decisions 1-5, s14 decisions 1-4, questions (b) and (c); `OnExit` fix is the one unverified change.
 - **Review of the s12 work:** `shared-toolchain-status` and `shared-error-page` target approvals (agent, auto-pilot) and s12 decisions 1-7 (Close Report), esp. decision 5 (start-up failure no longer exits).
