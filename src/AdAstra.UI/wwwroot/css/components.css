@@ -3,3 +3,7 @@
 /* data-table: a header that stays visible while a long list scrolls. Put .table-scroll on the wrapper and give it a max-height. */
 .table-scroll { overflow: auto; }
 .table-scroll thead th { position: sticky; top: 0; z-index: 1; background: var(--tblr-bg-surface-secondary); }
+
+/* AppModal takes focus when it opens so Escape works; the dialog box itself is not a control, so it shows no focus ring
+   (the theme rule :focus-visible is !important, so this needs more specificity). Buttons inside keep their rings. */
+.modal[role=dialog]:focus-visible { outline: 0 !important; }

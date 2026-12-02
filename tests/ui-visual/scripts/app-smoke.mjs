@@ -197,6 +197,37 @@ try {
       }
     }
     check('Monaco made no network request outside the app', external.length === 0, external.length ? external.slice(0, 3).join(', ') : 'none');
+
+    // s11: /dev/components (visual-test mode only) triggers the components no real page uses yet. Blazor re-renders after each
+    // click, so every step waits for the element instead of reading the page at once.
+    await page.evaluate(() => window.Blazor.navigateTo('/dev/components'));
+    await page.waitForSelector('#dev-toast-error', { timeout: 10000 });
+    const toasts = () => page.locator('.toast-container .toast').count();
+    const gone = (sel) => page.waitForSelector(sel, { state: 'detached', timeout: 3000 }).then(() => true).catch(() => false);
+    await page.click('#dev-toast-error');
+    await page.waitForSelector('.toast-container .toast', { timeout: 5000 });
+    const toastText = await page.locator('.toast-container .toast').first().innerText();
+    check('Toast: an error toast appears with its title and text', /Error/.test(toastText) && /Something went wrong/.test(toastText), `text "${toastText.replace(/\s+/g, ' ').slice(0, 50)}"`);
+    await page.click('.toast-container .toast .btn-close');
+    check('Toast: the close button removes it', await gone('.toast-container .toast'), `toasts left: ${await toasts()}`);
+    await page.click('#dev-toast-success'); await page.click('#dev-toast-info');
+    await page.waitForFunction(() => document.querySelectorAll('.toast-container .toast').length === 2, null, { timeout: 5000 }).catch(() => {});
+    check('Toast: two toasts can show at once', (await toasts()) === 2, `toasts: ${await toasts()}`);
+    await page.click('#dev-modal-open');
+    const opened = await page.waitForSelector('.modal[role=dialog]', { timeout: 5000 }).then(() => true).catch(() => false);
+    check('Modal: opens from a button', opened, opened ? 'dialog drawn' : 'no dialog');
+    await page.keyboard.press('Escape');
+    const escClosed = await gone('.modal[role=dialog]');
+    check('Modal: Escape closes it', escClosed, escClosed ? 'closed' : 'still open (nothing inside the dialog has focus)');
+    if (!escClosed) { await page.click('.modal .btn-close'); await gone('.modal[role=dialog]'); }
+    await page.click('#dev-modal-open'); await page.waitForSelector('.modal[role=dialog]');
+    await page.click('.modal .btn-close');
+    check('Modal: the X button closes it', await gone('.modal[role=dialog]'), 'closed');
+    check('Spinner and skeleton: drawn (they animate, which visual-test mode switches off)',
+      (await page.locator('#dev-spinner .spinner-border[role=status]').count()) === 1 && (await page.locator('.placeholder-glow .placeholder').count()) >= 1, 'spinner + glow placeholders found');
+    check('Alert: shown with its title', (await page.locator('.alert').first().innerText()).includes('Please fix the form'), 'alert text found');
+    await page.screenshot({ path: path.join(outDir, 'dev-components.png') });
+    console.log(`      screenshot: ${path.join(outDir, 'dev-components.png')}`);
   } else if (!EXPECT_CLOSED) {
     const anim = await page.evaluate(() => { const b = document.querySelector('.navbar-vertical .nav-link'); b.style.transition = 'color 5s'; return getComputedStyle(b).transitionDuration; });
     check('normal mode: transitions are NOT disabled (the check above can fail)', anim === '5s', `transition ${anim}`);

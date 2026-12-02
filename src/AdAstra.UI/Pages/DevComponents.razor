@@ -1,0 +1,58 @@
+@page "/dev/components"
+@* Test-only page (visual-test mode, like /dev/editor): lets a person or app-smoke trigger the components that no real page
+   uses yet: toasts, the modal (close button, Escape), spinner, skeleton, alert. It sits inside the shell so the shell's
+   ToastHost shows the toasts. Not a product screen. Note: visual-test mode switches animations off, so the spinner and
+   the skeleton glow are present but do not move here. *@
+@using AdAstra.Application
+@using AdAstra.Application.Notifications
+@inject VisualTestMode VisualTest
+@inject ToastService Toasts
+
+@if (VisualTest.Enabled)
+{
+    <PageHeader Pretitle="Developer" Title="Component check" />
+    <PageBody>
+        <div class="col-12">
+            <AppCard>
+                <div class="d-flex flex-wrap gap-2">
+                    <button id="dev-toast-success" class="btn btn-success" @onclick="ShowSuccess">Success toast</button>
+                    <button id="dev-toast-error" class="btn btn-danger" @onclick="ShowError">Error toast</button>
+                    <button id="dev-toast-info" class="btn btn-info" @onclick="ShowInfo">Info toast</button>
+                    <button id="dev-modal-open" class="btn btn-primary" @onclick="() => _open = true">Open modal</button>
+                </div>
+            </AppCard>
+        </div>
+        <div class="col-12">
+            <AppAlert Variant="danger" Title="Please fix the form">The name is required.</AppAlert>
+        </div>
+        <div class="col-md-6">
+            <AppCard>
+                <span id="dev-spinner"><AppSpinner /></span> Working…
+            </AppCard>
+        </div>
+        <div class="col-md-6">
+            <AppCard>
+                <AppSkeleton Glow="true">
+                    <AppPlaceholder Cols="6" />
+                    <AppPlaceholder Cols="9" Size="xs" />
+                </AppSkeleton>
+            </AppCard>
+        </div>
+    </PageBody>
+    <AppModal Open="_open" Title="Example dialog" OnClose="() => _open = false">
+        <ChildContent>Close me with the X or the Escape key.</ChildContent>
+        <Footer><button id="dev-modal-ok" class="btn btn-primary" @onclick="() => _open = false">OK</button></Footer>
+    </AppModal>
+}
+else
+{
+    <p>Not available.</p>
+}
+
+@code {
+    private bool _open;
+
+    private void ShowSuccess() => Toasts.Show(ToastKind.Success, "Saved.", "Success");
+    private void ShowError() => Toasts.Show(ToastKind.Error, "Something went wrong.", "Error");
+    private void ShowInfo() => Toasts.Show(ToastKind.Info, "For your information.", "Info");
+}
