@@ -258,3 +258,18 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** s17 decisions 1–7 in the Close Report (runs folder location, cleanup policy, real clock for sweep/duration, FakeProgram, name kept with warning, no token until P03-06, environment trimmed in P03-15).
 - **Next steps:** OPEN-04 web check, then P03-04 Job Object tree kill (Opus 5.5).
 - **Owner explanation/review needed:** decisions 1–7; rename `ISandboxedProcessRunner` → `IUntrustedProcessRunner`?
+
+## 2026-12-02 — P03 s18: OPEN-04, P03-04 timeout + Job Object tree kill, P03-05 output cap
+
+- **Status:** Partially completed (by design: a few items, auto-pilot, owner only, Opus 5.5)
+- **Changes made:** OPEN-04 web check (Microsoft Learn Job Object / CreateProcessW / attribute-list pages; findings in the
+  Opening Report). The runner now starts programs with CreateProcessW already inside their own Job Object (job list +
+  handle list): timeout → `TimedOut` with the whole tree killed, leftovers killed after a normal exit, per-process memory
+  cap, no crash dialog, full path required. Output cap: one byte budget for stdout + stderr, crossing it kills the run.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s18_CLOSE.md).
+- **Build/tests run:** `dotnet build AdAstra.slnx` 0/0; `dotnet test` 110/110; red first for both items; four mutations each caught.
+- **Problems:** a mutation build that switched off warnings-as-errors was blocked by the permission check; redone with the rule on.
+- **Decisions:** s18 decisions 1–8 in the Close Report (own CreateProcessW, inherit only the pipes, kill leftovers at exit,
+  no PATH search, required timeout, no crash dialog, shared output budget, no process-count limit yet).
+- **Next steps:** P03-06 cancellation (+ carry-over #2), then the Python adapter (P03-07).
+- **Owner explanation/review needed:** decisions 1–8; `UntrustedProcessRunner.cs`, `JobObject.cs`.

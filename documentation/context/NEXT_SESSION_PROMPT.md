@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P03 · Execution Engine · 8/32 done · 0 blocked · templates 72/72 · unverified 0]
+[P03 · Execution Engine · 11/32 done · 0 blocked · templates 72/72 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -22,21 +22,21 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
-| P3 Execution Engine | 8 / 32 | ███░░░░░░░ | 25% |
+| P3 Execution Engine | 11 / 32 | ███░░░░░░░ | 34% |
 | P4 Accounts and Persistence | 0 / 36 | ░░░░░░░░░░ | 0% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 138 / 393 | ████░░░░░░ | **35%** |
+| **Whole project** | 141 / 393 | ████░░░░░░ | **36%** |
 
 ### Recommended model for this session
-**Opus 5.5** for P03-04 (Win32 Job Object P/Invoke, start-suspended race, handle lifetime: easy to get subtly wrong); **Sonnet 5.5** is fine again for P03-05/06 and the adapters; **Opus 5.5** for the isolation evaluation (P03-15, SECURITY.md). **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
+**Sonnet 5.5** for P03-06 (cancellation) and the Python adapter (P03-07): the hard Win32 part is done and tested. **Opus 5.5** for the isolation evaluation (P03-15, SECURITY.md) or if the C/C++ adapters hit native-memory or quoting surprises. **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
 
 ### Next concrete step
-0. **Lessons:** (s08) pass drift came from GPU painting, not layout; `--visual-test` runs WebView2 with `--disable-gpu`. If a pass drifts again, probe boxes over CDP before changing a target. (s09) **Never run `pass` after a failed build**: chain commands so a build error stops them. Blazor re-renders after a round trip: in smoke checks, wait for elements, never read the page at once. (s10) A parameterless component serving several routes is **reused** by Blazor and never gets `OnParametersSet`: subscribe to `NavigationManager.LocationChanged` (as `SectionPage` and `ShellLayout` do).
-1. **Phase 3, next items (approved plan):** P03-02 and P03-03 done (s17). Next: **P03-04** timeout + Job Object tree kill: first do the OPEN-04 web check (Win32 Job Object docs: `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE`, start suspended then assign, memory limit) and tick OPEN-04; add a FakeProgram `spawn-child` mode (a child that outlives its parent) and write the failing tree-kill test first. Then P03-05 output cap (in the runner's `ReadAllAsync`), P03-06 cancellation (adds the `CancellationToken` to `RunAsync`). The Python adapter must force UTF-8 (`PYTHONUTF8=1` / `-X utf8`). Runner renamed `ISandboxedProcessRunner` → `IUntrustedProcessRunner` (owner, s17 decision 5). Fix carry-over #2 (`SystemProcessRunner` does not kill on cancel) and #7 (`ToolchainService` java probe) in this phase; the other five Phase 2 findings are UI items for P05/P07 (owner may move them earlier). P03-UI-01 `dev-execution-sandbox` to be marked RULED (needs a ruling line in the checklist). The s15–s17 commits were pushed to `codenametempest14` at the end of s17 (owner asked). Phase 3 work goes to `main` only by a PR at the phase close.
+0. **Lessons:** (s08) pass drift came from GPU painting, not layout; `--visual-test` runs WebView2 with `--disable-gpu`. If a pass drifts again, probe boxes over CDP before changing a target. (s09) **Never run `pass` after a failed build**: chain commands so a build error stops them. Blazor re-renders after a round trip: in smoke checks, wait for elements, never read the page at once. (s10) A parameterless component serving several routes is **reused** by Blazor and never gets `OnParametersSet`: subscribe to `NavigationManager.LocationChanged` (as `SectionPage` and `ShellLayout` do). (s18) For mutation checks, never switch off warnings-as-errors: write the mutation so it compiles cleanly (e.g. a `static readonly bool` switch, not `if (false && …)`).
+1. **Phase 3, next items (approved plan):** P03-04 and P03-05 done (s18). Next: **P03-06** cancellation: first write the failing test (cancel a `sleep 30000` run, and a `spawn-child` run, after 300 ms; expect the end within a few seconds and the child gone), then add a `CancellationToken` to `RunAsync` that kills the job (probably a new `ProcessEnd.Cancelled`). Fix carry-over #2 (`SystemProcessRunner` does not kill on cancel) with it, and #7 (`ToolchainService` java probe) in this phase. Then the **Python adapter (P03-07)**: it must pass a **full path** (the runner never searches PATH, s18 decision 4) and force UTF-8 (`PYTHONUTF8=1` / `-X utf8`). Java needs `-Xmx` below the job memory cap. Known gaps to put into SECURITY.md (P03-15): WMI-started processes escape the job; a concurrent `Process.Start` elsewhere in the app can inherit our pipe ends; no process-count limit yet (s18 decision 8); the job does not limit files or network. P03-UI-01 `dev-execution-sandbox` to be marked RULED (needs a ruling line in the checklist). Phase 3 work goes to `main` only by a PR at the phase close.
 2. **Done (s11):** `/dev/components` (visual-test mode only, URL-only) shows `ToastHost`, `AppModal`, `AppSpinner`, skeleton, `AppAlert`; app-smoke checks them. Not yet seen moving: spinner and `Glow` (animations are off in visual-test mode). `AppModal` still has no full focus trap.
 3. **s12:** `/toolchains` has no sidebar row or top-bar link (URL only); decide how people reach it. The error page's database title carries the full file path (P02-05 text): owner may want it moved into the "why" line. Every `ErrorPage` `Fix` must start in lower case (the component adds "What to do:").
 3b. The shell runs as a placeholder "Sample Teacher" with only the Teacher rows (`NavCatalog`, `ShellRole`); sidebar links work, Sign out is not wired. The Not Found page has no shell. Administrator rows arrive with the Admin Console; roles with accounts in P04.
@@ -44,6 +44,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 5. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ### Waiting on the owner
+- **Review of the s18 work:** P03-OPEN-04, P03-04, P03-05 ticks and s18 decisions 1–8 (Close Report), especially 1 (own CreateProcessW), 4 (no PATH search), 7 (shared output budget). **Push of the s18 commits** to `codenametempest14` (asked at the end of s18).
 - ~~**Review of the s17 work:**~~ P03-02 and P03-03 ticks, s17 decisions 1–7: **all confirmed by the owner** (5 = rename, done; 1–4, 6, 7 confirmed as built). ~~Push of the s15–s17 commits~~ done at the end of s17 (owner asked: "push to codenametempest14").
 - **Review of the s13/s14 work:** P02-14/21/22 and CLOSE-01..05 ticks, s13 decisions 1-5, s14 decisions 1-4, questions (b) and (c); `OnExit` fix is the one unverified change.
 - **Review of the s12 work:** `shared-toolchain-status` and `shared-error-page` target approvals (agent, auto-pilot) and s12 decisions 1-7 (Close Report), esp. decision 5 (start-up failure no longer exits).
