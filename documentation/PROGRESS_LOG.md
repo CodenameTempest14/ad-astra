@@ -293,3 +293,4 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 
 - **Status:** Completed (no checklist item ticked). **Changes:** `tools/pipeline-bench/` (stand-alone benchmark + SVG report); results in `documentation/phase-reports/phase-03-execution-engine/performance/`.
 - **Result:** pipeline overhead ≈ 14 ms/run; Python 111 ms, C 289 ms typical; 47 / 16 runs/s peak; no leaks. **Defect found:** thread-pool starvation at 64 concurrent runs (false `TimedOut`); proven by experiment; fix awaits the owner's decision ([s21 close](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s21_CLOSE.md)).
+- **Owner decision:** fix = options A + B merged (overlapped pipes, dedicated threads for the rest/fallback); done next session (s22).
