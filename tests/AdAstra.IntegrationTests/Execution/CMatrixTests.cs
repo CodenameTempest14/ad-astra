@@ -78,6 +78,17 @@ public sealed class CMatrixTests : IDisposable
     }
 
     [Fact]
+    public async Task A_failed_assert_is_a_runtime_error_that_ends_through_abort_not_Windows_Error_Reporting()
+    {
+        var r = await Run("#include <assert.h>\nint main(void){ int x = 1; assert(x == 2); return 0; }\n", ct: TestContext.Current.CancellationToken);
+
+        Assert.True(r.Outcome == ExecutionOutcome.RuntimeError, Ok(r));
+        Assert.Contains("Assertion failed", r.StdErr);
+        Assert.Equal(3, r.ExitCode);                        // abort's own exit code; 0xC0000409 = fast-fail into WER (s23)
+        AssertRunFolderDeleted();
+    }
+
+    [Fact]
     public async Task Empty_output_and_multi_line_output()
     {
         var empty = await Run("int main(void){ return 0; }\n", ct: TestContext.Current.CancellationToken);

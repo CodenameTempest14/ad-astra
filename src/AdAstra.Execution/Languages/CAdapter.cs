@@ -13,6 +13,9 @@ public sealed class CAdapter : ILanguageAdapter
 
     public LanguagePlan CreatePlan(ExecutionRequest request, string toolchainPath) => new(
         "main.c",
-        new BuildStep(toolchainPath, ["-std=c17", "-O1", "-o", "main.exe", "main.c", "-lm"]),
-        new BuildStep("main.exe", []));      // relative: LanguageExecutor resolves it inside the run folder
+        new BuildStep(toolchainPath, ["-std=c17", "-O1", "-o", "main.exe", "main.c", MinGwAbortHelper.FileName, "-lm"]),
+        new BuildStep("main.exe", []))       // relative: LanguageExecutor resolves it inside the run folder
+    {
+        ExtraFiles = MinGwAbortHelper.AsExtraFiles,   // failed assert -> abort ends at once (exit 3), not via WER
+    };
 }

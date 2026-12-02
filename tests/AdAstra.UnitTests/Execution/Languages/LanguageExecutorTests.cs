@@ -288,4 +288,27 @@ public sealed class LanguageExecutorTests : IDisposable
         public LanguagePlan CreatePlan(ExecutionRequest request, string toolchainPath)
             => new("code.txt", new BuildStep(toolchainPath, ["build"]), new BuildStep("built.exe", []));
     }
+
+    [Fact]
+    [Trait("Category", "Fast")]
+    public async Task Extra_files_of_the_plan_are_in_the_run_folder_before_the_build_starts()
+    {
+        string? seen = null;
+        var runner = new ScriptedRunner(spec => { seen = File.ReadAllText(Path.Combine(spec.WorkingDirectory, "helper.c")); return Ended(0); }, _ => Ended(0));
+        var executor = new LanguageExecutor(new FakeToolchains(), runner, [new ExtraFileAdapter()], _runsRoot, TimeSpan.Zero);
+
+        await executor.ExecuteAsync(Request(), TestContext.Current.CancellationToken);
+
+        Assert.Equal("/* helper */", seen);
+    }
+
+    private sealed class ExtraFileAdapter : ILanguageAdapter
+    {
+        public string Language => "fake";
+        public LanguagePlan CreatePlan(ExecutionRequest request, string toolchainPath)
+            => new("code.txt", new BuildStep(toolchainPath, ["build"]), new BuildStep("built.exe", []))
+            {
+                ExtraFiles = new Dictionary<string, string> { ["helper.c"] = "/* helper */" },
+            };
+    }
 }

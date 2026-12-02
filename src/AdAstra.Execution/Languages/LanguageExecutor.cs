@@ -63,6 +63,8 @@ public sealed class LanguageExecutor : ICodeExecutor
         using var workspace = RunWorkspace.Create(_runsRoot, _cleanupRetryDelay);
         // UTF-8 without a byte-order mark: compilers and Python read it the same way.
         await File.WriteAllTextAsync(Path.Combine(workspace.Folder, plan.SourceFileName), request.SourceCode, new System.Text.UTF8Encoding(false), ct);
+        foreach (var (name, text) in plan.ExtraFiles)
+            await File.WriteAllTextAsync(Path.Combine(workspace.Folder, name), text, new System.Text.UTF8Encoding(false), ct);
 
         var compileOutput = "";
         var compileTime = TimeSpan.Zero;

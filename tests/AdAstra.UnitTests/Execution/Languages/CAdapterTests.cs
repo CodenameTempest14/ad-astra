@@ -23,8 +23,13 @@ public sealed class CAdapterTests
         Assert.Equal("main.c", plan.SourceFileName);
         Assert.NotNull(plan.Compile);
         Assert.Equal(Gcc, plan.Compile.FileName);
-        Assert.Equal(["-std=c17", "-O1", "-o", "main.exe", "main.c", "-lm"], plan.Compile.Arguments);
+        Assert.Equal(["-std=c17", "-O1", "-o", "main.exe", "main.c", MinGwAbortHelper.FileName, "-lm"], plan.Compile.Arguments);
     }
+
+    [Fact]
+    [Trait("Category", "Fast")]
+    public void The_build_includes_the_helper_that_stops_abort_from_calling_Windows_Error_Reporting()
+        => Assert.Equal(MinGwAbortHelper.Source, Plan().ExtraFiles[MinGwAbortHelper.FileName]);
 
     [Fact]
     [Trait("Category", "Fast")]
