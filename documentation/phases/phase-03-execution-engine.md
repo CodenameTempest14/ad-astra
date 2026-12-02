@@ -5,12 +5,12 @@
 **Plan reference:** MASTER-PLAN.md §9, §10, §13 Phase 3, §14 execution matrix.
 
 ## Opening
-- [ ] P03-OPEN-01 Phase 2 signed off; tag exists
-- [ ] P03-OPEN-02 Phase Opening Report written
-- [ ] P03-OPEN-03 Phase brief written
+- [x] P03-OPEN-01 Phase 2 signed off; tag exists
+- [x] P03-OPEN-02 Phase Opening Report written
+- [x] P03-OPEN-03 Phase brief written
 - [ ] P03-OPEN-04 Best-practice sources re-checked
-- [ ] P03-OPEN-05 Repo-derived state table in the Opening Report
-- [ ] P03-OPEN-06 All five toolchains installed on the dev machine (versions recorded)
+- [x] P03-OPEN-05 Repo-derived state table in the Opening Report
+- [x] P03-OPEN-06 All five toolchains installed on the dev machine (versions recorded) — Python 3.13.7, GCC 16.1.0, JDK 24.0.2, .NET SDK 10.0.403 (Opening Report)
 
 ## Contract and pipeline (test-first — TST-1)
 - [ ] P03-01 Adapter contract explained to the owner, then written (inputs, normalised result)
