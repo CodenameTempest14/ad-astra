@@ -44,7 +44,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 5. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ### Waiting on the owner
-- **Review of the s17 work:** P03-02 and P03-03 ticks, s17 decisions 1–7 (Close Report) (5, the rename, answered: yes, done). Push of the s15–s17 commits when the owner says so (owner, end of s17: not yet).
+- ~~**Review of the s17 work:**~~ P03-02 and P03-03 ticks, s17 decisions 1–7: **all confirmed by the owner** (5 = rename, done; 1–4, 6, 7 confirmed as built). Push of the s15–s17 commits when the owner says so (owner, end of s17: not yet).
 - **Review of the s13/s14 work:** P02-14/21/22 and CLOSE-01..05 ticks, s13 decisions 1-5, s14 decisions 1-4, questions (b) and (c); `OnExit` fix is the one unverified change.
 - **Review of the s12 work:** `shared-toolchain-status` and `shared-error-page` target approvals (agent, auto-pilot) and s12 decisions 1-7 (Close Report), esp. decision 5 (start-up failure no longer exits).
 - **Review of the s11 work:** `shared-startup-splash` target approval (agent, auto-pilot) and s11 decisions 1–6 (Close Report).
