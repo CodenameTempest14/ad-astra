@@ -55,7 +55,7 @@ When Phase 3 is nearing its end (the grading items P03-12..14 and the security i
 - [x] P03-F02 F-TCH-07 Output comparison policy per test (exact / ignore trailing whitespace… — acceptance test written first — `ComparisonPolicyPerTestAcceptanceTests` 3 (fast): one question, three tests, three policies, same printed output → Failed / Passed / Passed and 7.5 of 10 points; the same output and expected text passes under numeric tolerance and fails under the other two; each policy has a distinct plain sentence that names the rule and the actual tolerance (`Describe()`). **Order honestly stated:** written after P03-12/13, passed at once; mutation: every test judged as Exact → 2 of 3 fail. "Shown clearly" on screen is P05 (teacher test-case editor) and P07 (student result). `dotnet test` 377/377 (s32)
 
 ## Closing
-- [ ] P03-CLOSE-01 Regression pass of Phase 2 baselines, no Mismatch
+- [ ] P03-CLOSE-01 Regression pass of Phase 2 baselines, no Mismatch — BLOCKED: (2026-12-03, s33) 8 of 17 elements Mismatch (0.5–2.9 %), stable; the tagged Phase 2 code gives the identical pixel counts today, so Phase 3 is not the cause; the machine's rendering changed since 2026-12-02 (display/DPI/update not checked: commands refused by auto mode). Owner asked for the worst case: nothing marked Acceptable. Unblock: owner checks the display + Windows Update, then re-run or re-capture. Evidence: [regression report](../phase-reports/phase-03-execution-engine/2026-12-03_s33_REGRESSION_PASS.md)
 - [ ] P03-CLOSE-02 `dotnet test` output (full matrix) in Closing Report
 - [ ] P03-CLOSE-03 `/code-review` on the phase diff
 - [ ] P03-CLOSE-04 Docs: ARCHITECTURE.md (execution flow), DEBUGGING.md (missing compiler, Java failure, timeout kill), SECURITY.md
