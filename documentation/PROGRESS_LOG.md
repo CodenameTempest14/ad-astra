@@ -439,3 +439,4 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Next steps:** CLOSE-06 (sign-off, push, PR, tag).
 - **Owner explanation/review needed:** s36 decisions 1 and 3; push approval.
 - **Addendum (same session):** owner signed off Phase 3; PR #7 approved by Shem and merged (`8670884`); tag `phase-03-complete` pushed; **P03-CLOSE-06 ticked — Phase 3 complete (31/31)**. Stress-test rule stays Phase 3 only. Next: Phase 4 plan for owner approval.
+- **Owner review:** s36 decisions 1–6 confirmed by the owner.
