@@ -426,3 +426,16 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** hypothesis: the s09 layout-at-125 % race in `pass.mjs` is back; unproven.
 - **Decisions:** s35 decisions 1–3 (Close Report).
 - **Owner explanation/review needed:** [s35 Close Report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s35_CLOSE.md); sign out/in; push of the unpushed commits.
+
+## 2026-12-03 — P03 s36: CLOSE-01 done, cause of the regression Mismatch fixed
+
+- **Status:** Completed (Phase 3 at 30/31; CLOSE-06 waits for the owner)
+- **Goal:** three clean pass rounds for CLOSE-01, or diagnose the two-state race.
+- **Changes made:** `pass.mjs` start-up/per-capture diagnostics; they paired every bad launch with dpr 1.25 and every good one with dpr 1 (24/24). Visual-test mode now forces `--force-device-scale-factor=1` (`VisualTestMode.BrowserArguments`, test red then green). P03-CLOSE-01 ticked; PHASE_CLOSING updated.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s36_CLOSE.md).
+- **Build/tests run:** build 0 warnings; full `dotnet test` 383/383; Fast 299/299; app-smoke OK (normal, visual-test); pass 17/17 elements No Mismatch (s36k) and 3 clean rounds of the 8 (s36h/i/j); `judgeVerdict` checked with a throwaway `deviations.json`.
+- **Problems and diagnosis:** rounds 2–3 had the s33 counts again; focus and CPU-load hypotheses not supported; the dpr diagnostic found the cause.
+- **Decisions:** s36 decisions 1–6 (Close Report).
+- **Next steps:** CLOSE-06 (sign-off, push, PR, tag).
+- **Owner explanation/review needed:** s36 decisions 1 and 3; push approval.
+
