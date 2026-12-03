@@ -185,7 +185,40 @@ switch (mode)
         }
         return 0;
     }
+    case "in-job":      // print "in-job" if this process is inside a Windows Job Object, else "not-in-job" (s30)
+        Console.Out.Write(NativeProbe.IsInJob() ? "in-job" : "not-in-job");
+        return 0;
+    case "ui-limits":   // print the UI restriction flags of this process's own (innermost) job as hex, e.g. "0xFF" (s30).
+        Console.Out.Write(NativeProbe.OwnJobUiLimits());   // Reads only the job's settings: no clipboard, no window is touched.
+        return 0;
+    case "nested-run":  // run a copy of itself with <args...> through the REAL runner, from inside a run (s30, D-034): the case
+    {                   // "Ad Astra itself runs inside a job". Prints "<End>|<ExitCode>|<StdOut>|<StartError>|ui-fallbacks <n>".
+        var runner = new AdAstra.Execution.Running.UntrustedProcessRunner();
+        var r = runner.RunAsync(new AdAstra.Execution.Running.ProcessSpec(Environment.ProcessPath!, rest, Environment.CurrentDirectory, "",
+            TimeSpan.FromSeconds(10))).GetAwaiter().GetResult();
+        Console.Out.Write($"{r.End}|{r.ExitCode}|{r.StdOut}|{r.StartError}|ui-fallbacks {AdAstra.Execution.Running.UntrustedProcessRunner.UiLimitFallbacks}");
+        return 0;
+    }
     default:
         Console.Error.WriteLine($"unknown mode '{mode}'");
         return 64;
+}
+
+internal static class NativeProbe
+{
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true)]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool IsProcessInJob(IntPtr process, IntPtr job, [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)] out bool result);
+
+    public static bool IsInJob() => IsProcessInJob(System.Diagnostics.Process.GetCurrentProcess().Handle, IntPtr.Zero, out var inJob) && inJob;
+
+    // JobObjectBasicUIRestrictions = 4. A null job handle means "the job this process is in" (the innermost one).
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool QueryInformationJobObject(IntPtr job, int infoClass, out uint uiRestrictions, int length, IntPtr returned);
+
+    public static string OwnJobUiLimits() =>
+        QueryInformationJobObject(IntPtr.Zero, 4, out var flags, sizeof(uint), IntPtr.Zero)
+            ? $"0x{flags:X}"
+            : $"error {System.Runtime.InteropServices.Marshal.GetLastWin32Error()}";
 }

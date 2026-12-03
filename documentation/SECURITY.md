@@ -7,8 +7,9 @@
 
 ## 1. The short answer
 
-**Ad Astra does not sandbox student code.** It runs each program with **limits** (time, memory, output, no stray
-processes, no shell) inside a Windows **Job Object**. That stops accidents (endless loops, huge output, programs left
+**Ad Astra does not sandbox student code.** It runs each program with **limits** (time, memory for the whole run,
+output, at most 10 processes, no stray processes, no shell, a fixed minimal environment, no clipboard; s30 added the
+whole-run memory cap, the process limit, the environment and the clipboard block) inside a Windows **Job Object**. That stops accidents (endless loops, huge output, programs left
 running) and casual misuse. It does **not** stop a student who writes a program on purpose to read or change files,
 use the network, or start a process outside Ad Astra's control. The tests in §5 show each of these is possible today.
 
@@ -61,6 +62,7 @@ a compiler is given untrusted input too.
 | E12 | Language settings from the environment cannot change Python | `python -I` (isolated mode ignores `PYTHON*` variables) | `PythonMatrixTests` isolated-flags test (s20). Since s30 E13 covers every language |
 | E13 | **The program gets a fixed, minimal environment**, never Ad Astra's: `SystemRoot`, `windir`, `SystemDrive`, `NUMBER_OF_PROCESSORS`, `PROCESSOR_ARCHITECTURE`; `TEMP`/`TMP` = the run folder (temporary files are deleted with it); `PATH` = the program's own folder, System32, Windows. So `JAVA_TOOL_OPTIONS`, `DOTNET_*`, `CPATH`, `GCC_EXEC_PREFIX` on a lab PC change nothing, and no variable of Ad Astra's can be read | `RunEnvironment` + `CREATE_UNICODE_ENVIRONMENT` (s30, D-034; was gap G1) | `Enforced_the_program_does_not_see_Ad_Astras_environment_variables`, `Enforced_the_program_gets_exactly_the_minimal_environment`, `Enforced_TEMP_and_PATH_point_only_at_…` (all three red before the change, s30); the five language matrix suites pass with it |
 | E14 | **At most 10 processes of a run alive at once** (the program itself included); Windows refuses the eleventh start | `JOB_OBJECT_LIMIT_ACTIVE_PROCESS`, `ProcessSpec.DefaultMaxProcesses` (s30, D-034; was gap G4) | `Enforced_a_run_cannot_have_more_than_ten_programs_at_once_and_all_die_with_it` (20 asked, 9 children started, 11 refused, all killed at the end; **mutation s30**: without the flag all 20 start). gcc, javac, csc and Python fit (matrix suites pass) |
+| E15 | **UI limits** on the run's job: no reading or writing the clipboard, no use of other programs' windows (USER handles), no changing system or display settings, no new desktops, no global atoms, no log-off / shut-down | `JOBOBJECT_BASIC_UI_RESTRICTIONS` = all eight flags (`0xFF`) (s30, D-034; narrows gap G6) | `Enforced_the_programs_job_has_the_UI_limits` (the program asks Windows about its own job: `0xFF`; red `0x0` before the change). The behaviour of each flag rests on Microsoft Learn (JOBOBJECT_BASIC_UI_RESTRICTIONS); it is **not** tested by touching the real clipboard or windows. **Nesting:** if Ad Astra itself runs inside a job that has UI limits, Windows refuses to start the program in a second UI-limited job (`ERROR_NOT_SUPPORTED`, measured s30); the runner then starts it once more in a job **without** UI limits (all other limits stay) and counts it in `UntrustedProcessRunner.UiLimitFallbacks`. `Enforced_a_runner_that_itself_runs_inside_a_job_still_starts_programs` (red before the fallback). Whether the outer job's own UI limits then cover the program: likely, **not measured**. Inside an ordinary job without UI limits (VS Code, terminals, this test host) the UI limits apply normally (`0xFF`, measured from bash s30) |
 
 ## 5. What is NOT enforced (known gaps)
 
@@ -76,7 +78,7 @@ variable name).
 | G3 | The program can **use the network** | Shown by test (`Gap_G3_…`, loopback only) | It can reach the Host service, other lab PCs, and the internet if the room has it. A Job Object has no way to block this. |
 | ~~G4~~ | ~~No limit on how many programs it starts; memory cap per process only~~ | **Closed s30** (D-034): now E14 and E5 | A run's 10 processes share one memory cap. |
 | G5 | A program started **through WMI** (`Win32_Process.Create`) is **not in the job** and **outlives the run** | Shown by test (`Gap_G5_…`, not Fast: PowerShell start-up); Microsoft Learn (Job Objects): "Child processes created using Win32_Process.Create are not associated with the job." | A student can leave a program running on the PC after their run (on the host: running with the teacher's rights). Other ways to ask Windows to start a program (Task Scheduler, COM servers) are probably the same; **hypothesis, not tested**. |
-| G6 | **No UI limits**: the program can open windows and message boxes on the desktop, and read or write the clipboard | Code only: no `JOB_OBJECT_UILIMIT_*` flags (`CREATE_NO_WINDOW` only hides the console). **Not tested** on purpose: a test would pop up windows / overwrite the clipboard on the developer's real desktop | A message box waits for a click: the run then ends at the time limit (E3). Reading the clipboard during an exam is a cheating path on a lab PC. |
+| G6 | **Narrowed s30 (E15).** Still possible: the program can **open its own windows and message boxes** on the desktop (no UI flag stops that) | Microsoft Learn: none of the eight UI flags covers a process's own windows. Not tested on purpose (a test would pop up windows on the developer's desktop) | A message box waits for a click: the run then ends at the time limit (E3). Clipboard reading (the cheating path) is blocked by E15 unless the nesting fallback ran (E15) |
 | G7 | Same Windows **account, privileges and integrity level** as Ad Astra | Code only: plain `CreateProcessW` (no restricted token, no AppContainer) | The root of G2, G3 and G5. |
 | G8 | The time limit is **wall-clock**, not CPU time | Code (`WaitAsync(spec.Timeout)`); s21/s22 benchmarks; s29: two runner tests with a 1–1.5 s limit failed on every full test run because the PC was busy | Under heavy load (e.g. a whole class submitting at once to the host) a correct but slow program can be marked TimedOut through no fault of its own. Must be considered when P06 sets the host's parallelism; the closing stress test (Phase 3) measures it. |
 | G9 | The timeout timer needs a **healthy .NET thread pool** | s22 finding (starvation made runs late) | Fixed for the pipes (s22); a different cause of starvation in the host app could delay timeouts again. |
@@ -100,7 +102,7 @@ Sources: Microsoft Learn pages listed in §8, read s29. "Not stated" = the page 
 
 Building any of this is an **architecture change** (CLAUDE.md "Ask the owner before"), so nothing here is built yet.
 
-1. **Phase 3 (owner: yes, s30, D-034). Done for G1 and G4 (E13, E14, E5); UI limits (G6): see the G6 row.** Original text: pass an **explicit, minimal environment** (G1), add a **process-count
+1. **Phase 3 (owner: yes, s30, D-034). Done (s30): G1 → E13, G4 → E14 and E5, G6 narrowed → E15.** Original text: pass an **explicit, minimal environment** (G1), add a **process-count
    limit** and a **whole-run memory limit** (G4), and try the **UI limits** (G6) with a test for the nesting risk. All
    four are testable with the probes that already exist: the `Gap_G1` / `Gap_G4` tests would turn into "enforced" tests.
 2. **Accepted by the owner (s30, D-035). Before the host runs hidden tests (P06), required:** student code on the teacher PC must **not** run with the

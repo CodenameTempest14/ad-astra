@@ -114,6 +114,32 @@ public sealed class UntrustedProcessRunnerIsolationTests : IDisposable
         Assert.Equal(expected, path.StdOut.Split(';'), StringComparer.OrdinalIgnoreCase);
     }
 
+    [Fact]
+    [Trait("Category", "Fast")]
+    public async Task Enforced_the_programs_job_has_the_UI_limits()
+    {
+        // s30 (D-034, SECURITY.md G6/E15): clipboard read/write, other programs' windows (USER handles), system settings,
+        // display settings, desktops, global atoms, log-off/shut-down. The program asks Windows about its own job.
+        var r = await Run(TimeSpan.FromSeconds(15), "ui-limits");
+
+        Assert.Equal(ProcessEnd.Exited, r.End);
+        Assert.Equal("0xFF", r.StdOut);
+    }
+
+    [Fact]
+    [Trait("Category", "Fast")]
+    public async Task Enforced_a_runner_that_itself_runs_inside_a_job_still_starts_programs()
+    {
+        // Microsoft Learn (Nested Jobs): jobs nest "if … neither job sets UI limits". Ad Astra may itself run inside a job
+        // (anything started from VS Code or this test host is, s30). The fake program runs the REAL runner from inside a run,
+        // so the outer job (ours) HAS UI limits: without the fallback CreateProcessW failed with "The request is not
+        // supported" (measured s30). With it the program starts once more, without UI limits of its own job.
+        var r = await Run(TimeSpan.FromSeconds(30), "nested-run", "in-job");
+
+        Assert.Equal(ProcessEnd.Exited, r.End);
+        Assert.Equal("Exited|0|in-job||ui-fallbacks 1", r.StdOut);
+    }
+
     // ---------------------------------------------------------------- Gaps (SECURITY.md, "What is NOT enforced")
 
     [Fact]

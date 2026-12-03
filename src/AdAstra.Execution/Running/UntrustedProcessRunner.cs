@@ -84,6 +84,12 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
     /// <summary>How many runs in this process had to fall back from overlapped pipes (tests check it stays 0).</summary>
     internal static long Fallbacks => Interlocked.Read(ref _fallbacks);
 
+    private static long _uiLimitFallbacks;
+
+    /// <summary>How many runs had to start without UI limits because Ad Astra itself is in a job with UI limits (s30).
+    /// For diagnostics (P08 may log it); a normal PC stays at 0.</summary>
+    public static long UiLimitFallbacks => Interlocked.Read(ref _uiLimitFallbacks);
+
     public UntrustedProcessRunner() : this(PipeTransport.Overlapped) { }
 
     /// <summary>Tests force <see cref="PipeTransport.DedicatedThreads"/> to prove the fallback holds under load too.</summary>
@@ -98,20 +104,16 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
         if (!Path.IsPathFullyQualified(spec.FileName))
             return ProcessRunResult.NotStarted($"'{spec.FileName}' is not a full path; the runner never searches PATH.");
 
-        JobObject job;
-        try { job = JobObject.Create(spec.MaxMemoryBytes, spec.MaxProcesses); }
-        catch (Win32Exception ex) { return ProcessRunResult.NotStarted(ex.Message); }
-
         var (transport, stdinPipe, stdoutPipe, stderrPipe) = CreatePipes(_preferred);
-        using (job)   // disposing the job is the safety net: KILL_ON_JOB_CLOSE ends anything still alive, even on an exception
         using (stdinPipe)
         using (stdoutPipe)
         using (stderrPipe)
         {
+            JobObject job;
             SafeProcessHandle process;
             try
             {
-                process = Launch(spec, job, stdinPipe.Theirs, stdoutPipe.Theirs, stderrPipe.Theirs);
+                (job, process) = StartInJob(spec, stdinPipe.Theirs, stdoutPipe.Theirs, stderrPipe.Theirs);
             }
             catch (Win32Exception ex)
             {
@@ -125,6 +127,7 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
                 stderrPipe.ReleaseTheirs();
             }
 
+            using (job)   // disposing the job is the safety net: KILL_ON_JOB_CLOSE ends anything still alive, even on an exception
             using (process)
             {
                 var clock = Stopwatch.StartNew();   // real elapsed time, not the app clock (visual-test mode freezes that one)
@@ -162,6 +165,43 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
                     throw new Win32Exception(Marshal.GetLastWin32Error(), "GetExitCodeProcess failed");
                 return new ProcessRunResult(ProcessEnd.Exited, unchecked((int)code), output, errors, clock.Elapsed);
             }
+        }
+    }
+
+    /// <summary>
+    /// Makes the run's job and starts the program inside it. The job has UI limits (s30, D-034). If Ad Astra itself runs
+    /// inside a job that has UI limits too, Windows cannot nest the two and CreateProcessW fails with ERROR_NOT_SUPPORTED
+    /// (measured s30; Microsoft Learn "Nested Jobs": jobs nest if "neither job sets UI limits", though a parent job WITHOUT
+    /// them nested fine here). Then the run starts once more in a job without UI limits, so a program never fails to start
+    /// because of them (SECURITY.md E15). Every other limit stays.
+    /// </summary>
+    private static (JobObject, SafeProcessHandle) StartInJob(ProcessSpec spec, SafePipeHandle stdin, SafePipeHandle stdout, SafePipeHandle stderr)
+    {
+        var job = JobObject.Create(spec.MaxMemoryBytes, spec.MaxProcesses, uiLimits: true);
+        try
+        {
+            return (job, Launch(spec, job, stdin, stdout, stderr));
+        }
+        catch (Win32Exception ex) when (ex.NativeErrorCode == Win32.ERROR_NOT_SUPPORTED)
+        {
+            job.Dispose();
+            Interlocked.Increment(ref _uiLimitFallbacks);
+        }
+        catch
+        {
+            job.Dispose();
+            throw;
+        }
+
+        var plain = JobObject.Create(spec.MaxMemoryBytes, spec.MaxProcesses, uiLimits: false);
+        try
+        {
+            return (plain, Launch(spec, plain, stdin, stdout, stderr));
+        }
+        catch
+        {
+            plain.Dispose();
+            throw;
         }
     }
 

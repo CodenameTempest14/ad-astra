@@ -18,7 +18,8 @@ internal sealed class JobObject : IDisposable
 
     /// <param name="maxMemoryBytes">Commit cap per process and for the whole job (the same number), or null for none.</param>
     /// <param name="maxProcesses">Processes alive at once in the job; Windows refuses to start one more.</param>
-    public static JobObject Create(long? maxMemoryBytes, int maxProcesses)
+    /// <param name="uiLimits">Set the UI restrictions (s30). False only for the runner's nesting fallback.</param>
+    public static JobObject Create(long? maxMemoryBytes, int maxProcesses, bool uiLimits)
     {
         var handle = Win32.CreateJobObjectW(IntPtr.Zero, null);
         if (handle.IsInvalid) throw new Win32Exception(Marshal.GetLastWin32Error(), "CreateJobObject failed");
@@ -45,6 +46,15 @@ internal sealed class JobObject : IDisposable
             var error = Marshal.GetLastWin32Error();
             handle.Dispose();
             throw new Win32Exception(error, "SetInformationJobObject failed");
+        }
+
+        // UI limits (s30, D-034): no clipboard, no other programs' windows, no system/display settings, no log-off.
+        var ui = Win32.JOB_OBJECT_UILIMIT_ALL;
+        if (uiLimits && !Win32.SetInformationJobObject(handle, Win32.JobObjectBasicUIRestrictions, ref ui, sizeof(uint)))
+        {
+            var error = Marshal.GetLastWin32Error();
+            handle.Dispose();
+            throw new Win32Exception(error, "SetInformationJobObject (UI limits) failed");
         }
         return new JobObject(handle);
     }
