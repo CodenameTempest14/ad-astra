@@ -1,4 +1,4 @@
-# Continue Ad Astra (prompt generated 2026-12-02)
+# Continue Ad Astra (prompt generated 2026-12-03)
 
 You are continuing **Ad Astra**, a Windows programming-assessment desktop app (teachers build coding assessments, students solve them in C, C++, Java, Python or C#). Repo: https://github.com/CodenameTempest14/ad-astra.git. Your branch: `codenametempest14` (work and push only there; see `git log -1` for the latest commit). Start with `git checkout codenametempest14` and `git pull`.
 
@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P03 · Execution Engine · 17/32 done · 0 blocked · templates 72/72 · unverified 0]
+[P03 · Execution Engine · 18/32 done · 0 blocked · templates 72/72 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -22,21 +22,22 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
-| P3 Execution Engine | 17 / 32 | █████░░░░░ | 53% |
+| P3 Execution Engine | 18 / 32 | ██████░░░░ | 56% |
 | P4 Accounts and Persistence | 0 / 36 | ░░░░░░░░░░ | 0% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 147 / 393 | ████░░░░░░ | **37%** |
+| **Whole project** | 148 / 393 | ████░░░░░░ | **38%** |
 
 ### Recommended model for this session
-**Sonnet 5.5** for P03-12 comparison policies (exact, whitespace-normalised, numeric tolerance): pure logic, tests first, no unknown tools. Opus 5.5 again for P03-14/15/16 (security and sandbox evidence). **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
+**Sonnet 5.5** for P03-13 scoring (pure arithmetic and rules, tests first). Opus 5.5 again for P03-14/15/16 (security and sandbox evidence). **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
 
 ### Next concrete step
 **s25 done** (P03-11 C#; [s25 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s25_CLOSE.md)). Next, in order:
-(1) **P03-12** output comparison policies (exact, whitespace-normalised, numeric tolerance): tests first. Then P03-13 scoring (tests first).
+**s26 done** (P03-12; [s26 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s26_CLOSE.md)). Next, in order: (0) **ask the owner s26 decision 4** (normalise CRLF → LF in the executor, recommended, or leave Exact strict); (1) **P03-13** scoring, tests first (D-012: weight passed ÷ total weight × points, all-or-nothing switch; a test passes when the run is Success and `OutputComparer.AreEqual` is true). Then P03-14.
+(Older line kept:) **s25 done** (P03-11 C#). The s25 list was: P03-12 comparison policies, then P03-13.
 Watch for (s25): the runner tests `A_timeout_also_kills_the_programs_the_program_started` / `Cancelling_also_kills_the_programs_the_program_started` each failed once under full-suite load (child id not printed in time), passed in every later run; why WER joined a .NET stack overflow only under some parallel load is not understood (the guard removes that path); the guard is x64 only; `DOTNET_*` variables reach the program (SECURITY.md, P03-15). **At the start of every session check `ListAgents` and `git status` for another live session on this folder** (s25 lesson).
 Watch for (s24): only JDK 24 tested (older JDKs: encoding flags, JDK 8 `jre` home); `JAVA_TOOL_OPTIONS`/`JDK_JAVA_OPTIONS` on a lab PC would be picked up (the runner passes the parent environment): note for SECURITY.md (P03-15) and consider an explicit environment for the runner. The same question applies to `DOTNET_*` variables for C#.
 Watch for (s23): the C# runtime on a fatal error may also go through Windows Error Reporting (the C/C++ abort fast-fail did; Java checked in s24: no WER): test a crashing program for exit code and a deletable run folder. If the abort helper must work with clang or msvcrt MinGW, test it there (only GCC UCRT64 tested).
@@ -50,7 +51,8 @@ Still open from s21: (2) when the executor is wired in (P05/P07), run toolchain 
 5. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ### Waiting on the owner
-- **Review of the s25 work:** P03-11 tick and s25 decisions 1–5 in the [s25 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s25_CLOSE.md), especially 2 (`-optimize-`: exact lines, slower loops) and 4 (stack-overflow guard as machine code; students see only "Stack overflow."). **Push of the s25 commits** to `codenametempest14`.
+- **Review of the s26 work:** P03-12 tick and s26 decisions 1–4 in the [s26 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s26_CLOSE.md), especially 4 (CRLF before comparison: a real choice) and 1 ("whitespace-normalised" is only trailing whitespace). **Push of the s26 commits** to `codenametempest14`.
+- **Review of the s25 work:** P03-11 tick and s25 decisions 1–5 in the [s25 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s25_CLOSE.md), especially 2 (`-optimize-`: exact lines, slower loops) and 4 (stack-overflow guard as machine code; students see only "Stack overflow."). ~~Push of the s25 commits~~ already on origin (confirmed s26).
 - **Review of the s24 work:** P03-10 tick, carry-over #7 fix and s24 decisions 1–6 in the [s24 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s24_CLOSE.md), especially 1 (heap 3/4 of the cap) and 2 (class must be `public class Main`). ~~Push of the s24 commits~~ done at the start of s25 (owner said yes).
 - **Review of the s23 work:** P03-09 tick and s23 decisions 1–5 in the [s23 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s23_CLOSE.md), especially 1 (C++ `-static`) and 2 (the abort helper compiled into every C/C++ program). ~~Push of the s23 commits~~ done at the start of s24 (owner said yes).
 - **Review of the s22 work:** decisions 1–7 in the [s22 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s22_CLOSE.md) (named pipes secured by one instance + random name, fallback per run, 64 KiB buffers, load test not Fast). ~~Push of the s22 commits~~ done at the start of s23 (owner said yes).

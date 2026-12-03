@@ -345,3 +345,15 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** s25 decisions 1–5 (Close Report), awaiting the owner's review.
 - **Next steps:** P03-12 comparison policies (tests first), then P03-13.
 - **Owner explanation/review needed:** s25 decisions (esp. `-optimize-` and the machine-code guard); push of the s25 commits.
+
+## 2026-12-03 — P03 s26: P03-12 output comparison policies
+
+- **Status:** Completed (session goal); checklist 17 → 18/32. Auto-pilot, owner only; Sonnet 5.5.
+- **Goal:** P03-12 comparison policies (exact, ignore trailing whitespace, numeric tolerance), tests first.
+- **Changes made:** `ComparisonPolicy` (kind, tolerances, `Describe()`) and `OutputComparer.AreEqual` (pure); `OutputComparerTests` 75.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s26_CLOSE.md).
+- **Build/tests run:** red first (types missing); four mutations, one survived and led to a new test; `dotnet test` 315/315.
+- **Problems and diagnosis:** the "larger number" rule was not pinned by the first tests (mutation survived). Finding: C/C++/Java print CRLF on Windows, so Exact against raw output would fail correct programs.
+- **Decisions:** s26 decisions 1–6 (Close Report); decision 4 (where to normalise CRLF) needs the owner.
+- **Next steps:** settle decision 4, then P03-13 scoring (tests first).
+- **Owner explanation/review needed:** s26 decisions 1–4; push of the s26 commits.
