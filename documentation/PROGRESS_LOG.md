@@ -451,4 +451,4 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** the OPEN-04 web re-check contradicted the plan twice (NIST rev 4: 15-char minimum for password-only; OWASP: generic message even when locked); raised as owner questions with defaults.
 - **Decisions:** D-037..D-040; s37 decisions 1–6 (Close Report).
 - **Next steps:** owner answers the 2 questions; P04-OPEN-07 targets; then P04-05/01/02 test-first.
-- **Owner explanation/review needed:** the 2 questions, s37 decisions, push of the s37 commits.
+- **Owner explanation/review needed:** s37 decisions, push of the s37 commits. The 2 questions were answered at the close: D-041 (password: 8+ with upper, lower, digit, special), D-042 (generic message).

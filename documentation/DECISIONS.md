@@ -218,3 +218,15 @@ a reversed decision gets a new entry that references the old one.
 - **Decided by:** owner (s37, choice 4 of 4, recommended option).
 - **Decision:** the service (a teacher's classes and rosters, read from the academic structure) is built and tested in Phase 4; its screen comes with `teacher-dashboard` (approved template) in Phase 5. P04-F06 is ticked with that note.
 - **Rejected:** capturing a new "my classes" template now.
+
+## D-041 — Password policy: at least 8 characters with upper, lower, number and special character — 2026-12-03
+- **Decided by:** owner (s37 close, answer to Opening Report question 1).
+- **Decision:** a new or changed password needs **at least 8 characters** and **at least one uppercase letter, one lowercase letter, one digit and one special character**. The minimum length is a System Setting (F-ADM-12) that can't go below 8. The check sits in the service (P04-03), not only in the form, and the form shows which rules are still unmet.
+- **Why:** the owner's choice for a classroom where students sign in on lab PCs under a teacher's eye.
+- **Known difference from the source (recorded, not re-opened):** NIST SP 800-63B rev 4 asks for 15 characters for password-only sign-in and says composition rules SHALL NOT be imposed (Opening Report, OPEN-04). SECURITY.md records this difference at P04-CLOSE-04.
+- **Supersedes:** plan choice 5's "minimum 8, no composition rules".
+
+## D-042 — Sign-in failures always show one generic message; teachers see and clear locks — 2026-12-03
+- **Decided by:** owner (s37 close, answer to Opening Report question 2, option a).
+- **Decision:** a wrong username, wrong password, deactivated account or locked account all get the **same** message on the login page (OWASP Authentication Cheat Sheet), plus a hint to ask the teacher after repeated failures. The account list (P04-UI-03) shows "Locked" to teachers/administrators, who can unlock. The `shared-login` "locked" state is therefore drawn as the generic error with that hint.
+- **Rejected:** telling the student "locked" (reveals that the username exists).
