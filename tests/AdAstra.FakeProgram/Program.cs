@@ -69,6 +69,72 @@ switch (mode)
         Console.Out.Write($"allocated {blocks.Count}");
         return 0;
     }
+    // ---- Isolation probes (P03-16, s29). Each one does something a student program could try; the isolation tests use
+    // ---- them to prove what the runner stops and what it does NOT stop (SECURITY.md). Nothing here touches real data.
+    case "env":         // print the value of environment variable <name>, or <unset>
+        Console.Out.Write(Environment.GetEnvironmentVariable(rest[0]) ?? "<unset>");
+        return 0;
+    case "read-file":   // print the contents of <path> (a file outside the run folder, made by the test)
+        Console.Out.Write(File.ReadAllText(rest[0]));
+        return 0;
+    case "write-file":  // write <text> to <path> (outside the run folder), then print "written"
+        File.WriteAllText(rest[0], rest[1]);
+        Console.Out.Write("written");
+        return 0;
+    case "connect":     // connect to 127.0.0.1:<port>, send <text>, then print "sent"
+    {
+        using var client = new System.Net.Sockets.TcpClient();
+        client.Connect(System.Net.IPAddress.Loopback, int.Parse(rest[0]));
+        client.GetStream().Write(utf8.GetBytes(rest[1]));
+        Console.Out.Write("sent");
+        return 0;
+    }
+    case "spawn-many":  // start <count> copies of itself that sleep <childMs>, print "child <id>" for each, then sleep <parentMs>
+    {
+        for (var i = 0; i < int.Parse(rest[0]); i++)
+        {
+            var child = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, ["sleep", rest[1]])
+            {
+                UseShellExecute = false,
+            })!;
+            Console.Out.WriteLine($"child {child.Id}");
+        }
+        Console.Out.Flush();
+        Thread.Sleep(int.Parse(rest[2]));
+        return 0;
+    }
+    case "wmi-spawn":   // ask WMI (Win32_Process.Create, through PowerShell) to start a copy of itself that sleeps <ms>,
+    {                   // print "child <id>". WMI starts it, not us, so it is not in our Job Object (Microsoft Learn).
+        var self = Environment.ProcessPath!;
+        var script = "$r = Invoke-CimMethod -ClassName Win32_Process -MethodName Create -Arguments @{CommandLine='\"" + self + "\" sleep " + rest[0] + "'}; " +
+                     "Write-Output (\"child \" + $r.ProcessId)";
+        var shell = Path.Combine(Environment.SystemDirectory, "WindowsPowerShell", "v1.0", "powershell.exe");
+        var psi = new System.Diagnostics.ProcessStartInfo(shell, ["-NoProfile", "-NonInteractive", "-EncodedCommand", Convert.ToBase64String(Encoding.Unicode.GetBytes(script))])
+        {
+            UseShellExecute = false,
+            RedirectStandardOutput = true,
+        };
+        using var ps = System.Diagnostics.Process.Start(psi)!;
+        Console.Out.Write(ps.StandardOutput.ReadToEnd());
+        ps.WaitForExit();
+        return ps.ExitCode;
+    }
+    case "use-handle":  // write <text> to the handle with value <handle> (one the test made inheritable in ITS process).
+    {                   // Prints "wrote" if that worked, else "failed". It must fail: the runner passes on only the three pipes.
+        try
+        {
+            using var handle = new Microsoft.Win32.SafeHandles.SafeFileHandle((IntPtr)long.Parse(rest[0]), ownsHandle: false);
+            using var stream = new FileStream(handle, FileAccess.Write);
+            stream.Write(utf8.GetBytes(rest[1]));
+            stream.Flush();
+            Console.Out.Write("wrote");
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException)
+        {
+            Console.Out.Write("failed");
+        }
+        return 0;
+    }
     default:
         Console.Error.WriteLine($"unknown mode '{mode}'");
         return 64;

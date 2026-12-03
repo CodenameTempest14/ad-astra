@@ -46,8 +46,9 @@ public sealed class UntrustedProcessRunnerCancellationTests : IDisposable
     [Trait("Category", "Fast")]
     public async Task Cancelling_also_kills_the_programs_the_program_started()
     {
-        // 1 s gives the parent time to start its child and print the child's id before the cancel.
-        using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(1));
+        // 5 s gives the parent time to start its child and print the child's id before the cancel. It was 1 s; under
+        // full-suite load (s25 once, s29 every run) two .NET start-ups took longer and the id was never printed (s29).
+        using var cancel = new CancellationTokenSource(TimeSpan.FromSeconds(5));
 
         var r = await _runner.RunAsync(Spec("spawn-child", "30000", "30000"), cancel.Token)
             .WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);

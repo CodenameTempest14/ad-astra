@@ -65,8 +65,10 @@ public sealed class UntrustedProcessRunnerLimitsTests : IDisposable
     [Trait("Category", "Fast")]
     public async Task A_timeout_also_kills_the_programs_the_program_started()
     {
-        // Parent sleeps 30 s (past the timeout), its child sleeps 30 s too.
-        var r = await _runner.RunAsync(Spec(TimeSpan.FromMilliseconds(1500), null, "spawn-child", "30000", "30000"), TestContext.Current.CancellationToken)
+        // Parent sleeps 30 s (past the timeout), its child sleeps 30 s too. The timeout was 1.5 s; under full-suite load
+        // (s25 once, s29 every run) the parent had not yet printed its child's id by then, so the test failed before its
+        // real check. 5 s leaves room for two .NET start-ups and still ends long before the 30 s sleeps (s29).
+        var r = await _runner.RunAsync(Spec(TimeSpan.FromSeconds(5), null, "spawn-child", "30000", "30000"), TestContext.Current.CancellationToken)
             .WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);
 
         Assert.Equal(ProcessEnd.TimedOut, r.End);

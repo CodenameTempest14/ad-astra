@@ -100,7 +100,7 @@ public sealed class CSharpAdapter(Func<string, DotnetLayout?>? findLayout = null
 
         // A stack overflow ends the program at once: "Stack overflow." on stderr, exit code 0xC00000FD. Without this the
         // .NET runtime's own path ends in a fail-fast that can go through Windows Error Reporting, which runs outside the
-        // sandbox, holds the program past its time limit and keeps main.dll locked (s25). The handler is a few bytes of
+        // run's Job Object (there is no sandbox: SECURITY.md), holds the program past its time limit and keeps main.dll locked (s25). The handler is a few bytes of
         // x64 machine code because the runtime refuses to run C# code inside its exception dispatch. Other exceptions
         // pass through untouched. Other processor types keep the runtime's behaviour.
         internal static class AdAstraStackOverflowGuard
