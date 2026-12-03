@@ -45,6 +45,18 @@ public class VisualTestModeTests
     }
 
     [Fact]
+    public void The_browser_always_draws_at_scale_1_like_the_targets_whatever_the_Windows_scale()
+    {
+        // s36: at 125 % Windows scaling WebView2 started at dpr 1.25 in some launches and 1 in others; every 1.25 launch gave
+        // the s33 Mismatch counts (24 of 24 paired), every 1 launch a Match. Forcing scale 1 removes the race.
+        var args = VisualTestMode.Parse(["--visual-test", "--cdp-port=9444"]).BrowserArguments.Split(' ');
+        Assert.Contains("--force-device-scale-factor=1", args);
+        Assert.Contains("--disable-gpu", args);
+        Assert.Contains("--remote-debugging-port=9444", args);
+        Assert.Contains("--remote-debugging-address=127.0.0.1", args);
+    }
+
+    [Fact]
     public void A_port_without_the_flag_does_nothing()
         => Assert.False(VisualTestMode.Parse(["--cdp-port=9444"]).Enabled);
 

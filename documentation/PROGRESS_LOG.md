@@ -382,3 +382,60 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** s29 decisions 1–7 (Close Report); 6 = proposal that hidden-test runs on the host use a separate low-privilege account (owner decides).
 - **Next steps:** owner answers SECURITY.md §7; P03-17 `/security-review`; closing stress test.
 - **Owner explanation/review needed:** SECURITY.md §1/§2/§7, s29 decisions; push of the s29 commits.
+
+## 2026-12-03 — P03 s30 (auto-pilot, owner only, Opus 5.5)
+- **Done:** owner answered SECURITY.md §7: runner hardening built (D-034): fixed minimal environment (G1 closed, E13), at most 10 processes per run and one memory cap for the whole run (G4 closed, E14/E5), UI limits on the job with a nesting fallback (G6 narrowed, E15); host plan accepted (D-035, not built). Tests red before green, two mutations caught; 360/360 twice. s29 commits pushed. [Close Report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s30_CLOSE.md)
+- **Problems and diagnosis:** load test failed in 3 of the first 5 full runs (not alone, not in the last 4); the environment change was measured not to slow start-up; likely load from a fresh exe and a first heavy version of the memory test; not proven. Measured: this editor's processes run inside a Job Object; a UI-limited job inside a UI-limited job fails with ERROR_NOT_SUPPORTED (fallback added).
+- **Decisions:** D-034, D-035; s30 decisions 1–8 (Close Report).
+- **Next steps:** P03-17 `/security-review`; closing stress test; Phase 3 close.
+- **Owner explanation/review needed:** s30 decisions; push of the s30 commits.
+
+## 2026-12-03 — P03 s31 (auto-pilot, owner only, Opus 5.5)
+- **Done:** P03-17 ticked. `/security-review` on the s30 diff found nothing new; a second pass over all of `AdAstra.Execution` found one real problem, fixed test-first: a C/C++ `main.exe` too big for the memory cap was refused by Windows (error 1455) and graded InternalError → NotGraded; now RuntimeError (SECURITY.md E16; notes in §7b). Closing stress test (`tools/stress-test`, 100 students × 5 runs): 145 and 140 of 500 runs TimedOut under load although the program was fine; nothing else broke; the fault run proved the checks can fail; 16 students gave 0 problems.
+- **Build/tests run:** `dotnet test` 366/366 twice; new tests red before the fix; 6 stress-tool runs; Fast tests 284/284 on a quiet PC.
+- **Problems and diagnosis:** Fast tests (Stop hook) failed 4 timing tests while the stress test loaded the PC; one wrong expectation in my Python catalogue case; the permission classifier blocked two read-only system queries (not worked around).
+- **Decisions:** s31 decisions 1–7 (Close Report); no fix for the load timeouts until the owner chooses.
+- **Next steps:** owner decides on stress finding 1; P03-UI-01 ruling; P03-F01/F02; Phase 3 close.
+- **Owner explanation/review needed:** [stress-test report](phase-reports/phase-03-execution-engine/2026-12-03_s31_STRESS_TEST.md), [s31 Close Report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s31_CLOSE.md); push of `853e02f` + the close commit.
+
+## 2026-12-03 — P03 s32 (auto-pilot, owner only, Opus 5.5)
+- **Done:** owner chose stress option (a): `ConcurrencyLimitedExecutor` (D-036), at most one run per core inside the engine, the wait not timed; stress re-run 0 and 0 load-caused TimedOut of 500 (s31: 145/140; control without the limit: 110). P03-UI-01 ruled (not built). P03-F01/F02 ticked with acceptance tests (`FivePlatformAcceptanceTests`, `ComparisonPolicyPerTestAcceptanceTests`).
+- **Build/tests run:** concurrency tests red first (CS0246), 2 mutations caught; acceptance tests green at once (behaviour existed), 2 mutations caught; `dotnet test` 372/372 then 377/377; 3 stress-tool runs.
+- **Problems and diagnosis:** xUnit1051 build error in my new test (fixed); `check-readmes` lists local-only `.qodo/` and git-ignored `TestResults/` (left alone).
+- **Decisions:** D-036; s32 decisions 1–7 (Close Report).
+- **Next steps:** Phase 3 close, P03-CLOSE-01..06.
+- **Owner explanation/review needed:** [s32 Close Report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s32_CLOSE.md), stress report §1b; push of `98bba29`, `4a18d48` + the close commit.
+
+## 2026-12-03 — P03 s33 (auto-pilot, owner only, Opus 5.5)
+- **Done:** s32 commits pushed (owner yes). Phase 3 close begun: **CLOSE-03 ticked** (`/code-review` medium on the phase diff: 10 findings; fixed 1 (pipe handle copied out of the job hung the run: reproduced, bounded 2 s drain, SECURITY.md E17), 6 (trim only spaces/tabs), 5 (false isolation comment), 10 (cleanup); 6 carried). **CLOSE-01 BLOCKED**: 8 of 17 Phase 2 elements Mismatch; the tagged Phase 2 code renders identically, so the machine changed, not the code. CLOSE-02 ready, not ticked (goes with the Closing Report).
+- **Build/tests run:** 0 warnings; `dotnet test` 377 → 381 → 382, all passed; red first for both fixes (4 comparer cases; drain test 20 s TimeoutException); `pass` on 17 elements (twice for 8) and on the Phase 2 code in a temp worktree (8).
+- **Problems and diagnosis:** rendering drift since 2026-12-02 (hypothesis: display/DPI/ClearType or a Windows update; not checked, auto mode refused the read-only commands). WebView2 and fonts ruled out.
+- **Decisions:** s33 decisions 1–7 (Close Report).
+- **Owner explanation/review needed:** [s33 Close Report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s33_CLOSE.md); display/Windows Update check; push of the s33 commits.
+
+## 2026-12-03 — P03 s34 (auto-pilot, owner only, Opus 5.5 then Sonnet 5.5)
+- **Done:** s33 commits pushed; CLOSE-04 (ARCHITECTURE execution flow, new DEBUGGING.md), CLOSE-05 (PHASE_CLOSING.md), CLOSE-02 ticked. P3 = 29/31, CLOSE-01 blocked, CLOSE-06 open.
+- **Build/tests run:** none (documents only; 382/382 log from `0d799f2` still current).
+- **Problems and diagnosis:** CLOSE-01 still waits for the owner's display / Windows Update / ClearType check.
+- **Decisions:** s34 decisions 1–4 (Close Report).
+- **Owner explanation/review needed:** [s34 Close Report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s34_CLOSE.md); PHASE_CLOSING.md; push of the s34 commits.
+
+## 2026-12-03 — P03 s35 (auto-pilot, owner only, Sonnet 5.5 then Opus 5.5; continued in a second session)
+- **Done:** owner found and restored a changed display scale; machine check (owner-run script) ruled out WebView2, updates, ClearType, fonts; re-capturing targets ruled out (byte-identical); `judgeVerdict` caps Acceptable deviations (test first, 6/6). CLOSE-01 still blocked: the Mismatch is a two-state race (Match or exactly the s33 count, per run).
+- **Build/tests run:** `dotnet build` 0 errors; `npm run test-deviation` 6/6; `pass` on the 8 elements (runs s35, s35b).
+- **Problems and diagnosis:** hypothesis: the s09 layout-at-125 % race in `pass.mjs` is back; unproven.
+- **Decisions:** s35 decisions 1–3 (Close Report).
+- **Owner explanation/review needed:** [s35 Close Report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s35_CLOSE.md); sign out/in; push of the unpushed commits.
+
+## 2026-12-03 — P03 s36: CLOSE-01 done, cause of the regression Mismatch fixed
+
+- **Status:** Completed (Phase 3 at 30/31; CLOSE-06 waits for the owner)
+- **Goal:** three clean pass rounds for CLOSE-01, or diagnose the two-state race.
+- **Changes made:** `pass.mjs` start-up/per-capture diagnostics; they paired every bad launch with dpr 1.25 and every good one with dpr 1 (24/24). Visual-test mode now forces `--force-device-scale-factor=1` (`VisualTestMode.BrowserArguments`, test red then green). P03-CLOSE-01 ticked; PHASE_CLOSING updated.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s36_CLOSE.md).
+- **Build/tests run:** build 0 warnings; full `dotnet test` 383/383; Fast 299/299; app-smoke OK (normal, visual-test); pass 17/17 elements No Mismatch (s36k) and 3 clean rounds of the 8 (s36h/i/j); `judgeVerdict` checked with a throwaway `deviations.json`.
+- **Problems and diagnosis:** rounds 2–3 had the s33 counts again; focus and CPU-load hypotheses not supported; the dpr diagnostic found the cause.
+- **Decisions:** s36 decisions 1–6 (Close Report).
+- **Next steps:** CLOSE-06 (sign-off, push, PR, tag).
+- **Owner explanation/review needed:** s36 decisions 1 and 3; push approval.
+

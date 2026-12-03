@@ -34,9 +34,12 @@ public enum ProcessEnd
 /// <param name="FileName">Full path of the program. Never searched on PATH: the toolchain service resolves the path.</param>
 /// <param name="Arguments">Handed to the program one by one: never a command line typed by anyone, never a shell.</param>
 /// <param name="Timeout">Wall-clock limit. Every run has one: a program that never ends must never hang the caller.</param>
-/// <param name="MaxMemoryBytes">Per-process committed-memory cap through the Job Object; null = no cap. Going over makes the
-/// program's next allocation fail (Windows does not kill it), so it usually ends with its own out-of-memory error.</param>
+/// <param name="MaxMemoryBytes">Committed-memory cap through the Job Object, for each process <b>and</b> for all processes of
+/// the run together (s30, D-034); null = no cap. Going over makes the next allocation fail (Windows does not kill the
+/// program), so it usually ends with its own out-of-memory error.</param>
 /// <param name="MaxOutputBytes">Cap on stdout + stderr together, in bytes as written; null = no cap. Going over kills the run.</param>
+/// <param name="MaxProcesses">How many processes of the run may be alive at once, the program itself included (s30,
+/// D-034). Windows refuses to start one more. Every run has a limit: a "fork bomb" must never fill the PC.</param>
 public sealed record ProcessSpec(
     string FileName,
     IReadOnlyList<string> Arguments,
@@ -44,12 +47,18 @@ public sealed record ProcessSpec(
     string StandardInput,
     TimeSpan Timeout,
     long? MaxMemoryBytes = null,
-    int? MaxOutputBytes = null);
-
-/// <summary>What happened. <paramref name="ExitCode"/> is null when the program never ran to an exit of its own.</summary>
-public sealed record ProcessRunResult(ProcessEnd End, int? ExitCode, string StdOut, string StdErr, TimeSpan Duration, string? StartError = null)
+    int? MaxOutputBytes = null,
+    int MaxProcesses = ProcessSpec.DefaultMaxProcesses)
 {
-    public static ProcessRunResult NotStarted(string why) => new(ProcessEnd.CouldNotStart, null, "", "", TimeSpan.Zero, why);
+    /// <summary>gcc needs about three at once (driver, cc1 or as, collect2 and ld); a student's <c>system("cls")</c> one or two.</summary>
+    public const int DefaultMaxProcesses = 10;
+}
+
+/// <summary>What happened. <paramref name="ExitCode"/> is null when the program never ran to an exit of its own.
+/// <paramref name="StartErrorCode"/> is the Windows error code when Windows refused to start the program (null otherwise).</summary>
+public sealed record ProcessRunResult(ProcessEnd End, int? ExitCode, string StdOut, string StdErr, TimeSpan Duration, string? StartError = null, int? StartErrorCode = null)
+{
+    public static ProcessRunResult NotStarted(string why, int? errorCode = null) => new(ProcessEnd.CouldNotStart, null, "", "", TimeSpan.Zero, why, errorCode);
 }
 
 public interface IUntrustedProcessRunner
@@ -76,6 +85,21 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
     /// <summary>How many runs in this process had to fall back from overlapped pipes (tests check it stays 0).</summary>
     internal static long Fallbacks => Interlocked.Read(ref _fallbacks);
 
+    private static long _drainCutoffs;
+
+    /// <summary>How long the runner waits for the rest of the output once every process in the job has ended (s33).</summary>
+    internal static readonly TimeSpan DrainLimit = TimeSpan.FromSeconds(2);
+
+    /// <summary>How many runs had a pipe still open past <see cref="DrainLimit"/> after the job ended: a handle copied out of
+    /// the job (s33 review finding 1). For diagnostics (P08 may log it); a normal run never adds to it.</summary>
+    public static long DrainCutoffs => Interlocked.Read(ref _drainCutoffs);
+
+    private static long _uiLimitFallbacks;
+
+    /// <summary>How many runs had to start without UI limits because Ad Astra itself is in a job with UI limits (s30).
+    /// For diagnostics (P08 may log it); a normal PC stays at 0.</summary>
+    public static long UiLimitFallbacks => Interlocked.Read(ref _uiLimitFallbacks);
+
     public UntrustedProcessRunner() : this(PipeTransport.Overlapped) { }
 
     /// <summary>Tests force <see cref="PipeTransport.DedicatedThreads"/> to prove the fallback holds under load too.</summary>
@@ -90,24 +114,20 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
         if (!Path.IsPathFullyQualified(spec.FileName))
             return ProcessRunResult.NotStarted($"'{spec.FileName}' is not a full path; the runner never searches PATH.");
 
-        JobObject job;
-        try { job = JobObject.Create(spec.MaxMemoryBytes); }
-        catch (Win32Exception ex) { return ProcessRunResult.NotStarted(ex.Message); }
-
         var (transport, stdinPipe, stdoutPipe, stderrPipe) = CreatePipes(_preferred);
-        using (job)   // disposing the job is the safety net: KILL_ON_JOB_CLOSE ends anything still alive, even on an exception
         using (stdinPipe)
         using (stdoutPipe)
         using (stderrPipe)
         {
+            JobObject job;
             SafeProcessHandle process;
             try
             {
-                process = Launch(spec, job, stdinPipe.Theirs, stdoutPipe.Theirs, stderrPipe.Theirs);
+                (job, process) = StartInJob(spec, stdinPipe.Theirs, stdoutPipe.Theirs, stderrPipe.Theirs);
             }
             catch (Win32Exception ex)
             {
-                return ProcessRunResult.NotStarted(ex.Message);
+                return ProcessRunResult.NotStarted(ex.Message, ex.NativeErrorCode);
             }
             finally
             {
@@ -117,6 +137,7 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
                 stderrPipe.ReleaseTheirs();
             }
 
+            using (job)   // disposing the job is the safety net: KILL_ON_JOB_CLOSE ends anything still alive, even on an exception
             using (process)
             {
                 var clock = Stopwatch.StartNew();   // real elapsed time, not the app clock (visual-test mode freezes that one)
@@ -142,9 +163,23 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
                 await exited;
                 clock.Stop();
 
-                await stdin;
-                var output = await stdout;
-                var errors = await stderr;
+                // Every process in the job is dead now, so the pipes normally report "end" at once. A program can, however, copy
+                // a pipe handle into a process OUTSIDE the job (same Windows user: DuplicateHandle is allowed); that copy keeps
+                // the pipe open for as long as the other process wants. So the wait for the rest of the output is limited: past
+                // DrainLimit we close our ends, keep what was read and finish the run (s33 review finding 1, SECURITY.md E17).
+                var pipes = Task.WhenAll(stdin, stdout, stderr);
+                if (await Task.WhenAny(pipes, Task.Delay(DrainLimit)) != pipes)
+                {
+                    Interlocked.Increment(ref _drainCutoffs);
+                    ClosePipe(stdinPipe.Ours);
+                    ClosePipe(stdoutPipe.Ours);
+                    ClosePipe(stderrPipe.Ours);
+                    // Overlapped reads end as soon as the handle closes. A blocking read on a fallback thread may not; that
+                    // thread is left behind (it is not a pool thread) and its output counts as empty.
+                    await Task.WhenAny(pipes, Task.Delay(DrainLimit));
+                }
+                var output = stdout.IsCompletedSuccessfully ? stdout.Result : "";
+                var errors = stderr.IsCompletedSuccessfully ? stderr.Result : "";
                 // The cap kills the job the moment it is crossed, so the process "exits" before the timeout: check it first.
                 if (budget.Exceeded) return new ProcessRunResult(ProcessEnd.OutputLimitExceeded, null, output, errors, clock.Elapsed);
                 if (cancelled) return new ProcessRunResult(ProcessEnd.Cancelled, null, output, errors, clock.Elapsed);
@@ -154,6 +189,43 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
                     throw new Win32Exception(Marshal.GetLastWin32Error(), "GetExitCodeProcess failed");
                 return new ProcessRunResult(ProcessEnd.Exited, unchecked((int)code), output, errors, clock.Elapsed);
             }
+        }
+    }
+
+    /// <summary>
+    /// Makes the run's job and starts the program inside it. The job has UI limits (s30, D-034). If Ad Astra itself runs
+    /// inside a job that has UI limits too, Windows cannot nest the two and CreateProcessW fails with ERROR_NOT_SUPPORTED
+    /// (measured s30; Microsoft Learn "Nested Jobs": jobs nest if "neither job sets UI limits", though a parent job WITHOUT
+    /// them nested fine here). Then the run starts once more in a job without UI limits, so a program never fails to start
+    /// because of them (SECURITY.md E15). Every other limit stays.
+    /// </summary>
+    private static (JobObject, SafeProcessHandle) StartInJob(ProcessSpec spec, SafePipeHandle stdin, SafePipeHandle stdout, SafePipeHandle stderr)
+    {
+        var job = JobObject.Create(spec.MaxMemoryBytes, spec.MaxProcesses, uiLimits: true);
+        try
+        {
+            return (job, Launch(spec, job, stdin, stdout, stderr));
+        }
+        catch (Win32Exception ex) when (ex.NativeErrorCode == Win32.ERROR_NOT_SUPPORTED)
+        {
+            job.Dispose();
+            Interlocked.Increment(ref _uiLimitFallbacks);
+        }
+        catch
+        {
+            job.Dispose();
+            throw;
+        }
+
+        var plain = JobObject.Create(spec.MaxMemoryBytes, spec.MaxProcesses, uiLimits: false);
+        try
+        {
+            return (plain, Launch(spec, plain, stdin, stdout, stderr));
+        }
+        catch
+        {
+            plain.Dispose();
+            throw;
         }
     }
 
@@ -170,6 +242,8 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
         var attributes = Marshal.AllocHGlobal(size);
         var handleList = Marshal.AllocHGlobal(3 * IntPtr.Size);
         var jobList = Marshal.AllocHGlobal(IntPtr.Size);
+        // Our own minimal environment, never Ad Astra's (D-034, SECURITY.md E13).
+        var environment = Marshal.StringToHGlobalUni(RunEnvironment.Block(RunEnvironment.For(spec.FileName, spec.WorkingDirectory)));
         var attributesReady = false;
         try
         {
@@ -197,7 +271,7 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
 
             // bInheritHandles must be true for the handle list to apply; the list then limits inheritance to those three.
             if (!Win32.CreateProcessW(spec.FileName, commandLine, IntPtr.Zero, IntPtr.Zero, true,
-                    Win32.CREATE_NO_WINDOW | Win32.EXTENDED_STARTUPINFO_PRESENT, IntPtr.Zero, spec.WorkingDirectory,
+                    Win32.CREATE_NO_WINDOW | Win32.EXTENDED_STARTUPINFO_PRESENT | Win32.CREATE_UNICODE_ENVIRONMENT, environment, spec.WorkingDirectory,
                     ref startup, out var info))
                 throw new Win32Exception(Marshal.GetLastWin32Error());
 
@@ -210,6 +284,7 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
             Marshal.FreeHGlobal(attributes);
             Marshal.FreeHGlobal(handleList);
             Marshal.FreeHGlobal(jobList);
+            Marshal.FreeHGlobal(environment);
             GC.KeepAlive(stdin);
             GC.KeepAlive(stdout);
             GC.KeepAlive(stderr);
@@ -283,7 +358,7 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
             await pipe.WriteAsync(Utf8.GetBytes(input));
             await pipe.FlushAsync();
         }
-        catch (IOException) { /* the program exited without reading all of it: normal, not an error */ }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException) { /* the program exited without reading all of it, or our end was closed after DrainLimit: normal, not an error */ }
         finally { ClosePipe(pipe); }
     }
 
@@ -294,7 +369,7 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
             pipe.Write(Utf8.GetBytes(input));
             pipe.Flush();
         }
-        catch (IOException) { /* same as above */ }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException) { /* same as above */ }
         finally { ClosePipe(pipe); }
         return true;
     }
@@ -316,8 +391,15 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
         var kept = new MemoryStream();
         var buffer = new byte[8192];
         int read;
-        while ((read = await pipe.ReadAsync(buffer)) > 0)
-            kept.Write(buffer, 0, budget.Take(read));   // past the cap we keep reading (and dropping) until the killed program's pipe closes
+        try
+        {
+            while ((read = await pipe.ReadAsync(buffer)) > 0)
+                kept.Write(buffer, 0, budget.Take(read));   // past the cap we keep reading (and dropping) until the killed program's pipe closes
+        }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException or OperationCanceledException)
+        {
+            // Our end was closed after DrainLimit (see RunAsync): keep what was read.
+        }
         return Decode(kept);
     }
 
@@ -326,8 +408,15 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
         var kept = new MemoryStream();
         var buffer = new byte[8192];
         int read;
-        while ((read = pipe.Read(buffer)) > 0)
-            kept.Write(buffer, 0, budget.Take(read));
+        try
+        {
+            while ((read = pipe.Read(buffer)) > 0)
+                kept.Write(buffer, 0, budget.Take(read));
+        }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException or OperationCanceledException)
+        {
+            // Our end was closed after DrainLimit (see RunAsync): keep what was read.
+        }
         return Decode(kept);
     }
 

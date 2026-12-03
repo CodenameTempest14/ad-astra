@@ -41,6 +41,10 @@ public class OutputComparerTests
     [InlineData("Hello", "hello", false)]                // capitalisation still matters
     [InlineData("a\nb", "a b", false)]                   // a line break is not a space
     [InlineData("1.0", "1.00", false)]                   // no numeric reading
+    [InlineData("total", "total ", false)]          // a no-break space is not a space/tab (s33 review finding 6)
+    [InlineData("total", "total\f", false)]              // form feed is content too
+    [InlineData("total", "total\v", false)]              // vertical tab
+    [InlineData("total", "total　", false)]          // ideographic space
     public void IgnoreTrailingWhitespace_forgives_only_trailing_differences(string expected, string actual, bool matches)
         => Assert.Equal(matches, OutputComparer.AreEqual(ComparisonPolicy.IgnoreTrailingWhitespace, expected, actual));
 

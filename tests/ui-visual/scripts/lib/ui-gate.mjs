@@ -37,3 +37,18 @@ export function readApprovals() {
   const file = path.join(targetsDir, 'approved.json');
   return fs.existsSync(file) ? JSON.parse(fs.readFileSync(file, 'utf8')) : {};
 }
+
+// Verdict for one state x theme (s35). `entry` is that key's value from design/targets/<id>/deviations.json:
+// { "reason": "...", "maxPixels": N }. A Mismatch is an Acceptable deviation only while it differs by at most maxPixels,
+// so a later, bigger difference (a real regression on top of the known one) is a Mismatch again. An entry without a
+// numeric cap is refused: an uncapped deviation would hide every future change to that element.
+export function judgeVerdict(result, entry) {
+  if (result.verdict === 'Match') return { verdict: 'Match' };
+  if (entry === undefined) return { verdict: 'Mismatch' };
+  if (typeof entry !== 'object' || entry === null || !Number.isInteger(entry.maxPixels) || typeof entry.reason !== 'string')
+    throw new Error('deviations.json entry must be { "reason": "...", "maxPixels": <integer> }');
+  if (!Number.isInteger(result.mismatchPixels)) return { verdict: 'Mismatch' };
+  if (result.mismatchPixels > entry.maxPixels)
+    return { verdict: 'Mismatch', error: `${result.mismatchPixels} px differ, above the Acceptable-deviation cap ${entry.maxPixels} px` };
+  return { verdict: 'Acceptable deviation', reason: entry.reason };
+}

@@ -1,8 +1,10 @@
 namespace AdAstra.Execution.Running;
 
 /// <summary>
-/// The folder one run works in (P03-02). Every run gets a new, randomly named folder under the runs root, so two runs
-/// (or two students on a host) can never see each other's files. Dispose deletes it.
+/// The folder one run works in (P03-02). Every run gets a new, randomly named folder under the runs root, so two runs never
+/// write into the same folder by accident. This is NOT isolation: every program runs as the same Windows user with no
+/// file-access limit, so a program can list the runs root and read another run's files (SECURITY.md, Job Object: no
+/// file or network limit). Dispose deletes it.
 /// Cleanup policy: (1) delete in Dispose, retrying a few times because Windows can hold a file for a moment after a
 /// process exits; (2) never throw from Dispose: a folder that cannot be deleted is left for (3) the start-up sweep,
 /// which removes folders older than a minimum age (left behind by a crash or a power cut).

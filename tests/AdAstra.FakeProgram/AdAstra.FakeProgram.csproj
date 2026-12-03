@@ -9,4 +9,9 @@
     <AssemblyName>AdAstra.FakeProgram</AssemblyName>
   </PropertyGroup>
 
+  <!-- s30: the "nested-run" mode uses the real runner from inside a run, to test job nesting with UI limits (D-034). -->
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AdAstra.Execution\AdAstra.Execution.csproj" />
+  </ItemGroup>
+
 </Project>

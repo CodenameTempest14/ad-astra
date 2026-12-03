@@ -10,13 +10,28 @@ namespace AdAstra.Execution.Running;
 internal static class Win32
 {
     // Job limit flags (JOBOBJECT_BASIC_LIMIT_INFORMATION.LimitFlags).
+    public const uint JOB_OBJECT_LIMIT_ACTIVE_PROCESS = 0x00000008;
     public const uint JOB_OBJECT_LIMIT_PROCESS_MEMORY = 0x00000100;
+    public const uint JOB_OBJECT_LIMIT_JOB_MEMORY = 0x00000200;
     public const uint JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION = 0x00000400;
     public const uint JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000;
     public const int JobObjectExtendedLimitInformation = 9;
+    public const int JobObjectBasicUIRestrictions = 4;
+    // JOBOBJECT_BASIC_UI_RESTRICTIONS flags (Microsoft Learn, read s30): HANDLES 0x01 (no USER handles of processes outside
+    // the job: other programs' windows), READCLIPBOARD 0x02, WRITECLIPBOARD 0x04, SYSTEMPARAMETERS 0x08,
+    // DISPLAYSETTINGS 0x10, GLOBALATOMS 0x20, DESKTOP 0x40 (no creating/switching desktops), EXITWINDOWS 0x80. None stops the
+    // program from opening a window or message box of its own.
+    public const uint JOB_OBJECT_UILIMIT_ALL = 0x000000FF;
+    // What CreateProcessW returned (s30, measured) when the new job has UI limits and the runner itself is inside a job that
+    // has UI limits too: the jobs cannot nest.
+    public const int ERROR_NOT_SUPPORTED = 50;
+    // What CreateProcessW returned (s31, measured) for a student's main.exe whose static data (a 1 GiB array) is bigger than
+    // the job's memory cap: "The paging file is too small for this operation to complete." The job refuses the image itself.
+    public const int ERROR_COMMITMENT_LIMIT = 1455;
 
     // Process creation.
     public const uint CREATE_NO_WINDOW = 0x08000000;
+    public const uint CREATE_UNICODE_ENVIRONMENT = 0x00000400;
     public const uint EXTENDED_STARTUPINFO_PRESENT = 0x00080000;
     public const int STARTF_USESTDHANDLES = 0x00000100;
     public static readonly IntPtr PROC_THREAD_ATTRIBUTE_HANDLE_LIST = 0x00020002;
@@ -85,6 +100,11 @@ internal static class Win32
     [DllImport("kernel32.dll", SetLastError = true, ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]
     public static extern bool SetInformationJobObject(SafeJobHandle hJob, int infoClass, ref JOBOBJECT_EXTENDED_LIMIT_INFORMATION info, int length);
+
+    // JOBOBJECT_BASIC_UI_RESTRICTIONS is one DWORD.
+    [DllImport("kernel32.dll", SetLastError = true, ExactSpelling = true)]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    public static extern bool SetInformationJobObject(SafeJobHandle hJob, int infoClass, ref uint uiRestrictionsClass, int length);
 
     [DllImport("kernel32.dll", SetLastError = true, ExactSpelling = true)]
     [return: MarshalAs(UnmanagedType.Bool)]

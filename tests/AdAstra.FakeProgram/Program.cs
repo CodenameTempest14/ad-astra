@@ -74,6 +74,10 @@ switch (mode)
     case "env":         // print the value of environment variable <name>, or <unset>
         Console.Out.Write(Environment.GetEnvironmentVariable(rest[0]) ?? "<unset>");
         return 0;
+    case "env-names":   // print the name of every environment variable, sorted, one per line (s30, D-034)
+        foreach (var name in Environment.GetEnvironmentVariables().Keys.Cast<string>().Order(StringComparer.OrdinalIgnoreCase))
+            Console.Out.Write(name + "\n");
+        return 0;
     case "read-file":   // print the contents of <path> (a file outside the run folder, made by the test)
         Console.Out.Write(File.ReadAllText(rest[0]));
         return 0;
@@ -89,18 +93,64 @@ switch (mode)
         Console.Out.Write("sent");
         return 0;
     }
-    case "spawn-many":  // start <count> copies of itself that sleep <childMs>, print "child <id>" for each, then sleep <parentMs>
-    {
+    case "spawn-many":  // start <count> copies of itself that sleep <childMs>, print "child <id>" for each, then sleep <parentMs>.
+    {                   // A start Windows refuses (the job's process limit, s30) prints "refused <error>" instead.
         for (var i = 0; i < int.Parse(rest[0]); i++)
         {
-            var child = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, ["sleep", rest[1]])
+            try
             {
-                UseShellExecute = false,
-            })!;
-            Console.Out.WriteLine($"child {child.Id}");
+                var child = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, ["sleep", rest[1]])
+                {
+                    UseShellExecute = false,
+                })!;
+                Console.Out.WriteLine($"child {child.Id}");
+            }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                Console.Out.WriteLine($"refused {ex.NativeErrorCode}");
+            }
         }
         Console.Out.Flush();
         Thread.Sleep(int.Parse(rest[2]));
+        return 0;
+    }
+    case "alloc-hold":  // commit <mb> MiB (touching every page), print "ok", then keep it for <ms>. Out of memory: the runtime
+    {                   // ends the process with an error before "ok" is printed.
+        var held = new List<byte[]>();
+        for (var i = 0; i < int.Parse(rest[0]); i++)
+        {
+            var block = new byte[1024 * 1024];
+            for (var p = 0; p < block.Length; p += 4096) block[p] = 1;
+            held.Add(block);
+        }
+        Console.Out.WriteLine("ok");
+        Console.Out.Flush();
+        Thread.Sleep(int.Parse(rest[1]));
+        GC.KeepAlive(held);
+        return 0;
+    }
+    case "spawn-alloc": // start <count> children one after another, each holding <mb> MiB (alloc-hold) while the next starts.
+    {                   // Prints "ok" or "failed" per child: the whole-run memory limit (s30) must fail some of them.
+        for (var i = 0; i < int.Parse(rest[0]); i++)
+        {
+            try
+            {
+                var child = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, ["alloc-hold", rest[1], "10000"])
+                {
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                })!;
+                _ = child.StandardError.ReadToEndAsync();   // drain the out-of-memory report so the child never blocks on it
+                var line = child.StandardOutput.ReadLineAsync();
+                // A child that runs out of memory may take a while to die; past 10 s it counts as failed.
+                Console.Out.WriteLine(line.Wait(10_000) && line.Result == "ok" ? "ok" : "failed");
+            }
+            catch (System.ComponentModel.Win32Exception)
+            {
+                Console.Out.WriteLine("failed");
+            }
+        }
         return 0;
     }
     case "wmi-spawn":   // ask WMI (Win32_Process.Create, through PowerShell) to start a copy of itself that sleeps <ms>,
@@ -135,7 +185,83 @@ switch (mode)
         }
         return 0;
     }
+    case "leak-stdout": // copy this process's stdout pipe handle into process <pid> (same Windows user: allowed), write the
+    {                   // copy's value to <file>, print "out" and exit 0. The copy lives outside the job, so the pipe never
+                        // reports "end" (s33 review finding 1). The test closes the copy using the value from <file>.
+        var copy = NativeProbe.DuplicateStdOutInto(int.Parse(rest[0]));
+        File.WriteAllText(rest[1], copy.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Console.Out.Write("out");
+        Console.Out.Flush();
+        return 0;
+    }
+    case "in-job":      // print "in-job" if this process is inside a Windows Job Object, else "not-in-job" (s30)
+        Console.Out.Write(NativeProbe.IsInJob() ? "in-job" : "not-in-job");
+        return 0;
+    case "ui-limits":   // print the UI restriction flags of this process's own (innermost) job as hex, e.g. "0xFF" (s30).
+        Console.Out.Write(NativeProbe.OwnJobUiLimits());   // Reads only the job's settings: no clipboard, no window is touched.
+        return 0;
+    case "nested-run":  // run a copy of itself with <args...> through the REAL runner, from inside a run (s30, D-034): the case
+    {                   // "Ad Astra itself runs inside a job". Prints "<End>|<ExitCode>|<StdOut>|<StartError>|ui-fallbacks <n>".
+        var runner = new AdAstra.Execution.Running.UntrustedProcessRunner();
+        var r = runner.RunAsync(new AdAstra.Execution.Running.ProcessSpec(Environment.ProcessPath!, rest, Environment.CurrentDirectory, "",
+            TimeSpan.FromSeconds(10))).GetAwaiter().GetResult();
+        Console.Out.Write($"{r.End}|{r.ExitCode}|{r.StdOut}|{r.StartError}|ui-fallbacks {AdAstra.Execution.Running.UntrustedProcessRunner.UiLimitFallbacks}");
+        return 0;
+    }
     default:
         Console.Error.WriteLine($"unknown mode '{mode}'");
         return 64;
+}
+
+internal static class NativeProbe
+{
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true)]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool IsProcessInJob(IntPtr process, IntPtr job, [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)] out bool result);
+
+    public static bool IsInJob() => IsProcessInJob(System.Diagnostics.Process.GetCurrentProcess().Handle, IntPtr.Zero, out var inJob) && inJob;
+
+    // JobObjectBasicUIRestrictions = 4. A null job handle means "the job this process is in" (the innermost one).
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool QueryInformationJobObject(IntPtr job, int infoClass, out uint uiRestrictions, int length, IntPtr returned);
+
+    public static string OwnJobUiLimits() =>
+        QueryInformationJobObject(IntPtr.Zero, 4, out var flags, sizeof(uint), IntPtr.Zero)
+            ? $"0x{flags:X}"
+            : $"error {System.Runtime.InteropServices.Marshal.GetLastWin32Error()}";
+
+    private const uint PROCESS_DUP_HANDLE = 0x0040;
+    private const uint DUPLICATE_SAME_ACCESS = 0x0002;
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+    private static extern IntPtr OpenProcess(uint access, [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)] bool inherit, int pid);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool DuplicateHandle(IntPtr sourceProcess, IntPtr source, IntPtr targetProcess, out IntPtr target,
+        uint access, [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)] bool inherit, uint options);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true)]
+    private static extern IntPtr GetStdHandle(int which);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true)]
+    private static extern IntPtr GetCurrentProcess();
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true)]
+    private static extern bool CloseHandle(IntPtr handle);
+
+    /// <summary>Copies this process's stdout handle into process <paramref name="pid"/>; returns the copy's value there.</summary>
+    public static long DuplicateStdOutInto(int pid)
+    {
+        var target = OpenProcess(PROCESS_DUP_HANDLE, false, pid);
+        if (target == IntPtr.Zero) throw new System.ComponentModel.Win32Exception();
+        try
+        {
+            if (!DuplicateHandle(GetCurrentProcess(), GetStdHandle(-11), target, out var copy, 0, false, DUPLICATE_SAME_ACCESS))
+                throw new System.ComponentModel.Win32Exception();
+            return copy.ToInt64();
+        }
+        finally { CloseHandle(target); }
+    }
 }

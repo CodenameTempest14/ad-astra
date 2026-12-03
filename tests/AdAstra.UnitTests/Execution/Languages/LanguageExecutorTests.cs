@@ -226,6 +226,48 @@ public sealed class LanguageExecutorTests : IDisposable
         Assert.Equal("", r.StdErr);
     }
 
+    // s31 /security-review finding 1: Windows refuses to start a student's main.exe whose static data is bigger than the memory
+    // cap (ERROR_COMMITMENT_LIMIT, measured in CMatrixTests). That is the student's program, so it must not become NotGraded.
+    private static ProcessRunResult RefusedForMemory() => ProcessRunResult.NotStarted("The paging file is too small for this operation to complete.", 1455);
+
+    [Fact]
+    [Trait("Category", "Fast")]
+    public async Task A_built_program_refused_for_needing_more_memory_than_the_cap_is_the_students_runtime_error()
+    {
+        var runner = new ScriptedRunner(_ => Ended(0), _ => RefusedForMemory());
+        var executor = new LanguageExecutor(new FakeToolchains(), runner, [new RelativeRunAdapter()], _runsRoot, TimeSpan.Zero);
+
+        var r = await executor.ExecuteAsync(Request(), TestContext.Current.CancellationToken);
+
+        Assert.Equal(ExecutionOutcome.RuntimeError, r.Outcome);
+        Assert.False(r.Outcome.IsApplicationError());
+        Assert.Contains("memory", r.StdErr);
+        Assert.Null(r.ExitCode);
+    }
+
+    [Fact]
+    [Trait("Category", "Fast")]
+    public async Task A_toolchain_program_refused_for_memory_stays_an_application_error()
+    {
+        // The run step starts Ad Astra's own runtime by full path (java, python, dotnet): the cap is ours to get right.
+        var r = await Executor(new ScriptedRunner(_ => RefusedForMemory())).ExecuteAsync(Request(), TestContext.Current.CancellationToken);
+
+        Assert.Equal(ExecutionOutcome.InternalError, r.Outcome);
+    }
+
+    [Fact]
+    [Trait("Category", "Fast")]
+    public async Task A_built_program_that_cannot_be_started_for_another_reason_stays_an_application_error()
+    {
+        // e.g. an antivirus removed main.exe between build and run: not something the student's code decides.
+        var runner = new ScriptedRunner(_ => Ended(0), _ => ProcessRunResult.NotStarted("The system cannot find the file specified.", 2));
+        var executor = new LanguageExecutor(new FakeToolchains(), runner, [new RelativeRunAdapter()], _runsRoot, TimeSpan.Zero);
+
+        var r = await executor.ExecuteAsync(Request(), TestContext.Current.CancellationToken);
+
+        Assert.Equal(ExecutionOutcome.InternalError, r.Outcome);
+    }
+
     [Fact]
     [Trait("Category", "Fast")]
     public async Task A_missing_toolchain_is_an_application_error_and_nothing_is_started()

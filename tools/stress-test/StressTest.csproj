@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Phase 3 closing stress test (phase-only rule, owner 2026-12-03; s31). Not part of AdAstra.slnx on purpose: it starts
+       hundreds of real compilers and must never run inside `dotnet test`. How to run: README.md next to this file. -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>StressTest</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AdAstra.Execution\AdAstra.Execution.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -1,4 +1,4 @@
-# Architecture (state at the end of Phase 2)
+# Architecture (state at the end of Phase 3)
 
 What exists today and how it fits together. The plan is MASTER-PLAN §8; where the two differ, this file describes the code.
 
@@ -7,9 +7,9 @@ What exists today and how it fits together. The plan is MASTER-PLAN §8; where t
 | Project | Role | Depends on |
 |---|---|---|
 | `AdAstra.Domain` | Rules with no I/O (empty until Phase 3+) | nothing |
-| `AdAstra.Application` | Use cases and shared services: `ToastService`, `ThemeService`, `StartupState`, `VisualTestMode`, `AppPaths`, settings and toolchain interfaces | Domain |
+| `AdAstra.Application` | Use cases and shared services: `ToastService`, `ThemeService`, `StartupState`, `VisualTestMode`, `AppPaths`, settings and toolchain interfaces; **the execution contract** (`ICodeExecutor`, `ExecutionRequest/Result/Limits/Outcome`), `ConcurrencyLimitedExecutor`, `OutputComparer`, `ScoreCalculator` (`Application/Execution`) | Domain |
 | `AdAstra.Infrastructure` | `JsonSettingsStore` (settings.json), `DatabaseInitializer` (SQLite + EF Core migrations), Serilog logging | Application |
-| `AdAstra.Execution` | `ToolchainService`, `PathExecutableLocator`, `SystemProcessRunner`: finds and probes compilers (no student code is run yet) | Application |
+| `AdAstra.Execution` | `Toolchains/` finds and probes compilers; `Running/` is the untrusted-process runner (Job Object, pipes, limits); `Languages/` is `LanguageExecutor` + one adapter per language | Application |
 | `AdAstra.UI` | Blazor components and pages, CSS tokens and themes, bundled Monaco and Tabler Icons | Application |
 | `AdAstra.Desktop` | WPF host: `App` (composition root), `MainWindow` (hosts the `BlazorWebView`), title-bar tint | all |
 
@@ -28,6 +28,40 @@ Dependencies point inward: UI and Desktop know Application; Domain knows nothing
 
 On exit `App.OnExit` logs the exit code and disposes the provider, which flushes the log file.
 
+## Execution flow (Phase 3)
+
+Nothing in the app calls the engine yet (P05 teacher preview and P07 student Run will). It is built and tested on its own.
+
+```
+caller (P05/P07)
+  -> ConcurrencyLimitedExecutor        one shared instance; at most one run per logical core; waiting is not timed (D-036)
+     -> LanguageExecutor               the one door (ICodeExecutor), the same for all five languages
+        1. toolchain for the language   detected once, at the first run (ToolchainService); not usable = InternalError
+        2. adapter.CreatePlan           file name + argument lists only (no I/O): C, C++, Java, Python, C#
+        3. RunWorkspace.Create          random folder under AppPaths.RunsFolder
+        4. write source (UTF-8, no BOM) + the plan's extra files (C/C++ abort helper, C# guard)
+        5. build step, if any           UntrustedProcessRunner, CompileTimeout; non-zero exit = CompileError
+        6. run step                     UntrustedProcessRunner, RunTimeout, stdin from the request
+        7. map ProcessEnd -> ExecutionOutcome; CRLF -> LF once; delete the folder (never throws)
+```
+
+**UntrustedProcessRunner** (`Running/`) starts a program with `CreateProcessW` *already inside* its own Job Object
+(`PROC_THREAD_ATTRIBUTE_JOB_LIST`), full path only, fixed minimal environment (`RunEnvironment`), only the three pipe
+ends inherited. The job holds: memory cap for the whole run, at most 10 processes, UI limits, kill-on-close. A timeout,
+a cancel or the output cap calls `TerminateJobObject`: the whole process tree dies. Stdout and stderr share one byte
+budget. **Bounded drain (E17):** after the job's processes have ended the runner waits at most 2 s (`DrainLimit`) for the
+rest of the output, then closes its pipe ends and keeps what it read, so a program that copied its stdout handle to a
+process outside the job cannot hold the run (or its `ConcurrencyLimitedExecutor` place) forever. Our pipe ends are
+overlapped named pipes (one instance, random name); a run falls back to anonymous pipes on dedicated threads if that fails.
+
+**Outcomes:** `Success`, `CompileError`, `RuntimeError`, `TimedOut`, `OutputLimitExceeded`, `Cancelled` are the student's;
+`InternalError` is Ad Astra's: the test is NotGraded and left out of the score (P03-14). **Scoring:** `OutputComparer`
+(Exact / IgnoreTrailingWhitespace / NumericTolerance) decides if a test passed, `ScoreCalculator` turns passed weights into
+points (D-012). Safety limits and gaps: `documentation/SECURITY.md`.
+
+**Registration rule:** P05/P07 must register **one** `ConcurrencyLimitedExecutor` around `LanguageExecutor`; two
+instances have two lines and the limit means nothing.
+
 ## UI structure
 
 - Folder names under `AdAstra.UI/Components` and `Pages` follow template IDs in `design/TEMPLATE_REGISTRY.md`.
@@ -37,8 +71,8 @@ On exit `App.OnExit` logs the exit code and disposes the provider, which flushes
 
 ## Cross-cutting decisions
 
-Logging D-025 · settings JSON D-026 · EF Core + SQLite D-027 · `TimeProvider` for all time D-030 · native dark title bar D-031 · UI-GATE target images D-032 · icons as inline SVG D-033. Full list: `documentation/DECISIONS.md`.
+Execution: practical isolation D-014 · runner hardening D-034 · host plan D-035 · concurrency limit D-036. Logging D-025 · settings JSON D-026 · EF Core + SQLite D-027 · `TimeProvider` for all time D-030 · native dark title bar D-031 · UI-GATE target images D-032 · icons as inline SVG D-033. Full list: `documentation/DECISIONS.md`.
 
 ## Known gaps (carried to later phases)
 
-Execution of student code, accounts, the host service and network: Phases 3, 4, 6. `AppModal` has no full focus trap. Review findings not fixed in Phase 2 are listed in the Phase 2 Closing Report.
+Accounts, the host service and the network: Phases 4, 6. The execution engine is not yet wired into the app (P05/P07); hidden-test runs need the host plan in SECURITY.md §7 (D-035) before P06. The six `/code-review` findings carried from Phase 3 are in its Closing Report. `AppModal` has no full focus trap. Review findings not fixed in Phase 2 are listed in the Phase 2 Closing Report.

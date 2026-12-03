@@ -76,7 +76,7 @@ public sealed class LanguageExecutor : ICodeExecutor
             var built = await _runner.RunAsync(
                 new ProcessSpec(InFolder(folder, build.FileName), Fill(build.Arguments, folder), folder, "", limits.CompileTimeout, limits.MaxMemoryBytes, limits.MaxOutputBytes), ct);
             compileTime = built.Duration;
-            compileOutput = Lf(Join(built.StdOut, built.StdErr));
+            compileOutput = Lf(built.StdOut + built.StdErr);
 
             switch (built.End)
             {
@@ -95,6 +95,9 @@ public sealed class LanguageExecutor : ICodeExecutor
 
         return ran.End switch
         {
+            ProcessEnd.CouldNotStart when RefusedForMemory(plan.Run, ran) => new(ExecutionOutcome.RuntimeError, compileOutput, "",
+                "The program needs more memory than its limit allows, so Windows did not start it (for example a very large array).",
+                null, compileTime, TimeSpan.Zero),
             ProcessEnd.CouldNotStart => StartFailure(ran),
             ProcessEnd.Exited => new(ran.ExitCode == 0 ? ExecutionOutcome.Success : ExecutionOutcome.RuntimeError,
                 compileOutput, Lf(ran.StdOut), Lf(ran.StdErr), ran.ExitCode, compileTime, ran.Duration),
@@ -112,6 +115,13 @@ public sealed class LanguageExecutor : ICodeExecutor
     private static string[] Fill(IReadOnlyList<string> arguments, string folder)
         => [.. arguments.Select(a => a.Replace(LanguagePlan.RunFolder, folder, StringComparison.Ordinal))];
 
+    // s31 (/security-review finding 1): a program the build made from the student's code (a relative name: C, C++ main.exe) that the
+    // job refuses because its static data is bigger than the memory cap is the student's error. Left as InternalError it was
+    // NotGraded, i.e. left out of the score, which a student could trigger on purpose. Every other start failure stays ours:
+    // a full-path run program is Ad Astra's runtime (java, python, dotnet), and other codes (file gone, antivirus) are not the code's doing.
+    private static bool RefusedForMemory(BuildStep run, ProcessRunResult r)
+        => r.StartErrorCode == Win32.ERROR_COMMITMENT_LIMIT && !Path.IsPathFullyQualified(run.FileName);
+
     private static ExecutionResult StartFailure(ProcessRunResult r)
         => ExecutionResult.Internal($"Could not start the program: {r.StartError}");
 
@@ -124,7 +134,4 @@ public sealed class LanguageExecutor : ICodeExecutor
     // C, C++ and Java print CRLF on Windows; Python and C# print LF. Normalised once, here, so every later consumer (the comparer,
     // the student's output panel) sees the same text whatever the language (s26 decision 4). A lone CR is left alone.
     private static string Lf(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal);
-
-    private static string Join(string stdout, string stderr)
-        => stdout.Length == 0 ? stderr : stderr.Length == 0 ? stdout : stdout + stderr;
 }
