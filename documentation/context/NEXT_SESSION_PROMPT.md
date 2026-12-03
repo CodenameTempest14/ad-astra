@@ -36,15 +36,14 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 
 ### Next concrete step
 **s37 done (Phase 4 opened: plan approved, D-037..D-040, OPEN-01..06 ticked, `DATABASE.md`; [s37 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-03_s37_CLOSE.md)).** Next, in order:
-1. If not answered at the s37 close: ask the owner the **two Opening Report questions**: (a) minimum password length (NIST rev 4 says 15 for password-only; default used: 8, configurable, gap in SECURITY.md); (b) locked-account message on the login page (OWASP: generic; default used: generic, "locked" shown to the teacher on the account list).
+1. ~~Two Opening Report questions~~ answered at the s37 close: **D-041** password = at least 8 characters with upper, lower, digit and special character (service-side check; minimum configurable, never below 8); **D-042** one generic sign-in message, the account list shows "Locked" to teachers who can unlock; the login "locked" state is the generic error plus an "ask your teacher" hint.
 2. **P04-OPEN-07**: UI-GATE targets for `login-form-panel`, `account-list-table`, `account-filter-bar`, `account-create-edit-dialog`, `password-reset-dialog`, `change-password-dialog`, `confirm-destructive-dialog`, plus the `shared-login` states (default, error, locked, first-run per D-038). Build them from the approved templates (`shared-login`, `data-table`, `form-controls`, `modal-dialog`); approve as the agent under auto-pilot in `design/targets/approved.json`.
 3. Then, test-first: **P04-05** data-access pattern (entities move to `AdAstra.Domain`, `IAppDbContext`/factory in Application), **P04-01** migration (checked on a copy of an `Initial`-era database: no table drop/recreate), **P04-02** PBKDF2 hasher (D-037: known vector, wrong password, rehash on weaker settings; measure sign-in time).
 Carry: P05/P07 register **one shared** `ConcurrencyLimitedExecutor` (D-036) and run toolchain detection at start-up when the executor is wired in (s21). UI carry-overs (s10–s12): `/toolchains` has no sidebar row (URL only; an admin row fits in P4); the error page's database title carries the full file path; every `ErrorPage` `Fix` starts in lower case; `AppModal` has no full focus trap (dialogs arrive in P4: fix it then); `Icon.razor` lists only the icons used so far. Lessons from P2/P3 still apply: never run `pass` after a failed build (chain commands); in smoke checks wait for elements; never run `dotnet test` while the stress tool runs.
 
 ### Waiting on the owner
-- **Two Opening Report questions** (password length; lock message), see Next concrete step 1.
-- **Review of the s37 work:** decisions 1–6 in the [s37 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-03_s37_CLOSE.md) (esp. 2: UI-05..07 added; 3: P04-09 theme on the account; 4: backup retention 14), D-037..D-040 as written, `DATABASE.md`.
-- **Push of `9377afb`, `d96fcbc` + the s37 close commit** to `codenametempest14` (ask).
+- **Review of the s37 work:** decisions 1–6 in the [s37 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-03_s37_CLOSE.md) (esp. 2: UI-05..07 added; 3: P04-09 theme on the account; 4: backup retention 14), D-037..D-042 as written, `DATABASE.md`.
+- **Push of the s37 commits** (`9377afb`..`git log -1`) to `codenametempest14` (ask).
 - Phase 3 reviews (s09–s36) were closed by the Phase 3 sign-off (s36). Still open from earlier phases:
   - **Look at the real window once:** icon, title, taskbar (P02-02 and P02-20). Run `src/AdAstra.Desktop/bin/Debug/net10.0-windows10.0.17763.0/AdAstra.exe` (after `dotnet build AdAstra.slnx`).
   - Decide whether to re-open the caveats inside ticked items (see Known issues).
