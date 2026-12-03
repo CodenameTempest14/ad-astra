@@ -74,6 +74,10 @@ switch (mode)
     case "env":         // print the value of environment variable <name>, or <unset>
         Console.Out.Write(Environment.GetEnvironmentVariable(rest[0]) ?? "<unset>");
         return 0;
+    case "env-names":   // print the name of every environment variable, sorted, one per line (s30, D-034)
+        foreach (var name in Environment.GetEnvironmentVariables().Keys.Cast<string>().Order(StringComparer.OrdinalIgnoreCase))
+            Console.Out.Write(name + "\n");
+        return 0;
     case "read-file":   // print the contents of <path> (a file outside the run folder, made by the test)
         Console.Out.Write(File.ReadAllText(rest[0]));
         return 0;
@@ -89,18 +93,64 @@ switch (mode)
         Console.Out.Write("sent");
         return 0;
     }
-    case "spawn-many":  // start <count> copies of itself that sleep <childMs>, print "child <id>" for each, then sleep <parentMs>
-    {
+    case "spawn-many":  // start <count> copies of itself that sleep <childMs>, print "child <id>" for each, then sleep <parentMs>.
+    {                   // A start Windows refuses (the job's process limit, s30) prints "refused <error>" instead.
         for (var i = 0; i < int.Parse(rest[0]); i++)
         {
-            var child = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, ["sleep", rest[1]])
+            try
             {
-                UseShellExecute = false,
-            })!;
-            Console.Out.WriteLine($"child {child.Id}");
+                var child = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, ["sleep", rest[1]])
+                {
+                    UseShellExecute = false,
+                })!;
+                Console.Out.WriteLine($"child {child.Id}");
+            }
+            catch (System.ComponentModel.Win32Exception ex)
+            {
+                Console.Out.WriteLine($"refused {ex.NativeErrorCode}");
+            }
         }
         Console.Out.Flush();
         Thread.Sleep(int.Parse(rest[2]));
+        return 0;
+    }
+    case "alloc-hold":  // commit <mb> MiB (touching every page), print "ok", then keep it for <ms>. Out of memory: the runtime
+    {                   // ends the process with an error before "ok" is printed.
+        var held = new List<byte[]>();
+        for (var i = 0; i < int.Parse(rest[0]); i++)
+        {
+            var block = new byte[1024 * 1024];
+            for (var p = 0; p < block.Length; p += 4096) block[p] = 1;
+            held.Add(block);
+        }
+        Console.Out.WriteLine("ok");
+        Console.Out.Flush();
+        Thread.Sleep(int.Parse(rest[1]));
+        GC.KeepAlive(held);
+        return 0;
+    }
+    case "spawn-alloc": // start <count> children one after another, each holding <mb> MiB (alloc-hold) while the next starts.
+    {                   // Prints "ok" or "failed" per child: the whole-run memory limit (s30) must fail some of them.
+        for (var i = 0; i < int.Parse(rest[0]); i++)
+        {
+            try
+            {
+                var child = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(Environment.ProcessPath!, ["alloc-hold", rest[1], "10000"])
+                {
+                    UseShellExecute = false,
+                    RedirectStandardOutput = true,
+                    RedirectStandardError = true,
+                })!;
+                _ = child.StandardError.ReadToEndAsync();   // drain the out-of-memory report so the child never blocks on it
+                var line = child.StandardOutput.ReadLineAsync();
+                // A child that runs out of memory may take a while to die; past 10 s it counts as failed.
+                Console.Out.WriteLine(line.Wait(10_000) && line.Result == "ok" ? "ok" : "failed");
+            }
+            catch (System.ComponentModel.Win32Exception)
+            {
+                Console.Out.WriteLine("failed");
+            }
+        }
         return 0;
     }
     case "wmi-spawn":   // ask WMI (Win32_Process.Create, through PowerShell) to start a copy of itself that sleeps <ms>,

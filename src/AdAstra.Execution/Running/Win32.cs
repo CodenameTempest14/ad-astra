@@ -10,13 +10,16 @@ namespace AdAstra.Execution.Running;
 internal static class Win32
 {
     // Job limit flags (JOBOBJECT_BASIC_LIMIT_INFORMATION.LimitFlags).
+    public const uint JOB_OBJECT_LIMIT_ACTIVE_PROCESS = 0x00000008;
     public const uint JOB_OBJECT_LIMIT_PROCESS_MEMORY = 0x00000100;
+    public const uint JOB_OBJECT_LIMIT_JOB_MEMORY = 0x00000200;
     public const uint JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION = 0x00000400;
     public const uint JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE = 0x00002000;
     public const int JobObjectExtendedLimitInformation = 9;
 
     // Process creation.
     public const uint CREATE_NO_WINDOW = 0x08000000;
+    public const uint CREATE_UNICODE_ENVIRONMENT = 0x00000400;
     public const uint EXTENDED_STARTUPINFO_PRESENT = 0x00080000;
     public const int STARTF_USESTDHANDLES = 0x00000100;
     public static readonly IntPtr PROC_THREAD_ATTRIBUTE_HANDLE_LIST = 0x00020002;

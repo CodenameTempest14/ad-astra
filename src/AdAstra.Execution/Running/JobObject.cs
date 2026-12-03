@@ -16,8 +16,9 @@ internal sealed class JobObject : IDisposable
 
     public SafeJobHandle Handle => _handle;
 
-    /// <param name="maxProcessMemoryBytes">Per-process commit cap, or null for none.</param>
-    public static JobObject Create(long? maxProcessMemoryBytes)
+    /// <param name="maxMemoryBytes">Commit cap per process and for the whole job (the same number), or null for none.</param>
+    /// <param name="maxProcesses">Processes alive at once in the job; Windows refuses to start one more.</param>
+    public static JobObject Create(long? maxMemoryBytes, int maxProcesses)
     {
         var handle = Win32.CreateJobObjectW(IntPtr.Zero, null);
         if (handle.IsInvalid) throw new Win32Exception(Marshal.GetLastWin32Error(), "CreateJobObject failed");
@@ -27,11 +28,16 @@ internal sealed class JobObject : IDisposable
         //   process still in the job. This is the safety net under the explicit TerminateJobObject calls.
         // DIE_ON_UNHANDLED_EXCEPTION: a crashing program ends at once instead of showing the Windows "stopped working"
         //   dialog, which on a lab PC would sit there until the timeout.
-        info.BasicLimitInformation.LimitFlags = Win32.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | Win32.JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION;
-        if (maxProcessMemoryBytes is { } max)
+        // ACTIVE_PROCESS (s30, D-034): a "fork bomb" stops at maxProcesses instead of filling the PC until the timeout.
+        info.BasicLimitInformation.LimitFlags = Win32.JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE | Win32.JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION
+                                                | Win32.JOB_OBJECT_LIMIT_ACTIVE_PROCESS;
+        info.BasicLimitInformation.ActiveProcessLimit = (uint)maxProcesses;
+        if (maxMemoryBytes is { } max)
         {
-            info.BasicLimitInformation.LimitFlags |= Win32.JOB_OBJECT_LIMIT_PROCESS_MEMORY;
+            // PROCESS_MEMORY caps each process; JOB_MEMORY (s30) caps their sum, so ten processes cannot use ten times the cap.
+            info.BasicLimitInformation.LimitFlags |= Win32.JOB_OBJECT_LIMIT_PROCESS_MEMORY | Win32.JOB_OBJECT_LIMIT_JOB_MEMORY;
             info.ProcessMemoryLimit = (UIntPtr)(ulong)max;
+            info.JobMemoryLimit = (UIntPtr)(ulong)max;
         }
 
         if (!Win32.SetInformationJobObject(handle, Win32.JobObjectExtendedLimitInformation, ref info, Marshal.SizeOf<Win32.JOBOBJECT_EXTENDED_LIMIT_INFORMATION>()))

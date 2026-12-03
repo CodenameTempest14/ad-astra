@@ -178,3 +178,15 @@ a reversed decision gets a new entry that references the old one.
 
 ## D-025..D-033 — Owner review — 2026-12-01
 - **Decided by:** owner (s06): D-025 to D-033 reviewed and approved as written.
+
+## D-034 — Runner hardening in Phase 3 — 2026-12-03
+- **Decided by:** owner (s30, answer to SECURITY.md §7 point 1).
+- **Decision:** the runner gets, in Phase 3: an explicit, minimal environment for every program (closes G1); a process-count limit and a whole-run memory limit on the job (G4); Windows UI limits on the job (G6), with a check that a runner inside another job still works (nesting).
+- **Why:** small, runner-only, and testable with the probes that already exist; it removes lab-PC differences (`JAVA_TOOL_OPTIONS`, `DOTNET_*`, `CPATH`) and fork bombs.
+- **Not covered:** files, network, WMI (G2, G3, G5, G7): see D-035.
+
+## D-035 — Hidden-test runs on the host use a separate low-privilege account — 2026-12-03
+- **Decided by:** owner (s30, answer to SECURITY.md §7 point 2).
+- **Decision:** before the host runs hidden tests (P06), student code on the teacher PC runs under a **separate low-privilege local Windows account** with no access to the Ad Astra data folder, plus a **firewall rule** blocking that account's network. AppContainer is the second option, to be evaluated with a small spike if the account route fails. Account and rule are set up by the installer (P09).
+- **Why:** today a submitted program runs with the teacher's rights next to the database and hidden tests (SECURITY.md §2). Plain file permissions work on Windows Home and are easy to explain.
+- **Rejected:** Windows Sandbox as the base design (not on Windows Home); a full VM (too heavy).

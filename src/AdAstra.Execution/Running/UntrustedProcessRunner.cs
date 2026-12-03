@@ -34,9 +34,12 @@ public enum ProcessEnd
 /// <param name="FileName">Full path of the program. Never searched on PATH: the toolchain service resolves the path.</param>
 /// <param name="Arguments">Handed to the program one by one: never a command line typed by anyone, never a shell.</param>
 /// <param name="Timeout">Wall-clock limit. Every run has one: a program that never ends must never hang the caller.</param>
-/// <param name="MaxMemoryBytes">Per-process committed-memory cap through the Job Object; null = no cap. Going over makes the
-/// program's next allocation fail (Windows does not kill it), so it usually ends with its own out-of-memory error.</param>
+/// <param name="MaxMemoryBytes">Committed-memory cap through the Job Object, for each process <b>and</b> for all processes of
+/// the run together (s30, D-034); null = no cap. Going over makes the next allocation fail (Windows does not kill the
+/// program), so it usually ends with its own out-of-memory error.</param>
 /// <param name="MaxOutputBytes">Cap on stdout + stderr together, in bytes as written; null = no cap. Going over kills the run.</param>
+/// <param name="MaxProcesses">How many processes of the run may be alive at once, the program itself included (s30,
+/// D-034). Windows refuses to start one more. Every run has a limit: a "fork bomb" must never fill the PC.</param>
 public sealed record ProcessSpec(
     string FileName,
     IReadOnlyList<string> Arguments,
@@ -44,7 +47,12 @@ public sealed record ProcessSpec(
     string StandardInput,
     TimeSpan Timeout,
     long? MaxMemoryBytes = null,
-    int? MaxOutputBytes = null);
+    int? MaxOutputBytes = null,
+    int MaxProcesses = ProcessSpec.DefaultMaxProcesses)
+{
+    /// <summary>gcc needs about three at once (driver, cc1 or as, collect2 and ld); a student's <c>system("cls")</c> one or two.</summary>
+    public const int DefaultMaxProcesses = 10;
+}
 
 /// <summary>What happened. <paramref name="ExitCode"/> is null when the program never ran to an exit of its own.</summary>
 public sealed record ProcessRunResult(ProcessEnd End, int? ExitCode, string StdOut, string StdErr, TimeSpan Duration, string? StartError = null)
@@ -91,7 +99,7 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
             return ProcessRunResult.NotStarted($"'{spec.FileName}' is not a full path; the runner never searches PATH.");
 
         JobObject job;
-        try { job = JobObject.Create(spec.MaxMemoryBytes); }
+        try { job = JobObject.Create(spec.MaxMemoryBytes, spec.MaxProcesses); }
         catch (Win32Exception ex) { return ProcessRunResult.NotStarted(ex.Message); }
 
         var (transport, stdinPipe, stdoutPipe, stderrPipe) = CreatePipes(_preferred);
@@ -170,6 +178,8 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
         var attributes = Marshal.AllocHGlobal(size);
         var handleList = Marshal.AllocHGlobal(3 * IntPtr.Size);
         var jobList = Marshal.AllocHGlobal(IntPtr.Size);
+        // Our own minimal environment, never Ad Astra's (D-034, SECURITY.md E13).
+        var environment = Marshal.StringToHGlobalUni(RunEnvironment.Block(RunEnvironment.For(spec.FileName, spec.WorkingDirectory)));
         var attributesReady = false;
         try
         {
@@ -197,7 +207,7 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
 
             // bInheritHandles must be true for the handle list to apply; the list then limits inheritance to those three.
             if (!Win32.CreateProcessW(spec.FileName, commandLine, IntPtr.Zero, IntPtr.Zero, true,
-                    Win32.CREATE_NO_WINDOW | Win32.EXTENDED_STARTUPINFO_PRESENT, IntPtr.Zero, spec.WorkingDirectory,
+                    Win32.CREATE_NO_WINDOW | Win32.EXTENDED_STARTUPINFO_PRESENT | Win32.CREATE_UNICODE_ENVIRONMENT, environment, spec.WorkingDirectory,
                     ref startup, out var info))
                 throw new Win32Exception(Marshal.GetLastWin32Error());
 
@@ -210,6 +220,7 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
             Marshal.FreeHGlobal(attributes);
             Marshal.FreeHGlobal(handleList);
             Marshal.FreeHGlobal(jobList);
+            Marshal.FreeHGlobal(environment);
             GC.KeepAlive(stdin);
             GC.KeepAlive(stdout);
             GC.KeepAlive(stderr);
