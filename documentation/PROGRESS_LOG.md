@@ -463,3 +463,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** capturing `shared-login` overwrote its live candidate images (restored); first table draft overflowed the content width (redesigned).
 - **Decisions:** 10 in the Close Report (EF Core in Application, templates-not-targets for OPEN-07, account-table actions, …). No new D- number.
 - **Next steps:** P04-01 migration (on a copy of an `Initial`-era database), P04-02 hasher; push needs the owner's yes.
+
+## 2026-12-03 — P04 s39: P04-01 accounts migration, P04-02 PBKDF2 hasher
+
+- **Status:** Completed (auto-pilot, owner only; stopped after the session goal on purpose).
+- **Goal:** P04-01, then P04-02, both test-first.
+- **Changes made:** `User`/`UserRole`/`AuditEvent`/`SystemSetting` + enums in `AdAstra.Domain`; mapping (NOCASE unique username, CHECK from enum names, RESTRICT FKs, UTC on read) and migration `Accounts` (CREATE only). `IPasswordHasher` (Application) + `Pbkdf2PasswordHasher` (Infrastructure, D-037: 600,000 iterations, NFKC, fixed-time compare), registered in DI. P4 10/40.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-03_s39_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 433/433; new tests red first (compile, then pending-model run-time red); 4 schema and 3 hasher mutations each caught by their own tests only; a copy of the real `Initial`-era database upgraded (integrity ok); `app-smoke` OK twice; check-readmes (known folders only).
+- **Problems and diagnosis:** a wrong expected role order in a new test (enum order); two P02 tests hard-coded one migration (now read the shipped count).
+- **Decisions:** 11 in the Close Report (enums as names + CHECK, UTC on read, NFKC, 10M iteration cap, dummy verify needed in P04-03, …); implementation note under D-037. No new D- number.
+- **Next steps:** P04-03 authentication service, P04-03a/04 roles and Guard; push needs the owner's yes.
