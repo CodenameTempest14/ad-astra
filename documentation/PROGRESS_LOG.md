@@ -389,3 +389,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** D-034, D-035; s30 decisions 1–8 (Close Report).
 - **Next steps:** P03-17 `/security-review`; closing stress test; Phase 3 close.
 - **Owner explanation/review needed:** s30 decisions; push of the s30 commits.
+
+## 2026-12-03 — P03 s31 (auto-pilot, owner only, Opus 5.5)
+- **Done:** P03-17 ticked. `/security-review` on the s30 diff found nothing new; a second pass over all of `AdAstra.Execution` found one real problem, fixed test-first: a C/C++ `main.exe` too big for the memory cap was refused by Windows (error 1455) and graded InternalError → NotGraded; now RuntimeError (SECURITY.md E16; notes in §7b). Closing stress test (`tools/stress-test`, 100 students × 5 runs): 145 and 140 of 500 runs TimedOut under load although the program was fine; nothing else broke; the fault run proved the checks can fail; 16 students gave 0 problems.
+- **Build/tests run:** `dotnet test` 366/366 twice; new tests red before the fix; 6 stress-tool runs; Fast tests 284/284 on a quiet PC.
+- **Problems and diagnosis:** Fast tests (Stop hook) failed 4 timing tests while the stress test loaded the PC; one wrong expectation in my Python catalogue case; the permission classifier blocked two read-only system queries (not worked around).
+- **Decisions:** s31 decisions 1–7 (Close Report); no fix for the load timeouts until the owner chooses.
+- **Next steps:** owner decides on stress finding 1; P03-UI-01 ruling; P03-F01/F02; Phase 3 close.
+- **Owner explanation/review needed:** [stress-test report](phase-reports/phase-03-execution-engine/2026-12-03_s31_STRESS_TEST.md), [s31 Close Report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s31_CLOSE.md); push of `853e02f` + the close commit.
