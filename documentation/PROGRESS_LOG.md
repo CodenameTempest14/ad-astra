@@ -474,3 +474,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** a wrong expected role order in a new test (enum order); two P02 tests hard-coded one migration (now read the shipped count).
 - **Decisions:** 11 in the Close Report (enums as names + CHECK, UTC on read, NFKC, 10M iteration cap, dummy verify needed in P04-03, …); implementation note under D-037. No new D- number.
 - **Next steps:** P04-03 authentication service, P04-03a/04 roles and Guard; push needs the owner's yes.
+
+## 2026-12-03 — P04 s40: P04-03 authentication service
+
+- **Status:** Completed (auto-pilot, owner only; owner chose to close after P04-03 instead of starting P04-03a).
+- **Goal:** P04-03 test-first; P04-03a as a stretch only.
+- **Changes made:** `AccountRules.cs` (`PasswordPolicy` D-041 with the `Accounts.PasswordMinimumLength` setting, never below 8; `UsernameRule` ASCII letters/digits/`._-`), `AuthenticationService` (sign-in with one shared failure object, D-042; one `Verify` per attempt with a dummy hash; lockout 5 → 15 min from `TimeProvider`; rehash; audit rows without secrets or typed unknown usernames; first administrator Teacher + Administrator, D-038/D-007; change password), registered in DI. P4 11/40.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-03_s40_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 488/488; new tests compile-red then stub-red (21/28, 25/27); 12 mutations each caught by their own tests only; end-to-end scan with the real PBKDF2 hasher finds no password in any stored row; `app-smoke` OK; check-readmes (known folders only).
+- **Problems and diagnosis:** a `sed` left a blank first line (fixed before commit); unread primary-constructor parameters break the warnings-as-errors build of a stub (pragma on the stub only).
+- **Decisions:** 12 in the Close Report (shared failure object, dummy verify for every failure, unknown usernames not stored, counter reset on lock, trimming, space as special, same-password refused, …). No new D- number.
+- **Next steps:** P04-03a/04 `Actor`/`Permission`/`Guard`/`ICurrentSession` and role combinations (Opus 5.5); push needs the owner's yes.
