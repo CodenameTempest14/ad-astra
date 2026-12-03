@@ -357,3 +357,15 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** s26 decisions 1–6 (Close Report); decision 4 (where to normalise CRLF) needs the owner.
 - **Next steps:** settle decision 4, then P03-13 scoring (tests first).
 - **Owner explanation/review needed:** s26 decisions 1–4; push of the s26 commits.
+
+## 2026-12-03 — P03 s27: CRLF normalised in the executor; P03-13 scoring
+
+- **Status:** Completed (session goal); checklist 18 → 19/32. Auto-pilot, owner only; Sonnet 5.5.
+- **Goal:** settle s26 decision 4 (owner: recommended option), then P03-13 scoring, tests first.
+- **Changes made:** `LanguageExecutor` turns CRLF into LF in compile output, stdout, stderr; `ScoreCalculator` (`Calculate`, `Passed`, `ScoringMode`, `QuestionScore`); 1 + 22 new tests.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s27_CLOSE.md).
+- **Build/tests run:** red first both times; six mutations all caught; `dotnet build` clean; `dotnet test` 338/338.
+- **Problems and diagnosis:** shell heredocs lost C# `\r\n` escapes (twice); fixed with Edit. The "commits not pushed" note in CURRENT_STATE was stale again.
+- **Decisions:** s27 decisions 1–7 (Close Report), awaiting the owner; 3 (rounding) and 6 (Success AND match) are the real choices.
+- **Next steps:** P03-14 (application vs student errors), then P03-15/16 with Opus.
+- **Owner explanation/review needed:** s27 decisions; push of the s27 commits.

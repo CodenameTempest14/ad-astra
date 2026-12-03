@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P03 · Execution Engine · 18/32 done · 0 blocked · templates 72/72 · unverified 0]
+[P03 · Execution Engine · 19/32 done · 0 blocked · templates 72/72 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -22,21 +22,23 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
-| P3 Execution Engine | 18 / 32 | ██████░░░░ | 56% |
+| P3 Execution Engine | 19 / 32 | ██████░░░░ | 59% |
 | P4 Accounts and Persistence | 0 / 36 | ░░░░░░░░░░ | 0% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 148 / 393 | ████░░░░░░ | **38%** |
+| **Whole project** | 149 / 393 | ████░░░░░░ | **38%** |
 
 ### Recommended model for this session
-**Sonnet 5.5** for P03-13 scoring (pure arithmetic and rules, tests first). Opus 5.5 again for P03-14/15/16 (security and sandbox evidence). **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
+**Opus 5.5** for P03-14/15/16 (telling application errors from student errors, security and sandbox evidence). **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
 
 ### Next concrete step
-**s25 done** (P03-11 C#; [s25 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s25_CLOSE.md)). Next, in order:
-**PHASE-ONLY RULE (owner, 2026-12-03): when Phase 3 nears its end, run a 100-simulated-students stress test (5 executor runs each = 500, mixed languages and outcomes) and report every error/bug; full text in the phase checklist section "Phase-only rule: closing stress test".** **s26 done** (P03-12; [s26 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s26_CLOSE.md)). Next, in order: (0) **ask the owner s26 decision 4** (normalise CRLF → LF in the executor, recommended, or leave Exact strict); (1) **P03-13** scoring, tests first (D-012: weight passed ÷ total weight × points, all-or-nothing switch; a test passes when the run is Success and `OutputComparer.AreEqual` is true). Then P03-14.
+**s27 done** (CRLF → LF in the executor; P03-13 scoring; [s27 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s27_CLOSE.md)). Next, in order: (1) **P03-14** application errors vs student errors kept distinct in results: `ExecutionOutcome.InternalError` / `IsApplicationError` exist; add pipeline-level tests and decide (ask the owner) whether a run that ended in `InternalError` counts as a failed test or is excluded from scoring and retried (today `ScoreCalculator.Passed` returns false for it, i.e. a failed test: that would punish a student for Ad Astra's fault). (2) P03-15 isolation evaluation / SECURITY.md, P03-16 limitations tested, P03-17 `/security-review`. (3) Then the **closing stress test** (phase-only rule below) and the Phase 3 close. Optional small item: one integration assertion that real C/Java output reaches the caller as LF (the matrix tests strip CR themselves).
+**PHASE-ONLY RULE (owner, 2026-12-03): when Phase 3 nears its end, run a 100-simulated-students stress test (5 executor runs each = 500, mixed languages and outcomes) and report every error/bug; full text in the phase checklist section "Phase-only rule: closing stress test".**
+(Older, s26:) **s25 done** (P03-11 C#; [s25 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s25_CLOSE.md)). Next, in order:
+**PHASE-ONLY RULE (owner, 2026-12-03): when Phase 3 nears its end, run a 100-simulated-students stress test (5 executor runs each = 500, mixed languages and outcomes) and report every error/bug; full text in the phase checklist section "Phase-only rule: closing stress test".** **s26 done** (P03-12; [s26 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s26_CLOSE.md)). Next, in order: (done in s27: decision 4 settled, P03-13 built; ignore this old line) P03-13 scoring (D-012: weight passed ÷ total weight × points, all-or-nothing switch; a test passes when the run is Success and `OutputComparer.AreEqual` is true). Then P03-14.
 (Older line kept:) **s25 done** (P03-11 C#). The s25 list was: P03-12 comparison policies, then P03-13.
 Watch for (s25): the runner tests `A_timeout_also_kills_the_programs_the_program_started` / `Cancelling_also_kills_the_programs_the_program_started` each failed once under full-suite load (child id not printed in time), passed in every later run; why WER joined a .NET stack overflow only under some parallel load is not understood (the guard removes that path); the guard is x64 only; `DOTNET_*` variables reach the program (SECURITY.md, P03-15). **At the start of every session check `ListAgents` and `git status` for another live session on this folder** (s25 lesson).
 Watch for (s24): only JDK 24 tested (older JDKs: encoding flags, JDK 8 `jre` home); `JAVA_TOOL_OPTIONS`/`JDK_JAVA_OPTIONS` on a lab PC would be picked up (the runner passes the parent environment): note for SECURITY.md (P03-15) and consider an explicit environment for the runner. The same question applies to `DOTNET_*` variables for C#.
@@ -51,6 +53,7 @@ Still open from s21: (2) when the executor is wired in (P05/P07), run toolchain 
 5. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ### Waiting on the owner
+- **Review of the s27 work:** P03-13 tick and s27 decisions 1–7 in the [s27 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s27_CLOSE.md), especially 3 (rounding to 2 decimals) and 6 (a run that crashes after printing the right answer fails). **Push of the s27 commits** to `codenametempest14`. (s26 push: already on origin.)
 - **Review of the s26 work:** P03-12 tick and s26 decisions 1–4 in the [s26 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s26_CLOSE.md), especially 4 (CRLF before comparison: a real choice) and 1 ("whitespace-normalised" is only trailing whitespace). **Push of the s26 commits** to `codenametempest14`.
 - **Review of the s25 work:** P03-11 tick and s25 decisions 1–5 in the [s25 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s25_CLOSE.md), especially 2 (`-optimize-`: exact lines, slower loops) and 4 (stack-overflow guard as machine code; students see only "Stack overflow."). ~~Push of the s25 commits~~ already on origin (confirmed s26).
 - **Review of the s24 work:** P03-10 tick, carry-over #7 fix and s24 decisions 1–6 in the [s24 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s24_CLOSE.md), especially 1 (heap 3/4 of the cap) and 2 (class must be `public class Main`). ~~Push of the s24 commits~~ done at the start of s25 (owner said yes).

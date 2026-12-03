@@ -3,3 +3,5 @@
 The execution contract (MASTER-PLAN §9.2): `ExecutionRequest`, `ExecutionLimits`, `ExecutionResult`, `ExecutionOutcome` and `ICodeExecutor`. Interfaces and records only; the code that runs programs lives in `AdAstra.Execution`.
 
 Grading (P03-12): `ComparisonPolicy` (Exact, IgnoreTrailingWhitespace, NumericTolerance with absolute/relative tolerance; `Describe()` gives the sentence the teacher screen shows) and `OutputComparer.AreEqual`, pure functions with no I/O. Each rule changes exactly what its description says and nothing else (MASTER-PLAN §9.3).
+
+Scoring (P03-13, D-012): `ScoreCalculator.Calculate` (points × passed weight ÷ total weight, or all-or-nothing; decimal, two places) and `ScoreCalculator.Passed` (run succeeded AND output matches the test's policy). Pure; not wired into the app yet.
