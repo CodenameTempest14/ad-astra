@@ -24,7 +24,7 @@ Build first, then run from the repository root (the report path is relative to i
     dotnet run -c Release --no-build --project tools/stress-test -- --catalogue   # each of the 45 cases once, no load
     dotnet run -c Release --no-build --project tools/stress-test -- --inject-fault   # must report 2 cross-talk problems
 
-Options: `--students N`, `--requests M`, `--seed S`, `--report <path>`. Exit code 0 = no problem found, 1 = problems.
+Options: `--students N`, `--requests M`, `--seed S`, `--report <path>`, `--limit N` (s32: at most N runs inside the engine at once through `ConcurrencyLimitedExecutor`; default = logical cores; `0` = no limit, the s31 behaviour). Exit code 0 = no problem found, 1 = problems.
 Each run writes a raw report to `documentation/phase-reports/phase-03-execution-engine/stress/`.
 
 It uses the whole PC for minutes (hundreds of compilers). Close other heavy work first.

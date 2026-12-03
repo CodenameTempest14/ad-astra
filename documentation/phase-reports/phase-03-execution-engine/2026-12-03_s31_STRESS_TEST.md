@@ -47,6 +47,20 @@ Phase-only rule (owner, 2026-12-03; phase-03 checklist, "Phase-only rule: closin
   - (c) Re-run a TimedOut test once when the PC was busy. Hides the symptom, doubles the load.
   - Agent recommendation: (a) now or in P06, (b) considered in P08. The owner decides.
 
+### 1b. Follow-up s32: option (a) built, finding 1 gone on this PC (D-036)
+- Owner chose (a). `ConcurrencyLimitedExecutor` wraps the executor; the tool's new `--limit N` (default = cores = 16, `0` = off).
+- Same 100 × 5 mix, seed 31, same PC, same day:
+
+| Run (raw report in `stress/`) | Limit | Load-caused TimedOut | Other problems | Wall time | Median / p95 / slowest request |
+|---|---|---|---|---|---|
+| `20261203-132242.md` | 16 | **0** | 0 | 77.1 s | see raw report |
+| `20261203-132412.md` | 16 | **0** | 0 | 76.0 s | 14.0 / 18.2 / 20.8 s |
+| `20261203-132536.md` (control) | none | 110 | 0 | 72.8 s | 13.0 / 20.5 / 23.3 s |
+
+- Request times now include the wait in line: that is what a student would feel (a result in ~14 s instead of a wrong TimedOut).
+- No leftovers, no WER entries, no InternalError, thread-pool timer at most 66 ms late, in all three runs.
+- **Not shown:** a PC with fewer cores; whether N = cores is right for the host (P06 sets it); the engine is not wired into the app yet (P05/P07 must use one shared instance).
+
 ### 2. Nothing else broke under load
 - **0 cross-talk, 0 wrong results** (every Success had exactly its own `ok <token>`/`no <token>`; Passed/Failed right).
 - **0 InternalError, 0 hangs, 0 exceptions, 0 slow cancels** (no cancel over 5 s in either run; in run 1 the slowest returned 1.7 s after the cancel, run 2 not broken down).
