@@ -405,3 +405,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** D-036; s32 decisions 1–7 (Close Report).
 - **Next steps:** Phase 3 close, P03-CLOSE-01..06.
 - **Owner explanation/review needed:** [s32 Close Report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s32_CLOSE.md), stress report §1b; push of `98bba29`, `4a18d48` + the close commit.
+
+## 2026-12-03 — P03 s33 (auto-pilot, owner only, Opus 5.5)
+- **Done:** s32 commits pushed (owner yes). Phase 3 close begun: **CLOSE-03 ticked** (`/code-review` medium on the phase diff: 10 findings; fixed 1 (pipe handle copied out of the job hung the run: reproduced, bounded 2 s drain, SECURITY.md E17), 6 (trim only spaces/tabs), 5 (false isolation comment), 10 (cleanup); 6 carried). **CLOSE-01 BLOCKED**: 8 of 17 Phase 2 elements Mismatch; the tagged Phase 2 code renders identically, so the machine changed, not the code. CLOSE-02 ready, not ticked (goes with the Closing Report).
+- **Build/tests run:** 0 warnings; `dotnet test` 377 → 381 → 382, all passed; red first for both fixes (4 comparer cases; drain test 20 s TimeoutException); `pass` on 17 elements (twice for 8) and on the Phase 2 code in a temp worktree (8).
+- **Problems and diagnosis:** rendering drift since 2026-12-02 (hypothesis: display/DPI/ClearType or a Windows update; not checked, auto mode refused the read-only commands). WebView2 and fonts ruled out.
+- **Decisions:** s33 decisions 1–7 (Close Report).
+- **Owner explanation/review needed:** [s33 Close Report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s33_CLOSE.md); display/Windows Update check; push of the s33 commits.
+
