@@ -21,7 +21,7 @@ Carry: P05/P07 register **one shared** `ConcurrencyLimitedExecutor` (D-036) and 
 
 ## Waiting on the owner
 - **Review of the s37 work:** decisions 1–6 in the [s37 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-03_s37_CLOSE.md) (esp. 2: UI-05..07 added; 3: P04-09 theme on the account; 4: backup retention 14), D-037..D-042 as written, `DATABASE.md`.
-- **Push of the s37 commits** (`9377afb`..`git log -1`) to `codenametempest14` (ask).
+- ~~Push of the s37 commits~~ done (`5fe5c85..35c8c1c`, owner said yes). Only this record commit is newer: ask before pushing it.
 - Phase 3 reviews (s09–s36) were closed by the Phase 3 sign-off (s36). Still open from earlier phases:
   - **Look at the real window once:** icon, title, taskbar (P02-02 and P02-20). Run `src/AdAstra.Desktop/bin/Debug/net10.0-windows10.0.17763.0/AdAstra.exe` (after `dotnet build AdAstra.slnx`).
   - Decide whether to re-open the caveats inside ticked items (see Known issues).
