@@ -1,9 +1,9 @@
 {
   "date": "2026-12-03",
-  "session": "s33",
+  "session": "s35",
   "result": "MISMATCH",
   "rehearsal": false,
-  "report": "design/captures/phase-02/2026-12-03_s33/button/PASS_REPORT.md",
+  "report": "design/captures/phase-02/2026-12-03_s35/button/PASS_REPORT.md",
   "counts": {
     "match": 0,
     "acceptable": 0,
