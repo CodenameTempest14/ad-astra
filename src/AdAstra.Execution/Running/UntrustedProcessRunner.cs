@@ -85,6 +85,15 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
     /// <summary>How many runs in this process had to fall back from overlapped pipes (tests check it stays 0).</summary>
     internal static long Fallbacks => Interlocked.Read(ref _fallbacks);
 
+    private static long _drainCutoffs;
+
+    /// <summary>How long the runner waits for the rest of the output once every process in the job has ended (s33).</summary>
+    internal static readonly TimeSpan DrainLimit = TimeSpan.FromSeconds(2);
+
+    /// <summary>How many runs had a pipe still open past <see cref="DrainLimit"/> after the job ended: a handle copied out of
+    /// the job (s33 review finding 1). For diagnostics (P08 may log it); a normal run never adds to it.</summary>
+    public static long DrainCutoffs => Interlocked.Read(ref _drainCutoffs);
+
     private static long _uiLimitFallbacks;
 
     /// <summary>How many runs had to start without UI limits because Ad Astra itself is in a job with UI limits (s30).
@@ -154,9 +163,23 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
                 await exited;
                 clock.Stop();
 
-                await stdin;
-                var output = await stdout;
-                var errors = await stderr;
+                // Every process in the job is dead now, so the pipes normally report "end" at once. A program can, however, copy
+                // a pipe handle into a process OUTSIDE the job (same Windows user: DuplicateHandle is allowed); that copy keeps
+                // the pipe open for as long as the other process wants. So the wait for the rest of the output is limited: past
+                // DrainLimit we close our ends, keep what was read and finish the run (s33 review finding 1, SECURITY.md E17).
+                var pipes = Task.WhenAll(stdin, stdout, stderr);
+                if (await Task.WhenAny(pipes, Task.Delay(DrainLimit)) != pipes)
+                {
+                    Interlocked.Increment(ref _drainCutoffs);
+                    ClosePipe(stdinPipe.Ours);
+                    ClosePipe(stdoutPipe.Ours);
+                    ClosePipe(stderrPipe.Ours);
+                    // Overlapped reads end as soon as the handle closes. A blocking read on a fallback thread may not; that
+                    // thread is left behind (it is not a pool thread) and its output counts as empty.
+                    await Task.WhenAny(pipes, Task.Delay(DrainLimit));
+                }
+                var output = stdout.IsCompletedSuccessfully ? stdout.Result : "";
+                var errors = stderr.IsCompletedSuccessfully ? stderr.Result : "";
                 // The cap kills the job the moment it is crossed, so the process "exits" before the timeout: check it first.
                 if (budget.Exceeded) return new ProcessRunResult(ProcessEnd.OutputLimitExceeded, null, output, errors, clock.Elapsed);
                 if (cancelled) return new ProcessRunResult(ProcessEnd.Cancelled, null, output, errors, clock.Elapsed);
@@ -335,7 +358,7 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
             await pipe.WriteAsync(Utf8.GetBytes(input));
             await pipe.FlushAsync();
         }
-        catch (IOException) { /* the program exited without reading all of it: normal, not an error */ }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException) { /* the program exited without reading all of it, or our end was closed after DrainLimit: normal, not an error */ }
         finally { ClosePipe(pipe); }
     }
 
@@ -346,7 +369,7 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
             pipe.Write(Utf8.GetBytes(input));
             pipe.Flush();
         }
-        catch (IOException) { /* same as above */ }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException) { /* same as above */ }
         finally { ClosePipe(pipe); }
         return true;
     }
@@ -368,8 +391,15 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
         var kept = new MemoryStream();
         var buffer = new byte[8192];
         int read;
-        while ((read = await pipe.ReadAsync(buffer)) > 0)
-            kept.Write(buffer, 0, budget.Take(read));   // past the cap we keep reading (and dropping) until the killed program's pipe closes
+        try
+        {
+            while ((read = await pipe.ReadAsync(buffer)) > 0)
+                kept.Write(buffer, 0, budget.Take(read));   // past the cap we keep reading (and dropping) until the killed program's pipe closes
+        }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException or OperationCanceledException)
+        {
+            // Our end was closed after DrainLimit (see RunAsync): keep what was read.
+        }
         return Decode(kept);
     }
 
@@ -378,8 +408,15 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
         var kept = new MemoryStream();
         var buffer = new byte[8192];
         int read;
-        while ((read = pipe.Read(buffer)) > 0)
-            kept.Write(buffer, 0, budget.Take(read));
+        try
+        {
+            while ((read = pipe.Read(buffer)) > 0)
+                kept.Write(buffer, 0, budget.Take(read));
+        }
+        catch (Exception ex) when (ex is IOException or ObjectDisposedException or OperationCanceledException)
+        {
+            // Our end was closed after DrainLimit (see RunAsync): keep what was read.
+        }
         return Decode(kept);
     }
 

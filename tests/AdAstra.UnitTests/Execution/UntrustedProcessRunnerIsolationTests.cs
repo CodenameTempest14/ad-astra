@@ -73,6 +73,39 @@ public sealed class UntrustedProcessRunnerIsolationTests : IDisposable
 
     [Fact]
     [Trait("Category", "Fast")]
+    public async Task Enforced_a_pipe_handle_copied_out_of_the_job_cannot_hang_the_run()
+    {
+        // s33 review finding 1. The program copies its stdout handle into a process outside the job (here: the test process;
+        // on a lab PC it could be Ad Astra or any program of the same user). Killing the job then leaves a write end open,
+        // so the pipe never reports "end". Without a limit on that wait the run never returns and holds its executor slot.
+        var handleFile = Path.Combine(_outside, "leaked-handle.txt");
+        var started = System.Diagnostics.Stopwatch.StartNew();
+        try
+        {
+            var r = await _runner.RunAsync(
+                    new ProcessSpec(UntrustedProcessRunnerTests.FakeProgram, ["leak-stdout", Environment.ProcessId.ToString(System.Globalization.CultureInfo.InvariantCulture), handleFile],
+                        _ws.Folder, "", TimeSpan.FromSeconds(10), MaxMemoryBytes: 256L * 1024 * 1024),
+                    TestContext.Current.CancellationToken)
+                .WaitAsync(TimeSpan.FromSeconds(20), TestContext.Current.CancellationToken);   // before the fix: TimeoutException here
+
+            Assert.Equal(ProcessEnd.Exited, r.End);
+            Assert.Equal(0, r.ExitCode);
+            Assert.Equal("out", r.StdOut);                             // what was written before the end is kept
+            Assert.True(started.Elapsed < TimeSpan.FromSeconds(10), $"took {started.Elapsed}");
+        }
+        finally
+        {
+            // Close the copy the program left in this process, so nothing stays open (and a hung run, before the fix, ends).
+            if (File.Exists(handleFile) && long.TryParse(File.ReadAllText(handleFile), out var leaked)) CloseHandle((IntPtr)leaked);
+        }
+    }
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true)]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool CloseHandle(IntPtr handle);
+
+    [Fact]
+    [Trait("Category", "Fast")]
     public async Task Enforced_the_program_does_not_see_Ad_Astras_environment_variables()
     {
         // Was Gap G1 until s30 (D-034). JAVA_TOOL_OPTIONS, DOTNET_*, CPATH… set on a lab PC must not reach the program.

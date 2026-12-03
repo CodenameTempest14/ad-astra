@@ -185,6 +185,15 @@ switch (mode)
         }
         return 0;
     }
+    case "leak-stdout": // copy this process's stdout pipe handle into process <pid> (same Windows user: allowed), write the
+    {                   // copy's value to <file>, print "out" and exit 0. The copy lives outside the job, so the pipe never
+                        // reports "end" (s33 review finding 1). The test closes the copy using the value from <file>.
+        var copy = NativeProbe.DuplicateStdOutInto(int.Parse(rest[0]));
+        File.WriteAllText(rest[1], copy.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        Console.Out.Write("out");
+        Console.Out.Flush();
+        return 0;
+    }
     case "in-job":      // print "in-job" if this process is inside a Windows Job Object, else "not-in-job" (s30)
         Console.Out.Write(NativeProbe.IsInJob() ? "in-job" : "not-in-job");
         return 0;
@@ -221,4 +230,38 @@ internal static class NativeProbe
         QueryInformationJobObject(IntPtr.Zero, 4, out var flags, sizeof(uint), IntPtr.Zero)
             ? $"0x{flags:X}"
             : $"error {System.Runtime.InteropServices.Marshal.GetLastWin32Error()}";
+
+    private const uint PROCESS_DUP_HANDLE = 0x0040;
+    private const uint DUPLICATE_SAME_ACCESS = 0x0002;
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+    private static extern IntPtr OpenProcess(uint access, [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)] bool inherit, int pid);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true, SetLastError = true)]
+    [return: System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)]
+    private static extern bool DuplicateHandle(IntPtr sourceProcess, IntPtr source, IntPtr targetProcess, out IntPtr target,
+        uint access, [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.Bool)] bool inherit, uint options);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true)]
+    private static extern IntPtr GetStdHandle(int which);
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true)]
+    private static extern IntPtr GetCurrentProcess();
+
+    [System.Runtime.InteropServices.DllImport("kernel32.dll", ExactSpelling = true)]
+    private static extern bool CloseHandle(IntPtr handle);
+
+    /// <summary>Copies this process's stdout handle into process <paramref name="pid"/>; returns the copy's value there.</summary>
+    public static long DuplicateStdOutInto(int pid)
+    {
+        var target = OpenProcess(PROCESS_DUP_HANDLE, false, pid);
+        if (target == IntPtr.Zero) throw new System.ComponentModel.Win32Exception();
+        try
+        {
+            if (!DuplicateHandle(GetCurrentProcess(), GetStdHandle(-11), target, out var copy, 0, false, DUPLICATE_SAME_ACCESS))
+                throw new System.ComponentModel.Win32Exception();
+            return copy.ToInt64();
+        }
+        finally { CloseHandle(target); }
+    }
 }
