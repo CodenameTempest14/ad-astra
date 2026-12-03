@@ -63,6 +63,27 @@ public sealed class LanguageExecutorTests : IDisposable
 
     private static ProcessRunResult EndedBy(ProcessEnd end) => new(end, null, "partial", "", TimeSpan.FromMilliseconds(40));
 
+    // s26 decision 4 (owner: recommended option): C, C++ and Java print CRLF on Windows, Python and C# print LF. The executor
+    // turns CRLF into LF once, so a correct program is not marked wrong by the platform. A lone CR is the program's own text.
+    [Fact]
+    [Trait("Category", "Fast")]
+    public async Task Windows_line_endings_in_every_text_field_become_LF_and_a_lone_CR_stays()
+    {
+        var build = new ScriptedRunner(_ => Ended(1, "build\r\nfailed\r\n", ""));
+        var c = await Executor(build, compiles: true).ExecuteAsync(Request(), TestContext.Current.CancellationToken);
+        Assert.Equal("build\nfailed\n", c.CompileOutput);                        // compile messages too
+
+        var run = new ScriptedRunner(_ => Ended(0, "a\r\nb\rc\r\n", "w\r\nx"));
+        var r = await Executor(run).ExecuteAsync(Request(), TestContext.Current.CancellationToken);
+        Assert.Equal("a\nb\rc\n", r.StdOut);
+        Assert.Equal("w\nx", r.StdErr);
+
+        var stopped = new ScriptedRunner(_ => new(ProcessEnd.TimedOut, null, "p\r\nq", "e\r\n", TimeSpan.FromMilliseconds(40)));
+        var t = await Executor(stopped).ExecuteAsync(Request(), TestContext.Current.CancellationToken);
+        Assert.Equal("p\nq", t.StdOut);                                          // partial output of a stopped run too
+        Assert.Equal("e\n", t.StdErr);
+    }
+
     [Fact]
     [Trait("Category", "Fast")]
     public async Task A_program_that_exits_with_zero_is_a_success_and_its_output_is_passed_on()

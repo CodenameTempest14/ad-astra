@@ -76,7 +76,7 @@ public sealed class LanguageExecutor : ICodeExecutor
             var built = await _runner.RunAsync(
                 new ProcessSpec(InFolder(folder, build.FileName), Fill(build.Arguments, folder), folder, "", limits.CompileTimeout, limits.MaxMemoryBytes, limits.MaxOutputBytes), ct);
             compileTime = built.Duration;
-            compileOutput = Join(built.StdOut, built.StdErr);
+            compileOutput = Lf(Join(built.StdOut, built.StdErr));
 
             switch (built.End)
             {
@@ -97,7 +97,7 @@ public sealed class LanguageExecutor : ICodeExecutor
         {
             ProcessEnd.CouldNotStart => StartFailure(ran),
             ProcessEnd.Exited => new(ran.ExitCode == 0 ? ExecutionOutcome.Success : ExecutionOutcome.RuntimeError,
-                compileOutput, ran.StdOut, ran.StdErr, ran.ExitCode, compileTime, ran.Duration),
+                compileOutput, Lf(ran.StdOut), Lf(ran.StdErr), ran.ExitCode, compileTime, ran.Duration),
             ProcessEnd.TimedOut => Stopped(ExecutionOutcome.TimedOut, compileOutput, compileTime, ran.Duration, ran),
             ProcessEnd.OutputLimitExceeded => Stopped(ExecutionOutcome.OutputLimitExceeded, compileOutput, compileTime, ran.Duration, ran),
             ProcessEnd.Cancelled => Stopped(ExecutionOutcome.Cancelled, compileOutput, compileTime, ran.Duration, ran),
@@ -119,7 +119,11 @@ public sealed class LanguageExecutor : ICodeExecutor
         => new(ExecutionOutcome.Cancelled, compileOutput, "", "", null, compile, run);
 
     private static ExecutionResult Stopped(ExecutionOutcome outcome, string compileOutput, TimeSpan compile, TimeSpan run, ProcessRunResult? ran = null)
-        => new(outcome, compileOutput, ran?.StdOut ?? "", ran?.StdErr ?? "", null, compile, run);
+        => new(outcome, compileOutput, Lf(ran?.StdOut ?? ""), Lf(ran?.StdErr ?? ""), null, compile, run);
+
+    // C, C++ and Java print CRLF on Windows; Python and C# print LF. Normalised once, here, so every later consumer (the comparer,
+    // the student's output panel) sees the same text whatever the language (s26 decision 4). A lone CR is left alone.
+    private static string Lf(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal);
 
     private static string Join(string stdout, string stderr)
         => stdout.Length == 0 ? stderr : stderr.Length == 0 ? stdout : stdout + stderr;
