@@ -8,6 +8,7 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />   <!-- P04-03: FakeTimeProvider for lockout times -->
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\AdAstra.Application\AdAstra.Application.csproj" />
