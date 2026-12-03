@@ -44,6 +44,9 @@ Implemented/Verified/Baselined are set during the build phases. **Target** is th
 | `shell-content-area` | section | Content Area + Page Header | P2 | Tabler | MIT | Approved | [image](templates/sections/shell-content-area/approved/default__dark__1366x768.png) | Approved (1 state) [files](targets/shell-content-area/) | No Mismatch 2026-12-03 [report](../design/captures/phase-02/2026-12-03_s36k/shell-content-area/PASS_REPORT.md) |
 | `shell-status-bar` | section | Status Bar | P2 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/shell-status-bar/approved/default__dark__1366x768.png) | — | — |
 | `shell-title-bar` | section | Title Bar (native) | P2 | Ad Astra native window title bar | Own work (screenshot of Ad Astra's window; the bar itself is drawn by Windows) | Approved | [image](templates/sections/shell-title-bar/approved/default__dark__1366x768.png) | — | — |
+| `login-form-panel` | section | Login Form Panel | P4 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/login-form-panel/approved/default__dark__1366x768.png) | — | — |
+| `account-filter-bar` | section | Account Filter Bar | P4 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/account-filter-bar/approved/default__dark__1366x768.png) | — | — |
+| `account-list-table` | section | Account List Table | P4 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/account-list-table/approved/default__dark__1366x768.png) | — | — |
 | `question-list-sidebar` | section | Question List Sidebar | P5 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/question-list-sidebar/approved/default__dark__1366x768.png) | — | — |
 | `test-case-table` | section | Test Case Table (visible / hidden) | P5 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/test-case-table/approved/default__dark__1366x768.png) | — | — |
 | `comparison-policy-panel` | section | Comparison Policy Panel | P5 | Ad Astra authored wireframe | MIT | Approved | [image](templates/sections/comparison-policy-panel/approved/default__dark__1366x768.png) | — | — |
@@ -72,6 +75,10 @@ Implemented/Verified/Baselined are set during the build phases. **Target** is th
 | `pagination` | component | Pagination | P2 | Tabler | MIT | Approved | [image](templates/components/pagination/approved/all-variants__dark__1366x768.png) | — | — |
 | `password-field` | component | Password Field | P4 | Tabler | MIT | Approved | [image](templates/components/password-field/approved/all-variants__dark__1366x768.png) | — | — |
 | `avatar` | component | Avatar | P4 | Tabler | MIT | Approved | [image](templates/components/avatar/approved/all-variants__dark__1366x768.png) | — | — |
+| `account-create-edit-dialog` | component | Account Create/Edit Dialog | P4 | Ad Astra authored wireframe | MIT | Approved | [image](templates/components/account-create-edit-dialog/approved/default__dark__1366x768.png) | — | — |
+| `password-reset-dialog` | component | Password Reset Dialog | P4 | Ad Astra authored wireframe | MIT | Approved | [image](templates/components/password-reset-dialog/approved/default__dark__1366x768.png) | — | — |
+| `change-password-dialog` | component | Change Password Dialog | P4 | Ad Astra authored wireframe | MIT | Approved | [image](templates/components/change-password-dialog/approved/default__dark__1366x768.png) | — | — |
+| `confirm-destructive-dialog` | component | Confirm Destructive Dialog | P4 | Ad Astra authored wireframe | MIT | Approved | [image](templates/components/confirm-destructive-dialog/approved/default__dark__1366x768.png) | — | — |
 | `tabs` | component | Tabs | P5 | Tabler | MIT | Approved | [image](templates/components/tabs/approved/all-variants__dark__1366x768.png) | — | — |
 | `segmented-control` | component | Segmented Control | P5 | Tabler | MIT | Approved | [image](templates/components/segmented-control/approved/all-variants__dark__1366x768.png) | — | — |
 | `number-input` | component | Number / Duration Input | P5 | Tabler | MIT | Approved | [image](templates/components/number-input/approved/all-variants__dark__1366x768.png) | — | — |
@@ -80,4 +87,4 @@ Implemented/Verified/Baselined are set during the build phases. **Target** is th
 | `chart` | component | Charts | P8 | Tabler | MIT | Approved | [image](templates/components/chart/approved/all-variants__dark__1366x768.png) | — | — |
 | `steps` | component | Steps / Progress Tracker | P9 | Tabler | MIT | Approved | [image](templates/components/steps/approved/all-variants__dark__1366x768.png) | — | — |
 
-**Totals:** 72 elements — 72 approved.
+**Totals:** 79 elements — 79 approved.

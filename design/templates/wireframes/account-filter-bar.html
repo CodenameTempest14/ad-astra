@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Account filter bar (wireframe)</title>
+<!-- Uses the app's own bundled CSS (Tabler 1.7.1, Inter, generated theme), so the wireframe renders offline and like the app. -->
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/components.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--tblr-body-bg); color: var(--tblr-body-color); font-family: var(--tblr-font-sans-serif); }
+  #frame { width: 1070px; }
+  .caption { color: var(--tblr-secondary-color); font-size: 12px; margin: 16px 0 6px; }
+  .filters .form-select { width: auto; min-width: 140px; }
+  .filters .search { width: 260px; }
+</style>
+</head>
+<body><div id="frame">
+<!-- From the Tabler users page header (title, count, search, primary "New user") and form-controls.
+     Changed: filters for role, status and section, because a teacher looks for one student among 40+;
+     "Import class list" (F-ADM-03) sits next to "New account". Filters apply as they change (no Apply button). -->
+<div class="d-flex align-items-center mb-3">
+ <div>
+  <h2 class="page-title">Accounts</h2>
+  <div class="text-secondary mt-1">1–20 of 132 accounts</div>
+ </div>
+ <div class="ms-auto d-flex gap-2">
+  <button type="button" class="btn">
+   <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2 -2v-2"/><path d="M7 9l5 -5l5 5"/><path d="M12 4l0 12"/></svg>
+   Import class list
+  </button>
+  <button type="button" class="btn btn-primary">
+   <svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14"/><path d="M5 12l14 0"/></svg>
+   New account
+  </button>
+ </div>
+</div>
+<div class="card">
+ <div class="card-body py-3">
+  <div class="filters d-flex flex-wrap align-items-center gap-2">
+   <div class="input-icon search">
+    <span class="input-icon-addon"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg></span>
+    <input type="search" class="form-control" placeholder="Search name or username" aria-label="Search accounts">
+   </div>
+   <select class="form-select" aria-label="Role"><option>All roles</option><option>Student</option><option>Teacher</option><option>Administrator</option></select>
+   <select class="form-select" aria-label="Status"><option>All statuses</option><option>Active</option><option>Locked</option><option>Deactivated</option></select>
+   <select class="form-select" aria-label="Section"><option>All sections</option><option>BSCS 1-A</option><option>BSCS 1-B</option></select>
+   <button type="button" class="btn btn-link ms-auto">Clear filters</button>
+  </div>
+ </div>
+</div>
+<div class="caption">Filters active (role = Student, status = Locked): the count changes and "Clear filters" resets all.</div>
+<div class="card">
+ <div class="card-body py-3">
+  <div class="filters d-flex flex-wrap align-items-center gap-2">
+   <div class="input-icon search">
+    <span class="input-icon-addon"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0"/><path d="M21 21l-6 -6"/></svg></span>
+    <input type="search" class="form-control" value="sample" aria-label="Search accounts">
+   </div>
+   <select class="form-select" aria-label="Role"><option>Student</option></select>
+   <select class="form-select" aria-label="Status"><option>Locked</option></select>
+   <select class="form-select" aria-label="Section"><option>All sections</option></select>
+   <span class="text-secondary ms-auto">2 accounts match</span>
+   <button type="button" class="btn btn-link">Clear filters</button>
+  </div>
+ </div>
+</div>
+</div></body></html>

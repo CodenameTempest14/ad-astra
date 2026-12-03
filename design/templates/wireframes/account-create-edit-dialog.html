@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Account create/edit dialog (wireframe)</title>
+<!-- Uses the app's own bundled CSS (Tabler 1.7.1, Inter, generated theme), so the wireframe renders offline and like the app. -->
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/components.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--tblr-body-bg); color: var(--tblr-body-color); font-family: var(--tblr-font-sans-serif); }
+  #frame { width: 1180px; display: flex; gap: 24px; align-items: flex-start; }
+  .caption { color: var(--tblr-secondary-color); font-size: 12px; margin: 0 0 6px; }
+  .rules { list-style: none; padding: 0; margin: .5rem 0 0; font-size: .8125rem; }
+  .rules li { display: flex; align-items: center; gap: 6px; }
+  .rules .icon { width: 16px; height: 16px; }
+  .rules .met { color: var(--tblr-body-color); } .rules .met .icon { color: var(--tblr-success); }
+  .rules .unmet { color: var(--tblr-secondary-color); }
+</style>
+</head>
+<body><div id="frame">
+<!-- From the approved modal-dialog (header + close, body, footer with Cancel left / action right) and form-controls.
+     Create: display name, username, roles (Teacher + Administrator allowed together, D-007; Student alone),
+     a temporary password with the D-041 rules (icon + word per rule). The person must change it at first sign-in.
+     Edit: the same fields without the password (passwords change only through "Reset password");
+     the status switch deactivates the account (it is never deleted while it owns records, DATABASE.md §4). -->
+<div>
+ <div class="caption">Create</div>
+ <div class="modal modal-blur d-block position-static" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="c-title">
+  <div class="modal-dialog m-0" role="document">
+   <div class="modal-content">
+    <div class="modal-header">
+     <h5 class="modal-title" id="c-title">New account</h5>
+     <button type="button" class="btn-close" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+     <div class="mb-3">
+      <label class="form-label required" for="cn">Display name</label>
+      <input id="cn" class="form-control" value="Sample Student 05">
+     </div>
+     <div class="mb-3">
+      <label class="form-label required" for="cu">Username</label>
+      <input id="cu" class="form-control is-invalid" value="2026-00001">
+      <div class="invalid-feedback">This username is already taken.</div>
+     </div>
+     <div class="mb-3">
+      <div class="form-label required">Roles</div>
+      <label class="form-check form-check-inline"><input class="form-check-input" type="checkbox" checked><span class="form-check-label">Student</span></label>
+      <label class="form-check form-check-inline"><input class="form-check-input" type="checkbox" disabled><span class="form-check-label">Teacher</span></label>
+      <label class="form-check form-check-inline"><input class="form-check-input" type="checkbox" disabled><span class="form-check-label">Administrator</span></label>
+      <div class="form-hint">A student account has no other role. Teacher and Administrator can be combined.</div>
+     </div>
+     <div class="mb-1">
+      <label class="form-label required" for="cp">Temporary password</label>
+      <div class="input-group">
+       <input id="cp" type="text" class="form-control font-monospace" value="Orbit-48">
+       <button type="button" class="btn">Generate</button>
+      </div>
+      <div class="strength" data-bs-strength="fair"><div class="strength-segment active"></div><div class="strength-segment active"></div><div class="strength-segment"></div><div class="strength-segment"></div></div>
+      <ul class="rules">
+       <li class="met"><svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg>At least 8 characters</li>
+       <li class="met"><svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg>An uppercase and a lowercase letter</li>
+       <li class="met"><svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg>A number</li>
+       <li class="met"><svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg>A special character</li>
+      </ul>
+      <div class="form-hint mt-2">Give this password to the person. They must change it at their first sign-in.</div>
+     </div>
+    </div>
+    <div class="modal-footer">
+     <button type="button" class="btn me-auto">Cancel</button>
+     <button type="button" class="btn btn-primary">Create account</button>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<div>
+ <div class="caption">Edit</div>
+ <div class="modal modal-blur d-block position-static" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="e-title">
+  <div class="modal-dialog m-0" role="document">
+   <div class="modal-content">
+    <div class="modal-header">
+     <h5 class="modal-title" id="e-title">Edit account</h5>
+     <button type="button" class="btn-close" aria-label="Close"></button>
+    </div>
+    <div class="modal-body">
+     <div class="mb-3">
+      <label class="form-label required" for="en">Display name</label>
+      <input id="en" class="form-control" value="Sample Teacher">
+     </div>
+     <div class="mb-3">
+      <label class="form-label required" for="eu">Username</label>
+      <input id="eu" class="form-control" value="teacher.sample">
+     </div>
+     <div class="mb-3">
+      <div class="form-label required">Roles</div>
+      <label class="form-check form-check-inline"><input class="form-check-input" type="checkbox" disabled><span class="form-check-label">Student</span></label>
+      <label class="form-check form-check-inline"><input class="form-check-input" type="checkbox" checked><span class="form-check-label">Teacher</span></label>
+      <label class="form-check form-check-inline"><input class="form-check-input" type="checkbox" checked><span class="form-check-label">Administrator</span></label>
+     </div>
+     <div class="mb-1">
+      <label class="form-check form-switch">
+       <input class="form-check-input" type="checkbox" checked>
+       <span class="form-check-label">Account is active</span>
+      </label>
+      <div class="form-hint">Turn off to deactivate. A deactivated account cannot sign in; its records are kept.</div>
+     </div>
+    </div>
+    <div class="modal-footer">
+     <button type="button" class="btn me-auto">Cancel</button>
+     <button type="button" class="btn btn-primary">Save changes</button>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+</div></body></html>

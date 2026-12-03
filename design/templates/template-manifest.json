@@ -65,7 +65,7 @@
       "usedBy": "All users at app start",
       "approved": "tabler",
       "adopt": "Centered single card, logo above, email/password, remember-me, primary full-width button.",
-      "change": "Ad Astra icon and navy/cyan tokens; username instead of email; no social sign-in; no sign-up link (accounts are created by a teacher). States drawn as authored wireframes (P01-15): error, signing-in.",
+      "change": "Ad Astra icon and navy/cyan tokens; username instead of email; no social sign-in; no sign-up link (accounts are created by a teacher). States drawn as authored wireframes (P01-15): error, signing-in. Added P4 (s38, P04-OPEN-07): locked (the same generic message + \"ask your teacher\" hint, D-042) and first-run (create the administrator account, D-038; D-041 rule list).",
       "candidates": [
         {
           "source": "tabler",
@@ -97,13 +97,24 @@
               "state": "signing-in",
               "url": "design/templates/wireframes/state-login-signing-in.html",
               "selector": "#frame"
+            },
+            {
+              "state": "locked",
+              "url": "design/templates/wireframes/state-login-locked.html",
+              "selector": "#frame"
+            },
+            {
+              "state": "first-run",
+              "url": "design/templates/wireframes/state-login-first-run.html",
+              "selector": "#frame"
             }
           ]
         }
       ],
       "approvedExtra": [
         "ad-astra-wireframe"
-      ]
+      ],
+      "statesApprovedBy": "locked + first-run: agent (approval delegated by the owner for session s38; owner reviews at session end), 2026-12-03"
     },
     {
       "id": "shared-startup-splash",
@@ -1196,6 +1207,98 @@
       ]
     },
     {
+      "id": "account-create-edit-dialog",
+      "level": "component",
+      "name": "Account Create/Edit Dialog",
+      "phase": 4,
+      "usedBy": "teacher-account-management",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Approved modal-dialog (header + close, body, Cancel left / action right) with form-controls and password-field (strength meter).",
+      "change": "Authored wireframe (P04-OPEN-07). Create: display name, username (inline \"already taken\" error), roles (Student alone; Teacher + Administrator together, D-007), temporary password with Generate and the D-041 rule list. Edit: no password field (reset only), \"Account is active\" switch to deactivate.",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/account-create-edit-dialog.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ],
+      "approvedBy": "agent (approval delegated by the owner for session s38; owner reviews at session end), 2026-12-03"
+    },
+    {
+      "id": "password-reset-dialog",
+      "level": "component",
+      "name": "Password Reset Dialog",
+      "phase": 4,
+      "usedBy": "teacher-account-management",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Approved modal-dialog with an avatar row, plain text and a read-only field with Copy.",
+      "change": "Authored wireframe (P04-OPEN-07). Two steps: confirm whose password (and that it unlocks); then show the new temporary password once (DATABASE.md §3 walkthrough 3). The password is never stored readable or logged.",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/password-reset-dialog.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ],
+      "approvedBy": "agent (approval delegated by the owner for session s38; owner reviews at session end), 2026-12-03"
+    },
+    {
+      "id": "change-password-dialog",
+      "level": "component",
+      "name": "Change Password Dialog",
+      "phase": 4,
+      "usedBy": "all users (forced after reset; account menu)",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Approved modal-dialog with the password-field \"Pointing at a field\" card: new + confirm with show buttons and the strength meter.",
+      "change": "Authored wireframe (P04-OPEN-07). Forced variant after a reset (no close X, \"Sign out\" instead of Cancel, Save disabled until the D-041 rules are met: unmet = empty circle + grey word, met = check). Account-menu variant: current password, strength text, mismatch error.",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/change-password-dialog.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ],
+      "approvedBy": "agent (approval delegated by the owner for session s38; owner reviews at session end), 2026-12-03"
+    },
+    {
+      "id": "confirm-destructive-dialog",
+      "level": "component",
+      "name": "Confirm Destructive Dialog",
+      "phase": 4,
+      "usedBy": "teacher-backup-restore, teacher-account-management (and later pages)",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Tabler small \"danger\" modal (status strip, warning icon, centred title and text, Cancel + red action side by side) on the approved modal-dialog.",
+      "change": "Authored wireframe (P04-OPEN-07). One shared dialog. Heavy actions (restore a backup) add a type-to-confirm field and keep the red button disabled until it matches; light ones (deactivate) do not. Focus starts on Cancel. role=\"alertdialog\".",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/confirm-destructive-dialog.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ],
+      "approvedBy": "agent (approval delegated by the owner for session s38; owner reviews at session end), 2026-12-03"
+    },
+    {
       "id": "host-network-settings",
       "level": "section",
       "name": "Host Network Settings",
@@ -1730,6 +1833,75 @@
           "captures": []
         }
       ]
+    },
+    {
+      "id": "login-form-panel",
+      "level": "section",
+      "name": "Login Form Panel",
+      "phase": 4,
+      "usedBy": "shared-login (all users at app start)",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Tabler sign-in card (approved shared-login): logo above, one centred card, title, username + password (password-field with show button), full-width primary button.",
+      "change": "Authored wireframe from the app's bundled CSS (P04-OPEN-07). Username (students: student number) instead of email; no remember-me (shared lab PCs); no social sign-in, sign-up or forgot-password link: the hint says \"Forgot your password? Ask your teacher.\" Error/locked/first-run states are drawn on shared-login.",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/login-form-panel.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ],
+      "approvedBy": "agent (approval delegated by the owner for session s38; owner reviews at session end), 2026-12-03"
+    },
+    {
+      "id": "account-filter-bar",
+      "level": "section",
+      "name": "Account Filter Bar",
+      "phase": 4,
+      "usedBy": "teacher-account-management",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Tabler users page header (title, count, search, primary \"New user\") with form-controls selects.",
+      "change": "Authored wireframe (P04-OPEN-07). Filters by role, status (Active / Locked / Deactivated) and section, applied as they change; \"Clear filters\"; \"Import class list\" (F-ADM-03) next to \"New account\". Two states in one image: no filter, filters active.",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/account-filter-bar.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ],
+      "approvedBy": "agent (approval delegated by the owner for session s38; owner reviews at session end), 2026-12-03"
+    },
+    {
+      "id": "account-list-table",
+      "level": "section",
+      "name": "Account List Table",
+      "phase": 4,
+      "usedBy": "teacher-account-management",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Approved data-table target (card table, sort buttons, pagination footer) with the Tabler users page content (avatar, name, role badge).",
+      "change": "Authored wireframe (P04-OPEN-07). A list, not cards (classes of 40+); initials avatars, no photos; Teacher + Administrator on one account (D-007); status badges with words: Active, Locked (icon + word, teachers can Unlock, D-042), Must change password, Deactivated (Reactivate). Row actions as small ghost buttons.",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/account-list-table.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ],
+      "approvedBy": "agent (approval delegated by the owner for session s38; owner reviews at session end), 2026-12-03"
     }
   ]
 }
