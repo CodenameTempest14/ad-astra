@@ -61,6 +61,7 @@ public partial class App : System.Windows.Application
         services.AddSingleton<AdAstra.Execution.Toolchains.IProcessRunner, AdAstra.Execution.Toolchains.SystemProcessRunner>();
         services.AddSingleton<AdAstra.Application.Toolchains.IToolchainService, AdAstra.Execution.Toolchains.ToolchainService>();   // template `shared-toolchain-status`
         services.AddSingleton<AdAstra.Application.Data.IAppDbContextFactory>(new AppDbContextFactory(paths.DatabaseFile));   // P04-05: one short-lived context per service operation
+        services.AddSingleton<AdAstra.Application.Accounts.IPasswordHasher, AdAstra.Infrastructure.Security.Pbkdf2PasswordHasher>();   // P04-02, D-037 (stateless)
         services.AddAdAstraLogging(paths.LogFolder);
         services.AddWpfBlazorWebView();                 // what the BlazorWebView control needs to run
         Services = services.BuildServiceProvider();

@@ -203,6 +203,7 @@ a reversed decision gets a new entry that references the old one.
 - **Decision:** PBKDF2-HMAC-SHA256, 600,000 iterations, 16-byte random salt per password, 32-byte hash, via `Rfc2898DeriveBytes.Pbkdf2`; compared with `CryptographicOperations.FixedTimeEquals`. Stored as `PBKDF2-SHA256$<iterations>$<salt>$<hash>` so the settings travel with the hash; a hash with weaker settings is redone at the user's next sign-in.
 - **Why:** OWASP Password Storage Cheat Sheet (re-read s37): "600,000 iterations" for PBKDF2-HMAC-SHA256; upgrade "when the user next authenticates". No third-party package to trust.
 - **Rejected:** Argon2id (OWASP's first choice, but needs a third-party NuGet package).
+- **Implementation (s39, P04-02):** `Pbkdf2PasswordHasher`. Two details settled while building it: the password is normalised to **NFKC** before hashing (NIST SP 800-63B; must never change once hashes exist), and a stored value asking for more than **10,000,000** iterations counts as damaged (a planted row can't freeze sign-in). Checked against the RFC 7914 §11 vectors; one verify at 600,000 iterations took 63 ms on the development PC.
 
 ## D-038 — First administrator: a first-run state of the login page — 2026-12-03
 - **Decided by:** owner (s37, choice 2 of 4, recommended option).
