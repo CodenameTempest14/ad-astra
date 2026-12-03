@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P03 · Execution Engine · 20/32 done · 0 blocked · templates 72/72 · unverified 0]
+[P03 · Execution Engine · 22/32 done · 0 blocked · templates 72/72 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -22,19 +22,20 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
-| P3 Execution Engine | 20 / 32 | ██████░░░░ | 63% |
+| P3 Execution Engine | 22 / 32 | ███████░░░ | 69% |
 | P4 Accounts and Persistence | 0 / 36 | ░░░░░░░░░░ | 0% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 150 / 393 | ████░░░░░░ | **38%** |
+| **Whole project** | 152 / 393 | ████░░░░░░ | **39%** |
 
 ### Recommended model for this session
-**Opus 5.5** for P03-14/15/16 (telling application errors from student errors, security and sandbox evidence). **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
+**Opus 5.5** for P03-17 `/security-review` (findings must be judged against SECURITY.md) and the closing stress test (diagnosing load failures). **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
 
 ### Next concrete step
+**s29 done (P03-15 + P03-16, [s29 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s29_CLOSE.md)).** Next, in order: (1) **ask the owner about `documentation/SECURITY.md` §7**: (a) build the small runner hardening now (explicit environment, process-count + whole-run memory limit, UI limits with a nesting test)? (b) accept the plan that hidden-test runs on the teacher PC use a separate low-privilege Windows account + firewall rule (before P06)? Do not build either without a yes (architecture change). (2) **P03-17** `/security-review` on the execution branch. (3) The **closing stress test** (phase-only rule below; SECURITY.md G8 predicts load-caused TimedOut). (4) P03-UI-01 ruling, P03-F01/F02, Phase 3 close. Watch for (s29): the two runner tree-kill tests now use 5 s limits (were 1–1.5 s and failed under load); if they flake again on a slower PC, look at start-up time first.
 **s28 done (P03-14).** Next: P03-15 isolation evaluation / SECURITY.md, P03-16, P03-17, then the closing stress test and the Phase 3 close. (The P03-14 item below is finished.)
 **s27 done** (CRLF → LF in the executor; P03-13 scoring; [s27 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s27_CLOSE.md)). Next, in order: (1) **P03-14** application errors vs student errors kept distinct in results: `ExecutionOutcome.InternalError` / `IsApplicationError` exist; add pipeline-level tests and decide (ask the owner) whether a run that ended in `InternalError` counts as a failed test or is excluded from scoring and retried (today `ScoreCalculator.Passed` returns false for it, i.e. a failed test: that would punish a student for Ad Astra's fault). (2) P03-15 isolation evaluation / SECURITY.md, P03-16 limitations tested, P03-17 `/security-review`. (3) Then the **closing stress test** (phase-only rule below) and the Phase 3 close. Optional small item: one integration assertion that real C/Java output reaches the caller as LF (the matrix tests strip CR themselves).
 **PHASE-ONLY RULE (owner, 2026-12-03): when Phase 3 nears its end, run a 100-simulated-students stress test (5 executor runs each = 500, mixed languages and outcomes) and report every error/bug; full text in the phase checklist section "Phase-only rule: closing stress test".**
@@ -54,8 +55,10 @@ Still open from s21: (2) when the executor is wired in (P05/P07), run toolchain 
 5. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ### Waiting on the owner
-- **Review of the s27 work:** P03-13 tick and s27 decisions 1–7 in the [s27 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s27_CLOSE.md), especially 3 (rounding to 2 decimals) and 6 (a run that crashes after printing the right answer fails). **Push of the s27 commits** to `codenametempest14`. (s26 push: already on origin.)
-- **Review of the s26 work:** P03-12 tick and s26 decisions 1–4 in the [s26 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s26_CLOSE.md), especially 4 (CRLF before comparison: a real choice) and 1 ("whitespace-normalised" is only trailing whitespace). **Push of the s26 commits** to `codenametempest14`.
+- **Review of the s29 work:** P03-15/16 ticks, `documentation/SECURITY.md` (read §1, §2 and §7 first) and s29 decisions 1–7 in the [s29 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s29_CLOSE.md), especially 6 (the host plan) and 2 (gap tests pass while the weakness exists). **Push of the s29 commits** to `codenametempest14`.
+- **Review of the s28 work:** P03-14 tick and s28 decisions 1–5 ([s28 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s28_CLOSE.md)). ~~Push of the s27/s28 commits~~ already on origin (seen at the start of s29).
+- **Review of the s27 work:** P03-13 tick and s27 decisions 1–7 in the [s27 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s27_CLOSE.md), especially 3 (rounding to 2 decimals) and 6 (a run that crashes after printing the right answer fails).
+- **Review of the s26 work:** P03-12 tick and s26 decisions 1–4 in the [s26 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s26_CLOSE.md), especially 4 (CRLF before comparison: a real choice) and 1 ("whitespace-normalised" is only trailing whitespace). ~~Push of the s26 commits~~ already on origin.
 - **Review of the s25 work:** P03-11 tick and s25 decisions 1–5 in the [s25 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s25_CLOSE.md), especially 2 (`-optimize-`: exact lines, slower loops) and 4 (stack-overflow guard as machine code; students see only "Stack overflow."). ~~Push of the s25 commits~~ already on origin (confirmed s26).
 - **Review of the s24 work:** P03-10 tick, carry-over #7 fix and s24 decisions 1–6 in the [s24 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s24_CLOSE.md), especially 1 (heap 3/4 of the cap) and 2 (class must be `public class Main`). ~~Push of the s24 commits~~ done at the start of s25 (owner said yes).
 - **Review of the s23 work:** P03-09 tick and s23 decisions 1–5 in the [s23 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-02_s23_CLOSE.md), especially 1 (C++ `-static`) and 2 (the abort helper compiled into every C/C++ program). ~~Push of the s23 commits~~ done at the start of s24 (owner said yes).

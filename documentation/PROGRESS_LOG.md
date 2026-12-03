@@ -375,3 +375,10 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** owner chose exclude-and-retry; s28 Close Report decisions 2–5.
 - **Next steps:** P03-15/16/17 with Opus, then the closing stress test.
 - **Owner explanation/review needed:** s28 decisions; push of the s27 and s28 commits.
+
+## 2026-12-03 — P03 s29 (auto-pilot, owner only, Opus 5.5)
+- **Done:** P03-15 + P03-16 ticked: `documentation/SECURITY.md` (12 enforced protections with tests, 10 gaps with evidence, isolation options from Microsoft Learn, recommendation); `UntrustedProcessRunnerIsolationTests` 7 (1 enforced, mutation caught; 6 gap tests incl. a WMI escape); 355/355 twice.
+- **Problems and diagnosis:** two s25-flaky runner tests failed every full run once the new tests added load (1–1.5 s limits shorter than two .NET start-ups); raised to 5 s. A PowerShell probe of the PC's virtualization was blocked by the permission check; not needed (Windows Home has no Windows Sandbox).
+- **Decisions:** s29 decisions 1–7 (Close Report); 6 = proposal that hidden-test runs on the host use a separate low-privilege account (owner decides).
+- **Next steps:** owner answers SECURITY.md §7; P03-17 `/security-review`; closing stress test.
+- **Owner explanation/review needed:** SECURITY.md §1/§2/§7, s29 decisions; push of the s29 commits.
