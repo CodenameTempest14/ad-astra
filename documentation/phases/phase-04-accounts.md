@@ -10,7 +10,7 @@
 - [x] P04-OPEN-03 Phase brief written — `documentation/context/phase-04-brief.md` (s37)
 - [x] P04-OPEN-04 Best-practice sources re-checked — OWASP Password Storage + Authentication, NIST SP 800-63B rev 4, Microsoft.Data.Sqlite backup, SQLite VACUUM INTO; findings and two corrections in the Opening Report (s37)
 - [x] P04-OPEN-05 Repo-derived state table in the Opening Report — s37
-- [ ] P04-OPEN-06 Entity-relationship diagram + workflow walkthrough done before migrations (plan §11)
+- [x] P04-OPEN-06 Entity-relationship diagram + workflow walkthrough done before migrations (plan §11) — `documentation/DATABASE.md` §2 (Mermaid ERDs, P4 detailed, P5–P7 concepts) and §3 (11 walkthroughs incl. the six of §11) (s37)
 - [ ] P04-OPEN-07 Templates captured or wireframed and Approved for the elements deferred by P01-CLOSE-01: `login-form-panel`, `account-list-table`, `account-filter-bar`, `account-create-edit-dialog`, `password-reset-dialog`, `change-password-dialog`, `confirm-destructive-dialog` (built from shared-login, data-table, form-controls, modal-dialog)
 
 ## Work items (test-first for every rule)
