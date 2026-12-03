@@ -63,6 +63,7 @@ a compiler is given untrusted input too.
 | E13 | **The program gets a fixed, minimal environment**, never Ad Astra's: `SystemRoot`, `windir`, `SystemDrive`, `NUMBER_OF_PROCESSORS`, `PROCESSOR_ARCHITECTURE`; `TEMP`/`TMP` = the run folder (temporary files are deleted with it); `PATH` = the program's own folder, System32, Windows. So `JAVA_TOOL_OPTIONS`, `DOTNET_*`, `CPATH`, `GCC_EXEC_PREFIX` on a lab PC change nothing, and no variable of Ad Astra's can be read | `RunEnvironment` + `CREATE_UNICODE_ENVIRONMENT` (s30, D-034; was gap G1) | `Enforced_the_program_does_not_see_Ad_Astras_environment_variables`, `Enforced_the_program_gets_exactly_the_minimal_environment`, `Enforced_TEMP_and_PATH_point_only_at_…` (all three red before the change, s30); the five language matrix suites pass with it |
 | E14 | **At most 10 processes of a run alive at once** (the program itself included); Windows refuses the eleventh start | `JOB_OBJECT_LIMIT_ACTIVE_PROCESS`, `ProcessSpec.DefaultMaxProcesses` (s30, D-034; was gap G4) | `Enforced_a_run_cannot_have_more_than_ten_programs_at_once_and_all_die_with_it` (20 asked, 9 children started, 11 refused, all killed at the end; **mutation s30**: without the flag all 20 start). gcc, javac, csc and Python fit (matrix suites pass) |
 | E15 | **UI limits** on the run's job: no reading or writing the clipboard, no use of other programs' windows (USER handles), no changing system or display settings, no new desktops, no global atoms, no log-off / shut-down | `JOBOBJECT_BASIC_UI_RESTRICTIONS` = all eight flags (`0xFF`) (s30, D-034; narrows gap G6) | `Enforced_the_programs_job_has_the_UI_limits` (the program asks Windows about its own job: `0xFF`; red `0x0` before the change). The behaviour of each flag rests on Microsoft Learn (JOBOBJECT_BASIC_UI_RESTRICTIONS); it is **not** tested by touching the real clipboard or windows. **Nesting:** if Ad Astra itself runs inside a job that has UI limits, Windows refuses to start the program in a second UI-limited job (`ERROR_NOT_SUPPORTED`, measured s30); the runner then starts it once more in a job **without** UI limits (all other limits stay) and counts it in `UntrustedProcessRunner.UiLimitFallbacks`. `Enforced_a_runner_that_itself_runs_inside_a_job_still_starts_programs` (red before the fallback). Whether the outer job's own UI limits then cover the program: likely, **not measured**. Inside an ordinary job without UI limits (VS Code, terminals, this test host) the UI limits apply normally (`0xFF`, measured from bash s30) |
+| E16 | **A program the student built that is too big for the memory cap is the student's error**, not Ad Astra's: Windows refuses to start a C/C++ `main.exe` whose static data is bigger than the cap (`ERROR_COMMITMENT_LIMIT`, 1455, measured s31); the run is RuntimeError with a plain message. Before s31 it was InternalError, so the test was NotGraded and left out of the score (P03-14), which a student could trigger on purpose | `LanguageExecutor.RefusedForMemory` (only for a run program the build made, i.e. a relative name; java/python/dotnet and every other error code stay InternalError) | `CMatrixTests.A_program_too_big_for_its_memory_cap_…` (1 GiB and 1.9 GiB arrays: InternalError before, RuntimeError after; 3 GiB is a link error) and three `LanguageExecutorTests` (red before the fix) |
 
 ## 5. What is NOT enforced (known gaps)
 
@@ -112,6 +113,29 @@ Building any of this is an **architecture change** (CLAUDE.md "Ask the owner bef
    with a small spike: **AppContainer**. Windows Sandbox is ruled out as the base design (no Home support).
 3. **Until 2 is built, honest wording:** the host must not be described as protecting hidden tests or marks from a
    student's code. Add this to CLASSROOM-SETUP.md when P06 writes the host instructions.
+
+## 7b. P03-17 security review (s31, 2026-12-03)
+
+Two read-only passes, then each finding checked by hand (and measured where it could be):
+1. **The s30 runner hardening** (`/security-review` on `main...HEAD`): no new vulnerability. The UI-limit fallback can be
+   forced for later runs only by tampering with Ad Astra, which is G7. Environment block, PATH order, job flags on both
+   job variants, struct layouts and constants checked against the SDK.
+2. **All of `src/AdAstra.Execution` and `src/AdAstra.Application/Execution`**: one real finding, fixed (E16). Notes, not new gaps:
+   - **Compiler planting (G2 + G5 + G7):** a program can write a fake `gcc.exe`/`python.exe` into a PATH folder the account
+     can write to; toolchain detection would pick it at the next start and it would then build every later student's code.
+     Covered by D-035 on the host (the low-privilege account cannot write there); on lab PCs it needs the account to have no
+     writable PATH folder, or a fixed toolchain path in settings. Recorded for P06/P09.
+   - **`PATHEXT`:** `PathExecutableLocator` would accept a `.cmd`/`.bat` toolchain, which runs through `cmd.exe`. Not
+     injectable (no student-controlled argument), but it contradicts "no shell" in E1. Candidate for P08: accept `.exe` only.
+   - **Undeletable run folder:** device names (`nul`, `aux.txt`) or names ending in a dot/space via `\\?\` paths can make
+     the run folder impossible to delete (G2; a leftover, not a breach).
+   - **`TrimEnd()`** in the trailing-whitespace policy trims every Unicode whitespace character, not only spaces and tabs:
+     slightly more lenient than the teacher text says; no advantage to a student.
+   Checked and found safe: command-line quoting, fixed file names (no student-chosen path), compile steps cannot run student
+   code (csc `-noconfig` without MSBuild/analyzers, javac processor path = run folder, `python -I`), no student code runs
+   between writing the files and the trusted build, `Directory.Delete` does not follow junctions/symlinks, named pipes
+   (random name, one instance, first-instance flag, no remote clients), process created inside the job, output only stored,
+   numeric comparison uses the invariant culture and refuses NaN/Infinity.
 
 ## 8. Sources and how to re-run the evidence
 

@@ -25,6 +25,9 @@ internal static class Win32
     // What CreateProcessW returned (s30, measured) when the new job has UI limits and the runner itself is inside a job that
     // has UI limits too: the jobs cannot nest.
     public const int ERROR_NOT_SUPPORTED = 50;
+    // What CreateProcessW returned (s31, measured) for a student's main.exe whose static data (a 1 GiB array) is bigger than
+    // the job's memory cap: "The paging file is too small for this operation to complete." The job refuses the image itself.
+    public const int ERROR_COMMITMENT_LIMIT = 1455;
 
     // Process creation.
     public const uint CREATE_NO_WINDOW = 0x08000000;

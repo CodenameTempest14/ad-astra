@@ -54,10 +54,11 @@ public sealed record ProcessSpec(
     public const int DefaultMaxProcesses = 10;
 }
 
-/// <summary>What happened. <paramref name="ExitCode"/> is null when the program never ran to an exit of its own.</summary>
-public sealed record ProcessRunResult(ProcessEnd End, int? ExitCode, string StdOut, string StdErr, TimeSpan Duration, string? StartError = null)
+/// <summary>What happened. <paramref name="ExitCode"/> is null when the program never ran to an exit of its own.
+/// <paramref name="StartErrorCode"/> is the Windows error code when Windows refused to start the program (null otherwise).</summary>
+public sealed record ProcessRunResult(ProcessEnd End, int? ExitCode, string StdOut, string StdErr, TimeSpan Duration, string? StartError = null, int? StartErrorCode = null)
 {
-    public static ProcessRunResult NotStarted(string why) => new(ProcessEnd.CouldNotStart, null, "", "", TimeSpan.Zero, why);
+    public static ProcessRunResult NotStarted(string why, int? errorCode = null) => new(ProcessEnd.CouldNotStart, null, "", "", TimeSpan.Zero, why, errorCode);
 }
 
 public interface IUntrustedProcessRunner
@@ -117,7 +118,7 @@ public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
             }
             catch (Win32Exception ex)
             {
-                return ProcessRunResult.NotStarted(ex.Message);
+                return ProcessRunResult.NotStarted(ex.Message, ex.NativeErrorCode);
             }
             finally
             {

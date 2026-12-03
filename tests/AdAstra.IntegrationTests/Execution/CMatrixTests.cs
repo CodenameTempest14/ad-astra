@@ -88,6 +88,21 @@ public sealed class CMatrixTests : IDisposable
         AssertRunFolderDeleted();
     }
 
+    // s31 /security-review finding 1: a program the student built that Windows refuses to start must not become
+    // InternalError (= NotGraded, left out of the score). The cap is 512 MiB; the arrays are 1 GiB, 1.9 GiB and 3 GiB, all touched.
+    [Theory]
+    [InlineData("#include <string.h>\nstatic char big[1u << 30]; int main(void){ memset(big, 1, sizeof big); return 0; }\n")]
+    [InlineData("#include <string.h>\nstatic char big[1900u << 20]; int main(void){ memset(big, 1, sizeof big); return 0; }\n")]
+    [InlineData("#include <string.h>\nstatic char big[3ull << 30]; int main(void){ memset(big, 1, sizeof big); return 0; }\n")]
+    public async Task A_program_too_big_for_its_memory_cap_is_the_students_error_not_an_application_error(string code)
+    {
+        var r = await Run(code, ct: TestContext.Current.CancellationToken);
+
+        Assert.False(r.Outcome.IsApplicationError(), Ok(r));
+        Assert.NotEqual(ExecutionOutcome.Success, r.Outcome);
+        AssertRunFolderDeleted();
+    }
+
     [Fact]
     public async Task Empty_output_and_multi_line_output()
     {
