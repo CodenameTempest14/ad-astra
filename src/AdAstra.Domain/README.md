@@ -5,3 +5,4 @@ Core concepts and rules with no I/O: entities (accounts, academic structure, lat
 **Layer rule (P04-05, MASTER-PLAN §8):** references no other project and no package (no EF Core, no SQLite, no UI). Checked by `tests/AdAstra.UnitTests/SolutionWiringTests.cs`. Table mapping for these classes lives in `AdAstra.Infrastructure/Database/AdAstraDbContext.cs`.
 
 - `SystemRecords.cs` — `SchemaInfo`, `AppEvent` (moved from Infrastructure in s38).
+- `Accounts.cs` — `User`, `UserRole`, `AuditEvent`, `SystemSetting` and the enums `Role`, `UserStatus`, `AuditOutcome` (P04-01, s39; tables in migration `Accounts`).

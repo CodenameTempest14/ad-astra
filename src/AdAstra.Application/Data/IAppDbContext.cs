@@ -22,6 +22,10 @@ public interface IAppDbContext : IDisposable
 {
     DbSet<SchemaInfo> SchemaInfo { get; }
     DbSet<AppEvent> AppEvents { get; }
+    DbSet<User> Users { get; }
+    DbSet<UserRole> UserRoles { get; }
+    DbSet<AuditEvent> AuditEvents { get; }
+    DbSet<SystemSetting> SystemSettings { get; }
 
     /// <summary>Saves every pending change in one transaction.</summary>
     int SaveChanges();
