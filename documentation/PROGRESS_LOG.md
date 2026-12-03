@@ -419,3 +419,10 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** CLOSE-01 still waits for the owner's display / Windows Update / ClearType check.
 - **Decisions:** s34 decisions 1–4 (Close Report).
 - **Owner explanation/review needed:** [s34 Close Report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s34_CLOSE.md); PHASE_CLOSING.md; push of the s34 commits.
+
+## 2026-12-03 — P03 s35 (auto-pilot, owner only, Sonnet 5.5 then Opus 5.5; continued in a second session)
+- **Done:** owner found and restored a changed display scale; machine check (owner-run script) ruled out WebView2, updates, ClearType, fonts; re-capturing targets ruled out (byte-identical); `judgeVerdict` caps Acceptable deviations (test first, 6/6). CLOSE-01 still blocked: the Mismatch is a two-state race (Match or exactly the s33 count, per run).
+- **Build/tests run:** `dotnet build` 0 errors; `npm run test-deviation` 6/6; `pass` on the 8 elements (runs s35, s35b).
+- **Problems and diagnosis:** hypothesis: the s09 layout-at-125 % race in `pass.mjs` is back; unproven.
+- **Decisions:** s35 decisions 1–3 (Close Report).
+- **Owner explanation/review needed:** [s35 Close Report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s35_CLOSE.md); sign out/in; push of the unpushed commits.
