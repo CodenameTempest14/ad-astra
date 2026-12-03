@@ -382,3 +382,10 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** s29 decisions 1–7 (Close Report); 6 = proposal that hidden-test runs on the host use a separate low-privilege account (owner decides).
 - **Next steps:** owner answers SECURITY.md §7; P03-17 `/security-review`; closing stress test.
 - **Owner explanation/review needed:** SECURITY.md §1/§2/§7, s29 decisions; push of the s29 commits.
+
+## 2026-12-03 — P03 s30 (auto-pilot, owner only, Opus 5.5)
+- **Done:** owner answered SECURITY.md §7: runner hardening built (D-034): fixed minimal environment (G1 closed, E13), at most 10 processes per run and one memory cap for the whole run (G4 closed, E14/E5), UI limits on the job with a nesting fallback (G6 narrowed, E15); host plan accepted (D-035, not built). Tests red before green, two mutations caught; 360/360 twice. s29 commits pushed. [Close Report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s30_CLOSE.md)
+- **Problems and diagnosis:** load test failed in 3 of the first 5 full runs (not alone, not in the last 4); the environment change was measured not to slow start-up; likely load from a fresh exe and a first heavy version of the memory test; not proven. Measured: this editor's processes run inside a Job Object; a UI-limited job inside a UI-limited job fails with ERROR_NOT_SUPPORTED (fallback added).
+- **Decisions:** D-034, D-035; s30 decisions 1–8 (Close Report).
+- **Next steps:** P03-17 `/security-review`; closing stress test; Phase 3 close.
+- **Owner explanation/review needed:** s30 decisions; push of the s30 commits.
