@@ -5,11 +5,11 @@
 **Plan reference:** MASTER-PLAN.md §10, §11, §13 Phase 4.
 
 ## Opening
-- [ ] P04-OPEN-01 Phase 3 signed off; tag exists
-- [ ] P04-OPEN-02 Phase Opening Report written
-- [ ] P04-OPEN-03 Phase brief written
-- [ ] P04-OPEN-04 Best-practice sources re-checked
-- [ ] P04-OPEN-05 Repo-derived state table in the Opening Report
+- [x] P04-OPEN-01 Phase 3 signed off; tag exists — tag `phase-03-complete` on `8670884` (PR #7 merged into `main`); Opening Report (s37)
+- [x] P04-OPEN-02 Phase Opening Report written — `documentation/phase-reports/phase-04-accounts/PHASE_OPENING.md` (s37)
+- [x] P04-OPEN-03 Phase brief written — `documentation/context/phase-04-brief.md` (s37)
+- [x] P04-OPEN-04 Best-practice sources re-checked — OWASP Password Storage + Authentication, NIST SP 800-63B rev 4, Microsoft.Data.Sqlite backup, SQLite VACUUM INTO; findings and two corrections in the Opening Report (s37)
+- [x] P04-OPEN-05 Repo-derived state table in the Opening Report — s37
 - [ ] P04-OPEN-06 Entity-relationship diagram + workflow walkthrough done before migrations (plan §11)
 - [ ] P04-OPEN-07 Templates captured or wireframed and Approved for the elements deferred by P01-CLOSE-01: `login-form-panel`, `account-list-table`, `account-filter-bar`, `account-create-edit-dialog`, `password-reset-dialog`, `change-password-dialog`, `confirm-destructive-dialog` (built from shared-login, data-table, form-controls, modal-dialog)
 
@@ -29,6 +29,9 @@
 - [ ] P04-UI-02 `shared-login` (default, error, locked states) — Playwright pass no Mismatch
 - [ ] P04-UI-03 `teacher-account-management` (+ create/edit and reset-password dialogs) — Playwright pass no Mismatch
 - [ ] P04-UI-04 `teacher-backup-restore` (+ destructive confirm) — Playwright pass no Mismatch
+- [ ] P04-UI-05 `admin-academic-structure` (F-ADM-04) — Playwright pass no Mismatch (added s37, approved plan decision 10)
+- [ ] P04-UI-06 `admin-class-import` (F-ADM-03: preview + error report) — Playwright pass no Mismatch (added s37)
+- [ ] P04-UI-07 `admin-system-settings` (F-ADM-12) — Playwright pass no Mismatch (added s37)
 
 ## Acceptance
 - [ ] P04-20 Accounts and records survive restart
@@ -42,7 +45,7 @@
 - [ ] P04-F03 F-ADM-04 Academic structure — acceptance test written first
 - [ ] P04-F04 F-ADM-10 Backup & restore — acceptance test written first
 - [ ] P04-F05 F-ADM-12 System settings — acceptance test written first
-- [ ] P04-F06 F-TCH-02 My classes & rosters (read from admin's structure; a teacher may also… — acceptance test written first
+- [ ] P04-F06 F-TCH-02 My classes & rosters (read from admin's structure; a teacher may also… — acceptance test written first (service only in P4; screen with `teacher-dashboard` in P5, D-040)
 
 ## Closing
 - [ ] P04-CLOSE-01 Full Playwright regression, no Mismatch; new baselines approved

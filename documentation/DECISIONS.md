@@ -197,3 +197,24 @@ a reversed decision gets a new entry that references the old one.
 - **Why:** s31 stress test, 100 students × 5 runs on 16 cores: 140–145 of 500 correct runs ended TimedOut because the 5 s wall-clock run limit included JVM/.NET start-up on an overloaded PC (SECURITY.md G8). s32 with the line: 0 of 500 in two runs, wall time unchanged (76–77 s vs 73 s without; the control run without the line gave 110).
 - **Rejected for now:** (b) CPU-time limit instead of wall-clock (more work, changes G8; may still be considered in P08); (c) retry a TimedOut run (hides the symptom, doubles the load).
 - **Limits:** measured on one 16-core PC only; a teacher PC with fewer cores is untested. A student now waits longer for a result under load (median 14 s in the run) instead of losing marks.
+
+## D-037 — Password hashing: PBKDF2-HMAC-SHA256, built into .NET — 2026-12-03
+- **Decided by:** owner (s37, Phase 4 plan, choice 1 of 4, the recommended option).
+- **Decision:** PBKDF2-HMAC-SHA256, 600,000 iterations, 16-byte random salt per password, 32-byte hash, via `Rfc2898DeriveBytes.Pbkdf2`; compared with `CryptographicOperations.FixedTimeEquals`. Stored as `PBKDF2-SHA256$<iterations>$<salt>$<hash>` so the settings travel with the hash; a hash with weaker settings is redone at the user's next sign-in.
+- **Why:** OWASP Password Storage Cheat Sheet (re-read s37): "600,000 iterations" for PBKDF2-HMAC-SHA256; upgrade "when the user next authenticates". No third-party package to trust.
+- **Rejected:** Argon2id (OWASP's first choice, but needs a third-party NuGet package).
+
+## D-038 — First administrator: a first-run state of the login page — 2026-12-03
+- **Decided by:** owner (s37, choice 2 of 4, recommended option).
+- **Decision:** when the database holds no accounts, the login page shows "Create the administrator account" (built from `shared-login` + `form-controls`). No account ships with a known password. P9's `shared-first-run-setup` wizard wraps this step later.
+- **Rejected:** building the P9 wizard now (more pages, wider scope); a default `admin` account with a forced change (known default password).
+
+## D-039 — Class-list import: ClosedXML for .xlsx, own parser for CSV — 2026-12-03
+- **Decided by:** owner (s37, choice 3 of 4, recommended option).
+- **Decision:** F-ADM-03 reads .xlsx with ClosedXML (MIT, offline) and CSV with a small tested parser of our own. ClosedXML is reused for the .xlsx exports (D-019).
+- **Rejected:** CSV only in Phase 4; ExcelDataReader (read-only, a second package needed for exports).
+
+## D-040 — F-TCH-02 "My classes": service in Phase 4, screen in Phase 5 — 2026-12-03
+- **Decided by:** owner (s37, choice 4 of 4, recommended option).
+- **Decision:** the service (a teacher's classes and rosters, read from the academic structure) is built and tested in Phase 4; its screen comes with `teacher-dashboard` (approved template) in Phase 5. P04-F06 is ticked with that note.
+- **Rejected:** capturing a new "my classes" template now.
