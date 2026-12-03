@@ -1,0 +1,14 @@
+{
+  "verdict": "Match",
+  "template": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\targets\\dropdown\\default__astra-dark__1366x768.png",
+  "actual": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-03_s33\\dropdown\\default__astra-dark__1366x768.png",
+  "sameSize": true,
+  "templateSize": "1366x768",
+  "actualSize": "1366x768",
+  "totalPixels": 1049088,
+  "mismatchPixels": 7,
+  "mismatchPct": 0.0007,
+  "threshold": 0.1,
+  "maxMismatchPct": 0.5,
+  "outDir": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-03_s33\\dropdown\\compare\\default__astra-dark"
+}

@@ -1,0 +1,14 @@
+{
+  "verdict": "Mismatch",
+  "template": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\targets\\form-controls\\default__high-contrast-light__1366x768.png",
+  "actual": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-03_s33\\form-controls\\default__high-contrast-light__1366x768.png",
+  "sameSize": true,
+  "templateSize": "1366x768",
+  "actualSize": "1366x768",
+  "totalPixels": 1049088,
+  "mismatchPixels": 28102,
+  "mismatchPct": 2.6787,
+  "threshold": 0.1,
+  "maxMismatchPct": 0.5,
+  "outDir": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-03_s33\\form-controls\\compare\\default__high-contrast-light"
+}

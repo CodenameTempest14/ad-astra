@@ -26,6 +26,10 @@ public static partial class OutputComparer
 
     // ---- IgnoreTrailingWhitespace ----
 
+    // Only these two are "trailing whitespace". string.TrimEnd() with no arguments would also eat no-break spaces, form feeds
+    // and other Unicode spaces, which the rule does not promise to forgive (s33 review finding 6).
+    private static readonly char[] SpaceAndTab = [' ', '\t'];
+
     // Split at CRLF, CR or LF (so line endings stop mattering), cut spaces/tabs off each line's end, drop blank lines at the very end.
     // Leading whitespace, inner whitespace, blank lines in the middle and letter case are all kept.
     private static List<string> NormaliseLines(string text)
@@ -36,11 +40,11 @@ public static partial class OutputComparer
         {
             var c = text[i];
             if (c != '\n' && c != '\r') continue;
-            lines.Add(text[start..i].TrimEnd());
+            lines.Add(text[start..i].TrimEnd(SpaceAndTab));
             if (c == '\r' && i + 1 < text.Length && text[i + 1] == '\n') i++;
             start = i + 1;
         }
-        lines.Add(text[start..].TrimEnd());
+        lines.Add(text[start..].TrimEnd(SpaceAndTab));
 
         var last = lines.Count;
         while (last > 0 && lines[last - 1].Length == 0) last--;

@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-02",
-  "session": "s14",
+  "date": "2026-12-03",
+  "session": "s33",
   "result": "No Mismatch",
   "rehearsal": false,
-  "report": "design/captures/phase-02/2026-12-02_s14/shell-navigation-sidebar/PASS_REPORT.md",
+  "report": "design/captures/phase-02/2026-12-03_s33/shell-navigation-sidebar/PASS_REPORT.md",
   "counts": {
     "match": 4,
     "acceptable": 0,

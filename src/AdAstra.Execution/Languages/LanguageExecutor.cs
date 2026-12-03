@@ -76,7 +76,7 @@ public sealed class LanguageExecutor : ICodeExecutor
             var built = await _runner.RunAsync(
                 new ProcessSpec(InFolder(folder, build.FileName), Fill(build.Arguments, folder), folder, "", limits.CompileTimeout, limits.MaxMemoryBytes, limits.MaxOutputBytes), ct);
             compileTime = built.Duration;
-            compileOutput = Lf(Join(built.StdOut, built.StdErr));
+            compileOutput = Lf(built.StdOut + built.StdErr);
 
             switch (built.End)
             {
@@ -134,7 +134,4 @@ public sealed class LanguageExecutor : ICodeExecutor
     // C, C++ and Java print CRLF on Windows; Python and C# print LF. Normalised once, here, so every later consumer (the comparer,
     // the student's output panel) sees the same text whatever the language (s26 decision 4). A lone CR is left alone.
     private static string Lf(string text) => text.Replace("\r\n", "\n", StringComparison.Ordinal);
-
-    private static string Join(string stdout, string stderr)
-        => stdout.Length == 0 ? stderr : stderr.Length == 0 ? stdout : stdout + stderr;
 }
