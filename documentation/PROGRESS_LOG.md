@@ -413,3 +413,9 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** s33 decisions 1–7 (Close Report).
 - **Owner explanation/review needed:** [s33 Close Report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s33_CLOSE.md); display/Windows Update check; push of the s33 commits.
 
+## 2026-12-03 — P03 s34 (auto-pilot, owner only, Opus 5.5 then Sonnet 5.5)
+- **Done:** s33 commits pushed; CLOSE-04 (ARCHITECTURE execution flow, new DEBUGGING.md), CLOSE-05 (PHASE_CLOSING.md), CLOSE-02 ticked. P3 = 29/31, CLOSE-01 blocked, CLOSE-06 open.
+- **Build/tests run:** none (documents only; 382/382 log from `0d799f2` still current).
+- **Problems and diagnosis:** CLOSE-01 still waits for the owner's display / Windows Update / ClearType check.
+- **Decisions:** s34 decisions 1–4 (Close Report).
+- **Owner explanation/review needed:** [s34 Close Report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s34_CLOSE.md); PHASE_CLOSING.md; push of the s34 commits.
