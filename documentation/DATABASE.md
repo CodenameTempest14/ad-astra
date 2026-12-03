@@ -113,7 +113,7 @@ erDiagram
     }
 ```
 
-**Built so far (s39, migration `Accounts`):** `Users`, `UserRoles`, `AuditEvents`, `SystemSettings`. The academic-structure tables come with F-ADM-04 and `BackupRecords` with F-ADM-10, each in its own migration. `NOCASE` folds only the ASCII letters A–Z: `ÑINO` and `ñino` count as different usernames. That is acceptable for usernames and student numbers, which use ASCII.
+**Built so far (s39, migration `Accounts`):** `Users`, `UserRoles`, `AuditEvents`, `SystemSettings`. The academic-structure tables come with F-ADM-04 and `BackupRecords` with F-ADM-10, each in its own migration. `NOCASE` folds only the ASCII letters A–Z: `ÑINO` and `ñino` count as different usernames. That is acceptable for usernames and student numbers, which use ASCII, and the account service refuses any other username character (owner, s39: only A–Z/a–z, digits and `.` `_` `-`).
 
 Rules the database itself enforces: the primary and unique keys above; foreign keys (no cascade delete from `Users`, which are deactivated instead); `CHECK` constraints on the `Status`, `Role`, `Kind` and `Outcome` values. Rules only the services can enforce (because they span rows): a user's role combination is Student alone, Teacher, or Teacher + Administrator (D-007); the last active administrator can't be deactivated or lose the role; only Students are enrolled, and only Teachers are assigned to sections.
 
