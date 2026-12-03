@@ -19,6 +19,7 @@
     <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
     <PackageVersion Include="Serilog.Formatting.Compact" Version="3.0.0" />
     <!-- Database -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />   <!-- P04-05: IAppDbContext in Application; same version as the provider -->
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
     <!-- Tests -->

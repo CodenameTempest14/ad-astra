@@ -19,7 +19,7 @@
 - [ ] P04-03 Authentication service
 - [ ] P04-03a Roles: Student, Teacher, Administrator; one account may be Teacher + Administrator (D-007); role checks in services
 - [ ] P04-04 Role checks in application services (tests prove UI-hidden actions are still rejected)
-- [ ] P04-05 Data-access layer pattern (parameterised, transactions)
+- [x] P04-05 Data-access layer pattern (parameterised, transactions) — s38: `AdAstra.Domain` project (entities moved), `IAppDbContext`/`IAppDbContextFactory` in Application (+ EF Core base package), `AppDbContextFactory` (Pooling off, ForeignKeys on) registered in DI; tests first (compile-red): `DataAccessPatternTests` (FK + WAL per context, hostile string stored as text, one SaveChanges all-or-nothing, uncommitted transaction rolls back), `RawSqlConventionTests` (only constant PRAGMAs), layer rules in `SolutionWiringTests`. Both guards seen failing on purpose (FK off → 0 ≠ 1; planted string-built SQL caught). `dotnet test` 392/392, `app-smoke` OK.
 - [ ] P04-06 Backup
 - [ ] P04-07 Restore — tested by actually restoring
 - [ ] P04-08 Audit events (no passwords/secrets in logs)

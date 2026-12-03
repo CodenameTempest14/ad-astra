@@ -1,3 +1,7 @@
 # AdAstra.Domain
 
-Core concepts and rules with no I/O: assessment settings, attempt states, scoring policy, output comparison, test-case visibility. Most test-first unit tests target this project.
+Core concepts and rules with no I/O: entities (accounts, academic structure, later assessments and attempts), assessment settings, attempt states, scoring policy, test-case visibility. Most test-first unit tests target this project.
+
+**Layer rule (P04-05, MASTER-PLAN §8):** references no other project and no package (no EF Core, no SQLite, no UI). Checked by `tests/AdAstra.UnitTests/SolutionWiringTests.cs`. Table mapping for these classes lives in `AdAstra.Infrastructure/Database/AdAstraDbContext.cs`.
+
+- `SystemRecords.cs` — `SchemaInfo`, `AppEvent` (moved from Infrastructure in s38).

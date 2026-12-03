@@ -452,3 +452,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** D-037..D-040; s37 decisions 1–6 (Close Report).
 - **Next steps:** owner answers the 2 questions; P04-OPEN-07 targets; then P04-05/01/02 test-first.
 - **Owner explanation/review needed:** s37 decisions, push of the s37 commits. The 2 questions were answered at the close: D-041 (password: 8+ with upper, lower, digit, special), D-042 (generic message).
+
+## 2026-12-03 — P04 s38: OPEN-07 wireframe templates, P04-05 data-access pattern
+
+- **Status:** Completed (auto-pilot, owner only; owner ended the session after P04-05).
+- **Goal:** P04-OPEN-07, then P04-05.
+- **Changes made:** 7 authored wireframe templates (login panel, account filter bar and table, create/edit, reset, change-password, confirm-destructive dialogs) + `shared-login` locked/first-run states, agent-approved, registry 79/79. New `AdAstra.Domain` project (entities moved), `IAppDbContext`/`IAppDbContextFactory` in Application (+ EF Core base package), `AppDbContextFactory` (FK on, pooling off) in DI. P4 8/40.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-03_s38_CLOSE.md).
+- **Build/tests run:** build OK; `dotnet test` 392/392; new tests red first (compile); FK-off and planted raw-SQL mutations both caught; `app-smoke` OK; captures OK; check-readmes (known folders only).
+- **Problems and diagnosis:** capturing `shared-login` overwrote its live candidate images (restored); first table draft overflowed the content width (redesigned).
+- **Decisions:** 10 in the Close Report (EF Core in Application, templates-not-targets for OPEN-07, account-table actions, …). No new D- number.
+- **Next steps:** P04-01 migration (on a copy of an `Initial`-era database), P04-02 hasher; push needs the owner's yes.

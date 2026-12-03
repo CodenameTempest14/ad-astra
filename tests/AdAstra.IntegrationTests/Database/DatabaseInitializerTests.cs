@@ -1,3 +1,4 @@
+using AdAstra.Domain;
 using AdAstra.Infrastructure.Database;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
