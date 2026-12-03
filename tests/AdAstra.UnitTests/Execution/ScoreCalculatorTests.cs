@@ -7,6 +7,7 @@ namespace AdAstra.UnitTests.Execution;
 public class ScoreCalculatorTests
 {
     private static TestCaseOutcome T(decimal weight, bool passed) => new(weight, passed);
+    private static TestCaseOutcome N(decimal weight) => new(weight, false, NotGraded: true);
 
     // ---- Partial credit: weight passed / total weight x points ----
 
@@ -137,7 +138,6 @@ public class ScoreCalculatorTests
     [InlineData(ExecutionOutcome.TimedOut)]
     [InlineData(ExecutionOutcome.OutputLimitExceeded)]
     [InlineData(ExecutionOutcome.Cancelled)]
-    [InlineData(ExecutionOutcome.InternalError)]
     public void A_test_fails_when_the_run_did_not_succeed_even_if_the_output_happens_to_match(ExecutionOutcome outcome)
         => Assert.False(ScoreCalculator.Passed(Run(outcome, "42\n"), "42\n", ComparisonPolicy.Exact));      // e.g. printed the answer, then crashed
 
@@ -149,5 +149,68 @@ public class ScoreCalculatorTests
 
         Assert.False(ScoreCalculator.Passed(run, "3.14\n", ComparisonPolicy.Exact));
         Assert.True(ScoreCalculator.Passed(run, "3.14\n", ComparisonPolicy.NumericTolerance(0.001)));
+    }
+
+    // ---- P03-14: Ad Astra's own failure is not the student's failure ----
+
+    [Fact]
+    [Trait("Category", "Fast")]
+    public void An_internal_error_run_is_not_graded_even_if_the_output_happens_to_match()
+        => Assert.Equal(TestVerdict.NotGraded, ScoreCalculator.Verdict(Run(ExecutionOutcome.InternalError, "42\n"), "42\n", ComparisonPolicy.Exact));
+
+    [Theory]
+    [Trait("Category", "Fast")]
+    [InlineData(ExecutionOutcome.RuntimeError)]
+    [InlineData(ExecutionOutcome.CompileError)]
+    [InlineData(ExecutionOutcome.TimedOut)]
+    [InlineData(ExecutionOutcome.OutputLimitExceeded)]
+    [InlineData(ExecutionOutcome.Cancelled)]
+    public void Every_student_side_ending_is_graded_as_failed_never_as_not_graded(ExecutionOutcome outcome)
+        => Assert.Equal(TestVerdict.Failed, ScoreCalculator.Verdict(Run(outcome, "42\n"), "42\n", ComparisonPolicy.Exact));
+
+    [Fact]
+    [Trait("Category", "Fast")]
+    public void A_clean_run_is_passed_or_failed_by_its_output()
+    {
+        Assert.Equal(TestVerdict.Passed, ScoreCalculator.Verdict(Run(ExecutionOutcome.Success, "42\n"), "42\n", ComparisonPolicy.Exact));
+        Assert.Equal(TestVerdict.Failed, ScoreCalculator.Verdict(Run(ExecutionOutcome.Success, "41\n"), "42\n", ComparisonPolicy.Exact));
+    }
+
+    [Fact]
+    [Trait("Category", "Fast")]
+    public void A_not_graded_test_is_left_out_of_the_score_and_the_score_is_marked_incomplete()
+    {
+        // 3 equal tests: one passed, one failed, one not graded -> 1 of the 2 graded tests = 5 of 10, but not final.
+        var s = ScoreCalculator.Calculate(10m, ScoringMode.PartialCredit, [T(1, true), T(1, false), N(1)]);
+
+        Assert.Equal(5m, s.Earned);
+        Assert.Equal(1, s.NotGradedCount);
+        Assert.Equal(3, s.TotalCount);
+        Assert.False(s.IsComplete);
+    }
+
+    [Fact]
+    [Trait("Category", "Fast")]
+    public void A_score_with_every_test_graded_is_complete()
+        => Assert.True(ScoreCalculator.Calculate(10m, ScoringMode.PartialCredit, [T(1, true), T(1, false)]).IsComplete);
+
+    [Fact]
+    [Trait("Category", "Fast")]
+    public void Nothing_graded_at_all_earns_zero_and_is_incomplete()
+    {
+        var s = ScoreCalculator.Calculate(10m, ScoringMode.PartialCredit, [N(1), N(2)]);
+
+        Assert.Equal(0m, s.Earned);
+        Assert.False(s.IsComplete);
+    }
+
+    [Fact]
+    [Trait("Category", "Fast")]
+    public void All_or_nothing_ignores_not_graded_tests_but_a_failed_graded_test_still_costs_everything()
+    {
+        Assert.Equal(0m, ScoreCalculator.Calculate(10m, ScoringMode.AllOrNothing, [T(1, true), T(1, false), N(1)]).Earned);
+        var provisional = ScoreCalculator.Calculate(10m, ScoringMode.AllOrNothing, [T(1, true), T(1, true), N(1)]);
+        Assert.Equal(10m, provisional.Earned);          // provisional: the last test may still fail on retry
+        Assert.False(provisional.IsComplete);
     }
 }

@@ -9,11 +9,33 @@ public enum ScoringMode
     AllOrNothing,
 }
 
-/// <summary>The verdict on one test case: how much it weighs and whether the program passed it.</summary>
-public sealed record TestCaseOutcome(decimal Weight, bool Passed);
+/// <summary>What one test run proved (P03-14).</summary>
+public enum TestVerdict
+{
+    /// <summary>The program succeeded and its output matched.</summary>
+    Passed,
+    /// <summary>The student's program failed this test (wrong output, crash, timeout, compile error, ...).</summary>
+    Failed,
+    /// <summary>Ad Astra itself failed (<see cref="ExecutionOutcome.InternalError"/>): nothing was proven about the student's program, so the test must be run again.</summary>
+    NotGraded,
+}
 
-/// <summary>What a question earned. <see cref="Earned"/> is rounded to two decimals (halves go up).</summary>
-public sealed record QuestionScore(decimal Earned, decimal Possible, int PassedCount, int TotalCount);
+/// <summary>The verdict on one test case: how much it weighs and whether the program passed it.
+/// <paramref name="NotGraded"/> marks a test that could not be graded because of an application error; it is left out of the score.</summary>
+public sealed record TestCaseOutcome(decimal Weight, bool Passed, bool NotGraded = false)
+{
+    /// <summary>Builds the outcome from a <see cref="TestVerdict"/>.</summary>
+    public static TestCaseOutcome From(decimal weight, TestVerdict verdict)
+        => new(weight, verdict == TestVerdict.Passed, verdict == TestVerdict.NotGraded);
+}
+
+/// <summary>What a question earned. <see cref="Earned"/> is rounded to two decimals (halves go up).
+/// When <see cref="NotGradedCount"/> is above zero the score covers only the graded tests and is <b>provisional</b> (<see cref="IsComplete"/> is false): run the missing tests again.</summary>
+public sealed record QuestionScore(decimal Earned, decimal Possible, int PassedCount, int TotalCount, int NotGradedCount = 0)
+{
+    /// <summary>True when every test was graded, so the score is final.</summary>
+    public bool IsComplete => NotGradedCount == 0;
+}
 
 /// <summary>
 /// Scoring (P03-13, D-012): pure arithmetic, no I/O. Attempt penalties (F-TCH-11) are not part of it; they await approval.
@@ -21,6 +43,14 @@ public sealed record QuestionScore(decimal Earned, decimal Possible, int PassedC
 /// </summary>
 public static class ScoreCalculator
 {
+    /// <summary>Passed, failed, or not graded. An <see cref="ExecutionOutcome.InternalError"/> is Ad Astra's fault, so it is never a failure of the student.</summary>
+    public static TestVerdict Verdict(ExecutionResult result, string expectedOutput, ComparisonPolicy policy)
+    {
+        ArgumentNullException.ThrowIfNull(result);
+        if (result.Outcome.IsApplicationError()) return TestVerdict.NotGraded;
+        return Passed(result, expectedOutput, policy) ? TestVerdict.Passed : TestVerdict.Failed;
+    }
+
     /// <summary>A test passes only when the run <b>succeeded</b> (exit code 0, no crash, no limit hit) <b>and</b> the output matches under the test's own policy.
     /// A program that prints the right answer and then crashes does not pass.</summary>
     public static bool Passed(ExecutionResult result, string expectedOutput, ComparisonPolicy policy)
@@ -31,7 +61,7 @@ public static class ScoreCalculator
 
     /// <summary>The score for one question.</summary>
     /// <exception cref="ArgumentOutOfRangeException">Points are negative, a weight is zero or negative, or the mode is unknown.</exception>
-    /// <remarks>No tests means nothing was proven, so the score is zero (never the full points, and no division by zero).</remarks>
+    /// <remarks>Tests marked <see cref="TestCaseOutcome.NotGraded"/> are excluded and make the score provisional (P03-14). No tests means nothing was proven, so the score is zero (never the full points, and no division by zero).</remarks>
     public static QuestionScore Calculate(decimal points, ScoringMode mode, IReadOnlyList<TestCaseOutcome> tests)
     {
         ArgumentNullException.ThrowIfNull(tests);
@@ -40,15 +70,16 @@ public static class ScoreCalculator
         foreach (var t in tests)
             if (t.Weight <= 0) throw new ArgumentOutOfRangeException(nameof(tests), t.Weight, "A test weight must be above zero.");
 
-        var total = tests.Sum(t => t.Weight);
-        var passedWeight = tests.Where(t => t.Passed).Sum(t => t.Weight);
-        var passedCount = tests.Count(t => t.Passed);
+        var graded = tests.Where(t => !t.NotGraded).ToList();     // an application error is left out, not counted as a failure
+        var total = graded.Sum(t => t.Weight);
+        var passedWeight = graded.Where(t => t.Passed).Sum(t => t.Weight);
+        var passedCount = graded.Count(t => t.Passed);
 
         decimal earned;
-        if (tests.Count == 0) earned = 0m;
-        else if (mode == ScoringMode.AllOrNothing) earned = passedCount == tests.Count ? points : 0m;
+        if (graded.Count == 0) earned = 0m;
+        else if (mode == ScoringMode.AllOrNothing) earned = passedCount == graded.Count ? points : 0m;
         else earned = points * passedWeight / total;
 
-        return new QuestionScore(Math.Round(earned, 2, MidpointRounding.AwayFromZero), points, passedCount, tests.Count);
+        return new QuestionScore(Math.Round(earned, 2, MidpointRounding.AwayFromZero), points, passedCount, tests.Count, tests.Count - graded.Count);
     }
 }

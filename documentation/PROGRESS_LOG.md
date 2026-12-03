@@ -369,3 +369,9 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** s27 decisions 1–7 (Close Report), awaiting the owner; 3 (rounding) and 6 (Success AND match) are the real choices.
 - **Next steps:** P03-14 (application vs student errors), then P03-15/16 with Opus.
 - **Owner explanation/review needed:** s27 decisions; push of the s27 commits.
+
+## 2026-12-03 — P03 s28 (auto-pilot, owner only, Sonnet 5.5)
+- **Done:** P03-14 ticked: InternalError runs are NotGraded (left out of the score, score provisional); 348/348 tests; three mutations caught.
+- **Decisions:** owner chose exclude-and-retry; s28 Close Report decisions 2–5.
+- **Next steps:** P03-15/16/17 with Opus, then the closing stress test.
+- **Owner explanation/review needed:** s28 decisions; push of the s27 and s28 commits.
