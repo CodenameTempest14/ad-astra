@@ -1,0 +1,3234 @@
+{
+  "machine": {
+    "os": "Microsoft Windows 10.0.26200",
+    "cores": 16,
+    "dotnet": "10.0.14",
+    "python": "C:\\Users\\MJ Butaya\\AppData\\Local\\Programs\\Python\\Python313\\python.EXE",
+    "gcc": "C:\\msys64\\ucrt64\\bin\\gcc.EXE",
+    "quick": false,
+    "started": "2026-12-02 17:34:39",
+    "minThreads": 0,
+    "mixedOnly": false
+  },
+  "coldStartMs": 614.1201,
+  "scenarios": [
+    {
+      "section": "baseline",
+      "name": "raw_runner_python_hello",
+      "language": "python",
+      "concurrency": 1,
+      "runs": 60,
+      "totalWallMs": 3655.744,
+      "throughput": 16.412527791880393,
+      "wall": {
+        "min": 52.851,
+        "mean": 60.308138333333346,
+        "p50": 57.1903,
+        "p95": 75.3325,
+        "p99": 81.8914,
+        "max": 81.8914
+      },
+      "meanCompileMs": 0,
+      "meanRunMs": 53.63841000000001,
+      "meanOverheadMs": 6.6697283333333335,
+      "outcomes": {
+        "Exited": 60
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "baseline",
+      "name": "py_hello",
+      "language": "python",
+      "concurrency": 1,
+      "runs": 60,
+      "totalWallMs": 7228.585,
+      "throughput": 8.300379673200219,
+      "wall": {
+        "min": 110.1079,
+        "mean": 120.45265500000002,
+        "p50": 117.3919,
+        "p95": 141.2623,
+        "p99": 148.9552,
+        "max": 148.9552
+      },
+      "meanCompileMs": 53.828091666666666,
+      "meanRunMs": 51.91613333333334,
+      "meanOverheadMs": 14.70843,
+      "outcomes": {
+        "Success": 60
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "sequential",
+      "name": "py_stdin",
+      "language": "python",
+      "concurrency": 1,
+      "runs": 30,
+      "totalWallMs": 3640.7358,
+      "throughput": 8.240092565903849,
+      "wall": {
+        "min": 108.8586,
+        "mean": 121.35245000000002,
+        "p50": 115.3435,
+        "p95": 136.7903,
+        "p99": 209.3677,
+        "max": 209.3677
+      },
+      "meanCompileMs": 53.25243666666667,
+      "meanRunMs": 53.881466666666675,
+      "meanOverheadMs": 14.218546666666667,
+      "outcomes": {
+        "Success": 30
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "sequential",
+      "name": "py_compute",
+      "language": "python",
+      "concurrency": 1,
+      "runs": 15,
+      "totalWallMs": 4071.6782,
+      "throughput": 3.683984652814655,
+      "wall": {
+        "min": 233.6652,
+        "mean": 271.4405533333333,
+        "p50": 253.1045,
+        "p95": 322.1679,
+        "p99": 322.1679,
+        "max": 322.1679
+      },
+      "meanCompileMs": 54.50174666666666,
+      "meanRunMs": 202.7141266666667,
+      "meanOverheadMs": 14.224680000000006,
+      "outcomes": {
+        "Success": 15
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "sequential",
+      "name": "py_runtime_error",
+      "language": "python",
+      "concurrency": 1,
+      "runs": 30,
+      "totalWallMs": 5550.2352,
+      "throughput": 5.405176342797148,
+      "wall": {
+        "min": 149.1922,
+        "mean": 185.00202000000002,
+        "p50": 179.0585,
+        "p95": 250.5422,
+        "p99": 260.4584,
+        "max": 260.4584
+      },
+      "meanCompileMs": 61.436253333333326,
+      "meanRunMs": 106.42244999999997,
+      "meanOverheadMs": 17.143316666666667,
+      "outcomes": {
+        "RuntimeError": 30
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "sequential",
+      "name": "py_syntax_error",
+      "language": "python",
+      "concurrency": 1,
+      "runs": 30,
+      "totalWallMs": 2965.6862,
+      "throughput": 10.115702733485424,
+      "wall": {
+        "min": 91.5899,
+        "mean": 98.85197666666669,
+        "p50": 96.713,
+        "p95": 111.2899,
+        "p99": 124.6673,
+        "max": 124.6673
+      },
+      "meanCompileMs": 91.20108666666665,
+      "meanRunMs": 0,
+      "meanOverheadMs": 7.650890000000002,
+      "outcomes": {
+        "CompileError": 30
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "sequential",
+      "name": "py_infinite_loop_1s",
+      "language": "python",
+      "concurrency": 1,
+      "runs": 6,
+      "totalWallMs": 6475.4832,
+      "throughput": 0.9265717807745992,
+      "wall": {
+        "min": 1072.6113,
+        "mean": 1079.2437166666666,
+        "p50": 1075.9548,
+        "p95": 1087.47,
+        "p99": 1087.47,
+        "max": 1087.47
+      },
+      "meanCompileMs": 51.801183333333334,
+      "meanRunMs": 1013.3205333333334,
+      "meanOverheadMs": 14.122000000000071,
+      "outcomes": {
+        "TimedOut": 6
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "sequential",
+      "name": "py_output_flood",
+      "language": "python",
+      "concurrency": 1,
+      "runs": 10,
+      "totalWallMs": 1172.869,
+      "throughput": 8.526101380461075,
+      "wall": {
+        "min": 110.8832,
+        "mean": 117.26594999999998,
+        "p50": 114.9096,
+        "p95": 126.33,
+        "p99": 126.33,
+        "max": 126.33
+      },
+      "meanCompileMs": 52.708619999999996,
+      "meanRunMs": 50.33959,
+      "meanOverheadMs": 14.217740000000001,
+      "outcomes": {
+        "OutputLimitExceeded": 10
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "sequential",
+      "name": "py_cancel_300ms",
+      "language": "python",
+      "concurrency": 1,
+      "runs": 8,
+      "totalWallMs": 2498.9402,
+      "throughput": 3.201357119310018,
+      "wall": {
+        "min": 307.4114,
+        "mean": 312.34687499999995,
+        "p50": 310.4638,
+        "p95": 324.0269,
+        "p99": 324.0269,
+        "max": 324.0269
+      },
+      "meanCompileMs": 54.030550000000005,
+      "meanRunMs": 244.06086249999998,
+      "meanOverheadMs": 14.255462500000004,
+      "outcomes": {
+        "Cancelled": 8
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "sequential",
+      "name": "c_hello",
+      "language": "c",
+      "concurrency": 1,
+      "runs": 20,
+      "totalWallMs": 6256.9321,
+      "throughput": 3.1964546970231624,
+      "wall": {
+        "min": 297.3727,
+        "mean": 312.841795,
+        "p50": 302.8176,
+        "p95": 348.58,
+        "p99": 401.1205,
+        "max": 401.1205
+      },
+      "meanCompileMs": 206.75706000000005,
+      "meanRunMs": 24.285799999999995,
+      "meanOverheadMs": 81.798935,
+      "outcomes": {
+        "Success": 20
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "sequential",
+      "name": "c_compile_error",
+      "language": "c",
+      "concurrency": 1,
+      "runs": 20,
+      "totalWallMs": 1487.5436,
+      "throughput": 13.444984066349383,
+      "wall": {
+        "min": 67.3057,
+        "mean": 74.37334000000001,
+        "p50": 70.1121,
+        "p95": 86.5406,
+        "p99": 100.5227,
+        "max": 100.5227
+      },
+      "meanCompileMs": 66.19063,
+      "meanRunMs": 0,
+      "meanOverheadMs": 8.182709999999998,
+      "outcomes": {
+        "CompileError": 20
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "concurrency_python",
+      "name": "py_hello x1",
+      "language": "python",
+      "concurrency": 1,
+      "runs": 32,
+      "totalWallMs": 3785.9358,
+      "throughput": 8.45233561541112,
+      "wall": {
+        "min": 109.0538,
+        "mean": 118.16965937500001,
+        "p50": 116.036,
+        "p95": 128.0925,
+        "p99": 141.3688,
+        "max": 141.3688
+      },
+      "meanCompileMs": 53.09410312500001,
+      "meanRunMs": 50.592196875000006,
+      "meanOverheadMs": 14.483359375,
+      "outcomes": {
+        "Success": 32
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "concurrency_python",
+      "name": "py_hello x2",
+      "language": "python",
+      "concurrency": 2,
+      "runs": 32,
+      "totalWallMs": 2141.6604,
+      "throughput": 14.94167796164135,
+      "wall": {
+        "min": 115.3696,
+        "mean": 133.83114374999997,
+        "p50": 131.7412,
+        "p95": 155.2646,
+        "p99": 155.6056,
+        "max": 155.6056
+      },
+      "meanCompileMs": 58.47890624999999,
+      "meanRunMs": 54.94900625,
+      "meanOverheadMs": 20.403231250000005,
+      "outcomes": {
+        "Success": 32
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "concurrency_python",
+      "name": "py_hello x4",
+      "language": "python",
+      "concurrency": 4,
+      "runs": 32,
+      "totalWallMs": 1271.0788,
+      "throughput": 25.17546512458551,
+      "wall": {
+        "min": 134.1395,
+        "mean": 157.28510624999996,
+        "p50": 151.1416,
+        "p95": 199.5088,
+        "p99": 205.2951,
+        "max": 205.2951
+      },
+      "meanCompileMs": 67.10241875000001,
+      "meanRunMs": 65.523521875,
+      "meanOverheadMs": 24.659165625,
+      "outcomes": {
+        "Success": 32
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "concurrency_python",
+      "name": "py_hello x8",
+      "language": "python",
+      "concurrency": 8,
+      "runs": 32,
+      "totalWallMs": 755.9743,
+      "throughput": 42.32948130644124,
+      "wall": {
+        "min": 173.4118,
+        "mean": 188.0802,
+        "p50": 188.0075,
+        "p95": 202.1657,
+        "p99": 208.6346,
+        "max": 208.6346
+      },
+      "meanCompileMs": 77.30979375,
+      "meanRunMs": 77.42116875,
+      "meanOverheadMs": 33.3492375,
+      "outcomes": {
+        "Success": 32
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "concurrency_python",
+      "name": "py_hello x16",
+      "language": "python",
+      "concurrency": 16,
+      "runs": 64,
+      "totalWallMs": 1498.7391,
+      "throughput": 42.702562440654276,
+      "wall": {
+        "min": 294.3273,
+        "mean": 362.8174859375,
+        "p50": 345.5032,
+        "p95": 458.1001,
+        "p99": 486.23,
+        "max": 486.23
+      },
+      "meanCompileMs": 168.134459375,
+      "meanRunMs": 134.60578281250002,
+      "meanOverheadMs": 60.077243749999994,
+      "outcomes": {
+        "Success": 64
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "concurrency_python",
+      "name": "py_hello x32",
+      "language": "python",
+      "concurrency": 32,
+      "runs": 128,
+      "totalWallMs": 2919.4037,
+      "throughput": 43.844570040107854,
+      "wall": {
+        "min": 484.7825,
+        "mean": 699.3372109374999,
+        "p50": 687.741,
+        "p95": 838.3263,
+        "p99": 860.4626,
+        "max": 874.6693
+      },
+      "meanCompileMs": 324.68075859375,
+      "meanRunMs": 310.61350781249985,
+      "meanOverheadMs": 64.04294453125,
+      "outcomes": {
+        "Success": 128
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "concurrency_python",
+      "name": "py_hello x64",
+      "language": "python",
+      "concurrency": 64,
+      "runs": 256,
+      "totalWallMs": 5702.5092,
+      "throughput": 44.89251854253913,
+      "wall": {
+        "min": 1003.7073,
+        "mean": 1377.6257343749999,
+        "p50": 1422.3448,
+        "p95": 1528.4946,
+        "p99": 1565.9351,
+        "max": 1628.687
+      },
+      "meanCompileMs": 658.3507566406249,
+      "meanRunMs": 654.2026835937501,
+      "meanOverheadMs": 65.07229414062502,
+      "outcomes": {
+        "Success": 256
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "concurrency_python",
+      "name": "py_hello x128",
+      "language": "python",
+      "concurrency": 128,
+      "runs": 256,
+      "totalWallMs": 6285.0641,
+      "throughput": 40.73148593663508,
+      "wall": {
+        "min": 1239.1451,
+        "mean": 2699.0865597656257,
+        "p50": 2775.7332,
+        "p95": 3229.7473,
+        "p99": 3286.9179,
+        "max": 3336.525
+      },
+      "meanCompileMs": 1285.80258359375,
+      "meanRunMs": 1341.0850476562503,
+      "meanOverheadMs": 72.19892851562503,
+      "outcomes": {
+        "Success": 256
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "concurrency_c",
+      "name": "c_hello x1",
+      "language": "c",
+      "concurrency": 1,
+      "runs": 12,
+      "totalWallMs": 3821.8464,
+      "throughput": 3.13984361066944,
+      "wall": {
+        "min": 301.9988,
+        "mean": 318.4761833333334,
+        "p50": 309.5259,
+        "p95": 374.2559,
+        "p99": 374.2559,
+        "max": 374.2559
+      },
+      "meanCompileMs": 211.437225,
+      "meanRunMs": 23.5997,
+      "meanOverheadMs": 83.43925833333334,
+      "outcomes": {
+        "Success": 12
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "concurrency_c",
+      "name": "c_hello x2",
+      "language": "c",
+      "concurrency": 2,
+      "runs": 12,
+      "totalWallMs": 2309.6287,
+      "throughput": 5.195640320887941,
+      "wall": {
+        "min": 328.8202,
+        "mean": 384.9193083333333,
+        "p50": 334.6676,
+        "p95": 619.707,
+        "p99": 619.707,
+        "max": 619.707
+      },
+      "meanCompileMs": 268.25235,
+      "meanRunMs": 24.945125,
+      "meanOverheadMs": 91.72183333333332,
+      "outcomes": {
+        "Success": 12
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "concurrency_c",
+      "name": "c_hello x4",
+      "language": "c",
+      "concurrency": 4,
+      "runs": 12,
+      "totalWallMs": 1282.2214,
+      "throughput": 9.358758167661218,
+      "wall": {
+        "min": 390.8459,
+        "mean": 420.8279333333333,
+        "p50": 404.3047,
+        "p95": 475.9453,
+        "p99": 475.9453,
+        "max": 475.9453
+      },
+      "meanCompileMs": 291.29643333333325,
+      "meanRunMs": 32.283225,
+      "meanOverheadMs": 97.24827499999998,
+      "outcomes": {
+        "Success": 12
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "concurrency_c",
+      "name": "c_hello x8",
+      "language": "c",
+      "concurrency": 8,
+      "runs": 24,
+      "totalWallMs": 1670.1942,
+      "throughput": 14.369586482817388,
+      "wall": {
+        "min": 509.9405,
+        "mean": 554.8737625,
+        "p50": 552.8762,
+        "p95": 590.6268,
+        "p99": 595.6436,
+        "max": 595.6436
+      },
+      "meanCompileMs": 420.7906541666667,
+      "meanRunMs": 33.73877083333333,
+      "meanOverheadMs": 100.34433750000001,
+      "outcomes": {
+        "Success": 24
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "concurrency_c",
+      "name": "c_hello x16",
+      "language": "c",
+      "concurrency": 16,
+      "runs": 48,
+      "totalWallMs": 3190.2968,
+      "throughput": 15.04562208757505,
+      "wall": {
+        "min": 863.4636,
+        "mean": 1046.9769833333335,
+        "p50": 1028.8131,
+        "p95": 1214.8751,
+        "p99": 1228.141,
+        "max": 1228.141
+      },
+      "meanCompileMs": 797.06063125,
+      "meanRunMs": 107.20109791666668,
+      "meanOverheadMs": 142.7152541666667,
+      "outcomes": {
+        "Success": 48
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "concurrency_c",
+      "name": "c_hello x32",
+      "language": "c",
+      "concurrency": 32,
+      "runs": 96,
+      "totalWallMs": 6491.4151,
+      "throughput": 14.78876308495508,
+      "wall": {
+        "min": 1166.8282,
+        "mean": 2014.9632989583326,
+        "p50": 2163.9015,
+        "p95": 2357.0581,
+        "p99": 2365.4498,
+        "max": 2365.4498
+      },
+      "meanCompileMs": 1602.4445718749994,
+      "meanRunMs": 258.09677395833324,
+      "meanOverheadMs": 154.42195312500002,
+      "outcomes": {
+        "Success": 96
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "mixed",
+      "name": "mixed x64 (400 runs, 12 kinds)",
+      "language": "mixed",
+      "concurrency": 64,
+      "runs": 400,
+      "totalWallMs": 11785.5202,
+      "throughput": 33.93995285842367,
+      "wall": {
+        "min": 319.6688,
+        "mean": 1711.8064667500003,
+        "p50": 1856.4471,
+        "p95": 2324.2792,
+        "p99": 3909.2038,
+        "max": 4066.7291
+      },
+      "meanCompileMs": 968.7979982500007,
+      "meanRunMs": 705.6483362499996,
+      "meanOverheadMs": 37.36013225000002,
+      "outcomes": {
+        "Cancelled": 34,
+        "CompileError": 65,
+        "OutputLimitExceeded": 33,
+        "Success": 196,
+        "RuntimeError": 34,
+        "TimedOut": 38
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "large_io",
+      "name": "py_stdin_1MB",
+      "language": "python",
+      "concurrency": 1,
+      "runs": 8,
+      "totalWallMs": 982.9378,
+      "throughput": 8.138866976119953,
+      "wall": {
+        "min": 116.7688,
+        "mean": 122.85541250000001,
+        "p50": 121.5874,
+        "p95": 129.8649,
+        "p99": 129.8649,
+        "max": 129.8649
+      },
+      "meanCompileMs": 53.32995,
+      "meanRunMs": 53.6019625,
+      "meanOverheadMs": 15.923500000000002,
+      "outcomes": {
+        "Success": 8
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "large_io",
+      "name": "py_stdout_900KB",
+      "language": "python",
+      "concurrency": 1,
+      "runs": 8,
+      "totalWallMs": 1032.3129,
+      "throughput": 7.749588327337574,
+      "wall": {
+        "min": 115.8867,
+        "mean": 129.000375,
+        "p50": 121.5391,
+        "p95": 153.3118,
+        "p99": 153.3118,
+        "max": 153.3118
+      },
+      "meanCompileMs": 56.0341875,
+      "meanRunMs": 58.0068125,
+      "meanOverheadMs": 14.959375000000001,
+      "outcomes": {
+        "Success": 8
+      },
+      "unexpected": 0,
+      "firstError": null
+    },
+    {
+      "section": "soak",
+      "name": "py_hello soak (300 runs)",
+      "language": "python",
+      "concurrency": 1,
+      "runs": 300,
+      "totalWallMs": 35824.69299999999,
+      "throughput": 8.374112235937377,
+      "wall": {
+        "min": 108.743,
+        "mean": 119.41564333333335,
+        "p50": 115.4702,
+        "p95": 138.845,
+        "p99": 156.6052,
+        "max": 376.7709
+      },
+      "meanCompileMs": 0,
+      "meanRunMs": 0,
+      "meanOverheadMs": 119.4156433333333,
+      "outcomes": {
+        "Success": 300
+      },
+      "unexpected": 0,
+      "firstError": null
+    }
+  ],
+  "mixed": [
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 336.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 319.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 431.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 447.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 493.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 541.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 560.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 337.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 806,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 932.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 925.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 934.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1194.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 1028.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1137.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1129.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1223.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1154.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1174.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1314.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1452.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1473.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1475.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1494.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 363.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 1582.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 1650.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1637.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1648.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1681.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1681.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1657.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1696.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1664.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1699.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1727,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 1769.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1752.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1714.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1721.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1716,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1764.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1806.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1855.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1881.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1859.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1864.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1903.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1871.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1851.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1872.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1869.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1943.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1927.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 362.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1879.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 1022.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1957.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1967,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1988.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1971.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1986.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 2011.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 330,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1924.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 334.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 327,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1935.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 2027.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1945.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 1110,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1944.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 2682.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1827.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2274,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 347.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2254.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1818.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 329.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 3032.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1864.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1868.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1509.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1434.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1428.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2132.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1926.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1926.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 2067.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1422,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 3365.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1987.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1993.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1941.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 1122.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 2077.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1903.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1922.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1456.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1907.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 2013.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1931.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1917,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1859.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 3610.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2265.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1944.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1945.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 2001.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1857.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1874,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1832.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1864.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1839,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1840.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1841.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1920.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 3811.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2241.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1585.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1941.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 333.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 1077.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 336.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1975.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1913.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2144.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 337.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1970.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 339.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2250.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 2034.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 330.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2231.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 2078.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2232.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1939.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1899.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1906.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1553,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1910.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1920.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 343.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 1057.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1914.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2329.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 329.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 1025.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1978.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 1010,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1991.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2271,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1997.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 3909.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 332.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1919.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1975,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 3949.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 2095.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1901.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 2120.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1911.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1885.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 1001.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 958.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1818.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1839.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1424.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1842.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1807.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1841.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1907.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1867.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1901.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 2063.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1945.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1968.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1907.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1920.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1915.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2324.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1905.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 1022.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2187.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 4066.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 363.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1921.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1528,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1996.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1972.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 2010.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 3909.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 338.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1927.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1917.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1931.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2294.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1932.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2276.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2248.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 2014.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1851.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1895.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1478.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 1065.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1980,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 334.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1844,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1841.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1874.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2225.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 961.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 2036.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1528.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1876.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1470.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 993.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1851.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 333.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1872.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1912.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1421.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1875.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1872.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1874.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1972,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1943.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1838.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 3922.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1874.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1976.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1864.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1870.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1307.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1910.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 939.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1892.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 352.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 343.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1874.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 341.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 338.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1768.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1726.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1832.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 2083.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1733.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 2059.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1737,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 3819,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 3821.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1736.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1765.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1777.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1786.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2151.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1759.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1830.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1951.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1777.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2060,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 340.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 995.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 340.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1741.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 974.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 3702.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1870.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 1080.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2233.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1848.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1874.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1880.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2090.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2075.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1921.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1859.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2131.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 3892.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1522.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1874.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1537.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1883.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1881.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1840.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1855.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1867.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 333.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1468.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1435.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 339.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1903.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1853.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1397.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1401,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1887.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1931.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1900.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1889.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1848.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1833.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1990.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1963.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1439.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 1135.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1857.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 331.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 891.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1869,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 2066.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1877.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2250,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1958.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1901.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2200.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1580.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1942.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 2070,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2190.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2193.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2184.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1968.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2200.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 2035.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 1034.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1979.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 2029.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 2018.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 335.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1376.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 3815,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 2006.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 2066.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1990.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 350.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1765.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1766.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 2032.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 1001.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1839.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1848.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 997.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2315.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1805.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1480.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1817.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1738.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1735.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1904,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1770.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1364.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_cancel_300ms",
+      "outcome": "Cancelled",
+      "wallMs": 325.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1756,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1894.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1814.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 3657.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1835.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_syntax_error",
+      "outcome": "CompileError",
+      "wallMs": 844.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1809.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1858.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2188.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1960.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1360.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1804.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1856.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1773.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 2056.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1270.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1754.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1740.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1708.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_compile_error",
+      "outcome": "CompileError",
+      "wallMs": 1222.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 2033.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1606.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1646.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1598.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1549,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 3509.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1167.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1432.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1667.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2178.7,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1353.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1220.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_stdin",
+      "outcome": "Success",
+      "wallMs": 1328.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1474,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1388.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1433.8,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_output_flood",
+      "outcome": "OutputLimitExceeded",
+      "wallMs": 1466.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1953.6,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_compute",
+      "outcome": "Success",
+      "wallMs": 2215.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1054.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_hello",
+      "outcome": "Success",
+      "wallMs": 1164.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1469.3,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1613.2,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_runtime_error",
+      "outcome": "RuntimeError",
+      "wallMs": 1354.5,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 2621.9,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 2400.1,
+      "asExpected": true
+    },
+    {
+      "scenario": "c_hello",
+      "outcome": "Success",
+      "wallMs": 1893.4,
+      "asExpected": true
+    },
+    {
+      "scenario": "py_infinite_loop_1s",
+      "outcome": "TimedOut",
+      "wallMs": 1855.2,
+      "asExpected": true
+    }
+  ],
+  "soak": [
+    {
+      "runs": 0,
+      "managedMB": 2.1371307373046875,
+      "privateMB": 27.109375,
+      "handles": 353,
+      "threads": 35
+    },
+    {
+      "runs": 30,
+      "managedMB": 0.410888671875,
+      "privateMB": 23.8359375,
+      "handles": 338,
+      "threads": 30
+    },
+    {
+      "runs": 60,
+      "managedMB": 0.401336669921875,
+      "privateMB": 22.4375,
+      "handles": 324,
+      "threads": 25
+    },
+    {
+      "runs": 90,
+      "managedMB": 0.40189361572265625,
+      "privateMB": 21.87109375,
+      "handles": 321,
+      "threads": 24
+    },
+    {
+      "runs": 120,
+      "managedMB": 0.39997100830078125,
+      "privateMB": 21.74609375,
+      "handles": 321,
+      "threads": 24
+    },
+    {
+      "runs": 150,
+      "managedMB": 0.3914642333984375,
+      "privateMB": 21.46484375,
+      "handles": 305,
+      "threads": 19
+    },
+    {
+      "runs": 180,
+      "managedMB": 0.391448974609375,
+      "privateMB": 21.16015625,
+      "handles": 299,
+      "threads": 17
+    },
+    {
+      "runs": 210,
+      "managedMB": 0.3914947509765625,
+      "privateMB": 22.3828125,
+      "handles": 302,
+      "threads": 18
+    },
+    {
+      "runs": 240,
+      "managedMB": 0.39154052734375,
+      "privateMB": 22.3828125,
+      "handles": 302,
+      "threads": 18
+    },
+    {
+      "runs": 270,
+      "managedMB": 0.3936004638671875,
+      "privateMB": 21.6328125,
+      "handles": 300,
+      "threads": 16
+    },
+    {
+      "runs": 300,
+      "managedMB": 0.3916778564453125,
+      "privateMB": 21.2578125,
+      "handles": 294,
+      "threads": 14
+    }
+  ],
+  "hygiene": {
+    "leftoverFolders": 0,
+    "extraPython": 0,
+    "leftoverMainExe": 0,
+    "unexpected": 0,
+    "totalRuns": 2041
+  }
+}

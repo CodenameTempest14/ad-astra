@@ -1,0 +1,1 @@
+Fast tests of the shared pipeline with a fake runner (`LanguageExecutorTests`) and of each adapter's argument lists (`PythonAdapterTests`, `CAdapterTests`, `CppAdapterTests`, `JavaAdapterTests`, `CSharpAdapterTests`) and of finding the C# compiler in a .NET install (`DotnetLayoutTests`, fake folder tree).

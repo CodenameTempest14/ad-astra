@@ -33,6 +33,15 @@ const BROKEN = process.argv.includes('--broken-db');   // with --visual-test: th
 const BROKEN_PATH = process.argv.includes('--broken-db-path');   // the database path is a FOLDER, so the file cannot be opened at all (P02-21)
 if (BROKEN_PATH) fs.mkdirSync(path.join(dataFolder, 'adastra.db'));
 else if (BROKEN) fs.writeFileSync(path.join(dataFolder, 'adastra.db'), 'this is not a database');
+// P03-02: plant one run folder a "crash" left two hours ago and one that is fresh; start-up must sweep only the old one.
+const runsFolder = path.join(dataFolder, 'runs');
+const oldRun = path.join(runsFolder, 'leftover-old');
+const freshRun = path.join(runsFolder, 'leftover-fresh');
+fs.mkdirSync(oldRun, { recursive: true });
+fs.mkdirSync(freshRun, { recursive: true });
+fs.writeFileSync(path.join(oldRun, 'main.c'), 'int main(void){return 0;}');
+const twoHoursAgo = new Date(Date.now() - 2 * 3600 * 1000);
+fs.utimesSync(oldRun, twoHoursAgo, twoHoursAgo);
 const env = { ...process.env, ADASTRA_DATA_FOLDER: dataFolder, WEBVIEW2_USER_DATA_FOLDER: profile };
 delete env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
 if (!VISUAL && !EXPECT_CLOSED) env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = `--remote-debugging-port=${PORT}`;
@@ -150,6 +159,10 @@ try {
   check('log file written with the start-up line', logText.includes('Ad Astra starting'), logFile ? `${logFile}, ${logText.split(/\r?\n/).filter(Boolean).length} line(s)` : 'no log file');
 
   check('database created and migrated at start-up', fs.existsSync(path.join(dataFolder, 'adastra.db')) && logText.includes('Database ready'), 'adastra.db present, "Database ready" logged');
+
+  check('start-up swept the old run folder and kept the fresh one (P03-02)',
+    !fs.existsSync(oldRun) && fs.existsSync(freshRun) && logText.includes('leftover run folder'),
+    `old ${fs.existsSync(oldRun) ? 'STILL THERE' : 'gone'}, fresh ${fs.existsSync(freshRun) ? 'kept' : 'GONE'}, log line ${logText.includes('leftover run folder') ? 'present' : 'missing'}`);
 
   // P02 bundling: Tabler CSS applied, and both bundled fonts actually loaded from the app's own files (no network).
   const assets = await page.evaluate(async () => {

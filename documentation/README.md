@@ -10,5 +10,6 @@
 | `predated/` | Superseded documents, kept with a banner, never deleted |
 | `DECISIONS.md` | Durable technical decisions |
 | `PROGRESS_LOG.md` | Chronological session log |
+| `SECURITY.md` | How student code is run: what is enforced, known gaps (each with evidence), isolation options and the recommendation (P03-15/16) |
 
 Created later as the code grows: ARCHITECTURE.md, SETUP.md, DEBUGGING.md, DATABASE.md, SECURITY.md, TESTING.md, DESIGN.md, LOGGING_AND_DIAGNOSTICS.md, CHANGELOG.md, THIRD_PARTY_NOTICES.md, and `specs/`.

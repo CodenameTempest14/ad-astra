@@ -6,6 +6,8 @@ public sealed record AppPaths(string DataFolder)
     public string LogFolder => Path.Combine(DataFolder, "logs");
     public string SettingsFile => Path.Combine(DataFolder, "settings.json");
     public string DatabaseFile => Path.Combine(DataFolder, "adastra.db");
+    /// <summary>Where each code run gets its own temporary folder (P03-02, <c>RunWorkspace</c>).</summary>
+    public string RunsFolder => Path.Combine(DataFolder, "runs");
 
     /// <summary>Environment variable that moves all app data elsewhere (tests, and breaking the path on purpose in P02-21).</summary>
     public const string DataFolderVariable = "ADASTRA_DATA_FOLDER";

@@ -71,6 +71,7 @@ public partial class App : System.Windows.Application
         log.LogInformation("Ad Astra starting. Data folder: {DataFolder}", paths.DataFolder);
         if (visualTest.Enabled) log.LogInformation("Visual-test mode on: frozen clock {Moment}, debug port {Port}", VisualTestMode.FrozenMoment, visualTest.CdpPort);
         if (settings.Problem is not null) log.LogWarning("{Problem}", settings.Problem);
+        SweepRunFolders(paths, log);
 
         var database = new DatabaseInitializer(paths.DatabaseFile, Services.GetRequiredService<ILogger<DatabaseInitializer>>()).Initialize();
         if (!database.Success)
@@ -82,5 +83,23 @@ public partial class App : System.Windows.Application
         }
 
         new MainWindow(Services).Show();
+    }
+
+    /// <summary>
+    /// P03-02 cleanup policy, step 3: remove run folders a crash left behind. Folders younger than 10 minutes are kept (another
+    /// Ad Astra window may be using them; a run lasts well under a minute). Uses the real clock, not the app's TimeProvider:
+    /// folder dates on disk are real time, and visual-test mode freezes the app clock. Housekeeping only: never stops start-up.
+    /// </summary>
+    private static void SweepRunFolders(AppPaths paths, ILogger log)
+    {
+        try
+        {
+            var removed = AdAstra.Execution.Running.RunWorkspace.SweepLeftovers(paths.RunsFolder, TimeSpan.FromMinutes(10), TimeProvider.System);
+            if (removed > 0) log.LogInformation("Removed {Count} leftover run folder(s) from {RunsFolder}", removed, paths.RunsFolder);
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            log.LogWarning(ex, "Could not sweep leftover run folders in {RunsFolder}", paths.RunsFolder);
+        }
     }
 }

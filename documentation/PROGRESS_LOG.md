@@ -238,3 +238,147 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Changes made:** toolchain messages point to `ToolchainOverrides` in settings.json (test updated); P02-20 ticked from owner screenshots; P02-23 ticked by the owner; PR description written; push of s13-s15 to `codenametempest14` (owner yes).
 - **Unverified / gaps:** `OnExit` guard untested; rewording not seen in the running app.
 - **Close Report:** [s15](phase-reports/phase-02-foundation/sessions/2026-12-02_s15_CLOSE.md)
+- **Close (s15, later):** PR #5 merged into `main` (`52f4479`), tag `phase-02-complete` pushed, P02-CLOSE-06 ticked. Phase 2 is 50/50.
+
+## 2026-12-02 — P03 s16: Phase 3 opened, adapter contract
+
+- **Status:** Partially completed (auto-pilot, owner only, no push by the owner's request)
+- **Goal:** plan Phase 3 with the owner, open it, write the execution contract.
+- **Changes made:** Phase 3 plan approved in plan mode; Opening Report and brief; P03-OPEN-01/02/03/05/06 and P03-01 ticked (OPEN-04 left open); `ExecutionContract.cs` with 9 tests (82/82 pass).
+- **Next:** P03-02..06, test-first. Close Report: `documentation/phase-reports/phase-03-execution-engine/sessions/2026-12-02_s16_CLOSE.md`.
+
+## 2026-12-02 — P03 s17: per-run folder (P03-02) and process runner (P03-03)
+
+- **Status:** Partially completed (Phase 3 at 8/32; auto-pilot, owner only; stopped at a clean point before P03-04)
+- **Goal:** P03-02 and P03-03 test-first; P03-04 if room (left for a fresh session).
+- **Changes made:** `RunWorkspace` (random folder per run under `AppPaths.RunsFolder`, delete with retry, start-up sweep of leftovers older than 10 min, wired in `App.xaml.cs`); `SandboxedProcessRunner` (argument list, stdin, both outputs read at once, exit code, duration, `CouldNotStart`); stand-in program `tests/AdAstra.FakeProgram`; app-smoke checks the sweep in the real app.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s17_CLOSE.md).
+- **Build/tests run:** `dotnet build` 0 warnings; `dotnet test` 100/100 (18 new, red first); mutation: sequential output reads make 2 runner tests fail (deadlock); `npm run app-smoke -- --visual-test` APP SMOKE OK.
+- **Problems and diagnosis:** a `sed` with backslashes silently did nothing (redone with Edit); the mutation run hung on a stuck child process until it was killed by hand (what P03-04 fixes).
+- **Decisions:** s17 decisions 1–7 in the Close Report (runs folder location, cleanup policy, real clock for sweep/duration, FakeProgram, name kept with warning, no token until P03-06, environment trimmed in P03-15).
+- **Next steps:** OPEN-04 web check, then P03-04 Job Object tree kill (Opus 5.5).
+- **Owner explanation/review needed:** decisions 1–7; rename `ISandboxedProcessRunner` → `IUntrustedProcessRunner`?
+
+## 2026-12-02 — P03 s18: OPEN-04, P03-04 timeout + Job Object tree kill, P03-05 output cap
+
+- **Status:** Partially completed (by design: a few items, auto-pilot, owner only, Opus 5.5)
+- **Changes made:** OPEN-04 web check (Microsoft Learn Job Object / CreateProcessW / attribute-list pages; findings in the
+  Opening Report). The runner now starts programs with CreateProcessW already inside their own Job Object (job list +
+  handle list): timeout → `TimedOut` with the whole tree killed, leftovers killed after a normal exit, per-process memory
+  cap, no crash dialog, full path required. Output cap: one byte budget for stdout + stderr, crossing it kills the run.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s18_CLOSE.md).
+- **Build/tests run:** `dotnet build AdAstra.slnx` 0/0; `dotnet test` 110/110; red first for both items; four mutations each caught.
+- **Problems:** a mutation build that switched off warnings-as-errors was blocked by the permission check; redone with the rule on.
+- **Decisions:** s18 decisions 1–8 in the Close Report (own CreateProcessW, inherit only the pipes, kill leftovers at exit,
+  no PATH search, required timeout, no crash dialog, shared output budget, no process-count limit yet).
+- **Next steps:** P03-06 cancellation (+ carry-over #2), then the Python adapter (P03-07).
+- **Owner explanation/review needed:** decisions 1–8; `UntrustedProcessRunner.cs`, `JobObject.cs`.
+
+## 2026-12-02 — P03 s19 (reconstructed in s20): P03-06 cancellation
+
+- **Status:** Completed. **Changes:** `RunAsync(spec, CancellationToken)` → `ProcessEnd.Cancelled`, whole job killed; `SystemProcessRunner` kills the tree on cancel (Phase 2 carry-over). **Tests:** `dotnet test` 115/115 (re-run in s20). Close Report was missing; reconstructed: [s19 close](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s19_CLOSE.md).
+
+## 2026-12-02 — P03 s20: shared LanguageExecutor, P03-07 Python, P03-08 C
+
+- **Status:** Partially completed (by design: few items, auto-pilot, owner only, Sonnet 5.5)
+- **Changes made:** `LanguageExecutor` + `ILanguageAdapter` (run folder, build step, limits, outcome mapping, cleanup); `PythonAdapter` (syntax-check step, `-X utf8 -I -B`); `CAdapter`.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s20_CLOSE.md).
+- **Build/tests run:** build 0/0; `dotnet test` 162/162 incl. real Python and GCC matrices; mutations caught (one `-lm` caveat).
+- **Problems:** heredoc mangled `\n` in C test sources (fixed with a script file); a stray `python` Store-stub call hung and was killed.
+- **Decisions:** s20 decisions 1–8 in the Close Report.
+- **Next steps:** C++ (P03-09), Java (P03-10), C# (P03-11); then grading (P03-12..14).
+- **Owner explanation/review needed:** decisions 1–8; push of `bf4a566` and the s20 commits.
+
+## 2026-12-02 — P03 s21: pipeline performance benchmark (owner request)
+
+- **Status:** Completed (no checklist item ticked). **Changes:** `tools/pipeline-bench/` (stand-alone benchmark + SVG report); results in `documentation/phase-reports/phase-03-execution-engine/performance/`.
+- **Result:** pipeline overhead ≈ 14 ms/run; Python 111 ms, C 289 ms typical; 47 / 16 runs/s peak; no leaks. **Defect found:** thread-pool starvation at 64 concurrent runs (false `TimedOut`); proven by experiment; fix awaits the owner's decision ([s21 close](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s21_CLOSE.md)).
+- **Owner decision:** fix = options (a) and (b) merged, as the owner listed them: (a) pipe reads on their own long-running threads, (b) pipes opened for overlapped I/O; done next session (s22).
+- **Decisions 1–8 re-checked against the benchmark (owner request):** 1, 3, 4, 5, 6 (C), 8 confirmed; 2 confirmed with cost corrected (~51 ms); 7 revised (starvation). Follow-ups queued for s22 in CURRENT_STATE.
+- **Owner accepted the benchmark-based verdicts as the decisions (s21).** Python single-process option still needs an explicit yes.
+
+## 2026-12-02 — P03 s22: runner starvation fix (overlapped pipes)
+
+- **Status:** Completed (session goal); checklist unchanged at 14/32.
+- **Goal:** fix the s21 defect (thread-pool starvation at ~64 concurrent runs) per the owner's decision (b)+(a).
+- **Changes made:** `Running/ChildPipe.cs` (overlapped named pipes, one instance, remote clients refused; fallback anonymous pipes on dedicated threads); runner uses it; `Win32.cs` named-pipe calls; `UntrustedProcessRunnerLoadTests`; benchmark report s22.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s22_CLOSE.md).
+- **Build/tests run:** load test red ×2 on the old runner (6.5/6.6 s vs 3 s), green both modes; mutation caught (6.1 s); `dotnet test` 166/166; `node tools/pipeline-bench/run.mjs`: mixed x64 0 wrong of 400 (s21: 22), 0 of 2,041.
+- **Problems and diagnosis:** the first two test shapes passed on the broken runner; a probe showed 112 queued reads and a late-firing (starved) timeout timer, so the test asserts time-to-finish rather than outcome.
+- **Decisions:** s22 decisions 1–7 (Close Report), awaiting the owner's review.
+- **Next steps:** C-overhead measurement, P03-09 C++, P03-10 Java, P03-11 C#.
+- **Owner explanation/review needed:** s22 decisions; push of s22 commits.
+
+
+## 2026-12-02 — P03 s23: C overhead measured, P03-09 C++, abort fix
+
+- **Status:** Completed (session goal); checklist 14 → 15/32.
+- **Goal:** measure the s21 C overhead; P03-09 C++ adapter.
+- **Changes made:** `--overhead` experiment in `tools/pipeline-bench`; `CppAdapter` (`-std=c++17 -O1 -static`); `MinGwAbortHelper` + `LanguagePlan.ExtraFiles` (C and C++); new tests `CppAdapterTests`, `CppMatrixTests`, C assert test, executor extra-files test.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s23_CLOSE.md).
+- **Build/tests run:** overhead experiment 2 × 30 runs; objdump on dynamic vs static g++ builds; red first (CS0246; exit 0xC0000409 vs 3); two mutations caught; `dotnet test` 184/184 twice.
+- **Problems and diagnosis:** the C overhead (~72 ms) is the first start of each new exe, not folder deletion. The full suite showed an uncaught C++ exception ending TimedOut with main.exe locked: `abort()` fast-fails into Windows Error Reporting; fixed with a start-up helper.
+- **Decisions:** s23 decisions 1–5 (Close Report), awaiting the owner's review.
+- **Next steps:** P03-10 Java, P03-11 C#.
+- **Owner explanation/review needed:** s23 decisions (esp. `-static` and the abort helper); push of the s23 commits.
+
+## 2026-12-02 — P03 s24: P03-10 Java adapter, carry-over #7
+
+- **Status:** Completed (session goal); checklist 15 → 16/32.
+- **Goal:** P03-10 Java adapter; fix carry-over #7 (`ToolchainService` java probe).
+- **Changes made:** `JavaAdapter` (`javac` → `java -cp . Main` from the same JDK folder; heap 3/4 of the memory cap; UTF-8 flags; SerialGC, no perf data, no core dump; C1-only javac); `ToolchainService` checks only the java next to javac and resolves Oracle's javapath stub via `java.home`; tests `JavaAdapterTests`, `JavaMatrixTests`, 2 `ToolchainServiceTests`.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s24_CLOSE.md).
+- **Build/tests run:** experiments through the real runner (memory caps, encoding, JVM crash, timings); red first (stub adapter; #7 test found the PATH java); two mutations caught; real detection resolved `jdk-24\bin\javac.exe`; `dotnet test` 208/208 twice.
+- **Problems and diagnosis:** without `-Xmx` the JVM commits 1/64 of RAM at start and failed under a 128 MB Job Object cap (would have been the student's error); piped stdout was Cp1252. Both fixed and covered by tests.
+- **Decisions:** s24 decisions 1–6 (Close Report), awaiting the owner's review.
+- **Next steps:** P03-11 C# (measure first), then P03-12.
+- **Owner explanation/review needed:** s24 decisions (esp. heap 3/4 and `public class Main`); push of the s24 commits.
+
+## 2026-12-02 — P03 s25: P03-11 C# adapter, stack-overflow guard
+
+- **Status:** Completed (session goal); checklist 16 → 17/32.
+- **Goal:** P03-11 C# adapter, matrix green.
+- **Changes made:** `CSharpAdapter` (csc.dll on the dotnet host with a response file, `-optimize-`, `-pathmap`, then `dotnet main.dll`); `DotnetLayout`; `LanguagePlan.RunFolder` placeholder filled by `LanguageExecutor`; helper file with implicit usings, UTF-8, invariant culture and a stack-overflow guard; tests `CSharpAdapterTests`, `DotnetLayoutTests`, `CSharpMatrixTests`, 1 executor test.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-02_s25_CLOSE.md).
+- **Build/tests run:** measurements by hand (`dotnet build` vs csc, optimisation vs line numbers, encoding, crashes); two mutations caught; stack-overflow test red first; integration project 3/3 and `dotnet test` 240/240 twice after the fix, no new WER report.
+- **Problems and diagnosis:** `dotnet build` compiled in a shared server outside the Job Object (not used). Under parallel load a .NET stack overflow went through Windows Error Reporting (TimedOut, main.dll locked); a managed handler is refused by the runtime, so a small x64 machine-code handler ends the program first. Two sessions (`ad-astra-90` and a recovery session) worked on the same files at once; resolved by hand-over, nothing lost.
+- **Decisions:** s25 decisions 1–5 (Close Report), awaiting the owner's review.
+- **Next steps:** P03-12 comparison policies (tests first), then P03-13.
+- **Owner explanation/review needed:** s25 decisions (esp. `-optimize-` and the machine-code guard); push of the s25 commits.
+
+## 2026-12-03 — P03 s26: P03-12 output comparison policies
+
+- **Status:** Completed (session goal); checklist 17 → 18/32. Auto-pilot, owner only; Sonnet 5.5.
+- **Goal:** P03-12 comparison policies (exact, ignore trailing whitespace, numeric tolerance), tests first.
+- **Changes made:** `ComparisonPolicy` (kind, tolerances, `Describe()`) and `OutputComparer.AreEqual` (pure); `OutputComparerTests` 75.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s26_CLOSE.md).
+- **Build/tests run:** red first (types missing); four mutations, one survived and led to a new test; `dotnet test` 315/315.
+- **Problems and diagnosis:** the "larger number" rule was not pinned by the first tests (mutation survived). Finding: C/C++/Java print CRLF on Windows, so Exact against raw output would fail correct programs.
+- **Decisions:** s26 decisions 1–6 (Close Report); decision 4 (where to normalise CRLF) needs the owner.
+- **Next steps:** settle decision 4, then P03-13 scoring (tests first).
+- **Owner explanation/review needed:** s26 decisions 1–4; push of the s26 commits.
+
+## 2026-12-03 — P03 s27: CRLF normalised in the executor; P03-13 scoring
+
+- **Status:** Completed (session goal); checklist 18 → 19/32. Auto-pilot, owner only; Sonnet 5.5.
+- **Goal:** settle s26 decision 4 (owner: recommended option), then P03-13 scoring, tests first.
+- **Changes made:** `LanguageExecutor` turns CRLF into LF in compile output, stdout, stderr; `ScoreCalculator` (`Calculate`, `Passed`, `ScoringMode`, `QuestionScore`); 1 + 22 new tests.
+- **Files affected:** see [session close report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s27_CLOSE.md).
+- **Build/tests run:** red first both times; six mutations all caught; `dotnet build` clean; `dotnet test` 338/338.
+- **Problems and diagnosis:** shell heredocs lost C# `\r\n` escapes (twice); fixed with Edit. The "commits not pushed" note in CURRENT_STATE was stale again.
+- **Decisions:** s27 decisions 1–7 (Close Report), awaiting the owner; 3 (rounding) and 6 (Success AND match) are the real choices.
+- **Next steps:** P03-14 (application vs student errors), then P03-15/16 with Opus.
+- **Owner explanation/review needed:** s27 decisions; push of the s27 commits.
+
+## 2026-12-03 — P03 s28 (auto-pilot, owner only, Sonnet 5.5)
+- **Done:** P03-14 ticked: InternalError runs are NotGraded (left out of the score, score provisional); 348/348 tests; three mutations caught.
+- **Decisions:** owner chose exclude-and-retry; s28 Close Report decisions 2–5.
+- **Next steps:** P03-15/16/17 with Opus, then the closing stress test.
+- **Owner explanation/review needed:** s28 decisions; push of the s27 and s28 commits.
+
+## 2026-12-03 — P03 s29 (auto-pilot, owner only, Opus 5.5)
+- **Done:** P03-15 + P03-16 ticked: `documentation/SECURITY.md` (12 enforced protections with tests, 10 gaps with evidence, isolation options from Microsoft Learn, recommendation); `UntrustedProcessRunnerIsolationTests` 7 (1 enforced, mutation caught; 6 gap tests incl. a WMI escape); 355/355 twice.
+- **Problems and diagnosis:** two s25-flaky runner tests failed every full run once the new tests added load (1–1.5 s limits shorter than two .NET start-ups); raised to 5 s. A PowerShell probe of the PC's virtualization was blocked by the permission check; not needed (Windows Home has no Windows Sandbox).
+- **Decisions:** s29 decisions 1–7 (Close Report); 6 = proposal that hidden-test runs on the host use a separate low-privilege account (owner decides).
+- **Next steps:** owner answers SECURITY.md §7; P03-17 `/security-review`; closing stress test.
+- **Owner explanation/review needed:** SECURITY.md §1/§2/§7, s29 decisions; push of the s29 commits.

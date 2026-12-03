@@ -1,0 +1,129 @@
+# SECURITY — running student code
+
+> P03-15 (isolation evaluation) and P03-16 (limitations documented and tested), written s29, 2026-12-03.
+> Decision behind it: **D-014** (practical lab protection). Plan: MASTER-PLAN §10.
+> Rule for this file: every "enforced" line names the test that proves it; every "not enforced" line says whether
+> a test shows it, or only the code / a cited source. Nothing here is claimed from memory.
+
+## 1. The short answer
+
+**Ad Astra does not sandbox student code.** It runs each program with **limits** (time, memory, output, no stray
+processes, no shell) inside a Windows **Job Object**. That stops accidents (endless loops, huge output, programs left
+running) and casual misuse. It does **not** stop a student who writes a program on purpose to read or change files,
+use the network, or start a process outside Ad Astra's control. The tests in §5 show each of these is possible today.
+
+What Ad Astra may say to users: *"Programs run with time, memory and output limits and are stopped completely when
+they end."* What it must never say: "sandboxed", "isolated", "secure execution", "safe to run any code".
+
+## 2. Where student code runs (D-008), and why that matters
+
+| Where | What runs | Under whose Windows account | What is next to it |
+|---|---|---|---|
+| **Lab PC** (Student app) | **Run**: the student's code against the *visible* tests | The student's Windows account (D-014: a standard, non-admin account) | The student's own files; the lab PC's network |
+| **Teacher PC** (Ad Astra Host) | **Submit**: every student's code against the *hidden* tests | **The account running Ad Astra Host** (today: the teacher's own account) | **The SQLite database (all students' work and marks), the hidden tests**, the teacher's files, the classroom network |
+
+The lab PC risk is small: a student's program can do what that student could already do at the keyboard.
+
+**The host is the real risk.** Hidden tests exist so that students never see them (MASTER-PLAN §12), but a submitted
+program runs on the teacher's PC with the teacher's rights. With today's runner it can read the database and the
+hidden test files (G2), change them, and send them out over the network (G3). §6 lists the options; choosing one is the
+owner's decision before Phase 6 (the host) is built.
+
+## 3. Threat model (what we defend against)
+
+| Who / what | Defended? |
+|---|---|
+| A student's honest mistake: endless loop, endless printing, huge memory use, a crash, a stack overflow | **Yes**: limits and tests in §4 |
+| A student's program that starts other programs (by mistake or to dodge the time limit) | **Yes**, for programs started the normal way; **no** for programs started through WMI (G5) |
+| A curious student who tries to read other files or "look around" from their program | **No** (G2). On a lab PC that only shows their own files; on the host it shows everything (§2) |
+| A student who wants the hidden tests or other students' marks, and writes code to get them | **No** on the host (G2, G3). Not solved until §6's recommendation is built |
+| A determined attacker (Windows exploits, privilege escalation) | **No, and never claimed** (D-014) |
+
+## 4. What IS enforced (with the test that proves it)
+
+Default limits (`ExecutionLimits.Default`): compile 30 s, run 5 s, 1 MiB of output, 512 MiB per process. The
+**compile step** (gcc, g++, javac, csc, Python's syntax check) runs through the same runner with the same limits:
+a compiler is given untrusted input too.
+
+| # | Protection | How | Evidence (test; "mutation" = the test failed when the protection was removed) |
+|---|---|---|---|
+| E1 | No shell; arguments reach the program exactly as given | `CreateProcessW` with a quoted argument list, never `cmd /c` | `UntrustedProcessRunnerTests.Arguments_arrive_exactly_as_given_and_no_shell_interprets_them` (`a & echo hacked`, `%PATH%`, `\|more` arrive as text) |
+| E2 | No PATH search (a planted `gcc.exe` in the run folder is never picked) | Full path required | `A_program_name_without_a_folder_is_not_searched_on_PATH` |
+| E3 | Wall-clock time limit | Timer races the program's end; then the job is killed | `UntrustedProcessRunnerLimitsTests.A_program_that_never_ends_is_stopped_at_the_timeout`; matrix tests (infinite loop) for all five languages |
+| E4 | Every program it starts dies with it (timeout, cancel, **and** normal end) | Started **inside** the Job Object (`PROC_THREAD_ATTRIBUTE_JOB_LIST`), no breakaway allowed, `TerminateJobObject` | `A_timeout_also_kills_…`, `A_child_that_outlives_its_parent_is_killed_when_the_run_ends`, `Cancelling_also_kills_…`, `Gap_G4_…` (20 children, all gone) — mutations s18 |
+| E5 | Memory cap per process | `JOB_OBJECT_LIMIT_PROCESS_MEMORY` | `A_program_over_the_memory_cap_fails_instead_of_using_the_memory` (mutation s18); Java/C# out-of-memory matrix tests |
+| E6 | Output cap (stdout + stderr share one budget); crossing it kills the run | Byte budget in the reader | `UntrustedProcessRunnerOutputCapTests` (mutation s18) |
+| E7 | Cancel stops the program and everything it started | Same job kill | `UntrustedProcessRunnerCancellationTests` |
+| E8 | **The program inherits only its three pipe ends**, none of Ad Astra's other handles (open files, database, logs) | `PROC_THREAD_ATTRIBUTE_HANDLE_LIST` | `UntrustedProcessRunnerIsolationTests.Enforced_the_program_cannot_use_a_handle_Ad_Astra_made_inheritable` — **mutation s29**: without the list the program wrote into Ad Astra's pipe |
+| E9 | A crash never shows the "stopped working" dialog; C/C++ `abort()` and .NET stack overflow do not go through Windows Error Reporting | `JOB_OBJECT_LIMIT_DIE_ON_UNHANDLED_EXCEPTION`; `MinGwAbortHelper` (s23); C# stack-overflow guard (s25) | C/C++/C# matrix crash, assert, uncaught-exception and stack-overflow tests (s23, s25: red before the fix) |
+| E10 | A fresh folder per run, deleted after it; old leftovers swept at start-up | `RunWorkspace` | `RunWorkspaceTests`; app-smoke saw the sweep in the real app (s17) |
+| E11 | If Ad Astra itself crashes, the student's programs still die | `JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE` | **Not tested** (it would need Ad Astra to be killed mid-run). Rests on Microsoft Learn: "terminates all processes when the last job handle closes" |
+| E12 | Language settings from the environment cannot change Python | `python -I` (isolated mode ignores `PYTHON*` variables) | `PythonMatrixTests` isolated-flags test (s20). Only Python; see G1 for the others |
+
+## 5. What is NOT enforced (known gaps)
+
+"Shown by test" = a test in `tests/AdAstra.UnitTests/Execution/UntrustedProcessRunnerIsolationTests.cs` that **passes
+while the gap exists**. If someone closes a gap, that test fails on purpose: update this table, then turn the test
+round into an "enforced" one. All probes use only things the test made (temp files, a loopback listener, a random
+variable name).
+
+| # | Gap | Evidence | What it means |
+|---|---|---|---|
+| G1 | The program sees **all of Ad Astra's environment variables** | Shown by test (`Gap_G1_…`); code: `lpEnvironment` is null | `JAVA_TOOL_OPTIONS` / `JDK_JAVA_OPTIONS` / `_JAVA_OPTIONS` change how Java runs, `DOTNET_*` changes how C# runs, `GCC_EXEC_PREFIX` / `CPATH` change the C/C++ compiler: a lab PC with one of these set gives different results. Any secret placed in the environment is readable. |
+| G2 | The program can **read and write any file the account can** (outside its run folder too) | Shown by tests (`Gap_G2_…read…`, `Gap_G2_…write…`) | On the host: the database and hidden tests (§2). Files it writes stay after the run (E10 deletes only the run folder). A C/C++ `#include "<any path>"` makes the **compiler** read a file, and part of it can come back in the compile error the student sees (not tested; follows from how compilers report errors). |
+| G3 | The program can **use the network** | Shown by test (`Gap_G3_…`, loopback only) | It can reach the Host service, other lab PCs, and the internet if the room has it. A Job Object has no way to block this. |
+| G4 | **No limit on how many programs** it starts at once, and the memory cap is **per process, not for the whole run** | Shown by test (`Gap_G4_…`: 20 started); code: no `JOB_OBJECT_LIMIT_ACTIVE_PROCESS`, no `JOB_OBJECT_LIMIT_JOB_MEMORY` | A "fork bomb" lives until the time limit, and 20 processes × 512 MiB can use far more memory than one. All of them still die at the end (E4). |
+| G5 | A program started **through WMI** (`Win32_Process.Create`) is **not in the job** and **outlives the run** | Shown by test (`Gap_G5_…`, not Fast: PowerShell start-up); Microsoft Learn (Job Objects): "Child processes created using Win32_Process.Create are not associated with the job." | A student can leave a program running on the PC after their run (on the host: running with the teacher's rights). Other ways to ask Windows to start a program (Task Scheduler, COM servers) are probably the same; **hypothesis, not tested**. |
+| G6 | **No UI limits**: the program can open windows and message boxes on the desktop, and read or write the clipboard | Code only: no `JOB_OBJECT_UILIMIT_*` flags (`CREATE_NO_WINDOW` only hides the console). **Not tested** on purpose: a test would pop up windows / overwrite the clipboard on the developer's real desktop | A message box waits for a click: the run then ends at the time limit (E3). Reading the clipboard during an exam is a cheating path on a lab PC. |
+| G7 | Same Windows **account, privileges and integrity level** as Ad Astra | Code only: plain `CreateProcessW` (no restricted token, no AppContainer) | The root of G2, G3 and G5. |
+| G8 | The time limit is **wall-clock**, not CPU time | Code (`WaitAsync(spec.Timeout)`); s21/s22 benchmarks; s29: two runner tests with a 1–1.5 s limit failed on every full test run because the PC was busy | Under heavy load (e.g. a whole class submitting at once to the host) a correct but slow program can be marked TimedOut through no fault of its own. Must be considered when P06 sets the host's parallelism; the closing stress test (Phase 3) measures it. |
+| G9 | The timeout timer needs a **healthy .NET thread pool** | s22 finding (starvation made runs late) | Fixed for the pipes (s22); a different cause of starvation in the host app could delay timeouts again. |
+| G10 | Another `Process.Start` elsewhere in Ad Astra, at the same moment as a run, can inherit the run's pipe ends | Code reasoning (s18); not tested | Then the run's output may not "end" until that other program ends. A correctness risk, not a data risk. |
+
+## 6. Evaluation: what could close the gaps
+
+Sources: Microsoft Learn pages listed in §8, read s29. "Not stated" = the page does not say, and we did not measure it.
+
+| Option | What it would close | Available on the PCs? | Cost and risk | Unknowns |
+|---|---|---|---|---|
+| **Job Object (today)** | E1–E12 | Every Windows 10/11 | In place, tested | — |
+| **Job Object, more flags**: explicit environment block, `ACTIVE_PROCESS` limit, `JOB_MEMORY` limit, `UILIMIT_*` flags | G1, G4, most of G6 | Every Windows 10/11 | Small change in the runner, testable with the existing probes | UI limits change job nesting: Microsoft Learn says jobs nest automatically only "if … neither job sets UI limits", so if Ad Astra itself runs inside a job (some launchers do), starting the program inside our job could fail. Must be tested. Does not touch G2, G3, G5, G7. |
+| **Restricted token** (`CreateRestrictedToken`: drop privileges, deny-only SIDs, restricting SIDs) | Part of G7; G2 for files whose permissions name the user's groups | Every Windows 10/11 (API since Windows XP) | Medium. Compilers and runtimes often fail under a heavily restricted token and need trial and error per language. Microsoft Learn warns restricted-token programs should run on **another desktop** (window-message attacks): more work | Whether gcc, javac, the JVM, csc and dotnet run under it: not measured |
+| **AppContainer** | G2 (no access to the user's files unless granted), G3 ("without the network capability, an AppContainer cannot access the network"), part of G6 (cannot affect other apps' windows) | Windows 8+ for the API; Windows 10/11 | Medium to high. Every toolchain folder and the run folder must be granted to the container; JVM and .NET behaviour inside one: not measured | Whether loopback is blocked for a Win32 AppContainer: **not stated** for Win32 (only for packaged apps). Whether it stops G5 (WMI): not stated |
+| **Separate low-privilege Windows account** on the host (e.g. a local "AdAstraRunner" user with no rights to the data folder) | G2 and G7 on the host, by plain file permissions | Every Windows 10/11; needs a one-time admin setup per teacher PC (P09 installer) | Medium. Starting a process as another user needs its password or a service (`CreateProcessWithLogonW` / a Windows service); installer work; easy to explain to a teacher | Does not stop G3 (network) without a firewall rule for that account; G5 survives as that account (less harmful) |
+| **Windows Sandbox** | Almost everything (a throwaway virtual machine) | **Not on Windows Home** ("Windows Sandbox is currently not supported on Windows Home edition"); needs Pro/Enterprise/Education, virtualization switched on in the BIOS, at least 4 GB RAM (8 recommended), 2 cores, an optional feature turned on. **This development PC runs Windows 11 Home**, so it was not tried | High. Start-up cost per run: not stated (and not measured); only `.wsb` configuration files are documented, no API for running many short jobs | Whether more than one can run at once: not stated |
+| A full virtual machine (Hyper-V) | Everything | Not on Home; heavy for a teacher PC | High | — |
+
+## 7. Recommendation (a proposal: the owner decides)
+
+Building any of this is an **architecture change** (CLAUDE.md "Ask the owner before"), so nothing here is built yet.
+
+1. **Phase 3 or early P06, small (runner only):** pass an **explicit, minimal environment** (G1), add a **process-count
+   limit** and a **whole-run memory limit** (G4), and try the **UI limits** (G6) with a test for the nesting risk. All
+   four are testable with the probes that already exist: the `Gap_G1` / `Gap_G4` tests would turn into "enforced" tests.
+2. **Before the host runs hidden tests (P06), required:** student code on the teacher PC must **not** run with the
+   teacher's rights next to the database. Recommended first choice: a **separate low-privilege local account** for
+   hidden-test runs, with no access to the Ad Astra data folder (§6: works on Home, uses plain file permissions a
+   teacher can understand), plus a **firewall rule** blocking that account's network (G3). Second choice to evaluate
+   with a small spike: **AppContainer**. Windows Sandbox is ruled out as the base design (no Home support).
+3. **Until 2 is built, honest wording:** the host must not be described as protecting hidden tests or marks from a
+   student's code. Add this to CLASSROOM-SETUP.md when P06 writes the host instructions.
+
+## 8. Sources and how to re-run the evidence
+
+- Microsoft Learn, read s29: [Job Objects](https://learn.microsoft.com/en-us/windows/win32/procthread/job-objects)
+  (WMI children not in the job; KILL_ON_JOB_CLOSE), [Nested jobs](https://learn.microsoft.com/en-us/windows/win32/procthread/nested-jobs)
+  (UI limits stop automatic nesting), [JOBOBJECT_BASIC_LIMIT_INFORMATION](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_limit_information)
+  (ActiveProcessLimit, CPU-time limits), [JOBOBJECT_BASIC_UI_RESTRICTIONS](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_basic_ui_restrictions),
+  [CreateRestrictedToken](https://learn.microsoft.com/en-us/windows/win32/api/securitybaseapi/nf-securitybaseapi-createrestrictedtoken),
+  [AppContainer isolation](https://learn.microsoft.com/en-us/windows/win32/secauthz/appcontainer-isolation),
+  [Implementing an AppContainer](https://learn.microsoft.com/en-us/windows/win32/secauthz/implementing-an-appcontainer),
+  [Windows Sandbox](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/)
+  and [its install page](https://learn.microsoft.com/en-us/windows/security/application-security/application-isolation/windows-sandbox/windows-sandbox-install).
+  Earlier (s18, Opening Report): Job Object, CreateProcessW and attribute-list pages.
+- Re-run the isolation evidence: `dotnet test --project tests/AdAstra.UnitTests --filter-class "AdAstra.UnitTests.Execution.UntrustedProcessRunnerIsolationTests"`
+  (7 tests; the WMI one takes a few seconds and kills the program it left behind).
+- The probes are modes of the test-only stand-in `tests/AdAstra.FakeProgram` (`env`, `read-file`, `write-file`,
+  `connect`, `spawn-many`, `wmi-spawn`, `use-handle`). It is never shipped.
+- Re-check this file at: the Phase 3 close (P03-17 `/security-review`), any change to `UntrustedProcessRunner` or
+  `JobObject`, P06 (the host), P08 (hardening), and P09 (installer: the runner account, if chosen).

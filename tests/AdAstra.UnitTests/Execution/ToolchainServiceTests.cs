@@ -104,6 +104,43 @@ public class ToolchainServiceTests
         Assert.Equal(@"C:\jdk\bin\javac.exe", ok.Path);
     }
 
+    /// <summary>Carry-over #7 (P02 review): the runtime must come from the same JDK as the compiler. A different
+    /// <c>java</c> earlier on the PATH (another version, or a JRE) must not make a broken JDK look complete.</summary>
+    [Fact]
+    public async Task Java_uses_the_runtime_next_to_the_compiler_never_another_java_on_the_PATH()
+    {
+        var pc = new FakePc()
+            .Has("javac", @"C:\jdk21\bin\javac.exe", "-version", stderr: "javac 21.0.2")
+            .Has("java", @"C:\other\bin\java.exe", "-version", stderr: "java version \"24.0.2\"");   // answers, but is not the JDK's
+        // C:\jdk21\bin\java.exe is missing (does not answer).
+
+        var java = await DetectAsync(pc, "java");
+
+        Assert.False(java.Found);
+        Assert.DoesNotContain(pc.Calls, c => c.StartsWith(@"C:\other\bin\java.exe", StringComparison.OrdinalIgnoreCase));
+    }
+
+    /// <summary>Oracle installs one launcher stub as javapath\javac.exe and java.exe; each start through it costs ~50 ms
+    /// (s24). javac reports its own JDK folder (java.home); the real bin folder is used when both programs answer there.</summary>
+    [Fact]
+    public async Task Java_behind_the_Oracle_launcher_stub_is_resolved_to_the_real_JDK_folder()
+    {
+        const string stub = @"C:\Program Files\Common Files\Oracle\Java\javapath\javac.exe";
+        const string jdkBin = @"C:\Program Files\Java\jdk-24\bin";
+        var pc = new FakePc()
+            .Has("javac", stub, "-version", stderr: "javac 24.0.2")
+            .Has("javac-home", stub, "-J-XshowSettings:properties -version",
+                stderr: "Property settings:\n    file.encoding = UTF-8\n    java.home = C:\\Program Files\\Java\\jdk-24\n    java.version = 24.0.2\njavac 24.0.2")
+            .Has("javac-real", jdkBin + @"\javac.exe", "-version", stderr: "javac 24.0.2")
+            .Has("java-real", jdkBin + @"\java.exe", "-version", stderr: "java version \"24.0.2\" 2025-07-15");
+
+        var java = await DetectAsync(pc, "java");
+
+        Assert.True(java.Found);
+        Assert.Equal(jdkBin + @"\javac.exe", java.Path);
+        Assert.Equal("24.0.2", java.Version);
+    }
+
     [Fact]
     public async Task Python_skips_the_Windows_Store_stub_and_python_2_and_takes_the_first_real_python_3()
     {

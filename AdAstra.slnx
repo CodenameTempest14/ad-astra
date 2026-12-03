@@ -7,6 +7,7 @@
     <Project Path="src/AdAstra.UI/AdAstra.UI.csproj" />
   </Folder>
   <Folder Name="/tests/">
+    <Project Path="tests/AdAstra.FakeProgram/AdAstra.FakeProgram.csproj" />
     <Project Path="tests/AdAstra.IntegrationTests/AdAstra.IntegrationTests.csproj" />
     <Project Path="tests/AdAstra.UnitTests/AdAstra.UnitTests.csproj" />
   </Folder>

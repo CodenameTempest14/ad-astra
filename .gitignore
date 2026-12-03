@@ -26,3 +26,7 @@ runs/
 node_modules/
 test-results/
 playwright-report/
+
+# Benchmark output
+tools/pipeline-bench/out/*
+!tools/pipeline-bench/out/README.md

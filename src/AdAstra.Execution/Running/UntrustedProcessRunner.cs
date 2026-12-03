@@ -1,0 +1,360 @@
+using System.ComponentModel;
+using System.Diagnostics;
+using System.IO.Pipes;
+using System.Runtime.InteropServices;
+using System.Text;
+using Microsoft.Win32.SafeHandles;
+
+namespace AdAstra.Execution.Running;
+
+// The runner for untrusted code: compilers and student programs (MASTER-PLAN §9, §10; P03-03).
+// Named "Untrusted" (owner, s17; was "Sandboxed"): it is the one place untrusted code is started, with limits. It makes NO
+// claim that the program is isolated; what is and is not isolated is decided by evidence in SECURITY.md (P03-15).
+// Built in slices: P03-03 start/stdin/capture/exit code/duration; P03-04 the timeout, the Job Object tree kill and the
+// memory cap; P03-05 the output cap; P03-06 cancellation (same job kill as the timeout, reported as Cancelled).
+
+/// <summary>How a process run ended, from the runner's point of view (the adapter turns this into an <c>ExecutionOutcome</c>).</summary>
+public enum ProcessEnd
+{
+    /// <summary>The program ran and exited by itself; <see cref="ProcessRunResult.ExitCode"/> says how.</summary>
+    Exited,
+    /// <summary>Windows could not start the program (missing file, bad folder). An application problem, not the student's.</summary>
+    CouldNotStart,
+    /// <summary>The program was still running at <see cref="ProcessSpec.Timeout"/>; it and every process it started were killed.</summary>
+    TimedOut,
+    /// <summary>stdout + stderr together went past <see cref="ProcessSpec.MaxOutputBytes"/>; the program and everything it
+    /// started were killed. The output kept is the first <see cref="ProcessSpec.MaxOutputBytes"/> bytes.</summary>
+    OutputLimitExceeded,
+    /// <summary>The caller cancelled (e.g. the student pressed Stop, or the exam ended); the program and everything it
+    /// started were killed. A cancel that arrives before the start means nothing was started.</summary>
+    Cancelled,
+}
+
+/// <summary>What to start, and its limits.</summary>
+/// <param name="FileName">Full path of the program. Never searched on PATH: the toolchain service resolves the path.</param>
+/// <param name="Arguments">Handed to the program one by one: never a command line typed by anyone, never a shell.</param>
+/// <param name="Timeout">Wall-clock limit. Every run has one: a program that never ends must never hang the caller.</param>
+/// <param name="MaxMemoryBytes">Per-process committed-memory cap through the Job Object; null = no cap. Going over makes the
+/// program's next allocation fail (Windows does not kill it), so it usually ends with its own out-of-memory error.</param>
+/// <param name="MaxOutputBytes">Cap on stdout + stderr together, in bytes as written; null = no cap. Going over kills the run.</param>
+public sealed record ProcessSpec(
+    string FileName,
+    IReadOnlyList<string> Arguments,
+    string WorkingDirectory,
+    string StandardInput,
+    TimeSpan Timeout,
+    long? MaxMemoryBytes = null,
+    int? MaxOutputBytes = null);
+
+/// <summary>What happened. <paramref name="ExitCode"/> is null when the program never ran to an exit of its own.</summary>
+public sealed record ProcessRunResult(ProcessEnd End, int? ExitCode, string StdOut, string StdErr, TimeSpan Duration, string? StartError = null)
+{
+    public static ProcessRunResult NotStarted(string why) => new(ProcessEnd.CouldNotStart, null, "", "", TimeSpan.Zero, why);
+}
+
+public interface IUntrustedProcessRunner
+{
+    /// <summary>Runs the program to its end. Never throws for anything the program does, and not for a cancel either:
+    /// cancelling <paramref name="ct"/> kills the run and returns <see cref="ProcessEnd.Cancelled"/>.</summary>
+    Task<ProcessRunResult> RunAsync(ProcessSpec spec, CancellationToken ct = default);
+}
+
+/// <summary>
+/// Starts the program with CreateProcessW <b>already inside</b> its own Job Object (PROC_THREAD_ATTRIBUTE_JOB_LIST,
+/// Windows 10+). .NET's Process.Start cannot do that: with "start, then assign to the job" there is a moment in which a
+/// program could start a child outside the job. Every program the student's program starts joins the job too, so ending
+/// the job ends the whole tree.
+/// </summary>
+public sealed class UntrustedProcessRunner : IUntrustedProcessRunner
+{
+    // UTF-8 both ways, without a byte-order mark.
+    private static readonly Encoding Utf8 = new UTF8Encoding(encoderShouldEmitUTF8Identifier: false);
+
+    private readonly PipeTransport _preferred;
+    private static long _fallbacks;
+
+    /// <summary>How many runs in this process had to fall back from overlapped pipes (tests check it stays 0).</summary>
+    internal static long Fallbacks => Interlocked.Read(ref _fallbacks);
+
+    public UntrustedProcessRunner() : this(PipeTransport.Overlapped) { }
+
+    /// <summary>Tests force <see cref="PipeTransport.DedicatedThreads"/> to prove the fallback holds under load too.</summary>
+    internal UntrustedProcessRunner(PipeTransport preferred) => _preferred = preferred;
+
+    public async Task<ProcessRunResult> RunAsync(ProcessSpec spec, CancellationToken ct = default)
+    {
+        // Cancelled before we began: start nothing at all.
+        if (ct.IsCancellationRequested) return new ProcessRunResult(ProcessEnd.Cancelled, null, "", "", TimeSpan.Zero);
+
+        // A bare name like "gcc.exe" would make Windows search folders, starting with ours; a planted file could run instead.
+        if (!Path.IsPathFullyQualified(spec.FileName))
+            return ProcessRunResult.NotStarted($"'{spec.FileName}' is not a full path; the runner never searches PATH.");
+
+        JobObject job;
+        try { job = JobObject.Create(spec.MaxMemoryBytes); }
+        catch (Win32Exception ex) { return ProcessRunResult.NotStarted(ex.Message); }
+
+        var (transport, stdinPipe, stdoutPipe, stderrPipe) = CreatePipes(_preferred);
+        using (job)   // disposing the job is the safety net: KILL_ON_JOB_CLOSE ends anything still alive, even on an exception
+        using (stdinPipe)
+        using (stdoutPipe)
+        using (stderrPipe)
+        {
+            SafeProcessHandle process;
+            try
+            {
+                process = Launch(spec, job, stdinPipe.Theirs, stdoutPipe.Theirs, stderrPipe.Theirs);
+            }
+            catch (Win32Exception ex)
+            {
+                return ProcessRunResult.NotStarted(ex.Message);
+            }
+            finally
+            {
+                // Our copies of the program's pipe ends must go, or the output pipes never report "end" to our readers.
+                stdinPipe.ReleaseTheirs();
+                stdoutPipe.ReleaseTheirs();
+                stderrPipe.ReleaseTheirs();
+            }
+
+            using (process)
+            {
+                var clock = Stopwatch.StartNew();   // real elapsed time, not the app clock (visual-test mode freezes that one)
+                // All three pipes at once. One after another can deadlock: the program blocks writing a full stdout pipe
+                // while we block writing its stdin (pipe buffers are only a few KiB).
+                var budget = new OutputBudget(spec.MaxOutputBytes, job);
+                var stdout = ReadAll(stdoutPipe.Ours, budget, transport);
+                var stderr = ReadAll(stderrPipe.Ours, budget, transport);
+                var stdin = WriteInput(stdinPipe.Ours, spec.StandardInput, transport);
+                var exited = WaitForExitAsync(process);
+
+                // Wait for whichever comes first: the program's own end, the timeout, or the caller's cancel.
+                var timedOut = false;
+                var cancelled = false;
+                try { await exited.WaitAsync(spec.Timeout, ct); }
+                catch (TimeoutException) { timedOut = true; }
+                catch (OperationCanceledException) when (ct.IsCancellationRequested) { cancelled = true; }
+
+                // The run is over either way. On a timeout or a cancel this kills the program and everything it started;
+                // after a normal exit it kills only what the program left running (such a leftover also holds our output
+                // pipes open, so without this the reads below would wait for it).
+                job.KillAll();
+                await exited;
+                clock.Stop();
+
+                await stdin;
+                var output = await stdout;
+                var errors = await stderr;
+                // The cap kills the job the moment it is crossed, so the process "exits" before the timeout: check it first.
+                if (budget.Exceeded) return new ProcessRunResult(ProcessEnd.OutputLimitExceeded, null, output, errors, clock.Elapsed);
+                if (cancelled) return new ProcessRunResult(ProcessEnd.Cancelled, null, output, errors, clock.Elapsed);
+                if (timedOut) return new ProcessRunResult(ProcessEnd.TimedOut, null, output, errors, clock.Elapsed);
+
+                if (!Win32.GetExitCodeProcess(process, out var code))
+                    throw new Win32Exception(Marshal.GetLastWin32Error(), "GetExitCodeProcess failed");
+                return new ProcessRunResult(ProcessEnd.Exited, unchecked((int)code), output, errors, clock.Elapsed);
+            }
+        }
+    }
+
+    /// <summary>
+    /// CreateProcessW with two attributes: the job list (born inside the job) and the handle list (the program inherits
+    /// only its three pipe ends, none of Ad Astra's other handles). No shell, no PATH search, no window.
+    /// </summary>
+    private static SafeProcessHandle Launch(ProcessSpec spec, JobObject job, SafePipeHandle stdin, SafePipeHandle stdout, SafePipeHandle stderr)
+    {
+        var commandLine = (CommandLine.Build(spec.FileName, spec.Arguments) + '\0').ToCharArray();
+
+        IntPtr size = 0;
+        Win32.InitializeProcThreadAttributeList(IntPtr.Zero, 2, 0, ref size);   // first call only asks for the size
+        var attributes = Marshal.AllocHGlobal(size);
+        var handleList = Marshal.AllocHGlobal(3 * IntPtr.Size);
+        var jobList = Marshal.AllocHGlobal(IntPtr.Size);
+        var attributesReady = false;
+        try
+        {
+            if (!Win32.InitializeProcThreadAttributeList(attributes, 2, 0, ref size))
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "InitializeProcThreadAttributeList failed");
+            attributesReady = true;
+
+            Marshal.WriteIntPtr(handleList, 0 * IntPtr.Size, stdin.DangerousGetHandle());
+            Marshal.WriteIntPtr(handleList, 1 * IntPtr.Size, stdout.DangerousGetHandle());
+            Marshal.WriteIntPtr(handleList, 2 * IntPtr.Size, stderr.DangerousGetHandle());
+            Marshal.WriteIntPtr(jobList, job.Handle.DangerousGetHandle());
+
+            if (!Win32.UpdateProcThreadAttribute(attributes, 0, Win32.PROC_THREAD_ATTRIBUTE_HANDLE_LIST, handleList, 3 * IntPtr.Size, IntPtr.Zero, IntPtr.Zero))
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "UpdateProcThreadAttribute (handle list) failed");
+            if (!Win32.UpdateProcThreadAttribute(attributes, 0, Win32.PROC_THREAD_ATTRIBUTE_JOB_LIST, jobList, IntPtr.Size, IntPtr.Zero, IntPtr.Zero))
+                throw new Win32Exception(Marshal.GetLastWin32Error(), "UpdateProcThreadAttribute (job list) failed");
+
+            var startup = new Win32.STARTUPINFOEX();
+            startup.StartupInfo.cb = Marshal.SizeOf<Win32.STARTUPINFOEX>();
+            startup.StartupInfo.dwFlags = Win32.STARTF_USESTDHANDLES;
+            startup.StartupInfo.hStdInput = stdin.DangerousGetHandle();
+            startup.StartupInfo.hStdOutput = stdout.DangerousGetHandle();
+            startup.StartupInfo.hStdError = stderr.DangerousGetHandle();
+            startup.lpAttributeList = attributes;
+
+            // bInheritHandles must be true for the handle list to apply; the list then limits inheritance to those three.
+            if (!Win32.CreateProcessW(spec.FileName, commandLine, IntPtr.Zero, IntPtr.Zero, true,
+                    Win32.CREATE_NO_WINDOW | Win32.EXTENDED_STARTUPINFO_PRESENT, IntPtr.Zero, spec.WorkingDirectory,
+                    ref startup, out var info))
+                throw new Win32Exception(Marshal.GetLastWin32Error());
+
+            Win32.CloseHandle(info.hThread);   // we never need the main thread's handle
+            return new SafeProcessHandle(info.hProcess, ownsHandle: true);
+        }
+        finally
+        {
+            if (attributesReady) Win32.DeleteProcThreadAttributeList(attributes);
+            Marshal.FreeHGlobal(attributes);
+            Marshal.FreeHGlobal(handleList);
+            Marshal.FreeHGlobal(jobList);
+            GC.KeepAlive(stdin);
+            GC.KeepAlive(stdout);
+            GC.KeepAlive(stderr);
+            GC.KeepAlive(job);
+        }
+    }
+
+    /// <summary>Completes when the process ends, without tying up a thread while it runs.</summary>
+    private static Task WaitForExitAsync(SafeProcessHandle process)
+    {
+        var done = new TaskCompletionSource(TaskCreationOptions.RunContinuationsAsynchronously);
+        var waitHandle = new ProcessWaitHandle(process);
+        var registration = ThreadPool.RegisterWaitForSingleObject(waitHandle, (_, _) => done.TrySetResult(), null, -1, executeOnlyOnce: true);
+        return done.Task.ContinueWith(_ =>
+        {
+            registration.Unregister(null);
+            waitHandle.Dispose();
+        }, TaskScheduler.Default);
+    }
+
+    /// <summary>Lets the thread pool wait on a process handle. Does not own the handle (the SafeProcessHandle does).</summary>
+    private sealed class ProcessWaitHandle : WaitHandle
+    {
+        public ProcessWaitHandle(SafeProcessHandle process) =>
+            SafeWaitHandle = new SafeWaitHandle(process.DangerousGetHandle(), ownsHandle: false);
+    }
+
+    /// <summary>
+    /// The three pipes, overlapped if possible. Any failure (named pipes unavailable, or a stranger opened one of ours
+    /// first) falls back to anonymous pipes on dedicated threads for this run: never a reason not to run the program.
+    /// </summary>
+    private static (PipeTransport, ChildPipe StdIn, ChildPipe StdOut, ChildPipe StdErr) CreatePipes(PipeTransport preferred)
+    {
+        if (preferred == PipeTransport.Overlapped)
+        {
+            var made = new List<ChildPipe>(3);
+            try
+            {
+                made.Add(ChildPipe.Create(programReads: true, PipeTransport.Overlapped));
+                made.Add(ChildPipe.Create(programReads: false, PipeTransport.Overlapped));
+                made.Add(ChildPipe.Create(programReads: false, PipeTransport.Overlapped));
+                return (PipeTransport.Overlapped, made[0], made[1], made[2]);
+            }
+            catch (Exception ex) when (ex is Win32Exception or IOException)
+            {
+                foreach (var pipe in made) pipe.Dispose();
+                Interlocked.Increment(ref _fallbacks);
+            }
+        }
+        return (PipeTransport.DedicatedThreads,
+            ChildPipe.Create(programReads: true, PipeTransport.DedicatedThreads),
+            ChildPipe.Create(programReads: false, PipeTransport.DedicatedThreads),
+            ChildPipe.Create(programReads: false, PipeTransport.DedicatedThreads));
+    }
+
+    /// <summary>Runs blocking pipe work on a thread of its own (LongRunning = a new thread, not a pool thread).</summary>
+    private static Task<T> OnOwnThread<T>(Func<T> work) =>
+        Task.Factory.StartNew(work, CancellationToken.None, TaskCreationOptions.LongRunning, TaskScheduler.Default);
+
+    /// <summary>Writes the input, then closes the pipe so a program reading "until end of input" finishes.</summary>
+    private static Task WriteInput(Stream pipe, string input, PipeTransport transport)
+    {
+        if (input.Length == 0) { ClosePipe(pipe); return Task.CompletedTask; }   // nothing to send: no thread, no I/O
+        return transport == PipeTransport.Overlapped ? WriteInputAsync(pipe, input) : OnOwnThread(() => WriteInputBlocking(pipe, input));
+    }
+
+    private static async Task WriteInputAsync(Stream pipe, string input)
+    {
+        try
+        {
+            await pipe.WriteAsync(Utf8.GetBytes(input));
+            await pipe.FlushAsync();
+        }
+        catch (IOException) { /* the program exited without reading all of it: normal, not an error */ }
+        finally { ClosePipe(pipe); }
+    }
+
+    private static bool WriteInputBlocking(Stream pipe, string input)
+    {
+        try
+        {
+            pipe.Write(Utf8.GetBytes(input));
+            pipe.Flush();
+        }
+        catch (IOException) { /* same as above */ }
+        finally { ClosePipe(pipe); }
+        return true;
+    }
+
+    private static void ClosePipe(Stream pipe)
+    {
+        try { pipe.Dispose(); } catch (IOException) { /* pipe already closed by the other end */ }
+    }
+
+    /// <summary>
+    /// Reads a pipe to its end, keeping only what the shared budget allows. Bytes, not characters: the cap is about what the
+    /// program wrote. Text is decoded once at the end (a multi-byte character cut by the cap becomes U+FFFD).
+    /// </summary>
+    private static Task<string> ReadAll(Stream pipe, OutputBudget budget, PipeTransport transport) =>
+        transport == PipeTransport.Overlapped ? ReadAllAsync(pipe, budget) : OnOwnThread(() => ReadAllBlocking(pipe, budget));
+
+    private static async Task<string> ReadAllAsync(Stream pipe, OutputBudget budget)
+    {
+        var kept = new MemoryStream();
+        var buffer = new byte[8192];
+        int read;
+        while ((read = await pipe.ReadAsync(buffer)) > 0)
+            kept.Write(buffer, 0, budget.Take(read));   // past the cap we keep reading (and dropping) until the killed program's pipe closes
+        return Decode(kept);
+    }
+
+    private static string ReadAllBlocking(Stream pipe, OutputBudget budget)
+    {
+        var kept = new MemoryStream();
+        var buffer = new byte[8192];
+        int read;
+        while ((read = pipe.Read(buffer)) > 0)
+            kept.Write(buffer, 0, budget.Take(read));
+        return Decode(kept);
+    }
+
+    private static string Decode(MemoryStream kept)
+    {
+        kept.Position = 0;
+        using var reader = new StreamReader(kept, Utf8);   // also drops a UTF-8 byte-order mark, as the P03-03 reader did
+        return reader.ReadToEnd();
+    }
+
+    /// <summary>One byte budget shared by stdout and stderr (each read on its own thread, hence Interlocked).</summary>
+    private sealed class OutputBudget(int? max, JobObject job)
+    {
+        private long _used;
+        private int _exceeded;
+
+        public bool Exceeded => Volatile.Read(ref _exceeded) == 1;
+
+        /// <summary>Counts <paramref name="count"/> new bytes; returns how many of them may be kept. Kills the run on the first byte over.</summary>
+        public int Take(int count)
+        {
+            if (max is not { } limit) return count;
+            var after = Interlocked.Add(ref _used, count);
+            var before = after - count;
+            if (after <= limit) return count;
+            if (Interlocked.Exchange(ref _exceeded, 1) == 0) job.KillAll();
+            return (int)Math.Clamp(limit - before, 0, count);
+        }
+    }
+}

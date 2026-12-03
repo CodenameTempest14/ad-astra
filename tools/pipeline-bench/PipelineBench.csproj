@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Stand-alone benchmark console for the shared execution pipeline (P03, s21). Not part of AdAstra.slnx on purpose:
+       it runs real compilers for minutes and must never run inside `dotnet test`. Run: node tools/pipeline-bench/run.mjs -->
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>PipelineBench</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\..\src\AdAstra.Execution\AdAstra.Execution.csproj" />
+  </ItemGroup>
+
+</Project>
