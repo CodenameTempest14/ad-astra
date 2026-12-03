@@ -1,13 +1,13 @@
 {
-  "verdict": "Mismatch",
+  "verdict": "Match",
   "template": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\targets\\button\\default__astra-light__1366x768.png",
   "actual": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-03_s35\\button\\default__astra-light__1366x768.png",
   "sameSize": true,
   "templateSize": "1366x768",
   "actualSize": "1366x768",
   "totalPixels": 1049088,
-  "mismatchPixels": 10581,
-  "mismatchPct": 1.0086,
+  "mismatchPixels": 1876,
+  "mismatchPct": 0.1788,
   "threshold": 0.1,
   "maxMismatchPct": 0.5,
   "outDir": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-03_s35\\button\\compare\\default__astra-light"

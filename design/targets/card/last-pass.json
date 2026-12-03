@@ -1,9 +1,9 @@
 {
   "date": "2026-12-03",
-  "session": "s33",
+  "session": "s35b",
   "result": "MISMATCH",
   "rehearsal": false,
-  "report": "design/captures/phase-02/2026-12-03_s33/card/PASS_REPORT.md",
+  "report": "design/captures/phase-02/2026-12-03_s35b/card/PASS_REPORT.md",
   "counts": {
     "match": 0,
     "acceptable": 0,

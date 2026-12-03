@@ -10,7 +10,8 @@
 //   * the element's specimen screen lives at the route  /visual/<id>/<state>  (only reachable in visual-test mode);
 //   * when it has finished rendering it carries the attribute  data-pass-ready  somewhere on the page.
 // Verdicts: Match (<= 0.5 % of pixels differ), Acceptable deviation (a Mismatch the owner explained in
-// design/targets/<id>/deviations.json as { "<state>__<theme>": "reason" }), Mismatch (blocks the next element).
+// design/targets/<id>/deviations.json as { "<state>__<theme>": { "reason": "...", "maxPixels": N } }; above the cap it is a
+// Mismatch again, s35), Mismatch (blocks the next element).
 // A target the owner has not approved (design/targets/approved.json) is refused unless --allow-unapproved is given;
 // such a run is only a rehearsal and is marked as one in the report.
 import { chromium } from '@playwright/test';
@@ -19,7 +20,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { compareImages } from './compare.mjs';
-import { repoRoot, targetsDir, VIEWPORT, VIEWPORT_NAME, themes, targetStates, targetImage, readApprovals, takeFlag, takeSwitch } from './lib/ui-gate.mjs';
+import { repoRoot, targetsDir, VIEWPORT, VIEWPORT_NAME, themes, targetStates, targetImage, readApprovals, takeFlag, takeSwitch, judgeVerdict } from './lib/ui-gate.mjs';
 
 const args = process.argv.slice(2);
 const onlyState = takeFlag(args, '--state');
@@ -123,8 +124,10 @@ try {
         fs.writeFileSync(actual, Buffer.from(shot.data, 'base64'));
         const result = await compareImages(targetImage(id, state, theme.id), actual, { outDir: path.join(outRoot, 'compare', key) });
         row.result = result;
-        row.verdict = result.verdict === 'Match' ? 'Match' : deviations[key] ? 'Acceptable deviation' : 'Mismatch';
-        if (row.verdict === 'Acceptable deviation') row.reason = deviations[key];
+        const judged = judgeVerdict(result, deviations[key]);
+        row.verdict = judged.verdict;
+        if (judged.reason) row.reason = judged.reason;
+        if (judged.error) row.error = judged.error;
         if (layout) row.layoutNote = `bottom gap ${layout.gap}px`;
         if (layout?.problem) { row.verdict = 'Mismatch'; row.error = `Layout: ${layout.problem}`; }
       } catch (e) { row.verdict = 'Mismatch'; row.error = e.message.split('\n')[0]; }
