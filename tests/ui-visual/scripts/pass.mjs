@@ -65,6 +65,7 @@ const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const rows = [];
 let browser;
+let startEnv = 'not measured';
 try {
   let up = false;
   for (let i = 0; i < 60 && !up; i++) { try { up = (await fetch(`http://127.0.0.1:${PORT}/json/version`)).ok; } catch { await sleep(500); } }
@@ -77,6 +78,10 @@ try {
   }
   if (!page) throw new Error('Attached over CDP, but no page has the Blazor runtime (the app never rendered).');
   const cdp = await page.context().newCDPSession(page);
+  // Diagnostics for the s35/s36 two-state race (a run either matches exactly or gives the s33 counts, in streaks): record what
+  // the page saw at start-up and at each capture, so a bad run carries its own evidence in PASS_REPORT.md.
+  const pageEnv = () => page.evaluate(() => `dpr ${devicePixelRatio} · inner ${innerWidth}x${innerHeight} · outer ${outerWidth}x${outerHeight} · screen ${screen.width}x${screen.height} · ${document.visibilityState}${document.hasFocus() ? ' · focused' : ''}`);
+  startEnv = await pageEnv();
   // Emulate the capture viewport BEFORE the first navigation (s09). Set only after it, the first specimen was laid out at the
   // window's real scaling (125 %) and then re-laid out at scale 1, which left vertically centred text 1 px low in the first
   // theme only (shell-top-bar astra-dark, 979 px). The same call before each capture below stays.
@@ -109,7 +114,8 @@ try {
         // Capture by CDP viewport emulation, not by window size: at 125 % Windows scaling the window is not 1366x768 (spike finding).
         await cdp.send('Emulation.setDeviceMetricsOverride', { width: VIEWPORT.width, height: VIEWPORT.height, deviceScaleFactor: 1, mobile: false });
         await sleep(200);
-        const shot = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: VIEWPORT.width, height: VIEWPORT.height, scale: 1 } });
+        row.env = await pageEnv();
+        const shot =await cdp.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: VIEWPORT.width, height: VIEWPORT.height, scale: 1 } });
         // Layout check for elements that stretch to the page height (marked data-pass-fill): they must leave a bottom margin and
         // the page itself must not scroll. A filled card that touches the bottom edge fails even if the pixels happen to match.
         const layout = await page.evaluate((minGap) => {
@@ -133,7 +139,7 @@ try {
       } catch (e) { row.verdict = 'Mismatch'; row.error = e.message.split('\n')[0]; }
       rows.push(row);
       const r = row.result;
-      console.log(`${row.verdict.padEnd(21)} ${id}/${state} ${theme.id}  ${row.error ?? (r.sameSize ? `${r.mismatchPixels} px differ (${r.mismatchPct}%)` : `sizes differ (target ${r.templateSize}, app ${r.actualSize})`)}`);
+      console.log(`${row.verdict.padEnd(21)} ${id}/${state} ${theme.id}  ${row.error ?? (r.sameSize ? `${r.mismatchPixels} px differ (${r.mismatchPct}%)` : `sizes differ (target ${r.templateSize}, app ${r.actualSize})`)}  [${row.env ?? '-'}]`);
     }
   }
 } catch (e) {
@@ -153,14 +159,15 @@ const report = `# PASS_REPORT — ${id} — ${date} (${session})
 
 ${allowUnapproved && !approval ? '> **Rehearsal: the target is NOT approved by the owner. This run does not count for the UI-GATE.**\n\n' : ''}**Result: ${overall}** — ${count('Match')} Match, ${count('Acceptable deviation')} Acceptable deviation, ${count('Mismatch')} Mismatch.
 Target approval: ${approval ? `${approval.approvedBy}, ${approval.date}` : 'none'} · viewport ${VIEWPORT_NAME} · allowed difference 0.5 % of pixels (D-032).
+Page at start-up (before viewport emulation): ${startEnv}.
 
-| State | Theme | Verdict | Differing pixels | Evidence |
-|---|---|---|---|---|
+| State | Theme | Verdict | Differing pixels | Page at capture | Evidence |
+|---|---|---|---|---|---|
 ${rows.map((r) => {
     const res = r.result;
     const detail = r.error ? r.error : res.sameSize ? `${res.mismatchPixels} (${res.mismatchPct} %)` : `sizes differ (${res.templateSize} vs ${res.actualSize})`;
     const evidence = res ? `[side-by-side](${rel(path.join(res.outDir, 'side-by-side.png'))})` : '—';
-    return `| ${r.state} | ${r.theme} | **${r.verdict}**${r.reason ? ` — ${r.reason}` : ''} | ${detail} | ${evidence} |`;
+    return `| ${r.state} | ${r.theme} | **${r.verdict}**${r.reason ? ` — ${r.reason}` : ''} | ${detail} | ${r.env ?? '—'} | ${evidence} |`;
   }).join('\n')}
 
 Review checklist (MASTER-PLAN 3.5 step 5) is done by looking at the side-by-side images; a Match only says the pixels agree with the approved target.

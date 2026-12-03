@@ -1,0 +1,14 @@
+Running tests from D:\System Documents\Documents\Codes\projects\ad-astra\tests\AdAstra.UnitTests\bin\Debug\net10.0\AdAstra.UnitTests.dll (net10.0|x64)
+Running tests from D:\System Documents\Documents\Codes\projects\ad-astra\tests\AdAstra.IntegrationTests\bin\Debug\net10.0\AdAstra.IntegrationTests.dll (net10.0|x64)
+D:\System Documents\Documents\Codes\projects\ad-astra\tests\AdAstra.UnitTests\bin\Debug\net10.0\AdAstra.UnitTests.dll (net10.0|x64) passed (20s 512ms)
+D:\System Documents\Documents\Codes\projects\ad-astra\tests\AdAstra.IntegrationTests\bin\Debug\net10.0\AdAstra.IntegrationTests.dll (net10.0|x64) passed (43s 747ms)
+
+Test run summary: Passed!
+  D:\System Documents\Documents\Codes\projects\ad-astra\tests\AdAstra.UnitTests\bin\Debug\net10.0\AdAstra.UnitTests.dll (net10.0|x64) passed (20s 512ms)
+  D:\System Documents\Documents\Codes\projects\ad-astra\tests\AdAstra.IntegrationTests\bin\Debug\net10.0\AdAstra.IntegrationTests.dll (net10.0|x64) passed (43s 747ms)
+
+  total: 383
+  failed: 0
+  succeeded: 383
+  skipped: 0
+  duration: 43s 996ms

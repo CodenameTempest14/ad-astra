@@ -17,6 +17,18 @@ public sealed record VisualTestMode(bool Enabled, int CdpPort)
     public int Width => 1366;
     public int Height => 768;
 
+    /// <summary>
+    /// WebView2 browser arguments for visual-test mode (set as WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS by the Desktop host).
+    /// A localhost-only debug port for Playwright, and --disable-gpu: paint in software like the Playwright target captures.
+    /// With the GPU on, anti-aliased edges at fractional positions came out differently depending on the PC's GPU state, and
+    /// three passed elements drifted to 0.9-2.9 % (s08); with it off every element matched at 0-0.002 %.
+    /// --force-device-scale-factor=1: draw at scale 1 like the targets. At 125 % Windows scaling WebView2 started at
+    /// dpr 1.25 in some launches and 1 in others (a start-up race outside our code); a page first laid out at 1.25 kept
+    /// 1 px rounding after the pass emulated scale 1, which is exactly the s33 Mismatch (s36, 24 of 24 launches paired).
+    /// </summary>
+    public string BrowserArguments =>
+        $"--remote-debugging-port={CdpPort} --remote-debugging-address=127.0.0.1 --disable-gpu --force-device-scale-factor=1";
+
     public static VisualTestMode Parse(IEnumerable<string> args)
     {
         var list = args.ToList();

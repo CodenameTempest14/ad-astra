@@ -1,9 +1,9 @@
 {
   "date": "2026-12-03",
-  "session": "s33",
+  "session": "s36k",
   "result": "No Mismatch",
   "rehearsal": false,
-  "report": "design/captures/phase-02/2026-12-03_s33/alert-validation/PASS_REPORT.md",
+  "report": "design/captures/phase-02/2026-12-03_s36k/alert-validation/PASS_REPORT.md",
   "counts": {
     "match": 4,
     "acceptable": 0,
