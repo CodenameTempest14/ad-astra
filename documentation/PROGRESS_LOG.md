@@ -397,3 +397,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** s31 decisions 1–7 (Close Report); no fix for the load timeouts until the owner chooses.
 - **Next steps:** owner decides on stress finding 1; P03-UI-01 ruling; P03-F01/F02; Phase 3 close.
 - **Owner explanation/review needed:** [stress-test report](phase-reports/phase-03-execution-engine/2026-12-03_s31_STRESS_TEST.md), [s31 Close Report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s31_CLOSE.md); push of `853e02f` + the close commit.
+
+## 2026-12-03 — P03 s32 (auto-pilot, owner only, Opus 5.5)
+- **Done:** owner chose stress option (a): `ConcurrencyLimitedExecutor` (D-036), at most one run per core inside the engine, the wait not timed; stress re-run 0 and 0 load-caused TimedOut of 500 (s31: 145/140; control without the limit: 110). P03-UI-01 ruled (not built). P03-F01/F02 ticked with acceptance tests (`FivePlatformAcceptanceTests`, `ComparisonPolicyPerTestAcceptanceTests`).
+- **Build/tests run:** concurrency tests red first (CS0246), 2 mutations caught; acceptance tests green at once (behaviour existed), 2 mutations caught; `dotnet test` 372/372 then 377/377; 3 stress-tool runs.
+- **Problems and diagnosis:** xUnit1051 build error in my new test (fixed); `check-readmes` lists local-only `.qodo/` and git-ignored `TestResults/` (left alone).
+- **Decisions:** D-036; s32 decisions 1–7 (Close Report).
+- **Next steps:** Phase 3 close, P03-CLOSE-01..06.
+- **Owner explanation/review needed:** [s32 Close Report](phase-reports/phase-03-execution-engine/sessions/2026-12-03_s32_CLOSE.md), stress report §1b; push of `98bba29`, `4a18d48` + the close commit.

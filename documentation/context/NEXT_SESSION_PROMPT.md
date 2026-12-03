@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P03 · Execution Engine · 23/32 done · 0 blocked · templates 72/72 · unverified 0]
+[P03 · Execution Engine · 25/31 done · 0 blocked · templates 72/72 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -22,19 +22,20 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P0 Kickoff, Requirements, and Working System | 45 / 45 | ██████████ | 100% |
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
-| P3 Execution Engine | 23 / 32 | ███████░░░ | 72% |
+| P3 Execution Engine | 25 / 31 | ████████░░ | 81% |
 | P4 Accounts and Persistence | 0 / 36 | ░░░░░░░░░░ | 0% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 153 / 393 | ████░░░░░░ | **39%** |
+| **Whole project** | 155 / 392 | ████░░░░░░ | **40%** |
 
 ### Recommended model for this session
-**Sonnet 5.5** for the P03-UI-01 ruling, the P03-F01/F02 acceptance mapping and the Phase 3 close paperwork; **Opus 5.5** instead if the owner picks stress option (a) concurrency limit or (b) CPU-time limit (concurrency and Job Object work). **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
+**Sonnet 5.5** for the Phase 3 close (CLOSE-01..06: running existing checks, docs, Closing Report); Opus 5.5 only if `/code-review` returns many findings to judge. **First reply: ask auto-pilot or step-by-step (HARD RULE 5 in CLAUDE.md).**
 
 ### Next concrete step
+**s32 done (D-036 concurrency limit; P03-UI-01 ruled; P03-F01/F02 ticked; [s32 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s32_CLOSE.md)).** Next, in order, **Phase 3 close**: (1) **P03-CLOSE-01** regression pass of the Phase 2 baselines, no Mismatch. (2) **CLOSE-02** full `dotnet test` output in the Closing Report. (3) **CLOSE-03** `/code-review` on the phase diff. (4) **CLOSE-04** ARCHITECTURE.md (execution flow incl. the `ConcurrencyLimitedExecutor` line), DEBUGGING.md (missing compiler, Java failure, timeout kill), SECURITY.md. (5) **CLOSE-05** Phase Closing Report. (6) **CLOSE-06** owner sign-off, PR `codenametempest14` → `main` reviewed by Shem, tag `phase-03-complete` (ask before push/merge). Also ask at the close: does the stress-test rule become a standing rule? Watch for (s32): P05/P07 must register **one shared** `ConcurrencyLimitedExecutor` around `LanguageExecutor`, or the fix does nothing; never run `dotnet test` while the stress tool runs.
 **s31 done (P03-17 ticked + E16 fix; closing stress test run, [s31 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s31_CLOSE.md), [stress-test report](../phase-reports/phase-03-execution-engine/2026-12-03_s31_STRESS_TEST.md)).** Next, in order: (1) **ask the owner about stress finding 1** (~29 % of runs TimedOut under 100-way load though the program was fine): (a) a concurrency limit in front of the executor (queue, wait not counted), (b) a CPU-time run limit instead of wall-clock, (c) retry, or leave for P06/P08. Do not build without a yes (design change). (2) **P03-UI-01** ruling (the dev sandbox page was not built → RULED, with a ruling line). (3) **P03-F01/F02** acceptance tests: map F-PLT-01 / F-TCH-07 to the existing tests, add what is missing. (4) Phase 3 close: P03-CLOSE-01..06 (regression pass, full `dotnet test` in the Closing Report, `/code-review` on the phase diff, ARCHITECTURE/DEBUGGING/SECURITY docs, Closing Report, owner sign-off + PR). Watch for (s31): never run the test suite while the stress tool runs (the timing tests fail under load); only error 1455 is mapped to the student (other huge-image codes untested).
 **s30 done (runner hardening D-034, [s30 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s30_CLOSE.md)); §7 answered (D-034 yes, D-035 accepted).** Next, in order: (1) **P03-17** `/security-review` on the execution branch (judge findings against SECURITY.md; the D-034 code is new and in scope). (2) The **closing stress test** (phase-only rule below); watch `UntrustedProcessRunnerLoadTests` timing: it failed in 3 of the first 5 full runs of s30, cause not proven (s30 Problem 1). (3) P03-UI-01 ruling, P03-F01/F02, Phase 3 close. Watch for (s30): processes started from VS Code / terminals are inside a Job Object; a runner inside a UI-limited job falls back to a job without UI limits (`UiLimitFallbacks`).
 **s29 done (P03-15 + P03-16, [s29 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s29_CLOSE.md)).** Next, in order: (1) **ask the owner about `documentation/SECURITY.md` §7**: (a) build the small runner hardening now (explicit environment, process-count + whole-run memory limit, UI limits with a nesting test)? (b) accept the plan that hidden-test runs on the teacher PC use a separate low-privilege Windows account + firewall rule (before P06)? Do not build either without a yes (architecture change). (2) **P03-17** `/security-review` on the execution branch. (3) The **closing stress test** (phase-only rule below; SECURITY.md G8 predicts load-caused TimedOut). (4) P03-UI-01 ruling, P03-F01/F02, Phase 3 close. Watch for (s29): the two runner tree-kill tests now use 5 s limits (were 1–1.5 s and failed under load); if they flake again on a slower PC, look at start-up time first.
@@ -57,6 +58,7 @@ Still open from s21: (2) when the executor is wired in (P05/P07), run toolchain 
 5. Delete the P1 spike `tests/ui-visual/spike/` only after asking.
 
 ### Waiting on the owner
+- **Review of the s32 work:** D-036 and s32 decisions 1–7 in the [s32 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s32_CLOSE.md) (especially 2: N = cores, 3: waiting is not limited, 7: P03-UI-01 ruled by the agent). **Push of `98bba29`, `4a18d48` + the s32 close commit** to `codenametempest14`. ~~Push of `853e02f` + s31 close~~ done at the start of s32.
 - **Review of the s31 work:** stress finding 1 and options (a)/(b)/(c) in the [stress-test report](../phase-reports/phase-03-execution-engine/2026-12-03_s31_STRESS_TEST.md); s31 decisions 1–7 in the [s31 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s31_CLOSE.md) (especially 1: only error 1455 on `main.exe` is the student's); SECURITY.md E16 and §7b. **Push of `853e02f` + the s31 close commit** to `codenametempest14` (`7edd636` already pushed, owner said yes). At the Phase 3 close: does the stress-test rule become a standing rule?
 - **Review of the s30 work:** decisions 1–8 in the [s30 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s30_CLOSE.md), especially 3 (10 processes), 4 (whole-run cap = per-process cap) and 6 (UI-limit fallback). ~~Push of the s30 commits~~ (on origin, seen at the start of s31). ~~SECURITY.md §7 answers~~ given at the start of s30 (D-034, D-035); ~~push of the s29 commits~~ done.
 - **Review of the s29 work:** P03-15/16 ticks, `documentation/SECURITY.md` (read §1, §2 and §7 first) and s29 decisions 1–7 in the [s29 Close Report](../phase-reports/phase-03-execution-engine/sessions/2026-12-03_s29_CLOSE.md), especially 6 (the host plan) and 2 (gap tests pass while the weakness exists). **Push of the s29 commits** to `codenametempest14`.
