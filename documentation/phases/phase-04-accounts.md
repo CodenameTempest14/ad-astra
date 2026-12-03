@@ -23,6 +23,7 @@
 - [ ] P04-06 Backup
 - [ ] P04-07 Restore — tested by actually restoring
 - [ ] P04-08 Audit events (no passwords/secrets in logs)
+- [ ] P04-09 Theme choice moves from the per-Windows-user `settings.json` onto the account row (`Users.ThemeId`, F-PLT-05; parking-lot item, added s37)
 
 ## UI pages (one at a time — UI-GATE)
 - [ ] P04-UI-01 `password-field` + `avatar` components — Playwright pass no Mismatch

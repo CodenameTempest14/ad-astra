@@ -440,3 +440,15 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Owner explanation/review needed:** s36 decisions 1 and 3; push approval.
 - **Addendum (same session):** owner signed off Phase 3; PR #7 approved by Shem and merged (`8670884`); tag `phase-03-complete` pushed; **P03-CLOSE-06 ticked — Phase 3 complete (31/31)**. Stress-test rule stays Phase 3 only. Next: Phase 4 plan for owner approval.
 - **Owner review:** s36 decisions 1–6 confirmed by the owner.
+
+## 2026-12-03 — P04 s37: Phase 4 opened (plan approved, OPEN-01..06)
+
+- **Status:** Completed (auto-pilot, owner only). No code changed.
+- **Goal:** present the Phase 4 plan in plan mode, get it approved, open the phase.
+- **Changes made:** plan approved with 4 owner choices (D-037 PBKDF2-SHA256 600k, D-038 first-run admin on the login page, D-039 ClosedXML, D-040 F-TCH-02 service only); Opening Report, brief, `PHASE_PLAN.md`; `DATABASE.md` (ERDs + 11 walkthroughs); checklist +P04-09 (theme on the account) and +UI-05..07; PHASE_INDEX brought up to date; CURRENT_STATE cut back to Phase 4.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-03_s37_CLOSE.md).
+- **Build/tests run:** none (docs only); `phase-report`, `check-readmes`.
+- **Problems and diagnosis:** the OPEN-04 web re-check contradicted the plan twice (NIST rev 4: 15-char minimum for password-only; OWASP: generic message even when locked); raised as owner questions with defaults.
+- **Decisions:** D-037..D-040; s37 decisions 1–6 (Close Report).
+- **Next steps:** owner answers the 2 questions; P04-OPEN-07 targets; then P04-05/01/02 test-first.
+- **Owner explanation/review needed:** the 2 questions, s37 decisions, push of the s37 commits.

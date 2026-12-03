@@ -41,6 +41,7 @@ erDiagram
         datetime LockedUntilUtc "null = not locked"
         datetime CreatedUtc
         datetime LastSignInUtc
+        string ThemeId "null = default theme (P04-09, F-PLT-05)"
     }
     UserRoles {
         long UserId PK,FK
