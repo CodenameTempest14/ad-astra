@@ -645,3 +645,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 8 in the Close Report (error rows skipped, duplicates, already-enrolled, limits, permissions).
 - **Next steps:** file readers (.csv encoding, .xlsx via ClosedXML), then the wizard screen and its UI-GATE; Sonnet 5.5.
 
+
+## 2026-12-04 — P04 s55: class-list file reader (P04-UI-06 / P04-F02, not ticked)
+
+- **Status:** Part (a) done (auto-pilot, owner only, Opus 5.5); stopped at a clean point, the owner chose to refresh before the screen. Not pushed.
+- **Goal:** `.csv` / `.xlsx` file reading for F-ADM-03, tests first.
+- **Changes made:** `IClassListFileReader` (Application), `ClassListFileReader` (Infrastructure, ClosedXML 0.105.1 added to `Directory.Packages.props`), DI registration of the reader and `ClassListImportService`; 28 unit tests; READMEs.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s55_CLOSE.md).
+- **Build/tests run:** build 0 warnings; compile-red, then red against a stub; `dotnet test` 965/965; 14 mutations all red (one survivor closed by a circular-formula test); app-smoke OK.
+- **Problems and diagnosis:** ClosedXML saves formulas without a stored value (reader now works them out when missing); a weak `.xls` assertion tightened.
+- **Decisions:** 7 in the Close Report (formula values, UTF-16, 50 MB unpacked guard, refused types, number text, row numbers, singletons).
+- **Next steps:** the `admin-class-import` wizard screen and its UI-GATE, then tick P04-UI-06 and P04-F02; Sonnet 5.5.
