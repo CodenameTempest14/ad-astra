@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-04",
+  "session": "s45-gate",
+  "result": "No Mismatch",
+  "rehearsal": false,
+  "report": "design/captures/phase-02/2026-12-04_s45-gate/shared-login/PASS_REPORT.md",
+  "counts": {
+    "match": 12,
+    "acceptable": 0,
+    "mismatch": 0
+  }
+}

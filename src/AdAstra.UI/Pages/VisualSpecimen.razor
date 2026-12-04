@@ -74,6 +74,11 @@ else
             case ("avatar", "default"):
                 <AvatarDefault />
                 break;
+            case ("shared-login", "default"):
+            case ("shared-login", "error"):
+            case ("shared-login", "locked"):
+                <SharedLoginDefault State="@State" />
+                break;
             default:
                 <p id="unknown-specimen">No specimen for @Id / @State.</p>
                 break;

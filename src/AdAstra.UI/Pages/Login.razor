@@ -1,0 +1,22 @@
+@page "/login"
+@layout BareLayout
+@* Screen `shared-login` (P04-UI-02): the sign-in page, no shell around it. All rules live in LoginViewModel (tested without a
+   browser); this file only binds the fields, shows its state and moves on after a successful sign-in. A fresh view-model per
+   visit (registered transient), so a failure count never survives leaving the page. *@
+@inject LoginViewModel Model
+@inject NavigationManager Navigation
+
+<PageTitle>Sign in - Ad Astra</PageTitle>
+<LoginPanel Username="@Model.Username" UsernameChanged="v => Model.Username = v ?? string.Empty"
+            Password="@Model.Password" PasswordChanged="v => Model.Password = v ?? string.Empty"
+            Message="@Model.Message" ShowAskTeacherHint="@Model.ShowAskTeacherHint" Busy="@Model.Busy"
+            OnSubmit="SubmitAsync" />
+
+@code {
+    private async Task SubmitAsync()
+    {
+        var outcome = await Model.SubmitAsync();
+        // A forced password change (reset by an administrator) opens its dialog with P04-UI-03; until then both outcomes go home.
+        if (outcome is LoginOutcome.SignedIn or LoginOutcome.SignedInMustChangePassword) Navigation.NavigateTo("/");
+    }
+}

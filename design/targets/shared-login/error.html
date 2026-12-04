@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Target: shared-login / error</title>
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<style>html, body { margin: 0; }</style>
+</head>
+<body>
+<!-- Template shared-login (design/templates/pages/shared-login): logo above a card-md. Ad Astra content: no social buttons, no forgot-password, no remember-me.
+     D-042: error and locked use the same sentence; locked only adds the "ask your teacher" hint. -->
+<div class="page page-center" style="min-height: 100vh;">
+ <div class="container container-tight py-4">
+  <div class="text-center mb-4"><img src="../../../src/AdAstra.UI/wwwroot/img/ad-astra-logo.svg" width="64" height="64" alt="Ad Astra"></div>
+  <form class="card card-md" novalidate>
+   <div class="card-body">
+    <h2 class="h2 text-center mb-4">Sign in to Ad Astra</h2>
+    <div class="alert alert-danger" role="alert">
+     <svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1 alert-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0 M12 8v4 M12 16h.01" /></svg>
+     <div><div class="alert-title">Wrong username or password. Check them and try again.</div></div>
+    </div>
+    <div class="mb-3"><label class="form-label" for="login-username">Username</label><input id="login-username" type="text" class="form-control" placeholder="Your username" value="2026-00017" autocomplete="username" /></div>
+    <div class="mb-3"><label class="form-label" for="login-password">Password</label><div class="input-group input-group-flat"><input id="login-password" type="password" class="form-control" placeholder="Your password" value="" autocomplete="current-password" /><span class="input-group-text"><button type="button" class="link-secondary border-0 bg-transparent p-0" aria-pressed="false" aria-label="Show password" title="Show password"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0 M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></svg></button></span></div></div>
+    <div class="form-footer"><button type="submit" class="btn btn-primary w-100">Sign in</button></div>
+   </div>
+  </form>
+ </div>
+</div>
+</body>
+</html>

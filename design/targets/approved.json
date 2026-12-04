@@ -102,5 +102,10 @@
     "approvedBy": "agent (approval delegated by the owner for session s44; owner reviews at session end)",
     "date": "2026-12-04",
     "note": "Looked at the astra-light and high-contrast-dark images against the Tabler avatars template. Initials, user icon, circle/square, seven sizes, tinted colours, status dot. No photos (Ad Astra stores none), no avatar lists, no upload, no brand badges."
+  },
+  "shared-login": {
+    "approvedBy": "agent (approval delegated by the owner for session s45; owner reviews at session end)",
+    "date": "2026-12-04",
+    "note": "Looked at the astra-dark (locked) and astra-light (default) images against the Tabler sign-in template (default, error, locked wireframes). App icon above a card-md, title, one D-042 message (error) plus the 'ask your teacher' hint (locked), username, password with show/hide, full-width Sign in. No social buttons, no forgot-password link, no remember-me, no sign-up link (accounts are local; a teacher resets passwords)."
   }
 }

@@ -531,3 +531,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Next steps:** P04-UI-02 login; push needs the owner's yes.
 
 - **Addendum (s44, owner yes):** D-043 local limit in `compare.mjs` (40 px per 32×32 tile), test-first; the square-avatar mutation is now a Mismatch; all 19 existing elements still pass.
+
+## 2026-12-04 — P04 s45: P04-UI-02 shared-login (+ housekeeping)
+
+- **Status:** Completed (auto-pilot, owner only).
+- **Goal:** owner answers (push, revert the stray s36 edit, confirm reviews), then P04-UI-02, test-first, UI-GATE.
+- **Changes made:** `LoginViewModel` (rules), `LoginPanel` + `/login` page, 3 UI-GATE targets (agent-approved), `AppButton` merges a caller's `class` (bug found by the first pass), `app-login` real-window check with `tools/seed-account`; s44 commits pushed (`81489d7..34ecc80`); s36 stray edit reverted; s37/38/41–44 reviews recorded as confirmed.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s45_CLOSE.md).
+- **Build/tests run:** build 0 warnings; stub-red first; `dotnet test` 596/596; Playwright pass No Mismatch (12 captures, 0 px); `app-smoke` OK; `app-login` OK (real window, account theme applied); `theme-check` 0 failures; 7 mutations red in the new tests.
+- **Problems and diagnosis:** first pass Mismatch = `AppButton` lost its `btn` classes when a caller added `class`; fixed test-first.
+- **Decisions:** 8 in the Close Report (view-model, locked = hint after 3 failures, empty field message, template changes, AppButton merge, agent-approved targets, seed helper, redirect to `/`).
+- **Next steps:** owner decides the start-up gate and the first-run screen (nothing sends a signed-out person to `/login`; a fresh install has no account); then P04-UI-03.

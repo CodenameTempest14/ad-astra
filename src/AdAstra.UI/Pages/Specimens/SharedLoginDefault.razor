@@ -1,0 +1,8 @@
+@* Specimen for the `shared-login` targets (design/targets/shared-login/default|error|locked.html): the same panel with fixed state.
+   Default = empty form; Error = one failed attempt; Locked = three or more (message plus the "ask your teacher" hint). *@
+<LoginPanel Username="@(State == "default" ? "" : "2026-00017")" Password=""
+            Message="@(State == "default" ? null : LoginViewModel.FailureMessage)" ShowAskTeacherHint="@(State == "locked")" />
+
+@code {
+    [Parameter] public string State { get; set; } = "default";
+}

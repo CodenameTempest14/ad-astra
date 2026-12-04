@@ -1,3 +1,4 @@
 # Pages
 
 Routable screens (`@page`). `SectionPage.razor` is the placeholder behind the five sidebar routes (Dashboard, Assessments, Question bank, Gradebook, Clarifications) until each real page exists. `VisualSpecimen.razor` is the visual-test-only route `/visual/{id}/{state}` that `npm run pass` screenshots (UI-GATE); `DevEditor.razor` is a visual-test-only page that app-smoke uses to check Monaco; `DevComponents.razor` (`/dev/components`, s11) is a visual-test-only page with buttons for toasts, the modal, plus a spinner, skeleton and alert, so app-smoke can check them. `Toolchains.razor` (`/toolchains`, s12) lists the five languages found on this PC; it has no sidebar row (`NavCatalog.FindPage` gives it a breadcrumb). Product pages arrive in later phases, one per approved template.
+ `Login.razor` (`/login`, no shell) is the sign-in page (P04-UI-02); it only binds `LoginViewModel` to `LoginPanel`.

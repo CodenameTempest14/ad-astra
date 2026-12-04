@@ -1,7 +1,7 @@
 @* Template `button` (Tabler buttons; Ad Astra colours come from the theme). One component for every button in the app.
    Variant = Tabler colour name (primary, secondary, danger...). Outline / Ghost change the style; Size is sm, lg or xl;
    Pill and Square change the shape. Loading shows Tabler's spinner and blocks clicks. *@
-<button type="@Type" class="@Classes" disabled="@(Disabled || Loading)" @onclick="OnClick" @attributes="Attributes">@ChildContent</button>
+<button type="@Type" class="@Classes" disabled="@(Disabled || Loading)" @onclick="OnClick" @attributes="OtherAttributes">@ChildContent</button>
 
 @code {
     [Parameter] public string Variant { get; set; } = "primary";
@@ -26,5 +26,10 @@
             Pill ? "btn-pill" : null,
             Square ? "btn-square" : null,
             Loading ? "btn-loading" : null,
-        }.Where(c => c is not null));
+            Attributes is not null && Attributes.TryGetValue("class", out var extra) ? extra?.ToString() : null,   // added to ours, never instead of them
+        }.Where(c => !string.IsNullOrWhiteSpace(c)));
+
+    /// <summary>The caller's other attributes; "class" is merged in <see cref="Classes"/> so it cannot replace the btn classes.</summary>
+    private IEnumerable<KeyValuePair<string, object>>? OtherAttributes =>
+        Attributes?.Where(a => !string.Equals(a.Key, "class", StringComparison.OrdinalIgnoreCase));
 }
