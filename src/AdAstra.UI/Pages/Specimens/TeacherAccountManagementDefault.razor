@@ -22,10 +22,13 @@
                        Role="IsEdit ? RoleChoice.TeacherAndAdministrator : RoleChoice.Student" Error="@FormError" />
     <AccountConfirmDialog Open="ConfirmOpen" Kind="ConfirmKind" Target="ConfirmTarget" />
     <TemporaryPasswordDialog Open="PasswordOpen" Password="Comet-7215-Qxzk" For="2026-00002" IsReset="true" />
+    @Overlay
 </AppShell>
 
 @code {
     [Parameter] public string State { get; set; } = "default";
+    /// <summary>Drawn last, over the page: the change-password-dialog specimen puts its forced dialog here.</summary>
+    [Parameter] public RenderFragment? Overlay { get; set; }
 
     private static readonly DateTime Now = new(2026, 12, 4, 10, 0, 0, DateTimeKind.Utc);
 

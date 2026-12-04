@@ -93,6 +93,9 @@ public interface ICurrentSession
     void SignIn(SignedInUser user);
 
     void SignOut();
+
+    /// <summary>The signed-in person chose their own password (forced change after a reset): the session stops asking for it.</summary>
+    void MarkPasswordChanged();
 }
 
 public sealed class CurrentSession : ICurrentSession
@@ -114,6 +117,14 @@ public sealed class CurrentSession : ICurrentSession
     public void SignOut()
     {
         _user = null;
+        Changed?.Invoke();
+    }
+
+    public void MarkPasswordChanged()
+    {
+        var user = _user;
+        if (user is null) return;
+        _user = user with { MustChangePassword = false };
         Changed?.Invoke();
     }
 }

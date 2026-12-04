@@ -104,4 +104,20 @@ public sealed class PasswordAndAvatarRenderTests
         for (var i = text.IndexOf(part, StringComparison.Ordinal); i >= 0; i = text.IndexOf(part, i + part.Length, StringComparison.Ordinal)) n++;
         return n;
     }
+
+    [Fact]
+    public void An_invalid_password_field_carries_the_is_invalid_class_so_the_red_border_and_icon_are_drawn()
+    {
+        var html = Render<PasswordField>(new() { ["Id"] = "p", ["Invalid"] = true });
+        Assert.Contains("aria-invalid=\"true\"", html);
+        Assert.Contains("form-control is-invalid", html);
+    }
+
+    [Fact]
+    public void A_valid_password_field_has_neither_the_class_nor_the_attribute()
+    {
+        var html = Render<PasswordField>(new() { ["Id"] = "p" });
+        Assert.DoesNotContain("is-invalid", html);
+        Assert.DoesNotContain("aria-invalid", html);
+    }
 }

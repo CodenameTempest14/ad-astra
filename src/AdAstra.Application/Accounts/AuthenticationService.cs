@@ -155,6 +155,32 @@ public sealed class AuthenticationService(IAppDbContextFactory factory, IPasswor
         return AccountResult.Ok;
     }
 
+    /// <summary>
+    /// The forced change after an administrator's reset (wireframe change-password-dialog, "Required at first sign-in"): the person
+    /// has just signed in with the temporary password, so no current password is asked again. The SERVICE enforces that this route
+    /// exists only while <c>MustChangePassword</c> is set: for everybody else the normal <see cref="ChangePasswordAsync"/> (current
+    /// password required) is the only way, so a stolen open session can never swap the password without knowing the old one.
+    /// </summary>
+    public async Task<AccountResult> ChooseNewPasswordAsync(Actor? actor, string newPassword)
+    {
+        await guard.RequireAsync(actor, Permission.ChangeOwnPassword, PasswordChangedAction);
+        var userId = actor!.UserId;
+
+        using var db = factory.Create();
+        var user = await db.Users.SingleOrDefaultAsync(u => u.Id == userId);
+        if (user is null || user.Status != UserStatus.Active || !user.MustChangePassword) return AccountResult.Refused(AccountError.NotAllowed);
+
+        var problems = PasswordPolicy.Check(newPassword, await MinimumLengthAsync(db));
+        if (problems.Count > 0) return AccountResult.Weak(problems);
+        if (hasher.Verify(newPassword, user.PasswordHash) != PasswordVerification.Failed) return AccountResult.Refused(AccountError.SameAsCurrent);
+
+        user.PasswordHash = hasher.Hash(newPassword);
+        user.MustChangePassword = false;
+        db.AuditEvents.Add(Audit(PasswordChangedAction, AuditOutcome.Succeeded, user.Id, user.Id, "forced change"));
+        await db.SaveChangesAsync();
+        return AccountResult.Ok;
+    }
+
     private async Task<SignInResult> FailAsync(IAppDbContext db, User? user, string reason)
     {
         // The reason goes to the audit row only. For an unknown username nothing typed is stored (no target).

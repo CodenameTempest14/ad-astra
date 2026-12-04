@@ -1,7 +1,7 @@
 // P04-UI-03: the account-management screen in the REAL window. Seeds a throwaway data folder with one administrator (tools/seed-account),
 // starts AdAstra.exe, signs in like a person, opens Accounts from the sidebar and drives the screen: the list, create (and the
 // one-time temporary password), a refused duplicate, the filters, reset password, deactivate and reactivate, edit, the "not yourself"
-// protections and Escape. This is what proves the DI registration of AccountManagementViewModel (the container is not validated at build time).
+// protections and Escape, and finally the forced change of a temporary password (sign out, sign in with it, the dialog that cannot be closed, the new password). This is what proves the DI registration of AccountManagementViewModel (the container is not validated at build time).
 //
 // Build first:  dotnet build AdAstra.slnx        Run (from tests/ui-visual):  npm run app-accounts
 import { chromium } from '@playwright/test';
@@ -162,6 +162,50 @@ try {
   const edited = (await teacher().innerText()).replace(/\s+/g, ' ');
   check('Edit renames the person and changes the role (now Administrator + Teacher)', edited.includes('Sample Teacher Uno') && edited.includes('Administrator'), edited);
   await page.screenshot({ path: path.join(outDir, 'accounts-list.png') });
+
+  // ---- the forced change of a temporary password (dialog change-password-dialog, cannot be closed) ----
+  const signOut = async () => { await page.click('button[aria-label="Sign out"]'); await page.waitForSelector('#login-username', { timeout: 10000 }); };
+  const signIn = async (user, password) => { await page.fill('#login-username', user); await page.fill('#login-password', password); await page.press('#login-password', 'Enter'); };
+  const NEW_PASSWORD = 'Orbit-2026-Nova!';
+  await signOut();
+  await signIn('teacher.one', temp2);
+  await page.waitForSelector('#change-password-new', { timeout: 20000 });
+  check('signing in with the temporary password opens the forced dialog over the shell', (await page.locator('.modal-title').innerText()) === 'Choose a new password' && (await page.locator('.navbar-vertical').count()) === 1);
+  check('the dialog has no close button and offers Sign out', (await page.locator('.modal .btn-close').count()) === 0 && (await page.locator('#change-password-signout').count()) === 1);
+  await page.keyboard.press('Escape');
+  await sleep(300);
+  check('Escape does NOT close it', (await page.locator('#change-password-new').count()) === 1);
+  const save = page.locator('#change-password-save');
+  check('Save is disabled while the field is empty', await save.isDisabled());
+  await page.fill('#change-password-new', 'orbit');
+  check('typing a weak password keeps Save disabled and shows what is missing (5 so far)', (await save.isDisabled()) && (await page.locator('li[data-rule=TooShort]').innerText()).includes('5 so far') && (await page.locator('li[data-met=true]').count()) === 1, await page.locator('ul[aria-label="Password rules"]').innerText().then((t) => t.replace(/\s+/g, ' ')));
+  await page.fill('#change-password-new', NEW_PASSWORD);
+  await page.waitForFunction(() => !document.querySelector('#change-password-save').disabled, null, { timeout: 5000 }).catch(() => {});
+  check('a password that meets every rule enables Save (all five rules ticked)', !(await save.isDisabled()) && (await page.locator('li[data-met=true]').count()) === 5);
+  await page.fill('#change-password-confirm', 'Orbit-2026-Other!');
+  await page.press('#change-password-confirm', 'Enter');   // Enter submits the real <form>
+  await page.waitForFunction(() => document.body.innerText.includes('The two passwords are different'), null, { timeout: 5000 }).catch(() => {});
+  check('a different confirmation is refused under the field and the dialog stays', (await page.locator('.invalid-feedback').innerText()).includes('different') && (await page.locator('#change-password-new').count()) === 1);
+  await page.fill('#change-password-new', temp2);
+  await page.fill('#change-password-confirm', temp2);
+  await page.press('#change-password-confirm', 'Enter');
+  await page.waitForSelector('#change-password-error', { timeout: 10000 }).catch(() => {});
+  check('choosing the temporary password again is refused in an alert and the dialog stays', (await page.locator('#change-password-error').innerText().catch(() => '')).includes('different from the temporary one'), await page.locator('#change-password-error').innerText().catch(() => 'no alert'));
+  check('the fields were emptied after the refusal (a password is not kept)', (await page.inputValue('#change-password-new')) === '' && (await page.inputValue('#change-password-confirm')) === '');
+  await page.screenshot({ path: path.join(outDir, 'change-password-forced.png') });
+  await page.fill('#change-password-new', NEW_PASSWORD);
+  await page.fill('#change-password-confirm', NEW_PASSWORD);
+  await page.press('#change-password-confirm', 'Enter');
+  await page.waitForFunction(() => !document.querySelector('#change-password-new'), null, { timeout: 15000 }).catch(() => {});
+  check('a good new password closes the dialog and the person stays signed in', (await page.locator('#change-password-new').count()) === 0 && (await page.locator('.navbar-vertical').count()) === 1);
+  check('the new password is nowhere in the DOM', !(await page.evaluate(() => document.documentElement.outerHTML)).includes(NEW_PASSWORD));
+  await signOut();
+  await signIn('teacher.one', temp2);
+  await page.waitForFunction(() => document.body.innerText.includes('Wrong username or password'), null, { timeout: 10000 }).catch(() => {});
+  check('the old temporary password no longer signs in', (await page.locator('#login-username').count()) === 1 && (await page.innerText('body')).includes('Wrong username or password'));
+  await signIn('teacher.one', NEW_PASSWORD);
+  await page.waitForSelector('.navbar-vertical', { timeout: 20000 });
+  check('the new password signs in and no dialog appears this time', (await page.locator('#change-password-new').count()) === 0);
 
   check('no page or console errors during the whole run', errors.length === 0, errors.slice(0, 3).join(' | '));
   console.log(`      screenshots: ${outDir}`);

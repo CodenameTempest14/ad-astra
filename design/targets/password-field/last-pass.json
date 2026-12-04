@@ -1,9 +1,9 @@
 {
   "date": "2026-12-04",
-  "session": "s44-gate",
+  "session": "s49-regress",
   "result": "No Mismatch",
   "rehearsal": false,
-  "report": "design/captures/phase-02/2026-12-04_s44-gate/password-field/PASS_REPORT.md",
+  "report": "design/captures/phase-02/2026-12-04_s49-regress/password-field/PASS_REPORT.md",
   "counts": {
     "match": 4,
     "acceptable": 0,

@@ -407,6 +407,67 @@ public sealed class AuthenticationServiceTests : IDisposable
         Assert.Equal(AccountError.NotAllowed, (await _service.ChangePasswordAsync(Self(id), GoodPassword, OtherGoodPassword)).Error);
     }
 
+    // ---- forced change after a reset: no current password asked (the sign-in just proved it) --------
+
+    private void SetMustChange(long id, bool value)
+    {
+        using var db = _factory.Create();
+        db.Users.Single(u => u.Id == id).MustChangePassword = value;
+        db.SaveChanges();
+    }
+
+    [Fact]
+    public async Task Choosing_a_new_password_after_a_reset_replaces_it_and_clears_the_flag()
+    {
+        var id = AddUser("student1", GoodPassword, UserStatus.Active, Role.Student);
+        SetMustChange(id, true);
+
+        var result = await _service.ChooseNewPasswordAsync(Self(id), OtherGoodPassword);
+
+        Assert.True(result.Succeeded);
+        Assert.False(Load(id).MustChangePassword);
+        Assert.Same(SignInResult.Failed, await _service.SignInAsync("student1", GoodPassword));
+        Assert.True((await _service.SignInAsync("student1", OtherGoodPassword)).Succeeded);
+        Assert.Contains(Audit(), r => r.Action == "PasswordChanged" && r.Outcome == AuditOutcome.Succeeded && r.ActorUserId == id);
+    }
+
+    [Fact]
+    public async Task Choosing_a_new_password_without_a_current_one_is_refused_when_no_change_is_required()
+    {
+        var id = AddUser("teacher1", GoodPassword);   // MustChangePassword is false: the normal route needs the current password
+        var before = Load(id).PasswordHash;
+
+        var result = await _service.ChooseNewPasswordAsync(Self(id), OtherGoodPassword);
+
+        Assert.Equal(AccountError.NotAllowed, result.Error);
+        Assert.Equal(before, Load(id).PasswordHash);
+    }
+
+    [Fact]
+    public async Task A_forced_new_password_must_meet_the_policy_and_differ_from_the_temporary_one()
+    {
+        var id = AddUser("student1", GoodPassword, UserStatus.Active, Role.Student);
+        SetMustChange(id, true);
+
+        Assert.Equal(AccountError.WeakPassword, (await _service.ChooseNewPasswordAsync(Self(id), "weak")).Error);
+        Assert.Equal(AccountError.SameAsCurrent, (await _service.ChooseNewPasswordAsync(Self(id), GoodPassword)).Error);
+        Assert.True(Load(id).MustChangePassword);   // still required after a refusal
+    }
+
+    [Fact]
+    public async Task Nobody_signed_in_cannot_choose_a_new_password()
+    {
+        await Assert.ThrowsAsync<NotAuthorizedException>(() => _service.ChooseNewPasswordAsync(null, OtherGoodPassword));
+    }
+
+    [Fact]
+    public async Task A_deactivated_account_cannot_choose_a_new_password()
+    {
+        var id = AddUser("gone", GoodPassword, UserStatus.Deactivated);
+        SetMustChange(id, true);
+        Assert.Equal(AccountError.NotAllowed, (await _service.ChooseNewPasswordAsync(Self(id), OtherGoodPassword)).Error);
+    }
+
     // ---- end to end with the real PBKDF2 hasher: no secret anywhere in the database ----------------
 
     [Fact]

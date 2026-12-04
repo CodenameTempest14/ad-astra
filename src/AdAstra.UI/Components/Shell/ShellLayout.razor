@@ -2,10 +2,17 @@
 @implements IDisposable
 @inject NavigationManager Navigation
 @inject ICurrentSession Session
+@inject ChangePasswordViewModel PasswordModel
 @* The layout of every signed-in page: AppShell around the page (@Body). It works out which sidebar row the
    current route belongs to, and shows the signed-in person in the sidebar (Sign out ends the session) (NavCatalog.Find) and re-works it whenever the route changes. *@
 <AppShell Current="_current" Role="Role" UserName="@(Session.User?.DisplayName ?? "Not signed in")" UserRole="@(Session.User is { } user ? RoleRules.Label(user.Roles) : "")"
           OnSignOut="SignOut">@Body</AppShell>
+@* P04-UI-03: a person who signed in with an administrator's temporary password cannot use any page until they choose their own
+   (dialog `change-password-dialog`, cannot be closed). The screen only decides what is SHOWN; the service layer is the authority. *@
+<ChangePasswordDialog Open="@(Session.User is { MustChangePassword: true })" NewPassword="@PasswordModel.NewPassword" NewPasswordChanged="v => PasswordModel.NewPassword = v ?? string.Empty"
+                      Confirmation="@PasswordModel.Confirmation" ConfirmationChanged="v => PasswordModel.Confirmation = v ?? string.Empty"
+                      Rules="PasswordModel.Rules" CanSave="PasswordModel.CanSave" Message="@PasswordModel.Message" Busy="PasswordModel.Busy"
+                      OnSubmit="SavePasswordAsync" OnSignOut="SignOut" />
 
 @code {
     private ShellRole Role => Session.User is { } user ? NavCatalog.RoleFor(user.Roles) : ShellRole.Teacher;
@@ -32,6 +39,12 @@
     {
         Session.SignOut();
         Navigation.NavigateTo("/login");
+    }
+
+    private async Task SavePasswordAsync()
+    {
+        if (!PasswordModel.CanSave) return;   // Enter in a field must not bypass the disabled button
+        await PasswordModel.SaveAsync();      // on success the session changes and OnSessionChanged closes the dialog
     }
 
     private void UpdateCurrent() => _current = NavCatalog.FindPage(Rows, Navigation.ToBaseRelativePath(Navigation.Uri));

@@ -576,3 +576,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 8 in the Close Report (wireframe deviations, no Unlock, Edit moves to the menu on locked rows, tighter padding, shell role, live filters, result alert, Copy).
 - **Next steps:** forced change-password dialog (a temporary password is not yet forced to change), then tick P04-UI-03; owner reviews the agent-approved targets and decisions; push still waiting for a yes.
 
+## 2026-12-04 — P04 s49: forced change-password dialog (P04-UI-03 done)
+
+- **Status:** Completed (auto-pilot, owner only, Sonnet 5.5; owner: don't push yet).
+- **Goal:** finish P04-UI-03: a person who signs in with a temporary password must choose their own before using anything.
+- **Changes made:** `ChooseNewPasswordAsync` + `MarkPasswordChanged`, `ChangePasswordViewModel`, `AppModal Closable`, `ChangePasswordDialog` in `ShellLayout`, 3 `change-password-dialog` target states (agent-approved), `PasswordField` is-invalid fix + corrected `password-field` target, `app-accounts` +13 checks, P04-UI-03 ticked, P04-F01 noted.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s49_CLOSE.md).
+- **Build/tests run:** build 0 warnings; stubs red first (15), `dotnet test` 769/769 (+18); 4 mutations red; Playwright `change-password-dialog` 12 Match, `shared-login` 20 Match, `password-field` 4 Match; `app-accounts` 41 checks, `app-login`, `app-gate`, `app-smoke`, `theme-check` OK.
+- **Problems and diagnosis:** first pass a Mismatch, found the PasswordField invalid-state bug; a useless stash "baseline"; one unexplained flake on `password-field` astra-dark.
+- **Decisions:** 8 in the Close Report.
+- **Next steps:** P04-UI-04 `teacher-backup-restore`; owner reviews decisions and answers whether to tick P04-F01 and whether to push.
+

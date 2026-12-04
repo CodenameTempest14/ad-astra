@@ -299,4 +299,28 @@ public sealed class AuthorizationTests : IDisposable
         public PasswordVerification Verify(string password, string storedHash) =>
             storedHash == "FAKE$" + password ? PasswordVerification.Succeeded : PasswordVerification.Failed;
     }
+
+    [Fact]
+    public void Marking_the_password_changed_keeps_the_person_signed_in_and_only_clears_the_flag()
+    {
+        ICurrentSession session = new CurrentSession();
+        var changes = 0;
+        session.Changed += () => changes++;
+        session.SignIn(new SignedInUser(7, "student1", "Sam Student", new HashSet<Role> { Role.Student }, MustChangePassword: true));
+
+        session.MarkPasswordChanged();
+
+        Assert.False(session.User!.MustChangePassword);
+        Assert.Equal("student1", session.User.Username);
+        Assert.Equal(7, session.Actor!.UserId);
+        Assert.Equal(2, changes);   // sign-in + this
+    }
+
+    [Fact]
+    public void Marking_the_password_changed_with_nobody_signed_in_does_nothing()
+    {
+        ICurrentSession session = new CurrentSession();
+        session.MarkPasswordChanged();
+        Assert.Null(session.User);
+    }
 }

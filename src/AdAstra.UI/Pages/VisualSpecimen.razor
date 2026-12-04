@@ -92,6 +92,11 @@ else
             case ("teacher-account-management", "deactivate"):
                 <TeacherAccountManagementDefault State="@State" />
                 break;
+            case ("change-password-dialog", "default"):
+            case ("change-password-dialog", "typing"):
+            case ("change-password-dialog", "mismatch"):
+                <ChangePasswordDialogDefault State="@State" />
+                break;
             default:
                 <p id="unknown-specimen">No specimen for @Id / @State.</p>
                 break;

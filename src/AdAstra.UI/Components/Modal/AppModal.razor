@@ -10,7 +10,10 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="@TitleId">@Title</h5>
-                    <button type="button" class="btn-close" aria-label="Close" @onclick="OnClose"></button>
+                    @if (Closable)
+                    {
+                        <button type="button" class="btn-close" aria-label="Close" @onclick="OnClose"></button>
+                    }
                 </div>
                 <div class="modal-body">@ChildContent</div>
                 @if (Footer is not null)
@@ -31,6 +34,8 @@
 
     [Parameter] public bool Open { get; set; }
     [Parameter] public bool Static { get; set; }
+    /// <summary>False = a dialog the person cannot dismiss (no close button, Escape does nothing): the forced password change. They leave only through a button in the footer.</summary>
+    [Parameter] public bool Closable { get; set; } = true;
     [Parameter, EditorRequired] public string Title { get; set; } = "";
     [Parameter] public EventCallback OnClose { get; set; }
     [Parameter] public RenderFragment? Footer { get; set; }
@@ -69,6 +74,6 @@
 
     private async Task OnKey(KeyboardEventArgs e)
     {
-        if (e.Key == "Escape") await OnClose.InvokeAsync();
+        if (e.Key == "Escape" && Closable) await OnClose.InvokeAsync();
     }
 }

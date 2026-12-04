@@ -1,9 +1,9 @@
 {
   "date": "2026-12-04",
-  "session": "s46-gate",
+  "session": "s49-regress",
   "result": "No Mismatch",
   "rehearsal": false,
-  "report": "design/captures/phase-02/2026-12-04_s46-gate/shared-login/PASS_REPORT.md",
+  "report": "design/captures/phase-02/2026-12-04_s49-regress/shared-login/PASS_REPORT.md",
   "counts": {
     "match": 20,
     "acceptable": 0,

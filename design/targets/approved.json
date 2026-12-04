@@ -112,5 +112,10 @@
     "approvedBy": "agent (approval delegated by the owner for session s48; owner reviews at session end)",
     "date": "2026-12-04",
     "note": "Drawn from the Approved wireframes account-filter-bar, account-list-table, account-create-edit-dialog, password-reset-dialog (both steps) inside the shared-toolchain-status shell frame as an administrator (Accounts row active). 7 states: default, filtered, create (with a refusal), edit, reset, temporary-password, deactivate. Changes from the wireframes are in the README next to the targets."
+  },
+  "change-password-dialog": {
+    "approvedBy": "agent (approval delegated by the owner for session s49; owner reviews at session end)",
+    "date": "2026-12-04",
+    "note": "Drawn from the Approved wireframe change-password-dialog, variant 'Required at first sign-in (cannot be closed)', over the accounts page frame (blurred). 3 states: default (empty, Save disabled), typing ('orbit', 5 so far, rules unmet), mismatch (all rules met, confirmation differs). Looked at typing astra-dark and mismatch astra-light. Changes from the wireframe are in the README next to the targets."
   }
 }
