@@ -92,6 +92,15 @@ else
             case ("teacher-account-management", "deactivate"):
                 <TeacherAccountManagementDefault State="@State" />
                 break;
+            case ("teacher-backup-restore", "default"):
+            case ("teacher-backup-restore", "empty"):
+            case ("teacher-backup-restore", "backed-up"):
+            case ("teacher-backup-restore", "failed"):
+            case ("teacher-backup-restore", "restore"):
+            case ("teacher-backup-restore", "restore-typed"):
+            case ("teacher-backup-restore", "restore-refused"):
+                <TeacherBackupRestoreDefault State="@State" />
+                break;
             case ("change-password-dialog", "default"):
             case ("change-password-dialog", "typing"):
             case ("change-password-dialog", "mismatch"):

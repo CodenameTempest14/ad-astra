@@ -81,14 +81,15 @@ public sealed class NavCatalogTests
     }
 
     [Fact]
-    public void Administrator_sees_every_teacher_row_plus_an_Accounts_row_under_Administration()
+    public void Administrator_sees_every_teacher_row_plus_the_Administration_rows()
     {
         var teacher = NavCatalog.For(ShellRole.Teacher);
         var admin = NavCatalog.For(ShellRole.Administrator);
 
         Assert.Equal(teacher, admin.Take(teacher.Count));
-        var extra = Assert.Single(admin.Skip(teacher.Count));
-        Assert.Equal(("Administration", "Accounts", "accounts"), (extra.Section, extra.Title, extra.Href));
+        Assert.Equal(
+            [("Administration", "Accounts", "accounts"), ("Administration", "Backup and restore", "backup")],
+            admin.Skip(teacher.Count).Select(r => (r.Section, r.Title, r.Href)));
     }
 
     [Fact]
@@ -96,6 +97,7 @@ public sealed class NavCatalogTests
     {
         Assert.DoesNotContain(NavCatalog.For(ShellRole.Teacher), r => r.Title == "Accounts");
         Assert.Null(NavCatalog.Find(NavCatalog.For(ShellRole.Teacher), "accounts"));
+        Assert.DoesNotContain(NavCatalog.For(ShellRole.Teacher), r => r.Href == "backup");
     }
 
     [Theory]

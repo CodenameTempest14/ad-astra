@@ -587,3 +587,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 8 in the Close Report.
 - **Next steps:** P04-UI-04 `teacher-backup-restore`; owner reviews decisions and answers whether to tick P04-F01 and whether to push.
 
+## 2026-12-04 — P04 s50: backup and restore screen (P04-UI-04 done)
+
+- **Status:** Completed (auto-pilot, owner only, Sonnet 5.5; owner: don't push yet).
+- **Goal:** the administrator's screen over `IBackupService`: make a backup, see the history, restore one behind a typed-word confirmation.
+- **Changes made:** `BackupRestoreViewModel` (28 tests), `BackupListTable` + `RestoreConfirmDialog` (7 render tests), `/backup` page and sidebar row, 7 `teacher-backup-restore` target states (agent-approved), `app-backup` real-window script (23 checks), P04-UI-04 ticked. Bug fix in `SqliteBackupService` (a non-database file got the generic message). Backup badge colour moved to `bg-primary-lt` (contrast).
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s50_CLOSE.md).
+- **Build/tests run:** build 0 warnings; stub red 27/27 then green; `dotnet test` 805/805 (+36); 6 mutations red; Playwright `teacher-backup-restore` 28 Match; `app-backup`, `app-accounts`, `app-gate`, `app-smoke`, `app-contrast` (64 combinations, 0 failures), `theme-check` OK.
+- **Problems and diagnosis:** the real window found the plain-text-file message bug; contrast scan found `bg-blue-lt` failing (and the same flaw in the accounts list, not changed); smoke script hard-coded 6 rows; two load-related flakes, cause not found.
+- **Decisions:** 10 in the Close Report.
+- **Next steps:** owner answers the accounts-badge question; P04-UI-05 `admin-academic-structure`; owner reviews decisions and answers whether to push.
+

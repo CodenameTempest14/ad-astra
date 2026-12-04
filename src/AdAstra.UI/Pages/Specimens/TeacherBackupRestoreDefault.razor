@@ -1,0 +1,70 @@
+@* Specimen for the `teacher-backup-restore` targets (design/targets/teacher-backup-restore/<state>.html): the whole shell as an administrator
+   ("Backup and restore" row active) with the real components and fixed, made-up data (time and zone fixed too), so the pass is the same on every
+   PC. States: default, empty, backed-up (success note), failed (what / why / fix), restore (dialog, word empty), restore-typed (word typed),
+   restore-refused (dialog with a refusal). The real page is Pages/BackupRestore.razor, which feeds the same components from BackupRestoreViewModel. *@
+@using AdAstra.Application
+@using AdAstra.Application.Backup
+<AppShell Role="ShellRole.Administrator" UserName="Sample Administrator" UserRole="Administrator"
+          Current="@NavCatalog.Find(NavCatalog.For(ShellRole.Administrator), "backup")">
+    <PageHeader Pretitle="Administration" Title="Backup and restore" />
+    <PageBody>
+        @if (State == "backed-up")
+        {
+            <div class="col-12"><AppAlert Variant="success" Title="Backup saved as adastra-20261204T095500Z.db." /></div>
+        }
+        @if (State == "failed")
+        {
+            <div class="col-12">
+                <AppAlert Variant="danger" Title="The backup could not be made.">There is not enough free space on the drive. Free some space and try again.</AppAlert>
+            </div>
+        }
+        <div class="col-12">
+            <AppCard>
+                <div class="d-flex align-items-center gap-3">
+                    <div class="flex-fill">
+                        <h3 class="card-title mb-1">Back up now</h3>
+                        <div class="text-secondary">A backup is a copy of everything Ad Astra keeps: accounts, assessments and results. Make one before the term ends and before big changes.</div>
+                    </div>
+                    <AppButton><Icon Name="database" /> Back up now</AppButton>
+                </div>
+            </AppCard>
+        </div>
+        <div class="col-12">
+            @if (State == "empty")
+            {
+                <AppCard><AppEmptyState Icon="database" Title="No backups yet" Subtitle="Choose Back up now to make the first one." /></AppCard>
+            }
+            else
+            {
+                <BackupListTable Rows="Shown" NowUtc="Now" Zone="TimeZoneInfo.Utc" />
+            }
+        </div>
+    </PageBody>
+    <RestoreConfirmDialog Open='State.StartsWith("restore")' Target="Shown[2]" ConfirmText='@(State == "restore-typed" ? "RESTORE" : "")'
+                          Unlocked='State == "restore-typed"' Problem='State == "restore-refused" ? Refusal : null' NowUtc="Now" Zone="TimeZoneInfo.Utc" />
+</AppShell>
+
+@code {
+    [Parameter] public string State { get; set; } = "default";
+
+    private static readonly DateTime Now = new(2026, 12, 4, 10, 0, 0, DateTimeKind.Utc);
+
+    private static readonly UserFacingProblem Refusal = new("That backup cannot be restored.",
+        "The file is damaged, so its data cannot be trusted.", "Choose another backup from the list.");
+
+    private IReadOnlyList<BackupRow> Shown => State == "backed-up" ? [New, .. All] : All;
+
+    private static BackupRow Row(string name, DateTime madeUtc, long size, BackupKind kind = BackupKind.Backup) =>
+        new(new BackupFile(@"C:\Sample\backups\" + name, madeUtc, size), kind);
+
+    private static readonly BackupRow New = Row("adastra-20261204T095500Z.db", new(2026, 12, 4, 9, 55, 0, DateTimeKind.Utc), 1_310_720);
+
+    /// <summary>Made-up files, newest first: this morning's backup, a safety copy left by a restore, and two older backups.</summary>
+    private static readonly IReadOnlyList<BackupRow> All =
+    [
+        Row("adastra-20261204T073000Z.db", new(2026, 12, 4, 7, 30, 0, DateTimeKind.Utc), 1_302_528),
+        Row("adastra-20261203T081500Z-before-restore.db", new(2026, 12, 3, 8, 15, 0, DateTimeKind.Utc), 1_269_760, BackupKind.SafetyCopy),
+        Row("adastra-20261203T070000Z.db", new(2026, 12, 3, 7, 0, 0, DateTimeKind.Utc), 1_265_664),
+        Row("adastra-20261120T070000Z.db", new(2026, 11, 20, 7, 0, 0, DateTimeKind.Utc), 1_187_840),
+    ];
+}

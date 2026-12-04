@@ -26,11 +26,12 @@ public static class NavCatalog
         new("Results", "Clarifications", "message-circle", "clarifications"),
     ];
 
-    /// <summary>Administrators see every teacher row plus the account screen (owner decision s47: just Accounts for now).</summary>
+    /// <summary>Administrators see every teacher row plus the account screen (owner decision s47: just Accounts for now; Backup and restore added s50).</summary>
     private static readonly NavEntry[] AdministratorRows =
     [
         .. TeacherRows,
         new("Administration", "Accounts", "users", "accounts"),
+        new("Administration", "Backup and restore", "database", "backup"),
     ];
 
     /// <summary>Pages that have no sidebar row but still need a breadcrumb (section + title). Never highlighted in the sidebar.</summary>

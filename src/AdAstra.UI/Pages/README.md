@@ -4,3 +4,5 @@ Routable screens (`@page`). `SectionPage.razor` is the placeholder behind the fi
  `Login.razor` (`/login`, no shell) is the sign-in page (P04-UI-02); it only binds `LoginViewModel` to `LoginPanel`.
 
 `FirstRun.razor` (`/first-run`, no shell) creates the first administrator when the database holds no account (P04-UI-02b, D-038); it only binds `FirstRunViewModel` to `FirstRunPanel`. `Specimens/SharedLoginFirstRun.razor` is its UI-GATE specimen. The start-up gate that sends people here, to `/login` or home is `../SessionGate.razor` (P04-UI-02c).
+
+`BackupRestore.razor` (`/backup`, administrators; P04-UI-04) makes a backup and restores one; it only binds `BackupRestoreViewModel` to `BackupListTable` and `RestoreConfirmDialog` (`../Components/Backup/`). `Specimens/TeacherBackupRestoreDefault.razor` is its UI-GATE specimen (7 states).

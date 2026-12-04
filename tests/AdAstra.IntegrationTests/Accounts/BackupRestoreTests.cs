@@ -212,6 +212,25 @@ public sealed class BackupRestoreTests : IDisposable
         _ = before;
     }
 
+    // Found by app-backup in the real window (s50): a plain-text file named like a backup was refused, but with the generic
+    // "The restore did not finish" message, because staging the copy itself threw before the file was ever validated.
+    [Fact]
+    public async Task A_plain_text_file_is_refused_with_the_cannot_be_restored_message_and_the_database_is_untouched()
+    {
+        var admin = AdminActor();
+        var text = Path.Combine(_folder, "notes.db");
+        File.WriteAllText(text, "this is not a database");
+
+        var restore = await _backup.RestoreAsync(admin, text);
+
+        Assert.False(restore.Succeeded);
+        Assert.Equal("That backup cannot be restored.", restore.Problem!.What);
+        Assert.Contains("not a readable database", restore.Problem.Why);
+        Assert.Equal(["admin1"], Usernames());
+        Assert.Empty(Directory.GetFiles(_folder, "*.restoring*"));
+        Assert.False(Directory.Exists(BackupFolder) && Directory.GetFiles(BackupFolder, "*before-restore*").Length > 0);
+    }
+
     [Fact]
     public async Task A_valid_SQLite_file_that_is_not_an_Ad_Astra_database_is_refused()
     {

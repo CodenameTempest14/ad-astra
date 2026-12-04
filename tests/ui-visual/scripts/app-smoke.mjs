@@ -132,12 +132,12 @@ try {
   // Routing (page -> .NET -> page): click each other sidebar row; the active row, breadcrumb and page title must follow the
   // route, with exactly one active row at a time. Blazor re-renders after the round trip, so wait for the title, never read at once.
   const rows = await page.$$eval('.navbar-vertical .nav-link', (els) => els.map((e) => e.querySelector('.nav-link-title').textContent.trim()));
-  const sectionOf = { Dashboard: 'Teaching', Assessments: 'Teaching', 'Question bank': 'Teaching', Gradebook: 'Results', Clarifications: 'Results', Accounts: 'Administration' };
-  // The smoke account is an administrator (seeded), so it sees the five teacher rows plus Accounts (P04-UI-03, s48).
-  let routeOk = rows.length === 6, routeDetail = [];
+  const sectionOf = { Dashboard: 'Teaching', Assessments: 'Teaching', 'Question bank': 'Teaching', Gradebook: 'Results', Clarifications: 'Results', Accounts: 'Administration', 'Backup and restore': 'Administration' };
+  // The smoke account is an administrator (seeded), so it sees the five teacher rows plus Accounts (P04-UI-03, s48) and Backup and restore (P04-UI-04, s50).
+  let routeOk = rows.length === 7, routeDetail = [];
   for (const row of [...rows].reverse()) {   // last row first, so the first click really changes the page
     await page.click(`.navbar-vertical .nav-link:has(.nav-link-title:text-is("${row}"))`);
-    const arrived = await page.waitForFunction((t) => document.querySelector('.page-header .page-title')?.textContent.trim() === t, row, { timeout: 4000 }).then(() => true).catch(() => false);
+    const arrived = await page.waitForFunction((t) => document.querySelector('.page-header .page-title')?.textContent.trim() === t && [...document.querySelectorAll('.navbar-vertical .nav-item.active .nav-link-title')].map((e) => e.textContent.trim()).join(',') === t, row, { timeout: 4000 }).then(() => true).catch(() => false);   // title AND active row (the sidebar can re-render a moment after the page title, s50)
     const ok = arrived && (await activeNav()) === row && (await crumb()) === `${sectionOf[row]} / ${row}`;
     routeDetail.push(`${row}${ok ? '' : ' FAILED (active "' + await activeNav() + '", crumb "' + await crumb() + '")'}`);
     routeOk &&= ok;

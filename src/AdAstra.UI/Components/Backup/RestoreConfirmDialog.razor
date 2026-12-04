@@ -1,0 +1,61 @@
+@* Template `restore-confirm-dialog` (Ad Astra wireframe from the approved modal-dialog + form-controls): the destructive confirmation before a
+   restore. Names the file, says in plain words what will be replaced and that a safety copy is kept and the person is signed out, and keeps
+   the red "Restore" button disabled until the word RESTORE is typed (the rule is BackupRestoreViewModel.RestoreUnlocked, tested). A refusal
+   (damaged file, newer than this app, ...) shows inside the dialog with what / why / fix and the dialog stays open. *@
+@using AdAstra.Application
+@using AdAstra.Application.Backup
+@inject TimeProvider Clock
+<AppModal Open="Open && Target is not null" Title="Restore this backup?" OnClose="OnClose">
+    <ChildContent>
+        @if (Target is { } row)
+        {
+            @if (Problem is not null)
+            {
+                <div id="restore-problem">
+                    <AppAlert Variant="danger" Title="@Problem.What">
+                        @Problem.Why @Problem.Fix
+                    </AppAlert>
+                </div>
+            }
+            @if (Error is not null)
+            {
+                <div class="alert alert-danger" role="alert" id="restore-error">
+                    <Icon Name="alert-circle" Class="alert-icon" />
+                    <div><div class="alert-title">@Error</div></div>
+                </div>
+            }
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <Icon Name="database" Class="text-secondary" />
+                <div>
+                    <div>@row.Name</div>
+                    <div class="text-secondary small">Made @AccountDisplay.LastSignIn(row.File.CreatedUtc, NowUtc ?? Clock.GetUtcNow().UtcDateTime, Zone ?? TimeZoneInfo.Local) · @BackupRestoreViewModel.SizeText(row.File.SizeBytes)</div>
+                </div>
+            </div>
+            <AppAlert Variant="warning" Title="This replaces everything in Ad Astra">
+                Accounts, assessments and results go back to how they were in this backup, and anything added since is removed.
+                Ad Astra first saves today's data as a safety copy, then signs you out.
+            </AppAlert>
+            <TextInput Id="restore-confirm" Label="@($"Type {BackupRestoreViewModel.ConfirmWord} to confirm")" Value="@ConfirmText"
+                       ValueChanged="ConfirmTextChanged" autocomplete="off" autocapitalize="characters" spellcheck="false" />
+        }
+    </ChildContent>
+    <Footer>
+        <button type="button" class="btn me-auto" id="restore-cancel" @onclick="OnClose">Cancel</button>
+        <AppButton Variant="danger" id="restore-submit" Disabled="!Unlocked" Loading="Busy" OnClick="OnConfirm">Restore</AppButton>
+    </Footer>
+</AppModal>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public BackupRow? Target { get; set; }
+    [Parameter] public string? ConfirmText { get; set; }
+    [Parameter] public EventCallback<string?> ConfirmTextChanged { get; set; }
+    [Parameter] public bool Unlocked { get; set; }
+    [Parameter] public UserFacingProblem? Problem { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public DateTime? NowUtc { get; set; }
+    [Parameter] public TimeZoneInfo? Zone { get; set; }
+}

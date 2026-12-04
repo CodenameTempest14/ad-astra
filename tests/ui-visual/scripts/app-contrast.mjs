@@ -63,6 +63,9 @@ try {
     { name: 'Sign in (error + hint)', route: '/visual/shared-login/locked', ready: '[data-pass-ready]' },
     { name: 'First run (all rules ticked)', route: '/visual/shared-login/first-run', ready: '[data-pass-ready]' },
     { name: 'First run (message)', route: '/visual/shared-login/first-run-error', ready: '[data-pass-ready]' },
+    // Backup and restore (P04-UI-04): the history card, and the destructive dialog with a refusal inside it.
+    { name: 'Backup and restore (history)', route: '/visual/teacher-backup-restore/default', ready: '[data-pass-ready]' },
+    { name: 'Backup and restore (restore dialog + refusal)', route: '/visual/teacher-backup-restore/restore-refused', ready: '[data-pass-ready]' },
     { name: 'Components', route: '/dev/components', ready: '#dev-toast-error' },
     { name: 'Components + toasts', route: '/dev/components', ready: '#dev-toast-error',
       before: async () => { for (const id of ['error', 'success', 'info']) await page.click(`#dev-toast-${id}`); await page.waitForSelector('.toast-container .toast'); await sleep(300); },

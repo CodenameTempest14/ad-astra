@@ -90,8 +90,17 @@ public sealed class SqliteBackupService(
                     "Ad Astra could not find that file. It may have been moved or deleted.", "Choose another backup from the list.");
 
             // 1. Stage and check. The chosen file itself is never opened for writing.
-            Copy(backupFile, staging, overwrite: true, check: false);
-            var problem = Validate(staging);
+            // (A file that is not a database at all, e.g. plain text, already fails while it is copied, before Validate sees it: s50.)
+            (string Why, string Fix)? problem;
+            try
+            {
+                Copy(backupFile, staging, overwrite: true, check: false);
+                problem = Validate(staging);
+            }
+            catch (SqliteException)
+            {
+                problem = NotReadable;
+            }
             if (problem is not null)
             {
                 DeleteQuietly(staging);
@@ -158,9 +167,12 @@ public sealed class SqliteBackupService(
         }
         catch (SqliteException)
         {
-            return ("The file is not a readable database (it is damaged or a different kind of file).", "Choose another backup.");
+            return NotReadable;
         }
     }
+
+    private static readonly (string Why, string Fix) NotReadable =
+        ("The file is not a readable database (it is damaged or a different kind of file).", "Choose another backup.");
 
     private string NewBackupPath(string suffix)
     {
