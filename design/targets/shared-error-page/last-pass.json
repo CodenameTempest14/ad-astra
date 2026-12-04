@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-03",
-  "session": "s36k",
+  "date": "2026-12-04",
+  "session": "s44-gate",
   "result": "No Mismatch",
   "rehearsal": false,
-  "report": "design/captures/phase-02/2026-12-03_s36k/shared-error-page/PASS_REPORT.md",
+  "report": "design/captures/phase-02/2026-12-04_s44-gate/shared-error-page/PASS_REPORT.md",
   "counts": {
-    "match": 8,
+    "match": 4,
     "acceptable": 0,
     "mismatch": 0
   }

@@ -231,3 +231,9 @@ a reversed decision gets a new entry that references the old one.
 - **Decided by:** owner (s37 close, answer to Opening Report question 2, option a).
 - **Decision:** a wrong username, wrong password, deactivated account or locked account all get the **same** message on the login page (OWASP Authentication Cheat Sheet), plus a hint to ask the teacher after repeated failures. The account list (P04-UI-03) shows "Locked" to teachers/administrators, who can unlock. The `shared-login` "locked" state is therefore drawn as the generic error with that hint.
 - **Rejected:** telling the student "locked" (reveals that the username exists).
+
+## D-043 — UI-GATE also has a local limit: 40 differing pixels per 32×32 tile — 2026-12-04
+- **Decided by:** owner (s44, "Yes" to the proposal in the s44 Close Report).
+- **Decision:** `compare.mjs` keeps the page-wide limit (0.5 %) and adds a second one: the image is cut into 32×32 tiles and a tile with more than 40 differing pixels (about 4 %) is a Mismatch. `maxTilePx` and `tile` are options; `Infinity` switches the local limit off (tests only). An Acceptable deviation (`deviations.json`) still covers a Mismatch up to its pixel cap.
+- **Why:** square avatars drawn round moved 652 px = 0.06 % of the page and the pass said Match. With the tile limit the same break is a Mismatch (118 px in one tile). All 19 existing elements still pass (their worst case is 28 px on the whole page).
+- **Rejected:** lowering the page-wide limit (would fail the next large page for noise), a limit per element (more settings to forget). Known blind spot that remains: a difference below the per-pixel colour tolerance (e.g. astra-dark square avatar fill vs the card colour, 0 px) is invisible to every pixel check.

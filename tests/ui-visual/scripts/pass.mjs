@@ -133,7 +133,7 @@ try {
         const judged = judgeVerdict(result, deviations[key]);
         row.verdict = judged.verdict;
         if (judged.reason) row.reason = judged.reason;
-        if (judged.error) row.error = judged.error;
+        if (judged.error) row.error = judged.error; else if (judged.verdict === 'Mismatch' && result.reason) row.error = result.reason;
         if (layout) row.layoutNote = `bottom gap ${layout.gap}px`;
         if (layout?.problem) { row.verdict = 'Mismatch'; row.error = `Layout: ${layout.problem}`; }
       } catch (e) { row.verdict = 'Mismatch'; row.error = e.message.split('\n')[0]; }

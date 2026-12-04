@@ -529,3 +529,5 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** the Playwright limit (0.5 % of the page) did not see square avatars drawn round (0.06 %); render tests cover small details. Proposal for a stricter small-element check is with the owner.
 - **Decisions:** 7 in the Close Report (strength = unmet rules, no Tabler JS, no photos, no red border, agent-approved targets, render tests, dev page demo).
 - **Next steps:** P04-UI-02 login; push needs the owner's yes.
+
+- **Addendum (s44, owner yes):** D-043 local limit in `compare.mjs` (40 px per 32×32 tile), test-first; the square-avatar mutation is now a Mismatch; all 19 existing elements still pass.
