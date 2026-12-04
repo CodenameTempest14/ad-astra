@@ -18,7 +18,7 @@ namespace AdAstra.IntegrationTests.Accounts;
 /// password change ok / wrong current / weak, a refusal) with distinctive secrets, using the REAL PBKDF2 hasher (so the
 /// stored hash has the real shape) and the REAL Serilog file logging, then searches every audit column and every log
 /// line for each secret. The canary tests prove the search itself can fail (TST-5). Placeholder values only.
-/// Extend <see cref="RunEveryAccountOperation"/> when reset-password and import exist (P04-UI-03, P04-F01).
+/// Create and reset-password are covered (s47); extend <see cref="RunEveryAccountOperation"/> when import exists (P04-F02).
 /// </summary>
 [Trait("Category", "Integration")]
 public sealed class SecretLeakTests : IDisposable
@@ -98,7 +98,7 @@ public sealed class SecretLeakTests : IDisposable
         _factory = new AppDbContextFactory(DbFile);
         var guard = new Guard(_factory, _clock);
         var auth = new AuthenticationService(_factory, new Pbkdf2PasswordHasher(iterations: 1000), _clock, guard);
-        var admin = new AccountAdministrationService(_factory, guard, _clock);
+        var admin = new AccountAdministrationService(_factory, guard, new Pbkdf2PasswordHasher(iterations: 1000), _clock);
 
         Assert.True((await auth.CreateFirstAdministratorAsync("admin1", "Sample Admin", AdminPassword)).Succeeded);
         Assert.False((await auth.CreateFirstAdministratorAsync("admin2", "Second", NewAdminPassword)).Succeeded);   // refused: an account exists
@@ -128,7 +128,21 @@ public sealed class SecretLeakTests : IDisposable
         await Assert.ThrowsAsync<NotAuthorizedException>(() => admin.DeactivateAsync(new Actor(2, new HashSet<Role> { Role.Student }), 1));
         Assert.True((await admin.DeactivateAsync(actor, 2)).Succeeded);   // deactivated, then a sign-in as a deactivated account
         await auth.SignInAsync("student1", "Student-Echo-Secret3");
+
+        // P04-UI-03: create and reset hand the administrator a temporary password once; it must go nowhere else.
+        var created = await admin.CreateAsync(actor, "new.person", "Sample New Person", [Role.Student]);
+        Assert.True(created.Result.Succeeded);
+        _issued.Add(created.TemporaryPassword!);
+        await admin.CreateAsync(actor, "new.person", "Duplicate", [Role.Student]);                     // refused: name taken
+        var reset = await admin.ResetPasswordAsync(actor, created.UserId!.Value);
+        Assert.True(reset.Result.Succeeded);
+        _issued.Add(reset.TemporaryPassword!);
+        await auth.SignInAsync("new.person", reset.TemporaryPassword!);                                // signs in with the temporary password
+        await admin.UpdateDisplayNameAsync(actor, created.UserId!.Value, "Sample Renamed Person");
+        await Assert.ThrowsAsync<NotAuthorizedException>(() => admin.ResetPasswordAsync(new Actor(2, new HashSet<Role> { Role.Student }), 1));
     }
+
+    private readonly List<string> _issued = [];
 
     private static readonly string[] AllPasswords =
         [AdminPassword, NewAdminPassword, WrongPassword, WeakNewPassword, TypedUnknownName, "Student-Echo-Secret3"];
@@ -142,7 +156,8 @@ public sealed class SecretLeakTests : IDisposable
 
         Assert.Contains(haystack, h => h.Where.StartsWith("audit")); // the scan is looking at something
         Assert.Contains(haystack, h => h.Where.EndsWith(".log line 1") || h.Where.Contains(".log line")); // ... including the log
-        Assert.Empty(FindLeaks(haystack, AllPasswords.Concat(HashSecrets(_factory))));
+        Assert.Equal(2, _issued.Count);   // the scan really had temporary passwords to look for
+        Assert.Empty(FindLeaks(haystack, AllPasswords.Concat(_issued).Concat(HashSecrets(_factory))));
     }
 
     [Fact]

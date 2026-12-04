@@ -40,6 +40,8 @@ public enum AccountError
     /// <summary>The last active administrator can neither be deactivated nor lose the role.</summary>
     LastAdministrator,
     UnknownAccount,
+    /// <summary>Another account already has this username (any letter case; deactivated accounts count).</summary>
+    UsernameTaken,
 }
 
 /// <summary>The result of creating an account or changing a password.</summary>
@@ -53,3 +55,16 @@ public sealed record AccountResult(AccountError? Error, IReadOnlyList<PasswordPr
 
     public bool Succeeded => Error is null;
 }
+
+/// <summary>What the account list can be narrowed by. Null = no narrowing on that point.</summary>
+public sealed record AccountFilter(string? Search = null, Role? Role = null, UserStatus? Status = null);
+
+/// <summary>One row of the account list. Never carries the hash.</summary>
+public sealed record AccountSummary(long Id, string Username, string DisplayName, IReadOnlySet<Role> Roles, UserStatus Status,
+    bool IsLocked, bool MustChangePassword, DateTime? LastSignInUtc);
+
+/// <summary>
+/// The result of creating an account or resetting a password. <see cref="TemporaryPassword"/> exists only here, for the
+/// administrator to read out once: it is not stored (only its hash), not audited and not logged.
+/// </summary>
+public sealed record AccountProvisionResult(AccountResult Result, long? UserId, string? TemporaryPassword);

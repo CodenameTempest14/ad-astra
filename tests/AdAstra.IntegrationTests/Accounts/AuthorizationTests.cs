@@ -2,6 +2,7 @@ using AdAstra.Application.Accounts;
 using AdAstra.Application.Data;
 using AdAstra.Domain;
 using AdAstra.Infrastructure.Database;
+using AdAstra.Infrastructure.Security;
 using Microsoft.Data.Sqlite;
 using Microsoft.Extensions.Logging.Abstractions;
 using Microsoft.Extensions.Time.Testing;
@@ -33,7 +34,7 @@ public sealed class AuthorizationTests : IDisposable
         Assert.True(init.Success, init.Problem?.What);
         _factory = new AppDbContextFactory(DbFile);
         _guard = new Guard(_factory, _clock);
-        _admin = new AccountAdministrationService(_factory, _guard, _clock);
+        _admin = new AccountAdministrationService(_factory, _guard, new Pbkdf2PasswordHasher(iterations: 1000), _clock);
     }
 
     public void Dispose()

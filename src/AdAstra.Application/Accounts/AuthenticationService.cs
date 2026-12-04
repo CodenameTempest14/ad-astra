@@ -174,7 +174,7 @@ public sealed class AuthenticationService(IAppDbContextFactory factory, IPasswor
         Details = details,
     };
 
-    private static async Task<int> MinimumLengthAsync(IAppDbContext db)
+    internal static async Task<int> MinimumLengthAsync(IAppDbContext db)
     {
         var value = await db.SystemSettings.Where(s => s.Key == MinimumLengthSettingKey).Select(s => s.Value).SingleOrDefaultAsync();
         return int.TryParse(value, NumberStyles.Integer, CultureInfo.InvariantCulture, out var configured)

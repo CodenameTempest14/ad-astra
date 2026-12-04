@@ -1,6 +1,7 @@
 using System.Globalization;
 using AdAstra.Application.Data;
 using AdAstra.Domain;
+using Microsoft.EntityFrameworkCore;
 
 namespace AdAstra.Application.Accounts;
 
@@ -146,10 +147,110 @@ public sealed class Guard(IAppDbContextFactory factory, TimeProvider clock)
 /// Account administration (the P04-F01 service starts here): role changes, deactivate, reactivate. Every method needs
 /// <see cref="Permission.ManageAccounts"/>. Rules: D-007 role combinations, and the last active administrator can
 /// neither be deactivated nor lose the Administrator role (PHASE_PLAN point 4), or nobody could manage accounts again.
-/// Creating accounts, resetting passwords and listing arrive with the account screens (P04-UI-03).
+/// Also (P04-UI-03): list, create, rename and reset password. Temporary passwords are made by the app
+/// (<see cref="TemporaryPassword"/>) and returned once to the caller; they are never stored, audited or logged.
 /// </summary>
-public sealed class AccountAdministrationService(IAppDbContextFactory factory, Guard guard, TimeProvider clock)
+public sealed class AccountAdministrationService(IAppDbContextFactory factory, Guard guard, IPasswordHasher hasher, TimeProvider clock)
 {
+    public async Task<IReadOnlyList<AccountSummary>> ListAsync(Actor? actor, AccountFilter filter)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAccounts, "ListAccounts");
+
+        using var db = factory.Create();
+        var query = db.Users.Include(u => u.Roles).AsQueryable();
+        if (!string.IsNullOrWhiteSpace(filter.Search))
+        {
+            // % _ and \ typed by the person are text, not wildcards.
+            var pattern = "%" + filter.Search.Trim().Replace("\\", "\\\\").Replace("%", "\\%").Replace("_", "\\_") + "%";
+            query = query.Where(u => EF.Functions.Like(u.Username, pattern, "\\") || EF.Functions.Like(u.DisplayName, pattern, "\\"));
+        }
+        if (filter.Role is { } role) query = query.Where(u => u.Roles.Any(r => r.Role == role));
+        if (filter.Status is { } status) query = query.Where(u => u.Status == status);
+
+        var now = clock.GetUtcNow().UtcDateTime;
+        var users = await query.ToListAsync();
+        return users
+            .OrderBy(u => u.DisplayName, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(u => u.Username, StringComparer.OrdinalIgnoreCase)
+            .Select(u => new AccountSummary(u.Id, u.Username, u.DisplayName, u.Roles.Select(r => r.Role).ToHashSet(), u.Status,
+                u.LockedUntilUtc > now, u.MustChangePassword, u.LastSignInUtc))
+            .ToList();
+    }
+
+    /// <summary>Creates an active account with an app-made temporary password the person must change at first sign-in.</summary>
+    public async Task<AccountProvisionResult> CreateAsync(Actor? actor, string username, string displayName, IReadOnlyCollection<Role> roles)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAccounts, "CreateAccount");
+
+        username = username?.Trim() ?? "";
+        displayName = displayName?.Trim() ?? "";
+        var wanted = roles.Distinct().ToList();
+        if (!UsernameRule.IsValid(username)) return Refused(AccountError.InvalidUsername);
+        if (displayName.Length == 0) return Refused(AccountError.DisplayNameRequired);
+        if (!RoleRules.IsAllowedCombination(wanted)) return Refused(AccountError.InvalidRoles);
+
+        using var db = factory.Create();
+        if (await db.Users.AnyAsync(u => u.Username == username)) return Refused(AccountError.UsernameTaken);
+
+        var password = TemporaryPassword.Generate(await AuthenticationService.MinimumLengthAsync(db));
+        var user = new User
+        {
+            Username = username,
+            DisplayName = displayName,
+            PasswordHash = hasher.Hash(password),
+            MustChangePassword = true,
+            CreatedUtc = clock.GetUtcNow().UtcDateTime,
+        };
+        foreach (var role in wanted) user.Roles.Add(new UserRole { Role = role });
+
+        using var transaction = await db.Database.BeginTransactionAsync();
+        db.Users.Add(user);
+        await db.SaveChangesAsync();
+        db.AuditEvents.Add(Audit(actor!, "AccountCreated", user.Id, string.Join(", ", wanted.OrderBy(r => r))));
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return new AccountProvisionResult(AccountResult.Ok, user.Id, password);
+    }
+
+    public async Task<AccountResult> UpdateDisplayNameAsync(Actor? actor, long userId, string displayName)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAccounts, "ChangeDisplayName");
+
+        displayName = displayName?.Trim() ?? "";
+        if (displayName.Length == 0) return AccountResult.Refused(AccountError.DisplayNameRequired);
+
+        using var db = factory.Create();
+        var user = db.Users.SingleOrDefault(u => u.Id == userId);
+        if (user is null) return AccountResult.Refused(AccountError.UnknownAccount);
+
+        user.DisplayName = displayName;
+        db.AuditEvents.Add(Audit(actor!, "DisplayNameChanged", userId, null));
+        await db.SaveChangesAsync();
+        return AccountResult.Ok;
+    }
+
+    /// <summary>A new app-made temporary password; also lifts a lockout. The person must change it at the next sign-in.</summary>
+    public async Task<AccountProvisionResult> ResetPasswordAsync(Actor? actor, long userId)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAccounts, "PasswordReset");
+
+        using var db = factory.Create();
+        var user = db.Users.SingleOrDefault(u => u.Id == userId);
+        if (user is null) return Refused(AccountError.UnknownAccount);
+        if (user.Status == UserStatus.Deactivated) return Refused(AccountError.NotAllowed);
+
+        var password = TemporaryPassword.Generate(await AuthenticationService.MinimumLengthAsync(db));
+        user.PasswordHash = hasher.Hash(password);
+        user.MustChangePassword = true;
+        user.FailedSignIns = 0;
+        user.LockedUntilUtc = null;
+        db.AuditEvents.Add(Audit(actor!, "PasswordReset", userId, null));
+        await db.SaveChangesAsync();
+        return new AccountProvisionResult(AccountResult.Ok, userId, password);
+    }
+
+    private static AccountProvisionResult Refused(AccountError error) => new(AccountResult.Refused(error), null, null);
+
     public async Task<AccountResult> ChangeRolesAsync(Actor? actor, long userId, IReadOnlyCollection<Role> roles)
     {
         await guard.RequireAsync(actor, Permission.ManageAccounts, "ChangeRoles");
