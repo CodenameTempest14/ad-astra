@@ -277,6 +277,15 @@ try {
     await page.click('#dev-modal-open');
     const opened = await page.waitForSelector('.modal[role=dialog]', { timeout: 5000 }).then(() => true).catch(() => false);
     check('Modal: opens from a button', opened, opened ? 'dialog drawn' : 'no dialog');
+    // s47 (P04-UI-03): the focus trap. Tab and Shift+Tab must never leave the dialog (the forced change-password dialog
+    // depends on it). Ten presses each way cover the wrap in both directions (the dev dialog has two focusable controls).
+    const insideDialog = () => page.evaluate(() => !!document.activeElement && !!document.activeElement.closest('.modal[role=dialog]'));
+    let tabStayed = true, tabWhere = 'inside';
+    for (let i = 0; i < 10 && tabStayed; i++) { await page.keyboard.press('Tab'); if (!(await insideDialog())) { tabStayed = false; tabWhere = `left the dialog after ${i + 1} Tab(s)`; } }
+    check('Modal: Tab stays inside the dialog (focus trap)', tabStayed, tabWhere);
+    let backStayed = true, backWhere = 'inside';
+    for (let i = 0; i < 10 && backStayed; i++) { await page.keyboard.press('Shift+Tab'); if (!(await insideDialog())) { backStayed = false; backWhere = `left the dialog after ${i + 1} Shift+Tab(s)`; } }
+    check('Modal: Shift+Tab stays inside the dialog (focus trap)', backStayed, backWhere);
     await page.keyboard.press('Escape');
     const escClosed = await gone('.modal[role=dialog]');
     check('Modal: Escape closes it', escClosed, escClosed ? 'closed' : 'still open (nothing inside the dialog has focus)');
@@ -284,6 +293,8 @@ try {
     await page.click('#dev-modal-open'); await page.waitForSelector('.modal[role=dialog]');
     await page.click('.modal .btn-close');
     check('Modal: the X button closes it', await gone('.modal[role=dialog]'), 'closed');
+    const backOnOpener = await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'dev-modal-open', null, { timeout: 3000 }).then(() => true).catch(() => false);
+    check('Modal: closing gives focus back to the button that opened it', backOnOpener, backOnOpener ? 'focus is on "Open modal"' : `focus is on ${await page.evaluate(() => document.activeElement && (document.activeElement.id || document.activeElement.tagName))}`);
     check('Spinner and skeleton: drawn (they animate, which visual-test mode switches off)',
       (await page.locator('#dev-spinner .spinner-border[role=status]').count()) === 1 && (await page.locator('.placeholder-glow .placeholder').count()) >= 1, 'spinner + glow placeholders found');
     check('Alert: shown with its title', (await page.locator('.alert').first().innerText()).includes('Please fix the form'), 'alert text found');

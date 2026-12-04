@@ -28,7 +28,24 @@
     <script>
         // Called by Blazor (ThemeHost) at start and on every theme change. data-theme selects our generated block in
         // themes.css; data-bs-theme makes Tabler pick its dark or light base styles.
-        window.adAstra = { applyTheme: (id, base) => { const h = document.documentElement; h.setAttribute('data-theme', id); h.setAttribute('data-bs-theme', base); } };
+        window.adAstra = { applyTheme: (id, base) => { const h = document.documentElement; h.setAttribute('data-theme', id); h.setAttribute('data-bs-theme', base); },
+          // s47 (P04-UI-03): focus trap for AppModal. Tab / Shift+Tab wrap inside the dialog; closing gives focus back to what had it
+          // before (a stack, so a dialog opened from a dialog returns correctly). The listener sits on the dialog element, which is
+          // removed from the page when the modal closes, so nothing is left behind.
+          trapFocus: (dialog) => {
+            const focusables = () => [...dialog.querySelectorAll('a[href],button,input,select,textarea,[tabindex]')]
+              .filter(e => !e.disabled && e.tabIndex >= 0 && e.type !== 'hidden' && e.getClientRects().length > 0);
+            (window.adAstra._returnTo = window.adAstra._returnTo || []).push(document.activeElement);
+            dialog.addEventListener('keydown', (e) => {
+              if (e.key !== 'Tab') return;
+              const items = focusables();
+              if (items.length === 0) { e.preventDefault(); dialog.focus(); return; }
+              const first = items[0], last = items[items.length - 1], active = document.activeElement;
+              if (e.shiftKey && (active === first || active === dialog || !dialog.contains(active))) { e.preventDefault(); last.focus(); }
+              else if (!e.shiftKey && (active === last || !dialog.contains(active))) { e.preventDefault(); first.focus(); }
+            });
+          },
+          releaseFocus: () => { const back = (window.adAstra._returnTo || []).pop(); if (back && back.focus && document.contains(back)) back.focus(); } };
     </script>
     <script src="_content/AdAstra.UI/js/monaco-env.js"></script>
     <script src="_content/AdAstra.UI/js/monaco-host.js"></script>
