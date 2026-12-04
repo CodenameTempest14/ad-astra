@@ -632,3 +632,16 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** a busy-guard test that could not fail (removed); three layout faults found by looking at the target images (fixed in the components); a greedy-regex patch that mis-placed the sidebar row in 14 files (reverted, redone); `change-password-dialog` targets stale since s50 (fixed); two flakes, cause not found.
 - **Decisions:** 12 in the Close Report (one page with three tabs; archive is one click; native date fields with an accepted deviation; no search in the people pick-lists; and others).
 - **Next steps:** ask the owner the decisions; P04-UI-06 `admin-class-import` (Opus 5.5 for the import rules), then P04-UI-07; P04-F04 still open; push pending the owner's yes.
+
+
+## 2026-12-04 — P04 s54: class-list import, rules half (P04-UI-06 / P04-F02, not ticked)
+
+- **Status:** Partly done on purpose (auto-pilot, owner only, Sonnet 5.5; stopped at a clean point, the session was very long). Not pushed.
+- **Goal:** F-ADM-03 import rules, tests first.
+- **Changes made:** owner decisions in DATABASE.md §3.4; `CsvTableParser`, `ClassListInterpreter`, `ClassListImportService` with result types; 36 unit and 13 integration tests; READMEs.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s54_CLOSE.md).
+- **Build/tests run:** build 0 warnings; compile-red first; `dotnet test` 937/937; 15 mutations all red (one survivor fixed with a new test).
+- **Problems and diagnosis:** line numbers equal to row positions hid a wrong line number (new test with non-sequential lines).
+- **Decisions:** 8 in the Close Report (error rows skipped, duplicates, already-enrolled, limits, permissions).
+- **Next steps:** file readers (.csv encoding, .xlsx via ClosedXML), then the wizard screen and its UI-GATE; Sonnet 5.5.
+
