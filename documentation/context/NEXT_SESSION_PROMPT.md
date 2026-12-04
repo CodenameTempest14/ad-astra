@@ -1,4 +1,4 @@
-# Continue Ad Astra (prompt generated 2026-12-03)
+# Continue Ad Astra (prompt generated 2026-12-04)
 
 You are continuing **Ad Astra**, a Windows programming-assessment desktop app (teachers build coding assessments, students solve them in C, C++, Java, Python or C#). Repo: https://github.com/CodenameTempest14/ad-astra.git. Your branch: `codenametempest14` (work and push only there; see `git log -1` for the latest commit). Start with `git checkout codenametempest14` and `git pull`.
 
