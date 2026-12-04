@@ -1,3 +1,5 @@
+using AdAstra.Application.SystemSettings;
+
 namespace AdAstra.Application.Accounts;
 
 // P04-UI-03: the state and rules of the forced change-password dialog (template change-password-dialog, "Required at first sign-in"),
@@ -14,7 +16,7 @@ public enum ChangePasswordOutcome
     Busy,
 }
 
-public sealed class ChangePasswordViewModel(AuthenticationService auth, ICurrentSession session)
+public sealed class ChangePasswordViewModel(AuthenticationService auth, ICurrentSession session, SystemSettingsService? settings = null)
 {
     public const string MismatchMessage = "The two passwords are different.";
     public const string SameAsTemporaryMessage = "Choose a password that is different from the temporary one.";
@@ -28,12 +30,21 @@ public sealed class ChangePasswordViewModel(AuthenticationService auth, ICurrent
     public string? Message { get; private set; }
     public bool Busy => _busy;
 
+    /// <summary>The shortest password the school allows (System settings, P04-UI-07). 8 until <see cref="LoadAsync"/> has asked.
+    /// The service enforces it either way; this only keeps the dialog's list and Save button telling the truth.</summary>
+    public int MinimumLength { get; private set; } = PasswordPolicy.LowestMinimumLength;
+
+    public async Task LoadAsync()
+    {
+        if (settings is not null) MinimumLength = (await settings.PublicAsync()).PasswordMinimumLength;
+    }
+
     /// <summary>The D-041 rules in a fixed order, each met or not (the dialog shows a check or an empty circle).</summary>
     public IReadOnlyList<(PasswordProblem Rule, bool Met)> Rules
     {
         get
         {
-            var unmet = PasswordPolicy.Check(NewPassword, PasswordPolicy.LowestMinimumLength);
+            var unmet = PasswordPolicy.Check(NewPassword, MinimumLength);
             return Enum.GetValues<PasswordProblem>().Select(rule => (rule, !unmet.Contains(rule))).ToList();
         }
     }

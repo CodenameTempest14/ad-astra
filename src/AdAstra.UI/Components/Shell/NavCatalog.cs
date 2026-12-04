@@ -33,6 +33,7 @@ public static class NavCatalog
         new("Administration", "Accounts", "users", "accounts"),
         new("Administration", "Academic structure", "school", "academic"),
         new("Administration", "Backup and restore", "database", "backup"),
+        new("Administration", "Settings", "settings", "settings"),
     ];
 
     /// <summary>Pages that have no sidebar row but still need a breadcrumb (section + title). Never highlighted in the sidebar.</summary>

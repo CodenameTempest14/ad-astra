@@ -75,6 +75,8 @@ public partial class App : System.Windows.Application
         services.AddTransient<AdAstra.Application.Accounts.AccountManagementViewModel>();   // P04-UI-03 (one per visit to /accounts; a temporary password never outlives the visit)
         services.AddTransient<AdAstra.Application.Backup.BackupRestoreViewModel>();   // P04-UI-04 (one per visit to /backup)
         services.AddTransient<AdAstra.Application.Academic.AcademicStructureViewModel>();   // P04-UI-05 (one per visit to /academic)
+        services.AddSingleton<AdAstra.Application.SystemSettings.SystemSettingsService>();   // P04-F05, F-ADM-12 (stateless; one context per call)
+        services.AddTransient<AdAstra.Application.SystemSettings.SystemSettingsViewModel>();   // P04-UI-07 (one per visit to /settings)
         services.AddTransient<AdAstra.Application.Import.ClassImportViewModel>();   // P04-UI-06 (one per visit to /import; the one-time passwords never outlive the visit)
         services.AddSingleton<AdAstra.Application.IDatabaseInitializer>(sp => new DatabaseInitializer(paths.DatabaseFile, sp.GetRequiredService<ILogger<DatabaseInitializer>>()));   // P04-07 (restore re-runs the start-up path)
         services.AddSingleton<AdAstra.Application.Backup.IBackupService>(sp => new SqliteBackupService(                       // P04-06/07 backup + restore

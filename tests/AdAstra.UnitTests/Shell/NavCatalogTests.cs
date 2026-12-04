@@ -88,7 +88,7 @@ public sealed class NavCatalogTests
 
         Assert.Equal(teacher, admin.Take(teacher.Count));
         Assert.Equal(
-            [("Administration", "Accounts", "accounts"), ("Administration", "Academic structure", "academic"), ("Administration", "Backup and restore", "backup")],
+            [("Administration", "Accounts", "accounts"), ("Administration", "Academic structure", "academic"), ("Administration", "Backup and restore", "backup"), ("Administration", "Settings", "settings")],
             admin.Skip(teacher.Count).Select(r => (r.Section, r.Title, r.Href)));
     }
 

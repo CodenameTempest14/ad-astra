@@ -11,7 +11,7 @@
    (dialog `change-password-dialog`, cannot be closed). The screen only decides what is SHOWN; the service layer is the authority. *@
 <ChangePasswordDialog Open="@(Session.User is { MustChangePassword: true })" NewPassword="@PasswordModel.NewPassword" NewPasswordChanged="v => PasswordModel.NewPassword = v ?? string.Empty"
                       Confirmation="@PasswordModel.Confirmation" ConfirmationChanged="v => PasswordModel.Confirmation = v ?? string.Empty"
-                      Rules="PasswordModel.Rules" CanSave="PasswordModel.CanSave" Message="@PasswordModel.Message" Busy="PasswordModel.Busy"
+                      Rules="PasswordModel.Rules" MinimumLength="PasswordModel.MinimumLength" CanSave="PasswordModel.CanSave" Message="@PasswordModel.Message" Busy="PasswordModel.Busy"
                       OnSubmit="SavePasswordAsync" OnSignOut="SignOut" />
 
 @code {
@@ -19,11 +19,12 @@
     private IReadOnlyList<NavEntry> Rows => NavCatalog.For(Role);
     private NavEntry? _current;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         Navigation.LocationChanged += OnLocationChanged;
         Session.Changed += OnSessionChanged;
         UpdateCurrent();
+        await PasswordModel.LoadAsync();
     }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
@@ -32,7 +33,13 @@
         StateHasChanged();
     }
 
-    private void OnSessionChanged() => _ = InvokeAsync(() => { UpdateCurrent(); StateHasChanged(); });
+    // A new sign-in re-reads the school's minimum length: an administrator may have changed it since this layout was made.
+    private void OnSessionChanged() => _ = InvokeAsync(async () =>
+    {
+        UpdateCurrent();
+        if (Session.User is { MustChangePassword: true }) await PasswordModel.LoadAsync();
+        StateHasChanged();
+    });
 
     /// <summary>Sign out: forget the person, then go to the sign-in page (SessionGate would send them there anyway).</summary>
     private void SignOut()

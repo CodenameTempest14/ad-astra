@@ -667,3 +667,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** a file over 5 MB made Blazor throw before the reader (declared-size check in `OpenReadStream`); fractional layout positions drew text differently in the two Chromium builds; the native file button kept the old theme after a switch; split text nodes shaped differently; the first capture of a pass caught the app's start-up redirect. All fixed (Close Report).
 - **Decisions:** 10 in the Close Report (no sidebar row, steps, sections offered, preview layout, Back/Done, Print, file input, words, pass.mjs change, approvals and ticks).
 - **Next steps:** P04-UI-07 `admin-system-settings` (F-ADM-12 / P04-F05); Opus 5.5.
+
+### 2026-12-04 — Phase 04 — s57 — P04-UI-07 / P04-F05 system settings
+- **Changes made:** `SystemSettingsService` + `SystemSettingsViewModel` (Application/SystemSettings), `SystemSettingsForm` component, `/settings` page, Settings sidebar row and gear icon, DI registrations; `ChangePasswordViewModel.MinimumLength` so the dialog follows the saved length; targets `admin-system-settings` (4 states x 4 themes); the sidebar row patched into five earlier pages' targets (27 files, re-captured); `app-settings` script; 2 states added to `app-contrast`; READMEs; new checklist line P04-F05b.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s57_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1011/1011; 6/6 mutations red; pass 16/16 Match 0 px; five earlier pages re-passed; `app-settings` 13/13; `app-contrast` 104 combinations 0 failures.
+- **Problems and diagnosis:** a sentence with an inserted value was two text nodes (55 px Mismatch in one tile), fixed with one string; broken logo path and narrow error box in the first drawing; a script timing fault in `app-settings`; the first view model mutation survived until two cases were added.
+- **Decisions:** 11 in the Close Report (scope chosen by the owner; range 8–64; below-8 reads as 8; name optional and not shown yet; `PublicAsync`; audit keys; approvals and ticks).
+- **Next steps:** P04-F06 (service only); then P04-F04 leftovers; Sonnet 5.5.

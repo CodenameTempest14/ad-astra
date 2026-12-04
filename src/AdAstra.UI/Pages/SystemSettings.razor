@@ -1,0 +1,37 @@
+@page "/settings"
+@using AdAstra.Application.SystemSettings
+@inject SystemSettingsViewModel Model
+@* Screen `admin-system-settings` (P04-UI-07, F-ADM-12, administrators): school name and the shortest password. All rules live in
+   SystemSettingsViewModel (tested against the real service without a browser); this file only binds fields and calls it. A fresh view model per
+   visit (registered transient). The service is the authority: hiding the page or the button is not security. *@
+<PageTitle>System settings - Ad Astra</PageTitle>
+<PageHeader Pretitle="Administration" Title="System settings" />
+<PageBody>
+    @if (Model.AccessDenied)
+    {
+        <div class="col-12">
+            <AppAlert Variant="danger" Title="@(Model.Message ?? "")" />
+        </div>
+    }
+    else if (!_loaded)
+    {
+        <div class="col-12"><div class="d-flex align-items-center gap-2 text-secondary"><AppSpinner Small Label="Loading…" /> Loading…</div></div>
+    }
+    else
+    {
+        <SystemSettingsForm SchoolName="@Model.SchoolName" SchoolNameChanged="v => Model.SchoolName = v ?? string.Empty"
+                            MinimumLength="@Model.MinimumLength" MinimumLengthChanged="v => Model.MinimumLength = v ?? string.Empty"
+                            NameError="@Model.NameError" LengthError="@Model.LengthError" Message="@Model.Message" Changed="Model.IsChanged" Busy="Model.Busy"
+                            OnSave="() => Model.SaveAsync()" OnDiscard="Model.Discard" />
+    }
+</PageBody>
+
+@code {
+    private bool _loaded;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Model.LoadAsync();
+        _loaded = true;
+    }
+}

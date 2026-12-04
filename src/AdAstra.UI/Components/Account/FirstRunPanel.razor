@@ -48,7 +48,7 @@
 @code {
     private static readonly (PasswordProblem Problem, string Text)[] Rules =
     [
-        (PasswordProblem.TooShort, "At least 8 characters"),
+        (PasswordProblem.TooShort, $"At least {PasswordPolicy.LowestMinimumLength} characters"),
         (PasswordProblem.NoUppercase, "An uppercase letter"),
         (PasswordProblem.NoLowercase, "A lowercase letter"),
         (PasswordProblem.NoDigit, "A digit"),

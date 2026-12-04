@@ -1,0 +1,117 @@
+// P04-UI-07: the System settings screen in the REAL window. Seeds a throwaway data folder with one administrator (tools/seed-account),
+// starts AdAstra.exe, signs in like a person and drives the page: the sidebar row, the saved values, Save disabled until something changes,
+// a length of 7 refused beside its field (nothing saved), a 101-character name refused, a good save ("Settings saved."), the values kept after
+// leaving the page and coming back, and Discard. This also proves the DI registration of SystemSettingsService and SystemSettingsViewModel
+// (the container is not validated at build time).
+//
+// Build first:  dotnet build AdAstra.slnx        Run (from tests/ui-visual):  npm run app-settings
+import { chromium } from '@playwright/test';
+import { spawn, execFileSync } from 'node:child_process';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
+import { ACCOUNT, seedAccount } from './lib/app-account.mjs';
+
+const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+const exe = path.join(root, 'src', 'AdAstra.Desktop', 'bin', 'Debug', 'net10.0-windows10.0.17763.0', 'AdAstra.exe');
+const PORT = 9338;
+if (!fs.existsSync(exe)) { console.error(`Build first: ${exe} not found`); process.exit(2); }
+const outDir = path.join(os.tmpdir(), 'ad-astra-app-settings');
+fs.mkdirSync(outDir, { recursive: true });
+const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'adastra-wv2-'));
+const dataFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'adastra-data-'));
+seedAccount(root, dataFolder);
+
+const env = { ...process.env, ADASTRA_DATA_FOLDER: dataFolder, WEBVIEW2_USER_DATA_FOLDER: profile, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` };
+const app = spawn(exe, [], { env, stdio: 'ignore' });
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const results = [];
+const check = (name, ok, detail) => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' - ' + detail : ''}`); };
+let failed = null;
+try {
+  let up = false;
+  for (let i = 0; i < 60 && !up; i++) { try { up = (await fetch(`http://127.0.0.1:${PORT}/json/version`)).ok; } catch { await sleep(500); } }
+  if (!up) throw new Error('the debug port never opened');
+  const browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
+  let page = null;
+  for (let i = 0; i < 40 && !page; i++) {
+    for (const p of browser.contexts().flatMap((c) => c.pages())) if (await p.$('#login-username').catch(() => null)) page = p;
+    if (!page) await sleep(500);
+  }
+  if (!page) throw new Error('the sign-in page never rendered');
+  const errors = [];
+  page.on('pageerror', (e) => errors.push(String(e)));
+  page.on('console', (m) => { if (m.type() === 'error') errors.push(m.text()); });
+
+  await page.fill('#login-username', ACCOUNT.user);
+  await page.fill('#login-password', ACCOUNT.password);
+  await page.press('#login-password', 'Enter');
+  await page.waitForSelector('.page-header .page-title', { timeout: 20000 });
+
+  const openSettings = async () => {
+    await page.locator('.navbar-vertical a.nav-link', { hasText: 'Settings' }).click();
+    await page.waitForSelector('#settings-form', { timeout: 10000 });
+  };
+  const saveDisabled = () => page.locator('#settings-save').isDisabled();
+
+  const row = page.locator('.navbar-vertical a.nav-link', { hasText: 'Settings' });
+  check('the Administrator sees the Settings row in the sidebar', (await row.count()) === 1, (await page.locator('.navbar-vertical .nav-link-title').allInnerTexts()).join(', '));
+  await openSettings();
+  check('/settings opens (DI resolved the service and the view model) and the row is highlighted',
+    (await page.locator('.navbar-vertical .nav-item.active .nav-link-title').innerText()) === 'Settings' && (await page.locator('.page-title').innerText()) === 'System settings');
+  check('a fresh database shows an empty name and the lowest length, 8',
+    (await page.inputValue('#settings-school-name')) === '' && (await page.inputValue('#settings-minimum-length')) === '8');
+  check('Save and Discard are disabled while nothing has changed', (await saveDisabled()) && (await page.locator('#settings-discard').isDisabled()));
+  check('the page does not scroll sideways at the window size', await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
+
+  // ---- a refusal beside the field ----
+  await page.fill('#settings-school-name', 'Sample High School');
+  await page.fill('#settings-minimum-length', '7');
+  check('typing enables Save', !(await saveDisabled()));
+  await page.click('#settings-save');
+  await page.waitForSelector('#settings-minimum-length.is-invalid', { timeout: 10000 });
+  check('a length of 7 is explained beside its field and nothing is saved',
+    (await page.locator('#settings-minimum-length ~ .invalid-feedback').innerText()) === 'The shortest allowed is 8 characters.' && (await page.locator('#settings-message').count()) === 0);
+  await page.fill('#settings-minimum-length', 'abc');
+  await page.click('#settings-save');
+  await page.waitForFunction(() => document.querySelector('#settings-minimum-length ~ .invalid-feedback')?.textContent === 'Enter a whole number from 8 to 64.', null, { timeout: 10000 });
+  check('text that is not a number is explained in words', true);
+  await page.fill('#settings-school-name', 'A'.repeat(101));
+  await page.fill('#settings-minimum-length', '12');
+  await page.click('#settings-save');
+  await page.waitForSelector('#settings-school-name.is-invalid', { timeout: 10000 });
+  check('a 101-character name is refused beside its field', (await page.locator('#settings-school-name ~ .invalid-feedback').innerText()) === 'Use 100 characters or fewer.');
+  await page.screenshot({ path: path.join(outDir, 'settings-errors.png') });
+
+  // ---- a good save, kept after leaving the page ----
+  await page.fill('#settings-school-name', 'Sample High School');
+  await page.click('#settings-save');
+  await page.waitForSelector('#settings-message', { timeout: 10000 });
+  check('a good save says "Settings saved." and disables Save again', (await page.locator('#settings-message').innerText()).includes('Settings saved.') && (await saveDisabled()));
+  await page.screenshot({ path: path.join(outDir, 'settings-saved.png') });
+  await page.locator('.navbar-vertical a.nav-link', { hasText: 'Accounts' }).click();
+  await page.waitForSelector('#accounts-table, .page-title', { timeout: 10000 });
+  await openSettings();
+  check('the saved values are still there after leaving the page and coming back',
+    (await page.inputValue('#settings-school-name')) === 'Sample High School' && (await page.inputValue('#settings-minimum-length')) === '12');
+
+  // ---- Discard ----
+  await page.fill('#settings-minimum-length', '20');
+  await page.waitForFunction(() => !document.querySelector('#settings-discard').disabled, null, { timeout: 10000 });
+  await page.click('#settings-discard');
+  await page.waitForFunction(() => document.querySelector('#settings-minimum-length').value === '12', null, { timeout: 10000 }).catch(() => {});
+  check('Discard puts the saved values back', (await page.inputValue('#settings-minimum-length')) === '12' && (await saveDisabled()), `value now ${await page.inputValue('#settings-minimum-length')}`);
+
+  check('no page error or console error', errors.length === 0, errors.join(' | ').slice(0, 300));
+} catch (e) {
+  failed = e;
+  console.error(`SCRIPT ERROR: ${e.message}`);
+} finally {
+  try { execFileSync('taskkill', ['/PID', String(app.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* already gone */ }
+  await sleep(1000);
+  for (const d of [profile, dataFolder]) { try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* still locked: harmless temp folder */ } }
+}
+const bad = results.filter((r) => !r.ok).length;
+console.log(`\n${results.length - bad}/${results.length} checks passed${failed ? ' (script error)' : ''}. Screenshots: ${outDir}`);
+process.exit(failed || bad ? 1 : 0);

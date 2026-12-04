@@ -119,6 +119,12 @@ else
             case ("admin-class-import", "done"):
                 <AdminClassImportDefault State="@State" />
                 break;
+            case ("admin-system-settings", "default"):
+            case ("admin-system-settings", "edited"):
+            case ("admin-system-settings", "saved"):
+            case ("admin-system-settings", "errors"):
+                <AdminSystemSettingsDefault State="@State" />
+                break;
             case ("change-password-dialog", "default"):
             case ("change-password-dialog", "typing"):
             case ("change-password-dialog", "mismatch"):

@@ -20,6 +20,7 @@
     "app-backup": "node scripts/app-backup.mjs",
     "app-academic": "node scripts/app-academic.mjs",
     "app-import": "node scripts/app-import.mjs",
+    "app-settings": "node scripts/app-settings.mjs",
     "capture-title-bar": "node scripts/capture-title-bar.mjs",
     "capture-targets": "node scripts/capture-targets.mjs",
     "pass": "node scripts/pass.mjs"

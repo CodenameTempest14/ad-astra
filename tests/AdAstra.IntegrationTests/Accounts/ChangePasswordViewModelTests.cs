@@ -1,5 +1,6 @@
 using AdAstra.Application.Accounts;
 using AdAstra.Application.Data;
+using AdAstra.Application.SystemSettings;
 using AdAstra.Domain;
 using AdAstra.Infrastructure.Database;
 using Microsoft.Data.Sqlite;
@@ -57,6 +58,33 @@ public sealed class ChangePasswordViewModelTests : IDisposable
 
     private ChangePasswordViewModel Model(string password, string? confirmation = null) =>
         new(_auth, _session) { NewPassword = password, Confirmation = confirmation ?? password };
+
+    [Fact]
+    public async Task The_dialog_follows_the_minimum_length_an_administrator_saved()
+    {
+        var settings = new SystemSettingsService(_factory, new Guard(_factory, _clock), _clock);
+        var admin = new Actor(_studentId, new HashSet<Role> { Role.Administrator });
+        Assert.True((await settings.UpdateAsync(admin, new SystemSettingsValues("", 12))).Succeeded);
+
+        var model = new ChangePasswordViewModel(_auth, _session, settings) { NewPassword = "Short-2026b", Confirmation = "Short-2026b" };   // 11 characters, every other rule met
+        Assert.Equal(8, model.MinimumLength);   // until it has asked
+        await model.LoadAsync();
+
+        Assert.Equal(12, model.MinimumLength);
+        Assert.False(model.Rules.Single(r => r.Rule == PasswordProblem.TooShort).Met);
+        Assert.False(model.CanSave);
+
+        model.NewPassword = "Longer-2026bc";   // 13
+        Assert.True(model.CanSave);
+    }
+
+    [Fact]
+    public async Task Without_a_settings_service_or_a_saved_value_the_minimum_is_8()
+    {
+        var model = new ChangePasswordViewModel(_auth, _session);
+        await model.LoadAsync();
+        Assert.Equal(8, model.MinimumLength);
+    }
 
     [Fact]
     public void The_session_starts_out_required_to_change()
