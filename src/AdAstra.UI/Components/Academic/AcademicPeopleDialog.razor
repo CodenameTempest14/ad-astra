@@ -1,0 +1,114 @@
+@* Template `section-people-dialog` (Ad Astra wireframe from the approved modal-dialog + form-controls + data-table): the teachers and the students of
+   ONE section. Teachers: who is assigned (a deactivated person stays listed, marked, and can be removed) and a pick-list of active teachers to add.
+   Students: the roster and a pick-list of active students to enrol. The dialog stays open after each change so several people can be added in a row.
+   An archived term makes both lists read-only (words, and no buttons: the service refuses a change anyway). Who is offered comes from the view
+   model; the SERVICE decides what is allowed. *@
+@using AdAstra.Application.Academic
+@using AdAstra.Application.Accounts
+@using AdAstra.Domain
+<AppModal Open="Open && Section is not null" Title="@($"People in {Section?.Name}")" OnClose="OnClose">
+    <ChildContent>
+        @if (Section is { } section)
+        {
+            <div class="text-secondary mb-3">@section.SubjectCode · @section.SubjectName · @section.SchoolYearName · @section.TermName</div>
+            @if (Error is not null)
+            {
+                <div class="alert alert-danger" role="alert" id="people-error">
+                    <Icon Name="alert-circle" Class="alert-icon" />
+                    <div><div class="alert-title">@Error</div></div>
+                </div>
+            }
+            @if (ReadOnly)
+            {
+                <div id="people-readonly"><AppAlert Variant="info" Title="This term is archived">The lists can be read but not changed. Make the term active again to change them.</AppAlert></div>
+            }
+
+            <h4 class="mb-2">Teachers</h4>
+            @if (section.Teachers.Count == 0)
+            {
+                <div class="text-secondary mb-2" id="people-no-teachers">No teacher yet.</div>
+            }
+            else
+            {
+                <div class="list-group list-group-flush mb-2" id="people-teachers">
+                    @foreach (var teacher in section.Teachers)
+                    {
+                        <div class="list-group-item px-0 d-flex align-items-center gap-2" data-teacher="@teacher.UserId">
+                            <div class="flex-fill">@teacher.DisplayName <span class="text-secondary">@teacher.Username</span>
+                                @if (teacher.Status == UserStatus.Deactivated) { <span class="badge bg-secondary-lt ms-2">Deactivated</span> }
+                            </div>
+                            @if (!ReadOnly) { <button type="button" class="btn btn-sm btn-ghost-danger" data-action="remove-teacher" @onclick="() => OnRemoveTeacher.InvokeAsync(teacher.UserId)">Remove</button> }
+                        </div>
+                    }
+                </div>
+            }
+            @if (!ReadOnly)
+            {
+                <div class="d-flex align-items-start gap-2 mb-4">
+                    <div class="flex-fill">
+                        <SelectInput Id="people-teacher" Value="@PickedTeacher" ValueChanged="PickedTeacherChanged" aria-label="Teacher to assign">
+                            <option value="" selected="@(string.IsNullOrEmpty(PickedTeacher))">@(TeacherChoices.Count == 0 ? "No more active teachers to assign" : "Choose a teacher…")</option>
+                            @foreach (var a in TeacherChoices) { <option value="@a.Id" selected="@(a.Id.ToString() == PickedTeacher)">@a.DisplayName (@a.Username)</option> }
+                        </SelectInput>
+                    </div>
+                    <AppButton id="people-assign" Loading="Busy" OnClick="OnAssignTeacher">Assign</AppButton>
+                </div>
+            }
+
+            <h4 class="mb-2">Students <span class="text-secondary fw-normal">(@Roster.Count)</span></h4>
+            @if (Roster.Count == 0)
+            {
+                <div class="text-secondary mb-2" id="people-no-students">No students enrolled yet.</div>
+            }
+            else
+            {
+                <div class="list-group list-group-flush mb-3" id="people-roster" style="max-height: 11rem; overflow-y: auto;">
+                    @foreach (var student in Roster)
+                    {
+                        <div class="list-group-item px-0 d-flex align-items-center gap-2" data-student="@student.UserId">
+                            <div class="flex-fill">@student.DisplayName <span class="text-secondary">@student.Username</span>
+                                @if (student.Status == UserStatus.Deactivated) { <span class="badge bg-secondary-lt ms-2">Deactivated</span> }
+                            </div>
+                            @if (!ReadOnly) { <button type="button" class="btn btn-sm btn-ghost-danger" data-action="unenrol" @onclick="() => OnUnenrol.InvokeAsync(student.UserId)">Remove</button> }
+                        </div>
+                    }
+                </div>
+            }
+            @if (!ReadOnly)
+            {
+                <div class="d-flex align-items-start gap-2">
+                    <div class="flex-fill">
+                        <SelectInput Id="people-student" Value="@PickedStudent" ValueChanged="PickedStudentChanged" aria-label="Student to enrol">
+                            <option value="" selected="@(string.IsNullOrEmpty(PickedStudent))">@(StudentChoices.Count == 0 ? "No more active students to enrol" : "Choose a student…")</option>
+                            @foreach (var a in StudentChoices) { <option value="@a.Id" selected="@(a.Id.ToString() == PickedStudent)">@a.DisplayName (@a.Username)</option> }
+                        </SelectInput>
+                    </div>
+                    <AppButton id="people-enrol" Loading="Busy" OnClick="OnEnrol">Enrol</AppButton>
+                </div>
+            }
+        }
+    </ChildContent>
+    <Footer>
+        <button type="button" class="btn btn-primary" id="people-done" @onclick="OnClose">Done</button>
+    </Footer>
+</AppModal>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public SectionView? Section { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public IReadOnlyList<PersonView> Roster { get; set; } = [];
+    [Parameter] public IReadOnlyList<AccountSummary> TeacherChoices { get; set; } = [];
+    [Parameter] public IReadOnlyList<AccountSummary> StudentChoices { get; set; } = [];
+    [Parameter] public string? PickedTeacher { get; set; }
+    [Parameter] public EventCallback<string?> PickedTeacherChanged { get; set; }
+    [Parameter] public string? PickedStudent { get; set; }
+    [Parameter] public EventCallback<string?> PickedStudentChanged { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnAssignTeacher { get; set; }
+    [Parameter] public EventCallback<long> OnRemoveTeacher { get; set; }
+    [Parameter] public EventCallback OnEnrol { get; set; }
+    [Parameter] public EventCallback<long> OnUnenrol { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+}

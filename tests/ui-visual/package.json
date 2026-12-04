@@ -18,6 +18,7 @@
     "app-gate": "node scripts/app-gate.mjs",
     "app-accounts": "node scripts/app-accounts.mjs",
     "app-backup": "node scripts/app-backup.mjs",
+    "app-academic": "node scripts/app-academic.mjs",
     "capture-title-bar": "node scripts/capture-title-bar.mjs",
     "capture-targets": "node scripts/capture-targets.mjs",
     "pass": "node scripts/pass.mjs"

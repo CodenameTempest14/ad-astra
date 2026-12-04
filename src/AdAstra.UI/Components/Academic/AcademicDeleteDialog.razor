@@ -1,0 +1,33 @@
+@* Template `academic-delete-dialog` (Ad Astra wireframe from the approved modal-dialog): asks before a school year, term, subject or section is
+   deleted. Names the item and says in words what else goes with it (a section: how many people are taken out of it). A refusal ("this term still
+   has sections") shows inside the dialog and the dialog stays open. The red button says what it does. *@
+@using AdAstra.Application.Academic
+<AppModal Open="Open" Title="@($"Delete {Kind.ToLowerInvariant()}?")" OnClose="OnClose">
+    <ChildContent>
+        @if (Error is not null)
+        {
+            <div class="alert alert-danger" role="alert" id="academic-delete-error">
+                <Icon Name="alert-circle" Class="alert-icon" />
+                <div><div class="alert-title">@Error</div></div>
+            </div>
+        }
+        <p class="mb-1">You are about to delete <strong id="academic-delete-name">@ItemName</strong>.</p>
+        @if (!string.IsNullOrEmpty(Detail)) { <p class="text-secondary mb-0">@Detail</p> }
+    </ChildContent>
+    <Footer>
+        <button type="button" class="btn me-auto" id="academic-delete-cancel" @onclick="OnClose">Cancel</button>
+        <AppButton Variant="danger" id="academic-delete-submit" Loading="Busy" OnClick="OnConfirm">Delete</AppButton>
+    </Footer>
+</AppModal>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    /// <summary>"School year", "Term", "Subject" or "Section".</summary>
+    [Parameter] public string Kind { get; set; } = "";
+    [Parameter] public string ItemName { get; set; } = "";
+    [Parameter] public string? Detail { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+}

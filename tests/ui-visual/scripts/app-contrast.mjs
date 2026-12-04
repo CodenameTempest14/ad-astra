@@ -68,6 +68,10 @@ try {
     { name: 'Backup and restore (restore dialog + refusal)', route: '/visual/teacher-backup-restore/restore-refused', ready: '[data-pass-ready]' },
     // Accounts list (P04-UI-03): role and status badges (s51: found failing in s50, now scanned).
     { name: 'Accounts (list with every badge)', route: '/visual/teacher-account-management/default', ready: '[data-pass-ready]' },
+    { name: 'Academic structure (terms with Active and Archived badges)', route: '/visual/admin-academic-structure/default', ready: '[data-pass-ready]' },
+    { name: 'Academic structure (sections, Archived term badge)', route: '/visual/admin-academic-structure/sections', ready: '[data-pass-ready]' },
+    { name: 'Academic structure (people dialog, read-only, Deactivated badge)', route: '/visual/admin-academic-structure/people-readonly', ready: '[data-pass-ready]' },
+    { name: 'Academic structure (form dialog with a refusal)', route: '/visual/admin-academic-structure/year-form', ready: '[data-pass-ready]' },
     { name: 'Components', route: '/dev/components', ready: '#dev-toast-error' },
     { name: 'Components + toasts', route: '/dev/components', ready: '#dev-toast-error',
       before: async () => { for (const id of ['error', 'success', 'info']) await page.click(`#dev-toast-${id}`); await page.waitForSelector('.toast-container .toast'); await sleep(300); },

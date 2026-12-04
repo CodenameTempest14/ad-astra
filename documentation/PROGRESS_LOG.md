@@ -620,3 +620,15 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** 2 older tests asserted "2 migrations" as "up to date"; now they count the app's migrations.
 - **Decisions:** 9 in the Close Report (archive instead of delete for used terms; section delete cascades its member rows; archived term read-only; and others).
 - **Next steps:** P04-UI-05 screen (view model, page, sidebar row, targets, Playwright pass, re-pass `/accounts` and `/backup`); Sonnet 5.5.
+
+
+## 2026-12-04 — P04 s53: academic structure screen (P04-UI-05) and the academic feature (P04-F03)
+
+- **Status:** Completed as planned (auto-pilot, owner only, Sonnet 5.5). Pushed `codenametempest14` to the s52 commit at the start (owner's yes); the s53 commit is local. The owner's "fix the badge contrast" needed nothing (s51 had done it).
+- **Goal:** P04-UI-05 `admin-academic-structure`: view model, components, `/academic` page, sidebar row, UI-GATE targets, Playwright pass, real-window script.
+- **Changes made:** `AcademicStructureViewModel` + `AcademicDisplay`; `Components/Academic/*`; `Pages/AcademicStructure.razor`; specimen with 10 states; `school` icon; sidebar row; DI; targets for 10 states x 4 themes; three earlier targets got the new sidebar row; `app-academic.mjs`; contrast scan +4 states; smoke test updated.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s53_CLOSE.md).
+- **Build/tests run:** build 0 warnings; compile-red then green; `dotnet test` 888/888; view model mutations 4 of 5 red (the busy guard cannot be tested against real SQLite: test removed), render mutations 2 of 2 red; Playwright pass 32 Match + 8 Acceptable deviation (native date glyph) + 0 Mismatch; earlier pages re-passed (28/28, 28/28, 12/12); `app-academic` 41 checks, `app-accounts`, `app-backup`, `app-gate`, `app-smoke` OK; `app-contrast` 84 combinations 0 failures; `theme-check` 0 failures.
+- **Problems and diagnosis:** a busy-guard test that could not fail (removed); three layout faults found by looking at the target images (fixed in the components); a greedy-regex patch that mis-placed the sidebar row in 14 files (reverted, redone); `change-password-dialog` targets stale since s50 (fixed); two flakes, cause not found.
+- **Decisions:** 12 in the Close Report (one page with three tabs; archive is one click; native date fields with an accepted deviation; no search in the people pick-lists; and others).
+- **Next steps:** ask the owner the decisions; P04-UI-06 `admin-class-import` (Opus 5.5 for the import rules), then P04-UI-07; P04-F04 still open; push pending the owner's yes.

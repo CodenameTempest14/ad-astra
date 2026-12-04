@@ -88,7 +88,7 @@ public sealed class NavCatalogTests
 
         Assert.Equal(teacher, admin.Take(teacher.Count));
         Assert.Equal(
-            [("Administration", "Accounts", "accounts"), ("Administration", "Backup and restore", "backup")],
+            [("Administration", "Accounts", "accounts"), ("Administration", "Academic structure", "academic"), ("Administration", "Backup and restore", "backup")],
             admin.Skip(teacher.Count).Select(r => (r.Section, r.Title, r.Href)));
     }
 
@@ -98,6 +98,7 @@ public sealed class NavCatalogTests
         Assert.DoesNotContain(NavCatalog.For(ShellRole.Teacher), r => r.Title == "Accounts");
         Assert.Null(NavCatalog.Find(NavCatalog.For(ShellRole.Teacher), "accounts"));
         Assert.DoesNotContain(NavCatalog.For(ShellRole.Teacher), r => r.Href == "backup");
+        Assert.DoesNotContain(NavCatalog.For(ShellRole.Teacher), r => r.Href == "academic");
     }
 
     [Theory]

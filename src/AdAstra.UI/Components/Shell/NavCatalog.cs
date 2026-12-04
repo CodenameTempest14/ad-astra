@@ -31,6 +31,7 @@ public static class NavCatalog
     [
         .. TeacherRows,
         new("Administration", "Accounts", "users", "accounts"),
+        new("Administration", "Academic structure", "school", "academic"),
         new("Administration", "Backup and restore", "database", "backup"),
     ];
 

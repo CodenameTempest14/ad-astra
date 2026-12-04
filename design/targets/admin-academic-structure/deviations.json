@@ -1,0 +1,34 @@
+{
+  "year-form__astra-dark": {
+    "reason": "The native date field draws its calendar glyph differently in WebView2 (the app) than in the Playwright Chromium that captured the target (a plain calendar vs a grid calendar), twice per dialog (Starts and Ends). It is the browser's own control, not our markup; everything else in the dialog matches. s53, agent (auto-pilot); the owner confirms at the end of the session.",
+    "maxPixels": 330
+  },
+  "year-form__astra-light": {
+    "reason": "The native date field draws its calendar glyph differently in WebView2 (the app) than in the Playwright Chromium that captured the target (a plain calendar vs a grid calendar), twice per dialog (Starts and Ends). It is the browser's own control, not our markup; everything else in the dialog matches. s53, agent (auto-pilot); the owner confirms at the end of the session.",
+    "maxPixels": 330
+  },
+  "year-form__high-contrast-dark": {
+    "reason": "The native date field draws its calendar glyph differently in WebView2 (the app) than in the Playwright Chromium that captured the target (a plain calendar vs a grid calendar), twice per dialog (Starts and Ends). It is the browser's own control, not our markup; everything else in the dialog matches. s53, agent (auto-pilot); the owner confirms at the end of the session.",
+    "maxPixels": 330
+  },
+  "year-form__high-contrast-light": {
+    "reason": "The native date field draws its calendar glyph differently in WebView2 (the app) than in the Playwright Chromium that captured the target (a plain calendar vs a grid calendar), twice per dialog (Starts and Ends). It is the browser's own control, not our markup; everything else in the dialog matches. s53, agent (auto-pilot); the owner confirms at the end of the session.",
+    "maxPixels": 330
+  },
+  "term-form__astra-dark": {
+    "reason": "The native date field draws its calendar glyph differently in WebView2 (the app) than in the Playwright Chromium that captured the target (a plain calendar vs a grid calendar), twice per dialog (Starts and Ends). It is the browser's own control, not our markup; everything else in the dialog matches. s53, agent (auto-pilot); the owner confirms at the end of the session.",
+    "maxPixels": 330
+  },
+  "term-form__astra-light": {
+    "reason": "The native date field draws its calendar glyph differently in WebView2 (the app) than in the Playwright Chromium that captured the target (a plain calendar vs a grid calendar), twice per dialog (Starts and Ends). It is the browser's own control, not our markup; everything else in the dialog matches. s53, agent (auto-pilot); the owner confirms at the end of the session.",
+    "maxPixels": 330
+  },
+  "term-form__high-contrast-dark": {
+    "reason": "The native date field draws its calendar glyph differently in WebView2 (the app) than in the Playwright Chromium that captured the target (a plain calendar vs a grid calendar), twice per dialog (Starts and Ends). It is the browser's own control, not our markup; everything else in the dialog matches. s53, agent (auto-pilot); the owner confirms at the end of the session.",
+    "maxPixels": 330
+  },
+  "term-form__high-contrast-light": {
+    "reason": "The native date field draws its calendar glyph differently in WebView2 (the app) than in the Playwright Chromium that captured the target (a plain calendar vs a grid calendar), twice per dialog (Starts and Ends). It is the browser's own control, not our markup; everything else in the dialog matches. s53, agent (auto-pilot); the owner confirms at the end of the session.",
+    "maxPixels": 330
+  }
+}

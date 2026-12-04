@@ -101,6 +101,18 @@ else
             case ("teacher-backup-restore", "restore-refused"):
                 <TeacherBackupRestoreDefault State="@State" />
                 break;
+            case ("admin-academic-structure", "default"):
+            case ("admin-academic-structure", "empty"):
+            case ("admin-academic-structure", "subjects"):
+            case ("admin-academic-structure", "sections"):
+            case ("admin-academic-structure", "year-form"):
+            case ("admin-academic-structure", "term-form"):
+            case ("admin-academic-structure", "section-form"):
+            case ("admin-academic-structure", "people"):
+            case ("admin-academic-structure", "people-readonly"):
+            case ("admin-academic-structure", "delete-refused"):
+                <AdminAcademicStructureDefault State="@State" />
+                break;
             case ("change-password-dialog", "default"):
             case ("change-password-dialog", "typing"):
             case ("change-password-dialog", "mismatch"):

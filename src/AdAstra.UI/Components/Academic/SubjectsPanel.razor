@@ -1,0 +1,46 @@
+@* Template `admin-academic-structure` (Tabler table pattern): the Subjects tab. A subject is a code (CS101) and a name; "Sections" says how many
+   sections use it (a used subject cannot be deleted: the service refuses and says why). *@
+@using AdAstra.Application.Academic
+<div id="subjects-panel">
+    @if (Subjects.Count == 0)
+    {
+        <AppEmptyState Icon="school" Title="No subjects yet" Subtitle="Choose New subject to add the first one." />
+    }
+    else
+    {
+        <div class="table-responsive" style="overflow: visible;">
+            <table class="table table-vcenter table-hover table-nowrap card-table" id="subjects-table">
+                <thead>
+                    <tr><th>Code</th><th>Name</th><th>Sections</th><th class="w-1"></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var subject in Subjects)
+                    {
+                        <tr data-subject="@subject.Id">
+                            <td>@subject.Code</td>
+                            <td>@subject.Name</td>
+                            <td class="text-secondary">@subject.SectionCount</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <button type="button" class="btn btn-sm btn-ghost-primary" data-action="edit-subject" @onclick="() => OnEdit.InvokeAsync(subject.Id)">Edit</button>
+                                    <AppDropdown Label="More actions for this subject" ToggleClass="btn-sm btn-ghost-secondary btn-icon" MenuEnd="true">
+                                        <ToggleContent><Icon Name="dots-vertical" /></ToggleContent>
+                                        <ChildContent>
+                                            <AppDropdownItem OnClick="() => OnDelete.InvokeAsync(subject.Id)" data-action="delete-subject" class="text-danger">Delete subject…</AppDropdownItem>
+                                        </ChildContent>
+                                    </AppDropdown>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<SubjectView> Subjects { get; set; } = [];
+    [Parameter] public EventCallback<long> OnEdit { get; set; }
+    [Parameter] public EventCallback<long> OnDelete { get; set; }
+}

@@ -1,0 +1,23 @@
+@* Template `admin-academic-structure` (Tabler tabs on the card header): Terms, Subjects, Sections, each with how many it holds. The active tab
+   is a button-like link (no page change); which tab is open is state in AcademicStructureViewModel. *@
+@using AdAstra.Application.Academic
+<ul class="nav nav-tabs card-header-tabs" role="tablist" id="academic-tabs">
+    @Tab(AcademicTab.Terms, "Terms", TermCount)
+    @Tab(AcademicTab.Subjects, "Subjects", SubjectCount)
+    @Tab(AcademicTab.Sections, "Sections", SectionCount)
+</ul>
+
+@code {
+    [Parameter] public AcademicTab Current { get; set; }
+    [Parameter] public EventCallback<AcademicTab> CurrentChanged { get; set; }
+    [Parameter] public int TermCount { get; set; }
+    [Parameter] public int SubjectCount { get; set; }
+    [Parameter] public int SectionCount { get; set; }
+
+    private RenderFragment Tab(AcademicTab tab, string title, int count) => @<li class="nav-item" role="presentation">
+        <a href="#" role="tab" class="@("nav-link" + (Current == tab ? " active" : ""))" data-tab="@tab.ToString().ToLowerInvariant()"
+           aria-selected="@(Current == tab ? "true" : "false")" @onclick="() => CurrentChanged.InvokeAsync(tab)" @onclick:preventDefault>
+            @title <span class="badge bg-secondary-lt ms-2">@count</span>
+        </a>
+    </li>;
+}

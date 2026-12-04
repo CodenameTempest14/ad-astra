@@ -122,5 +122,10 @@
     "approvedBy": "agent (approval delegated by the owner for session s50; owner reviews at session end)",
     "date": "2026-12-04",
     "note": "Looked at astra-dark default and astra-light restore-typed against the Approved Tabler settings-page template (cards: back up now, backup history, restore with typed-word confirm). 7 states: default, empty, backed-up, failed, restore, restore-typed, restore-refused. No left settings nav (one page only, revisit with P04-UI-07)."
+  },
+  "admin-academic-structure": {
+    "approvedBy": "agent (approval delegated by the owner for session s53; owner reviews at session end)",
+    "date": "2026-12-04",
+    "note": "10 states x 4 themes drawn from the approved Tabler tabs + table pattern (admin-academic-structure) with Ad Astra content; images looked at by the agent: default, sections, people, year-form. Fixed in the components while looking: column widths aligned across school years, sections table fits 1078 px, people dialog shorter so the modal does not scroll."
   }
 }
