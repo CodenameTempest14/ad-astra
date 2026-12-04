@@ -624,7 +624,7 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 
 ## 2026-12-04 — P04 s53: academic structure screen (P04-UI-05) and the academic feature (P04-F03)
 
-- **Status:** Completed as planned (auto-pilot, owner only, Sonnet 5.5). Pushed `codenametempest14` to the s52 commit at the start (owner's yes); the s53 commit is local. The owner's "fix the badge contrast" needed nothing (s51 had done it).
+- **Status:** Completed as planned (auto-pilot, owner only, Sonnet 5.5). Pushed `codenametempest14` to the s52 commit at the start and to the s53 commit `d430f97` at the end (owner's yes both times). The owner's "fix the badge contrast" needed nothing (s51 had done it).
 - **Goal:** P04-UI-05 `admin-academic-structure`: view model, components, `/academic` page, sidebar row, UI-GATE targets, Playwright pass, real-window script.
 - **Changes made:** `AcademicStructureViewModel` + `AcademicDisplay`; `Components/Academic/*`; `Pages/AcademicStructure.razor`; specimen with 10 states; `school` icon; sidebar row; DI; targets for 10 states x 4 themes; three earlier targets got the new sidebar row; `app-academic.mjs`; contrast scan +4 states; smoke test updated.
 - **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s53_CLOSE.md).

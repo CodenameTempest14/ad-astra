@@ -24,7 +24,7 @@ Carry: P05/P07 register **one shared** `ConcurrencyLimitedExecutor` (D-036) and 
 - **s52 decisions (agent, auto-pilot) for the owner's review:** 9 in the [s52 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-04_s52_CLOSE.md): a used term is archived, not deleted (term delete with contents stays D-016/F-ADM-17); deleting a section cascades its teacher/enrolment rows (audited with counts); archived term read-only; term dates inside the school year; repeat enrol/assign is a no-op; deactivated people keep their rows; reading needs `ManageAcademicStructure`; uniqueness ignores case; field sizes.
 - **s51 decisions confirmed by the owner (s51):** keep the calmer badge colours; "confirm decisions" covered everything. The re-captured targets `design/targets/teacher-account-management/*` remain agent-approved.
 - **Confirmed by the owner in s51:** the reviews of s46–s50 (all their decisions as the agent chose them, including P04-F01 ticked). Earlier: s37, s38, s41–s45.
-- **Push:** pushed to origin/`codenametempest14` up to the s52 commit `42dfb43` (owner's yes, start of s53); the s53 commit is local. Ask before the next push.
+- **Push:** pushed to origin/`codenametempest14` up to the s53 commit `d430f97` (owner's yes, end of s53). Ask before the next push.
 - Phase 3 reviews (s09–s36) were closed by the Phase 3 sign-off (s36). Still open from earlier phases:
   - **Look at the real window once:** icon, title, taskbar (P02-02 and P02-20). Run `src/AdAstra.Desktop/bin/Debug/net10.0-windows10.0.17763.0/AdAstra.exe` (after `dotnet build AdAstra.slnx`); it now opens the first-run screen on an empty database.
   - Decide whether to re-open the caveats inside ticked items (see Known issues).
