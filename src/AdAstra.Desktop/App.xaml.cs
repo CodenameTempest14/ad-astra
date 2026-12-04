@@ -66,6 +66,8 @@ public partial class App : System.Windows.Application
         services.AddSingleton<AdAstra.Application.Accounts.Guard>();                                                         // P04-04 (permission check + Refused audit row)
         services.AddSingleton<AdAstra.Application.Accounts.AccountAdministrationService>();                                  // P04-03a/04 (roles, deactivate)
         services.AddSingleton<AdAstra.Application.Academic.AcademicStructureService>();   // P04-F03, F-ADM-04 (stateless; one context per call)
+        services.AddSingleton<AdAstra.Application.Import.IClassListFileReader, AdAstra.Infrastructure.Import.ClassListFileReader>();   // P04-F02, D-039 (.csv / .xlsx, stateless)
+        services.AddSingleton<AdAstra.Application.Import.ClassListImportService>();   // P04-F02, F-ADM-03 (stateless; one context per call)
         services.AddSingleton<AdAstra.Application.Accounts.AuthenticationService>();   // P04-03 (stateless; one context per call)
         services.AddTransient<AdAstra.Application.Accounts.LoginViewModel>();           // P04-UI-02 (one per visit to /login)
         services.AddTransient<AdAstra.Application.Accounts.FirstRunViewModel>();        // P04-UI-02b (one per visit to /first-run)

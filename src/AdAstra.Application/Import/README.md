@@ -8,4 +8,6 @@ Class-list import (F-ADM-03, P04-F02, P04-UI-06). Rules in DATABASE.md §3.4 ite
 - `ImportResults.cs` — preview, row outcomes and errors, import result (issued accounts are returned once).
 - `ClassListImportService.cs` — `PreviewAsync` (saves nothing) and `ConfirmAsync` (one transaction, error rows skipped, one audit row).
 
-Not built yet: the file readers (.csv encoding, .xlsx via ClosedXML) and the screen.
+- `IClassListFileReader.cs` — the reader contract and the 5 MB limit; the reader itself is `src/AdAstra.Infrastructure/Import` (ClosedXML).
+
+Not built yet: the screen (`admin-class-import`).
