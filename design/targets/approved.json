@@ -111,7 +111,7 @@
   "teacher-account-management": {
     "approvedBy": "agent (approval delegated by the owner for session s48; owner reviews at session end)",
     "date": "2026-12-04",
-    "note": "Drawn from the Approved wireframes account-filter-bar, account-list-table, account-create-edit-dialog, password-reset-dialog (both steps) inside the shared-toolchain-status shell frame as an administrator (Accounts row active). 7 states: default, filtered, create (with a refusal), edit, reset, temporary-password, deactivate. Changes from the wireframes are in the README next to the targets."
+    "note": "Drawn from the Approved wireframes account-filter-bar, account-list-table, account-create-edit-dialog, password-reset-dialog (both steps) inside the shared-toolchain-status shell frame as an administrator (Accounts row active). 7 states: default, filtered, create (with a refusal), edit, reset, temporary-password, deactivate. Changes from the wireframes are in the README next to the targets. s51: role and status badges re-coloured for contrast (Administrator primary, Teacher/Student/Active secondary, Locked danger; owner said yes) and the Backup and restore sidebar row added; re-captured, Playwright No Mismatch 28/28; the owner reviews."
   },
   "change-password-dialog": {
     "approvedBy": "agent (approval delegated by the owner for session s49; owner reviews at session end)",

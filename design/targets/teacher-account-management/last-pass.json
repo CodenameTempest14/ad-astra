@@ -1,9 +1,9 @@
 {
   "date": "2026-12-04",
-  "session": "s48-gate",
+  "session": "dev",
   "result": "No Mismatch",
   "rehearsal": false,
-  "report": "design/captures/phase-02/2026-12-04_s48-gate/teacher-account-management/PASS_REPORT.md",
+  "report": "design/captures/phase-02/2026-12-04_dev/teacher-account-management/PASS_REPORT.md",
   "counts": {
     "match": 28,
     "acceptable": 0,

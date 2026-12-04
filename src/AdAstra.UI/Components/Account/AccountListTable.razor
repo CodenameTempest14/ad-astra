@@ -35,8 +35,8 @@
                         <td class="text-secondary">@row.Username</td>
                         <td>
                             <div class="d-flex gap-1">
-                                @if (row.Roles.Contains(Role.Administrator)) { <span class="badge bg-purple-lt">Administrator</span> }
-                                @if (row.Roles.Contains(Role.Teacher)) { <span class="badge bg-blue-lt">Teacher</span> }
+                                @if (row.Roles.Contains(Role.Administrator)) { <span class="badge bg-primary-lt">Administrator</span> }
+                                @if (row.Roles.Contains(Role.Teacher)) { <span class="badge bg-secondary-lt">Teacher</span> }
                                 @if (row.Roles.Contains(Role.Student)) { <span class="badge bg-secondary-lt">Student</span> }
                             </div>
                         </td>
@@ -44,9 +44,9 @@
                             @switch (status)
                             {
                                 case AccountStatusKind.Deactivated: <span class="badge bg-secondary-lt">Deactivated</span> break;
-                                case AccountStatusKind.Locked: <span class="badge bg-warning-lt"><Icon Name="lock" Class="icon-sm" /> Locked</span> break;
+                                case AccountStatusKind.Locked: <span class="badge bg-danger-lt"><Icon Name="lock" Class="icon-sm" /> Locked</span> break;
                                 case AccountStatusKind.MustChangePassword: <span class="badge bg-info-lt">Must change password</span> break;
-                                default: <span class="badge bg-success-lt">Active</span> break;
+                                default: <span class="badge bg-secondary-lt">Active</span> break;
                             }
                         </td>
                         <td class="text-secondary">@AccountDisplay.LastSignIn(row.LastSignInUtc, NowUtc ?? Clock.GetUtcNow().UtcDateTime, Zone ?? TimeZoneInfo.Local)</td>

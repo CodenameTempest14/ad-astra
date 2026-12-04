@@ -66,6 +66,8 @@ try {
     // Backup and restore (P04-UI-04): the history card, and the destructive dialog with a refusal inside it.
     { name: 'Backup and restore (history)', route: '/visual/teacher-backup-restore/default', ready: '[data-pass-ready]' },
     { name: 'Backup and restore (restore dialog + refusal)', route: '/visual/teacher-backup-restore/restore-refused', ready: '[data-pass-ready]' },
+    // Accounts list (P04-UI-03): role and status badges (s51: found failing in s50, now scanned).
+    { name: 'Accounts (list with every badge)', route: '/visual/teacher-account-management/default', ready: '[data-pass-ready]' },
     { name: 'Components', route: '/dev/components', ready: '#dev-toast-error' },
     { name: 'Components + toasts', route: '/dev/components', ready: '#dev-toast-error',
       before: async () => { for (const id of ['error', 'success', 'info']) await page.click(`#dev-toast-${id}`); await page.waitForSelector('.toast-container .toast'); await sleep(300); },

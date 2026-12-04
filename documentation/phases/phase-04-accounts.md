@@ -43,7 +43,7 @@
 - [ ] P04-23 Owner traces an account operation from UI to database
 
 ## Approved features to build (documentation/specs/FEATURES.md, approved 2026-10-29)
-- [ ] P04-F01 F-ADM-02 User management — acceptance test written first — **s49 note (not ticked, owner decides):** every verb of F-ADM-02 (create, edit, deactivate/reactivate, reset password, assign roles) is built and covered by service tests, view-model tests and `app-accounts` (41 checks), but no single acceptance test was written first as a whole; propose ticking after the owner's review of s47–s49.
+- [x] P04-F01 F-ADM-02 User management — acceptance test written first — **ticked s51 (owner confirmed the s46–s50 reviews, "confirm decisions", s51; the whole-feature acceptance test was not written first, noted):** every verb of F-ADM-02 (create, edit, deactivate/reactivate, reset password, assign roles) is built and covered by service tests, view-model tests and `app-accounts` (41 checks), but no single acceptance test was written first as a whole; propose ticking after the owner's review of s47–s49.
 - [ ] P04-F02 F-ADM-03 Bulk import of class lists from CSV/Excel with a preview and error… — acceptance test written first
 - [ ] P04-F03 F-ADM-04 Academic structure — acceptance test written first
 - [ ] P04-F04 F-ADM-10 Backup & restore — acceptance test written first

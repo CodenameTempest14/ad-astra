@@ -89,7 +89,7 @@ public sealed class AccountScreenRenderTests
         var html = Render<AccountListTable>(new() { ["Accounts"] = new[] { Row(2, "S", "u", locked: true) } });
 
         Assert.Contains("Locked</span>", html);
-        Assert.Contains("badge bg-warning-lt", html);
+        Assert.Contains("badge bg-danger-lt", html);
         Assert.Contains("<svg", html);
     }
 

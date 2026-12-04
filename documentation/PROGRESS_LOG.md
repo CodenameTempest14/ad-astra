@@ -598,3 +598,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 10 in the Close Report.
 - **Next steps:** owner answers the accounts-badge question; P04-UI-05 `admin-academic-structure`; owner reviews decisions and answers whether to push.
 
+## 2026-12-04 — P04 s51: accounts-list badge contrast fix, F01 ticked
+
+- **Status:** Completed (auto-pilot, owner only, Sonnet 5.5; no push asked).
+- **Goal:** fix the four failing accounts-list badges (owner yes) and record the owner's confirmation of the s46–s50 reviews.
+- **Changes made:** badge classes in `AccountListTable`, accounts route added to the committed `app-contrast` scan, `teacher-account-management` targets re-captured (and given the missing "Backup and restore" sidebar row), P04-F01 ticked.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s51_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 805/805; `app-contrast` red (16) then 68 combinations 0 failures; Playwright `teacher-account-management` 28 Match.
+- **Problems and diagnosis:** first pass 28/28 Mismatch in one sidebar tile: the targets lacked the s50 sidebar row (not the badges); fixed.
+- **Decisions:** 3 in the Close Report.
+- **Next steps:** P04-UI-05 `admin-academic-structure` starts with the academic table design and acceptance test (Opus 5.5); push still pending the owner's yes.
+
