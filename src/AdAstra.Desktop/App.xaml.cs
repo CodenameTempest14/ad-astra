@@ -62,6 +62,9 @@ public partial class App : System.Windows.Application
         services.AddSingleton<AdAstra.Application.Toolchains.IToolchainService, AdAstra.Execution.Toolchains.ToolchainService>();   // template `shared-toolchain-status`
         services.AddSingleton<AdAstra.Application.Data.IAppDbContextFactory>(new AppDbContextFactory(paths.DatabaseFile));   // P04-05: one short-lived context per service operation
         services.AddSingleton<AdAstra.Application.Accounts.IPasswordHasher, AdAstra.Infrastructure.Security.Pbkdf2PasswordHasher>();   // P04-02, D-037 (stateless)
+        services.AddSingleton<AdAstra.Application.Accounts.ICurrentSession, AdAstra.Application.Accounts.CurrentSession>();   // P04-04 (the signed-in actor)
+        services.AddSingleton<AdAstra.Application.Accounts.Guard>();                                                         // P04-04 (permission check + Refused audit row)
+        services.AddSingleton<AdAstra.Application.Accounts.AccountAdministrationService>();                                  // P04-03a/04 (roles, deactivate)
         services.AddSingleton<AdAstra.Application.Accounts.AuthenticationService>();   // P04-03 (stateless; one context per call)
         services.AddAdAstraLogging(paths.LogFolder);
         services.AddWpfBlazorWebView();                 // what the BlazorWebView control needs to run

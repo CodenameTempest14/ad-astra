@@ -2,7 +2,7 @@ using AdAstra.Domain;
 
 namespace AdAstra.Application.Accounts;
 
-/// <summary>Who signed in. P04-03a/04 turns this into the <c>Actor</c> that services check.</summary>
+/// <summary>Who signed in. <see cref="Actor.From"/> turns this into the <c>Actor</c> that services check (P04-04).</summary>
 public sealed record SignedInUser(long UserId, string Username, string DisplayName, IReadOnlySet<Role> Roles, bool MustChangePassword);
 
 /// <summary>
@@ -35,6 +35,11 @@ public enum AccountError
     WeakPassword,
     WrongCurrentPassword,
     SameAsCurrent,
+    /// <summary>Not Student alone, Teacher, or Teacher + Administrator (D-007).</summary>
+    InvalidRoles,
+    /// <summary>The last active administrator can neither be deactivated nor lose the role.</summary>
+    LastAdministrator,
+    UnknownAccount,
 }
 
 /// <summary>The result of creating an account or changing a password.</summary>

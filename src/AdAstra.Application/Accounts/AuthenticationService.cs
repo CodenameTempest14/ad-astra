@@ -21,7 +21,7 @@ namespace AdAstra.Application.Accounts;
 /// Known limit: two sign-ins for the same account at the same moment can lose one failure count (read, then write).
 /// Harmless on one desktop; the P06 host, which serves many requests at once, must revisit it.
 /// </summary>
-public sealed class AuthenticationService(IAppDbContextFactory factory, IPasswordHasher hasher, TimeProvider clock)
+public sealed class AuthenticationService(IAppDbContextFactory factory, IPasswordHasher hasher, TimeProvider clock, Guard guard)
 {
     /// <summary>System Setting (F-ADM-12) holding the minimum password length; never effective below 8 (D-041).</summary>
     public const string MinimumLengthSettingKey = "Accounts.PasswordMinimumLength";
@@ -123,9 +123,15 @@ public sealed class AuthenticationService(IAppDbContextFactory factory, IPasswor
             user.Id, user.Username, user.DisplayName, user.Roles.Select(r => r.Role).ToHashSet(), user.MustChangePassword));
     }
 
-    /// <summary>The signed-in user changes their own password (also the forced change after a reset).</summary>
-    public async Task<AccountResult> ChangePasswordAsync(long userId, string currentPassword, string newPassword)
+    /// <summary>
+    /// The signed-in user changes their OWN password (also the forced change after a reset). The actor is the account:
+    /// there is no user id to pass, so nobody can change another person's password through this method (P04-04).
+    /// </summary>
+    public async Task<AccountResult> ChangePasswordAsync(Actor? actor, string currentPassword, string newPassword)
     {
+        await guard.RequireAsync(actor, Permission.ChangeOwnPassword, PasswordChangedAction);
+        var userId = actor!.UserId;
+
         using var db = factory.Create();
         var user = await db.Users.SingleOrDefaultAsync(u => u.Id == userId);
         if (user is null || user.Status != UserStatus.Active) return AccountResult.Refused(AccountError.NotAllowed);

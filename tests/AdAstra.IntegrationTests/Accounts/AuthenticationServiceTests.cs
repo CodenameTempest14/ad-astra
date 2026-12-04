@@ -39,7 +39,7 @@ public sealed class AuthenticationServiceTests : IDisposable
         var init = new DatabaseInitializer(DbFile, NullLogger<DatabaseInitializer>.Instance).Initialize();
         Assert.True(init.Success, init.Problem?.What);
         _factory = new AppDbContextFactory(DbFile);
-        _service = new AuthenticationService(_factory, _hasher, _clock);
+        _service = new AuthenticationService(_factory, _hasher, _clock, new Guard(_factory, _clock));
     }
 
     public void Dispose()
@@ -85,6 +85,13 @@ public sealed class AuthenticationServiceTests : IDisposable
         db.Users.Add(user);
         db.SaveChanges();
         return user.Id;
+    }
+
+    /// <summary>The actor for a stored account: its id and roles, as sign-in would give them.</summary>
+    private Actor Self(long id)
+    {
+        using var db = _factory.Create();
+        return new Actor(id, db.UserRoles.Where(r => r.UserId == id).Select(r => r.Role).ToHashSet());
     }
 
     private User Load(long id)
@@ -358,7 +365,7 @@ public sealed class AuthenticationServiceTests : IDisposable
         var id = AddUser("teacher1", GoodPassword);
         var before = Load(id).PasswordHash;
 
-        var result = await _service.ChangePasswordAsync(id, "Wrong-pass1", OtherGoodPassword);
+        var result = await _service.ChangePasswordAsync(Self(id), "Wrong-pass1", OtherGoodPassword);
 
         Assert.Equal(AccountError.WrongCurrentPassword, result.Error);
         Assert.Equal(before, Load(id).PasswordHash);
@@ -370,8 +377,8 @@ public sealed class AuthenticationServiceTests : IDisposable
     {
         var id = AddUser("teacher1", GoodPassword);
 
-        Assert.Equal(AccountError.WeakPassword, (await _service.ChangePasswordAsync(id, GoodPassword, "weak")).Error);
-        Assert.Equal(AccountError.SameAsCurrent, (await _service.ChangePasswordAsync(id, GoodPassword, GoodPassword)).Error);
+        Assert.Equal(AccountError.WeakPassword, (await _service.ChangePasswordAsync(Self(id), GoodPassword, "weak")).Error);
+        Assert.Equal(AccountError.SameAsCurrent, (await _service.ChangePasswordAsync(Self(id), GoodPassword, GoodPassword)).Error);
     }
 
     [Fact]
@@ -384,7 +391,7 @@ public sealed class AuthenticationServiceTests : IDisposable
             db.SaveChanges();
         }
 
-        var result = await _service.ChangePasswordAsync(id, GoodPassword, OtherGoodPassword);
+        var result = await _service.ChangePasswordAsync(Self(id), GoodPassword, OtherGoodPassword);
 
         Assert.True(result.Succeeded);
         Assert.False(Load(id).MustChangePassword);
@@ -397,7 +404,7 @@ public sealed class AuthenticationServiceTests : IDisposable
     public async Task A_deactivated_account_cannot_change_its_password()
     {
         var id = AddUser("gone", GoodPassword, UserStatus.Deactivated);
-        Assert.Equal(AccountError.NotAllowed, (await _service.ChangePasswordAsync(id, GoodPassword, OtherGoodPassword)).Error);
+        Assert.Equal(AccountError.NotAllowed, (await _service.ChangePasswordAsync(Self(id), GoodPassword, OtherGoodPassword)).Error);
     }
 
     // ---- end to end with the real PBKDF2 hasher: no secret anywhere in the database ----------------
@@ -405,7 +412,7 @@ public sealed class AuthenticationServiceTests : IDisposable
     [Fact]
     public async Task With_the_real_hasher_no_password_appears_in_any_stored_row()
     {
-        var service = new AuthenticationService(_factory, new Pbkdf2PasswordHasher(), _clock);
+        var service = new AuthenticationService(_factory, new Pbkdf2PasswordHasher(), _clock, new Guard(_factory, _clock));
         const string first = "Secret-First1!", second = "Secret-Second2!", wrong = "Secret-Wrong3!";
 
         Assert.True((await service.CreateFirstAdministratorAsync("admin", "Sample Administrator", first)).Succeeded);
@@ -413,7 +420,7 @@ public sealed class AuthenticationServiceTests : IDisposable
         Assert.Same(SignInResult.Failed, await service.SignInAsync("admin", wrong));
         Assert.Same(SignInResult.Failed, await service.SignInAsync(wrong, first));   // password in the username box
         var id = Load(1).Id;
-        Assert.True((await service.ChangePasswordAsync(id, first, second)).Succeeded);
+        Assert.True((await service.ChangePasswordAsync(Self(id), first, second)).Succeeded);
         Assert.True((await service.SignInAsync("admin", second)).Succeeded);
 
         // Every text column of every account table, read straight from the file.

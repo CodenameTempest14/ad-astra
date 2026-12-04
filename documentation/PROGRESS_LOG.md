@@ -485,3 +485,15 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** a `sed` left a blank first line (fixed before commit); unread primary-constructor parameters break the warnings-as-errors build of a stub (pragma on the stub only).
 - **Decisions:** 12 in the Close Report (shared failure object, dummy verify for every failure, unknown usernames not stored, counter reset on lock, trimming, space as special, same-password refused, …). No new D- number.
 - **Next steps:** P04-03a/04 `Actor`/`Permission`/`Guard`/`ICurrentSession` and role combinations (Opus 5.5); push needs the owner's yes.
+
+## 2026-12-04 — P04 s41: P04-03a roles and P04-04 service-level guards
+
+- **Status:** Completed (auto-pilot, owner only; ran on Sonnet 5.5 although Opus 5.5 was advised).
+- **Goal:** P04-03a and P04-04, test-first.
+- **Changes made:** `Authorization.cs` (`Permission`, `RoleRules`, `Actor`, `NotAuthorizedException`, `ICurrentSession`/`CurrentSession`, `Guard`, `AccountAdministrationService`); `ChangePasswordAsync` now takes the actor; three new `AccountError` values; DI registrations. P4 13/40.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s41_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 526/526; compile-red first; 10 mutations each caught by their own tests only; `app-smoke` OK; check-readmes (known folders only).
+- **Problems and diagnosis:** a live mutation was caught by the Stop hook (my own, restored); `mv` restore kept an old timestamp so MSBuild did not rebuild (touch fixes it); an unused-parameter mutation broke the warnings-as-errors build.
+- **Decisions:** 8 in the Close Report (async `Guard`, refusal audit shape, permission table, actor-only password change, small administration service, session without events, last-admin rule, atomicity limit). No new D- number.
+- **Next steps:** P04-08 audit scan, P04-06/07 backup and restore; push needs the owner's yes.
+
