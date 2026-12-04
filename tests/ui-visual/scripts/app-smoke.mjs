@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { seedAccount, signInIfAsked } from './lib/app-account.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const exe = path.join(root, 'src', 'AdAstra.Desktop', 'bin', 'Debug', 'net10.0-windows10.0.17763.0', 'AdAstra.exe');
@@ -42,6 +43,8 @@ fs.mkdirSync(freshRun, { recursive: true });
 fs.writeFileSync(path.join(oldRun, 'main.c'), 'int main(void){return 0;}');
 const twoHoursAgo = new Date(Date.now() - 2 * 3600 * 1000);
 fs.utimesSync(oldRun, twoHoursAgo, twoHoursAgo);
+// The start-up gate opens /login: every mode that needs the shell seeds a placeholder administrator and signs in (scripts/lib/app-account.mjs).
+if (!BROKEN && !BROKEN_PATH && !EXPECT_CLOSED) seedAccount(root, dataFolder);
 const env = { ...process.env, ADASTRA_DATA_FOLDER: dataFolder, WEBVIEW2_USER_DATA_FOLDER: profile };
 delete env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
 if (!VISUAL && !EXPECT_CLOSED) env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = `--remote-debugging-port=${PORT}`;
@@ -51,7 +54,8 @@ const launch = () => spawn(exe, VISUAL ? ['--visual-test'] : [], { env, stdio: '
 let app = launch();   // replaced once by the restart check (P02-12: the theme choice survives a restart)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Wait for the debug port, attach over CDP and return the page that shows the shell (the page header's title).
-async function attach(readySelector = '.page-header .page-title') {
+const SHELL_TITLE = '.page-header .page-title';
+async function attach(readySelector = SHELL_TITLE) {
   let up = false;
   for (let i = 0; i < 60 && !up; i++) {
     try { up = (await fetch(`http://127.0.0.1:${PORT}/json/version`)).ok; } catch { await sleep(500); }
@@ -59,7 +63,10 @@ async function attach(readySelector = '.page-header .page-title') {
   if (!up) throw new Error(`WebView2 debug port ${PORT} never opened (did the app start? is it already crashed?)`);
   const browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
   for (let i = 0; i < 40; i++) {
-    for (const p of browser.contexts().flatMap((c) => c.pages())) if (await p.$(readySelector).catch(() => null)) return { browser, page: p };
+    for (const p of browser.contexts().flatMap((c) => c.pages())) {
+      if (await p.$(readySelector).catch(() => null)) return { browser, page: p };
+      if (readySelector === SHELL_TITLE && await signInIfAsked(p).catch(() => false)) return { browser, page: p };
+    }
     await sleep(500);
   }
   throw new Error('attached over CDP, but no page shows the page title of the shell (the Blazor root never rendered)');
@@ -177,7 +184,7 @@ try {
   // P02-12 theme engine: choose each theme with the top-bar switcher (palette button -> menu row) in the real window and
   // compare what the browser computed with themes.json.
   const themesCfg = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '../../../design/themes/themes.json'), 'utf8'));
-  const settingsFile = path.join(dataFolder, 'settings.json');
+  let lastPicked;
   const toggle = 'header.navbar button[aria-label="Theme"]';
   // Blazor re-renders after the click's round trip to .NET, so wait (up to 3 s) for the menu to appear or go, never read at once.
   const menuBecomes = (open) => page.waitForSelector('header.navbar .dropdown-menu.show', { state: open ? 'attached' : 'detached', timeout: 3000 }).then(() => true).catch(() => false);
@@ -215,11 +222,11 @@ try {
         bodyPaint: getComputedStyle(document.body).backgroundColor, btnBg: toRgb(btn.backgroundColor), btnFg: toRgb(btn.color), probeGone: probe.remove() };
     });
     const rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
-    const saved = fs.existsSync(settingsFile) ? JSON.parse(fs.readFileSync(settingsFile, 'utf8')).themeId ?? JSON.parse(fs.readFileSync(settingsFile, 'utf8')).ThemeId : undefined;
+    lastPicked = id;   // signed in (P04-09): the choice is saved on the ACCOUNT, not in settings.json; the restart check below proves it
     const ok = closedAfterPick && got.theme === id && got.bs === t.base && got.primary === t.semantic.primary.fill && got.bodyBg === t.vars['--tblr-body-bg']
-      && got.bodyPaint === rgb(t.vars['--tblr-body-bg']) && got.btnBg === rgb(t.semantic.primary.fill) && got.btnFg === rgb(t.semantic.primary.fg) && (saved === id || (id === themesCfg.default && saved === undefined));   // the default is never written until another theme is chosen
-    check(`theme ${id} (chosen in the top-bar switcher): page colours match themes.json and the choice is saved`, ok,
-      `menu closed ${closedAfterPick}, data-theme ${got.theme}/${got.bs}, primary ${got.primary}, body ${got.bodyPaint}, button ${got.btnBg} on ${got.btnFg}, saved "${saved}"`);
+      && got.bodyPaint === rgb(t.vars['--tblr-body-bg']) && got.btnBg === rgb(t.semantic.primary.fill) && got.btnFg === rgb(t.semantic.primary.fg) ;   // the default is never written until another theme is chosen
+    check(`theme ${id} (chosen in the top-bar switcher): page colours match themes.json`, ok,
+      `menu closed ${closedAfterPick}, data-theme ${got.theme}/${got.bs}, primary ${got.primary}, body ${got.bodyPaint}, button ${got.btnBg} on ${got.btnFg}`);
   }
 
   const shot = path.join(outDir, 'app-smoke.png');
@@ -323,8 +330,9 @@ try {
   await browser.close();
 
   // P02-12: the saved theme survives a restart. Stop this copy, start a new one on the same data folder, and the page
-  // must open in the theme settings.json holds (not the default, so the check can fail).
-  const savedId = JSON.parse(fs.readFileSync(settingsFile, 'utf8')).themeId ?? JSON.parse(fs.readFileSync(settingsFile, 'utf8')).ThemeId;
+  // must open in the last theme picked (not the default, so the check can fail). Since P04-09 that choice lives on the signed-in account;
+  // the new copy opens /login, attach() signs in again and the account's theme must be applied.
+  const savedId = lastPicked;
   try { execFileSync('taskkill', ['/PID', String(app.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* already gone */ }
   for (let i = 0; i < 20; i++) { try { await fetch(`http://127.0.0.1:${PORT}/json/version`); await sleep(500); } catch { break; } }   // wait for the port to close
   app = launch();

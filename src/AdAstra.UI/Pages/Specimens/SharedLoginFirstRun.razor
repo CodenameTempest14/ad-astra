@@ -1,0 +1,10 @@
+@* Specimen for the `shared-login` first-run targets (design/targets/shared-login/first-run|first-run-error.html): the same panel with fixed
+   state. first-run = a filled-in form with a password that meets every rule (all rules ticked, strong bar); first-run-error = names kept,
+   both passwords cleared and the "not the same" message (what the view-model does after a mismatch). Placeholder names only. *@
+<FirstRunPanel DisplayName="Sample Administrator" Username="admin.sample"
+               Password="@(State == "first-run-error" ? "" : "Sample-2026a!")" ConfirmPassword="@(State == "first-run-error" ? "" : "Sample-2026a!")"
+               Message="@(State == "first-run-error" ? FirstRunViewModel.MismatchMessage : null)" />
+
+@code {
+    [Parameter] public string State { get; set; } = "first-run";
+}

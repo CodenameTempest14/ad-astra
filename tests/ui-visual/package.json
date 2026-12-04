@@ -15,6 +15,7 @@
     "app-smoke": "node scripts/app-smoke.mjs",
     "app-contrast": "node scripts/app-contrast.mjs",
     "app-login": "node scripts/app-login.mjs",
+    "app-gate": "node scripts/app-gate.mjs",
     "capture-title-bar": "node scripts/capture-title-bar.mjs",
     "capture-targets": "node scripts/capture-targets.mjs",
     "pass": "node scripts/pass.mjs"

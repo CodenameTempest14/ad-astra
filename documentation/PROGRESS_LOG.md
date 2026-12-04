@@ -542,3 +542,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** first pass Mismatch = `AppButton` lost its `btn` classes when a caller added `class`; fixed test-first.
 - **Decisions:** 8 in the Close Report (view-model, locked = hint after 3 failures, empty field message, template changes, AppButton merge, agent-approved targets, seed helper, redirect to `/`).
 - **Next steps:** owner decides the start-up gate and the first-run screen (nothing sends a signed-out person to `/login`; a fresh install has no account); then P04-UI-03.
+
+## 2026-12-04 — P04 s46: first-run screen + start-up gate (P04-UI-02b, 02c)
+
+- **Status:** Completed (auto-pilot, owner only). Owner confirmed s45 and said yes to the gate and the first-run screen.
+- **Goal:** first-run screen (D-038) and the start-up gate with the sidebar user and Sign out wired to the session; test-first, UI-GATE.
+- **Changes made:** `FirstRunViewModel`, `FirstRunPanel` + `/first-run`, two new `shared-login` target states (agent-approved), `StartupGate` (pure rule) + `SessionGate` in `AppRoot`, `ICurrentSession.User`, real name and role in the sidebar, Sign out; `app-gate` real-window check; `app-login`, `app-smoke`, `app-contrast` now sign in first.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s46_CLOSE.md).
+- **Build/tests run:** build 0 warnings; stub-red first; `dotnet test` 647/647 (+51); Playwright pass `shared-login` 20 Match, 0 px; `app-gate` 19 checks OK; `app-login`, `app-smoke` (5 modes), `app-contrast` (56 combinations), `theme-check` all OK; mutations red (one survivor on the view-model found and closed with a new test).
+- **Problems and diagnosis:** card taller than 768 px (compacted); the gate broke three real-window scripts and `app-smoke`'s settings.json theme check (fixed: sign in, restart check proves the account theme); a mutation helper's backup path bug (restored, proved with `cmp`).
+- **Decisions:** 9 in the Close Report.
+- **Next steps:** P04-UI-03 `teacher-account-management`, then P04-UI-04; owner reviews the Close Report decisions and answers two questions (error-state scroll, dev pages in the shipped build).

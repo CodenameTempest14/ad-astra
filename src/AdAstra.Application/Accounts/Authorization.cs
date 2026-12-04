@@ -49,6 +49,10 @@ public static class RoleRules
         Permission.ViewAuditLog,
     };
 
+    /// <summary>The word the sidebar shows under the name: the highest role the account holds.</summary>
+    public static string Label(IReadOnlySet<Role> roles) =>
+        roles.Contains(Role.Administrator) ? "Administrator" : roles.Contains(Role.Teacher) ? "Teacher" : "Student";
+
     public static bool Grants(Role role, Permission permission) => role switch
     {
         Role.Student => StudentPermissions.Contains(permission),
@@ -79,6 +83,9 @@ public interface ICurrentSession
     /// <summary>Null = nobody is signed in.</summary>
     Actor? Actor { get; }
 
+    /// <summary>Who is signed in (name and roles, for the sidebar); null = nobody. Always in step with <see cref="Actor"/>.</summary>
+    SignedInUser? User { get; }
+
     /// <summary>Raised after someone signed in or out. The theme service listens: the theme follows the account (P04-09).</summary>
     event Action? Changed;
 
@@ -89,21 +96,23 @@ public interface ICurrentSession
 
 public sealed class CurrentSession : ICurrentSession
 {
-    private volatile Actor? _actor;
+    private volatile SignedInUser? _user;
 
-    public Actor? Actor => _actor;
+    public SignedInUser? User => _user;
+
+    public Actor? Actor => _user is null ? null : Accounts.Actor.From(_user);
 
     public event Action? Changed;
 
     public void SignIn(SignedInUser user)
     {
-        _actor = Accounts.Actor.From(user);
+        _user = user;
         Changed?.Invoke();
     }
 
     public void SignOut()
     {
-        _actor = null;
+        _user = null;
         Changed?.Invoke();
     }
 }

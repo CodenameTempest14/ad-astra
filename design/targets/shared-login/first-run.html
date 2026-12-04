@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Target: shared-login / default</title>
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<style>html, body { margin: 0; }</style>
+</head>
+<body>
+<!-- Template shared-login, state first-run (D-038, design/templates/pages/shared-login/approved/first-run__dark__1366x768.png): logo above a card-md,
+     title and one sentence, display name, username, password with strength bar and the rule checklist, confirm password, one full-width button.
+     Filled in with a password that meets every rule. -->
+<div class="page page-center" style="min-height: 100vh;">
+ <div class="container container-tight py-4">
+  <div class="text-center mb-3"><img src="../../../src/AdAstra.UI/wwwroot/img/ad-astra-logo.svg" width="48" height="48" alt="Ad Astra"></div>
+  <form class="card card-md" novalidate>
+   <div class="card-body">
+    <h2 class="h2 text-center mb-2">Create the administrator account</h2>
+    <p class="text-secondary text-center mb-4">No accounts exist yet. Create the first one.</p>
+    <div class="mb-3"><label class="form-label required" for="first-run-display-name">Display name</label><input id="first-run-display-name" type="text" class="form-control" placeholder="Your name, as people should see it" value="Sample Administrator" autocomplete="name" /></div>
+    <div class="mb-3"><label class="form-label required" for="first-run-username">Username</label><input id="first-run-username" type="text" class="form-control" placeholder="For example ada.admin" value="admin.sample" autocomplete="username" autocapitalize="none" spellcheck="false" /></div>
+    <div class="mb-3"><label class="form-label required" for="first-run-password">Password</label><div class="input-group input-group-flat"><input id="first-run-password" type="password" class="form-control" placeholder="Choose a password" value="Sample-2026a!" autocomplete="new-password" /><span class="input-group-text"><button type="button" class="link-secondary border-0 bg-transparent p-0" aria-pressed="false" aria-label="Show password" title="Show password"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0 M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></svg></button></span></div><div class="strength" data-bs-strength="strong" aria-hidden="true"><div class="strength-segment active"></div><div class="strength-segment active"></div><div class="strength-segment active"></div><div class="strength-segment active"></div></div><div class="strength-text" data-bs-strength="strong" role="status">Strong</div></div>
+    <ul class="list-unstyled small mb-3 mt-n2" style="columns: 2;" aria-label="Password rules"><li class="text-success"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1 me-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg>At least 8 characters</li><li class="text-success"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1 me-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg>An uppercase letter</li><li class="text-success"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1 me-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg>A lowercase letter</li><li class="text-success"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1 me-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg>A digit</li><li class="text-success"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1 me-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10" /></svg>A special character</li></ul>
+    <div class="mb-3"><label class="form-label required" for="first-run-confirm">Confirm password</label><div class="input-group input-group-flat"><input id="first-run-confirm" type="password" class="form-control" placeholder="Type the password again" value="Sample-2026a!" autocomplete="new-password" /><span class="input-group-text"><button type="button" class="link-secondary border-0 bg-transparent p-0" aria-pressed="false" aria-label="Show password" title="Show password"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0 M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6" /></svg></button></span></div></div>
+    <div class="form-footer"><button type="submit" class="btn btn-primary w-100">Create account and sign in</button></div>
+   </div>
+  </form>
+ </div>
+</div>
+</body>
+</html>

@@ -67,6 +67,7 @@ public partial class App : System.Windows.Application
         services.AddSingleton<AdAstra.Application.Accounts.AccountAdministrationService>();                                  // P04-03a/04 (roles, deactivate)
         services.AddSingleton<AdAstra.Application.Accounts.AuthenticationService>();   // P04-03 (stateless; one context per call)
         services.AddTransient<AdAstra.Application.Accounts.LoginViewModel>();           // P04-UI-02 (one per visit to /login)
+        services.AddTransient<AdAstra.Application.Accounts.FirstRunViewModel>();        // P04-UI-02b (one per visit to /first-run)
         services.AddSingleton<AdAstra.Application.IDatabaseInitializer>(sp => new DatabaseInitializer(paths.DatabaseFile, sp.GetRequiredService<ILogger<DatabaseInitializer>>()));   // P04-07 (restore re-runs the start-up path)
         services.AddSingleton<AdAstra.Application.Backup.IBackupService>(sp => new SqliteBackupService(                       // P04-06/07 backup + restore
             paths.DatabaseFile, paths.BackupFolder,

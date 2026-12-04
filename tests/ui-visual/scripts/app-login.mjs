@@ -1,5 +1,5 @@
 // P04-UI-02: sign in through the REAL window. Seeds a throwaway data folder with one administrator (tools/seed-account, the real
-// PBKDF2 hasher), starts AdAstra.exe, opens /login over CDP and drives the page like a person: an empty submit, three wrong
+// PBKDF2 hasher), starts AdAstra.exe (the start-up gate opens /login by itself), and drives the page like a person: an empty submit, three wrong
 // passwords (one message, the hint from the third), then the right password. Checks that the shell opens and that the window
 // takes the ACCOUNT's theme (seeded as astra-light while the device default is another one, so the check can fail).
 //
@@ -37,15 +37,14 @@ try {
   const browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
   let page = null;
   for (let i = 0; i < 40 && !page; i++) {
-    for (const p of browser.contexts().flatMap((c) => c.pages())) if (await p.$('.page-header .page-title').catch(() => null)) page = p;
+    // Since the start-up gate (s46) a signed-out start lands on /login by itself (an account exists), so that is what we wait for.
+    for (const p of browser.contexts().flatMap((c) => c.pages())) if (await p.$('#login-username').catch(() => null)) page = p;
     if (!page) await sleep(500);
   }
-  if (!page) throw new Error('the shell never rendered');
+  if (!page) throw new Error('the sign-in page never rendered (the start-up gate should open it)');
 
   const theme = () => page.evaluate(() => document.documentElement.getAttribute('data-theme'));
   const before = await theme();
-  await page.evaluate(() => window.Blazor.navigateTo('/login'));
-  await page.waitForSelector('#login-username', { timeout: 10000 });
   check('/login draws the sign-in card without the shell', (await page.locator('.navbar-vertical').count()) === 0 && (await page.locator('h2:text-is("Sign in to Ad Astra")').count()) === 1, 'no sidebar, title present');
   check('before sign-in the window uses the device theme, not the account theme', before === themesCfg.default && before !== ACCOUNT_THEME, `device "${before}", account theme "${ACCOUNT_THEME}"`);
 
