@@ -656,3 +656,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** ClosedXML saves formulas without a stored value (reader now works them out when missing); a weak `.xls` assertion tightened.
 - **Decisions:** 7 in the Close Report (formula values, UTF-16, 50 MB unpacked guard, refused types, number text, row numbers, singletons).
 - **Next steps:** the `admin-class-import` wizard screen and its UI-GATE, then tick P04-UI-06 and P04-F02; Sonnet 5.5.
+
+## 2026-12-04 — P04 s56: class-list import screen (P04-UI-06 and P04-F02 done)
+
+- **Status:** Done (auto-pilot, owner only, Opus 5.5); P04 28/42. Stopped after the session goal. Not pushed.
+- **Goal:** the `admin-class-import` wizard screen, its UI-GATE and real-window script; tick P04-UI-06 and P04-F02.
+- **Changes made:** `ClassImportViewModel` (Application/Import), `ClassImportWizard` component, `/import` page, "Import class list" button on the Sections tab of `/academic`, hidden-page breadcrumb entry, two icons, CSS (scroll box, print, focus ring), DI registration; targets `admin-class-import` (4 states x 4 themes) and 4 re-captured `admin-academic-structure` states; `app-import` script; `pass.mjs` capture check; 3 states added to `app-contrast`; READMEs.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s56_CLOSE.md).
+- **Build/tests run:** build 0 warnings; tests compile-red, 14/15 red against a stub, green; `dotnet test` 980/980; 12/12 mutations red; pass 16/16 Match 0 px; academic re-pass no Mismatch (twice); `app-import` 23/23; `app-contrast` 96 combinations 0 failures; `app-academic`, `app-smoke` OK.
+- **Problems and diagnosis:** a file over 5 MB made Blazor throw before the reader (declared-size check in `OpenReadStream`); fractional layout positions drew text differently in the two Chromium builds; the native file button kept the old theme after a switch; split text nodes shaped differently; the first capture of a pass caught the app's start-up redirect. All fixed (Close Report).
+- **Decisions:** 10 in the Close Report (no sidebar row, steps, sections offered, preview layout, Back/Done, Print, file input, words, pass.mjs change, approvals and ticks).
+- **Next steps:** P04-UI-07 `admin-system-settings` (F-ADM-12 / P04-F05); Opus 5.5.
