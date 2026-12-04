@@ -497,3 +497,13 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 8 in the Close Report (async `Guard`, refusal audit shape, permission table, actor-only password change, small administration service, session without events, last-admin rule, atomicity limit). No new D- number.
 - **Next steps:** P04-08 audit scan, P04-06/07 backup and restore; push needs the owner's yes.
 
+## 2026-12-04 — P04 s42: P04-08 secret scan, P04-06 backup, P04-07 restore
+
+- **Status:** Completed (auto-pilot, owner only).
+- **Goal:** P04-08, then P04-06 and P04-07, test-first.
+- **Changes made:** `SecretLeakTests` (real PBKDF2 + real Serilog file; scans audit columns and log lines for passwords, typed unknown name, stored hashes; two canary tests); `IBackupService` + `SqliteBackupService` (online backup to `backups\adastra-<UTC>.db`, integrity check, staged and validated restore with `-before-restore` safety copy, sign-out, audit row in the restored database); `AppPaths.BackupFolder`; DI registration.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s42_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 540/540; compile-red first; 5 mutations each caught by their own tests; `app-smoke` OK; check-readmes (known folders only).
+- **Problems and diagnosis:** none that cost time; an uncommitted s36 Close Report edit that is not mine was left alone and asked about.
+- **Decisions:** 6 in the Close Report (online backup, no `BackupRecords` table yet, restore order and migration-history check, actor column after restore, backup folder, scan scope).
+- **Next steps:** P04-09, P04-UI-01 / UI-02; push needs the owner's yes.

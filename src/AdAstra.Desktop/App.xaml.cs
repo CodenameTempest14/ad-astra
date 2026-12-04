@@ -66,6 +66,12 @@ public partial class App : System.Windows.Application
         services.AddSingleton<AdAstra.Application.Accounts.Guard>();                                                         // P04-04 (permission check + Refused audit row)
         services.AddSingleton<AdAstra.Application.Accounts.AccountAdministrationService>();                                  // P04-03a/04 (roles, deactivate)
         services.AddSingleton<AdAstra.Application.Accounts.AuthenticationService>();   // P04-03 (stateless; one context per call)
+        services.AddSingleton<AdAstra.Application.IDatabaseInitializer>(sp => new DatabaseInitializer(paths.DatabaseFile, sp.GetRequiredService<ILogger<DatabaseInitializer>>()));   // P04-07 (restore re-runs the start-up path)
+        services.AddSingleton<AdAstra.Application.Backup.IBackupService>(sp => new SqliteBackupService(                       // P04-06/07 backup + restore
+            paths.DatabaseFile, paths.BackupFolder,
+            sp.GetRequiredService<AdAstra.Application.Accounts.Guard>(), sp.GetRequiredService<AdAstra.Application.Data.IAppDbContextFactory>(),
+            sp.GetRequiredService<AdAstra.Application.Accounts.ICurrentSession>(), sp.GetRequiredService<AdAstra.Application.IDatabaseInitializer>(),
+            sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<ILogger<SqliteBackupService>>()));
         services.AddAdAstraLogging(paths.LogFolder);
         services.AddWpfBlazorWebView();                 // what the BlazorWebView control needs to run
         Services = services.BuildServiceProvider();
