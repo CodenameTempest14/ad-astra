@@ -518,3 +518,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** none; the s36 Close Report edit that is not mine was left uncommitted and asked about again.
 - **Decisions:** 5 in the Close Report (device default kept, session event, save equal choice, DB error fallback, optional constructor parameters).
 - **Next steps:** P04-UI-01, P04-UI-02; push approved by the owner for `codenametempest14`.
+
+## 2026-12-04 — P04 s44: P04-UI-01 password-field + avatar
+
+- **Status:** Completed (auto-pilot, owner only).
+- **Goal:** P04-UI-01, test-first, UI-GATE.
+- **Changes made:** `PasswordField` (show/hide, strength bar from `PasswordPolicy`), `AppAvatar` (initials/icon, shapes, sizes, tint, status), 3 icons, 2 UI-GATE targets (agent-approved), specimens, dev-page demo, 5 new app-smoke checks.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s44_CLOSE.md).
+- **Build/tests run:** build 0 warnings; compile-red first; `dotnet test` 581/581; Playwright pass No Mismatch (both, 4 themes); `app-smoke` OK; `theme-check` 0 failures; 3 mutations red in the new tests.
+- **Problems and diagnosis:** the Playwright limit (0.5 % of the page) did not see square avatars drawn round (0.06 %); render tests cover small details. Proposal for a stricter small-element check is with the owner.
+- **Decisions:** 7 in the Close Report (strength = unmet rules, no Tabler JS, no photos, no red border, agent-approved targets, render tests, dev page demo).
+- **Next steps:** P04-UI-02 login; push needs the owner's yes.

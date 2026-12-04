@@ -280,6 +280,22 @@ try {
     check('Spinner and skeleton: drawn (they animate, which visual-test mode switches off)',
       (await page.locator('#dev-spinner .spinner-border[role=status]').count()) === 1 && (await page.locator('.placeholder-glow .placeholder').count()) >= 1, 'spinner + glow placeholders found');
     check('Alert: shown with its title', (await page.locator('.alert').first().innerText()).includes('Please fix the form'), 'alert text found');
+    // s44 (P04-UI-01): the password field's show/hide button and strength bar, driven like a person would.
+    const pwType = () => page.getAttribute('#dev-password', 'type');
+    const pwActive = () => page.locator('.strength .strength-segment.active').count();
+    check('Password field: starts hidden, bar empty, rules shown', (await pwType()) === 'password' && (await pwActive()) === 0 && (await page.locator('.form-hint').count()) >= 1, `type ${await pwType()}, active ${await pwActive()}`);
+    await page.fill('#dev-password', 'abc');
+    await page.waitForFunction(() => document.querySelectorAll('.strength .strength-segment.active').length === 1, null, { timeout: 3000 }).catch(() => {});
+    check('Password field: typing "abc" fills 1 segment and says Weak', (await pwActive()) === 1 && (await page.locator('.strength-text').innerText()).trim() === 'Weak', `active ${await pwActive()}`);
+    await page.fill('#dev-password', 'Abcdef1!');
+    await page.waitForFunction(() => document.querySelectorAll('.strength .strength-segment.active').length === 4, null, { timeout: 3000 }).catch(() => {});
+    check('Password field: a full password fills 4 segments and says Strong', (await pwActive()) === 4 && (await page.locator('.strength-text').innerText()).trim() === 'Strong', `active ${await pwActive()}`);
+    await page.click('button[aria-label="Show password"]');
+    await page.waitForFunction(() => document.querySelector('#dev-password')?.type === 'text', null, { timeout: 3000 }).catch(() => {});
+    check('Password field: the eye button shows the password and keeps what was typed', (await pwType()) === 'text' && (await page.inputValue('#dev-password')) === 'Abcdef1!' && (await page.locator('button[aria-label="Hide password"]').count()) === 1, `type ${await pwType()}`);
+    await page.click('button[aria-label="Hide password"]');
+    await page.waitForFunction(() => document.querySelector('#dev-password')?.type === 'password', null, { timeout: 3000 }).catch(() => {});
+    check('Password field: clicking again hides it', (await pwType()) === 'password', `type ${await pwType()}`);
     // s12: the real Toolchains page asks IToolchainService about this PC (no fake data): five rows, each Ready or Missing.
     await page.evaluate(() => window.Blazor.navigateTo('/toolchains'));
     const rowsOk = await page.waitForFunction(() => document.querySelectorAll('tr[data-language]').length === 5, null, { timeout: 60000 }).then(() => true).catch(() => false);

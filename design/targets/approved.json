@@ -92,5 +92,15 @@
     "approvedBy": "agent (approval delegated by the owner for session s12; owner reviews at session end)",
     "date": "2026-12-02",
     "note": "Looked at astra-dark and high-contrast-light images against the Tabler error-page template (not-found and server-error images). Bare centred page, no shell: alert icon, title (what), why, 'What to do', then the log-folder path (state default = start-up problem) or a 'Take me home' button (state not-found). The Tabler illustrations are not used (an icon instead). Not covered: the server-error illustration variant, narrow windows, other error kinds."
+  },
+  "password-field": {
+    "approvedBy": "agent (approval delegated by the owner for session s44; owner reviews at session end)",
+    "date": "2026-12-04",
+    "note": "Looked at the astra-dark and high-contrast-light images against the Tabler password-strength template. Input + show/hide button, 4-segment strength bar (weak/fair/good/strong) built from PasswordPolicy, rules hint, invalid and disabled states. No Tabler JS (D-029), no password generator, no caps-lock warning."
+  },
+  "avatar": {
+    "approvedBy": "agent (approval delegated by the owner for session s44; owner reviews at session end)",
+    "date": "2026-12-04",
+    "note": "Looked at the astra-light and high-contrast-dark images against the Tabler avatars template. Initials, user icon, circle/square, seven sizes, tinted colours, status dot. No photos (Ad Astra stores none), no avatar lists, no upload, no brand badges."
   }
 }

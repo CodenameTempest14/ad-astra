@@ -1,0 +1,29 @@
+@* Template `avatar` (Tabler avatar). Shows initials from Name, or the "user" icon when there are none. No photos: Ad Astra
+   stores none. Size = Tabler size name (xxs..2xl, empty = default 40 px); Shape "circle" (default) or "square"; Color = a
+   Tabler colour name for a tinted avatar; Status = a colour dot (always give Title/Name too: colour alone is not a message). *@
+@using AdAstra.UI.Components.Icons
+<span class="@Classes" title="@(Title ?? Name)" role="img" aria-label="@(Title ?? Name ?? "User")" @attributes="Attributes">
+    @if (initials.Length > 0) { @initials } else { <Icon Name="user" /> }
+    @if (Status is not null) { <span class="badge bg-@Status"></span> }
+</span>
+
+@code {
+    [Parameter] public string? Name { get; set; }
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public string? Size { get; set; }
+    [Parameter] public string Shape { get; set; } = "circle";
+    [Parameter] public string? Color { get; set; }
+    [Parameter] public string? Status { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Attributes { get; set; }
+
+    private string initials = "";
+    protected override void OnParametersSet() => initials = AvatarInitials.From(Name);
+
+    private string Classes => string.Join(' ', new[]
+    {
+        "avatar",
+        string.IsNullOrEmpty(Size) ? null : $"avatar-{Size}",
+        Shape == "square" ? "avatar-square" : "avatar-rounded",
+        Color is null ? null : $"bg-{Color}-lt",
+    }.Where(c => c is not null));
+}

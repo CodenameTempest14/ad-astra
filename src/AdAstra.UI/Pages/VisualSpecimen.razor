@@ -68,6 +68,12 @@ else
             case ("shared-error-page", "not-found"):
                 <SharedErrorPageDefault NotFound="@(State == "not-found")" />
                 break;
+            case ("password-field", "default"):
+                <PasswordFieldDefault />
+                break;
+            case ("avatar", "default"):
+                <AvatarDefault />
+                break;
             default:
                 <p id="unknown-specimen">No specimen for @Id / @State.</p>
                 break;
