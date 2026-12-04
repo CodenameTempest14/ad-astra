@@ -79,4 +79,38 @@ public sealed class NavCatalogTests
         Assert.Equal("Gradebook", NavCatalog.FindPage(rows, "gradebook")!.Title);
         Assert.Null(NavCatalog.FindPage(rows, "no-such-page"));
     }
+
+    [Fact]
+    public void Administrator_sees_every_teacher_row_plus_an_Accounts_row_under_Administration()
+    {
+        var teacher = NavCatalog.For(ShellRole.Teacher);
+        var admin = NavCatalog.For(ShellRole.Administrator);
+
+        Assert.Equal(teacher, admin.Take(teacher.Count));
+        var extra = Assert.Single(admin.Skip(teacher.Count));
+        Assert.Equal(("Administration", "Accounts", "accounts"), (extra.Section, extra.Title, extra.Href));
+    }
+
+    [Fact]
+    public void A_teacher_has_no_Accounts_row_and_the_Accounts_route_has_no_teacher_highlight()
+    {
+        Assert.DoesNotContain(NavCatalog.For(ShellRole.Teacher), r => r.Title == "Accounts");
+        Assert.Null(NavCatalog.Find(NavCatalog.For(ShellRole.Teacher), "accounts"));
+    }
+
+    [Theory]
+    [InlineData("Administrator", ShellRole.Administrator)]
+    [InlineData("Teacher", ShellRole.Teacher)]
+    [InlineData("Student", ShellRole.Teacher)]
+    public void The_shell_role_follows_the_highest_role_the_account_holds(string label, ShellRole expected)
+    {
+        var roles = label switch
+        {
+            "Administrator" => new HashSet<AdAstra.Domain.Role> { AdAstra.Domain.Role.Teacher, AdAstra.Domain.Role.Administrator },
+            "Teacher" => new HashSet<AdAstra.Domain.Role> { AdAstra.Domain.Role.Teacher },
+            _ => new HashSet<AdAstra.Domain.Role> { AdAstra.Domain.Role.Student },
+        };
+
+        Assert.Equal(expected, NavCatalog.RoleFor(roles));
+    }
 }

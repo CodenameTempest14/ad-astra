@@ -7,3 +7,7 @@
 /* AppModal takes focus when it opens so Escape works; the dialog box itself is not a control, so it shows no focus ring
    (the theme rule :focus-visible is !important, so this needs more specificity). Buttons inside keep their rings. */
 .modal[role=dialog]:focus-visible { outline: 0 !important; }
+
+/* account-list-table: six columns must fit the 1078 px content area of a 1366 px window (D-015), so the inner cells give back
+   4 px each side (Tabler's .75rem -> .5rem). The first and last cell keep Tabler's card padding. */
+.table-accounts > :not(caption) > tr > :not(:first-child):not(:last-child) { padding-left: .5rem; padding-right: .5rem; }

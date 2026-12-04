@@ -1,0 +1,105 @@
+@* Template `account-list-table` (Ad Astra wireframe from the approved data-table and the Tabler users list): one row per account with an
+   initials avatar (no photos), name, username, roles as words, ONE status word (Locked also has an icon: never colour alone) and the
+   last sign-in; Edit inline plus a "More actions" menu. A locked row gets "Reset password" inline (a reset also lifts the lock).
+   Not in this version: sort buttons, paging and the Section column (the list is short; sections arrive with P04-UI-05). The inner cells are
+   slightly tighter than Tabler's (components.css .table-accounts) so six columns fit the 1078 px content area of a 1366 px window. What each
+   row's menu offers comes from AccountRowActions (tested); the SERVICE still decides what is allowed. *@
+@using AdAstra.Domain
+@inject TimeProvider Clock
+<div class="card">
+    <div class="table-responsive" style="overflow: visible;">
+        <table class="table table-vcenter table-hover table-nowrap card-table table-accounts" id="accounts-table">
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Username</th>
+                    <th>Roles</th>
+                    <th>Status</th>
+                    <th>Last sign-in</th>
+                    <th class="w-1"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Accounts)
+                {
+                    var actions = AccountRowActions.For(row, CurrentUserId);
+                    var status = AccountDisplay.StatusOf(row);
+                    <tr data-account-id="@row.Id">
+                        <td>
+                            <div class="d-flex align-items-center gap-2">
+                                <AppAvatar Name="@row.DisplayName" Size="sm" />
+                                @if (status == AccountStatusKind.Deactivated) { <span class="text-secondary">@row.DisplayName</span> } else { @row.DisplayName }
+                                @if (row.Id == CurrentUserId) { <span class="text-secondary small">(you)</span> }
+                            </div>
+                        </td>
+                        <td class="text-secondary">@row.Username</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                @if (row.Roles.Contains(Role.Administrator)) { <span class="badge bg-purple-lt">Administrator</span> }
+                                @if (row.Roles.Contains(Role.Teacher)) { <span class="badge bg-blue-lt">Teacher</span> }
+                                @if (row.Roles.Contains(Role.Student)) { <span class="badge bg-secondary-lt">Student</span> }
+                            </div>
+                        </td>
+                        <td>
+                            @switch (status)
+                            {
+                                case AccountStatusKind.Deactivated: <span class="badge bg-secondary-lt">Deactivated</span> break;
+                                case AccountStatusKind.Locked: <span class="badge bg-warning-lt"><Icon Name="lock" Class="icon-sm" /> Locked</span> break;
+                                case AccountStatusKind.MustChangePassword: <span class="badge bg-info-lt">Must change password</span> break;
+                                default: <span class="badge bg-success-lt">Active</span> break;
+                            }
+                        </td>
+                        <td class="text-secondary">@AccountDisplay.LastSignIn(row.LastSignInUtc, NowUtc ?? Clock.GetUtcNow().UtcDateTime, Zone ?? TimeZoneInfo.Local)</td>
+                        <td>
+                            <div class="d-flex gap-1">
+                                @if (actions.EditInline)
+                                {
+                                    <button type="button" class="btn btn-sm btn-ghost-primary" data-action="edit" @onclick="() => OnEdit.InvokeAsync(row.Id)">Edit</button>
+                                }
+                                @if (actions.ResetInline)
+                                {
+                                    <button type="button" class="btn btn-sm btn-ghost-warning" data-action="reset-inline" @onclick="() => OnReset.InvokeAsync(row.Id)">Reset password</button>
+                                }
+                                <AppDropdown Label="More actions" ToggleClass="btn-sm btn-ghost-secondary btn-icon" MenuEnd="true">
+                                    <ToggleContent><Icon Name="dots-vertical" /></ToggleContent>
+                                    <ChildContent>
+                                        @if (!actions.EditInline)
+                                        {
+                                            <AppDropdownItem OnClick="() => OnEdit.InvokeAsync(row.Id)" data-action="edit-menu">Edit</AppDropdownItem>
+                                        }
+                                        @if (actions.CanReset && !actions.ResetInline)
+                                        {
+                                            <AppDropdownItem OnClick="() => OnReset.InvokeAsync(row.Id)" data-action="reset">Reset password</AppDropdownItem>
+                                        }
+                                        @if (actions.CanReactivate)
+                                        {
+                                            <AppDropdownItem OnClick="() => OnReactivate.InvokeAsync(row.Id)" data-action="reactivate">Reactivate…</AppDropdownItem>
+                                        }
+                                        @if (actions.CanDeactivate)
+                                        {
+                                            <div class="dropdown-divider"></div>
+                                            <AppDropdownItem OnClick="() => OnDeactivate.InvokeAsync(row.Id)" data-action="deactivate" class="text-danger">Deactivate…</AppDropdownItem>
+                                        }
+                                    </ChildContent>
+                                </AppDropdown>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<AccountSummary> Accounts { get; set; } = [];
+    /// <summary>The signed-in account: marked "(you)" and not offered Deactivate.</summary>
+    [Parameter] public long? CurrentUserId { get; set; }
+    /// <summary>Only the UI-GATE specimen sets these two, so "Today, 07:58" reads the same on every PC.</summary>
+    [Parameter] public DateTime? NowUtc { get; set; }
+    [Parameter] public TimeZoneInfo? Zone { get; set; }
+    [Parameter] public EventCallback<long> OnEdit { get; set; }
+    [Parameter] public EventCallback<long> OnReset { get; set; }
+    [Parameter] public EventCallback<long> OnDeactivate { get; set; }
+    [Parameter] public EventCallback<long> OnReactivate { get; set; }
+}

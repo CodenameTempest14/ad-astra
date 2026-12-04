@@ -1,10 +1,12 @@
 namespace AdAstra.UI.Components.Shell;
 
-/// <summary>Who is using the shell. Until accounts exist (Phase 4) the shell runs as <see cref="Teacher"/>; the
-/// Administrator rows arrive with the Admin Console, so this enum grows then.</summary>
+/// <summary>Who is using the shell: the sidebar rows follow the highest role the account holds (<see cref="NavCatalog.RoleFor"/>).
+/// Students never use this shell (they get their own app, D-008), so a student-only account falls back to <see cref="Teacher"/> rows.
+/// More Administrator rows arrive with the other P4 admin screens.</summary>
 public enum ShellRole
 {
     Teacher,
+    Administrator,
 }
 
 /// <summary>One sidebar row: the section it sits under, its label, icon and route (relative to the app's base address).</summary>
@@ -24,6 +26,13 @@ public static class NavCatalog
         new("Results", "Clarifications", "message-circle", "clarifications"),
     ];
 
+    /// <summary>Administrators see every teacher row plus the account screen (owner decision s47: just Accounts for now).</summary>
+    private static readonly NavEntry[] AdministratorRows =
+    [
+        .. TeacherRows,
+        new("Administration", "Accounts", "users", "accounts"),
+    ];
+
     /// <summary>Pages that have no sidebar row but still need a breadcrumb (section + title). Never highlighted in the sidebar.</summary>
     private static readonly NavEntry[] HiddenPages =
     [
@@ -34,8 +43,13 @@ public static class NavCatalog
     public static IReadOnlyList<NavEntry> For(ShellRole role) => role switch
     {
         ShellRole.Teacher => TeacherRows,
+        ShellRole.Administrator => AdministratorRows,
         _ => throw new ArgumentOutOfRangeException(nameof(role), role, "No rows are defined for this role."),
     };
+
+    /// <summary>The shell a set of account roles gets: Administrator when the account holds that role, otherwise Teacher.</summary>
+    public static ShellRole RoleFor(IReadOnlySet<AdAstra.Domain.Role> roles) =>
+        roles.Contains(AdAstra.Domain.Role.Administrator) ? ShellRole.Administrator : ShellRole.Teacher;
 
     /// <summary>The row whose route equals <paramref name="relativePath"/> (leading/trailing slashes, query and fragment
     /// ignored, letter case ignored), or null when no row matches, so an unknown page highlights nothing.</summary>

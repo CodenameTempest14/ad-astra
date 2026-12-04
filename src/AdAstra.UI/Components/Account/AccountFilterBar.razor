@@ -1,0 +1,46 @@
+@* Template `account-filter-bar` (Ad Astra wireframe from the Tabler users page header + form-controls): search, role and status filters
+   and the count, in one card. Filters apply as they change (no Apply button); "Clear filters" shows only while one is set. The page
+   title and the "New account" button are the PageHeader's. Section filter and "Import class list" wait for P04-UI-05/06 (no sections yet).
+   Role/Status values are the enum names ("" = all); the page turns them into the view-model's filters. *@
+@using Microsoft.AspNetCore.Components.Web
+<div class="card">
+    <div class="card-body py-3">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            <div class="input-icon" style="width: 260px;">
+                <span class="input-icon-addon"><Icon Name="search" /></span>
+                <input id="accounts-search" type="search" class="form-control" placeholder="Search name or username" aria-label="Search accounts"
+                       value="@Search" autocomplete="off" @oninput="e => SearchChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)" />
+            </div>
+            <select id="accounts-role" class="form-select" style="width: auto; min-width: 140px;" aria-label="Role"
+                    @onchange="e => RoleValueChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)">
+                <option value="" selected="@(string.IsNullOrEmpty(RoleValue))">All roles</option>
+                <option value="Student" selected="@(RoleValue == "Student")">Student</option>
+                <option value="Teacher" selected="@(RoleValue == "Teacher")">Teacher</option>
+                <option value="Administrator" selected="@(RoleValue == "Administrator")">Administrator</option>
+            </select>
+            <select id="accounts-status" class="form-select" style="width: auto; min-width: 140px;" aria-label="Status"
+                    @onchange="e => StatusValueChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)">
+                <option value="" selected="@(string.IsNullOrEmpty(StatusValue))">All statuses</option>
+                <option value="Active" selected="@(StatusValue == "Active")">Active</option>
+                <option value="Deactivated" selected="@(StatusValue == "Deactivated")">Deactivated</option>
+            </select>
+            <span class="text-secondary ms-auto" id="accounts-count" role="status">@CountText</span>
+            @if (HasFilters)
+            {
+                <button type="button" id="accounts-clear" class="btn btn-link" @onclick="OnClear">Clear filters</button>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string CountText { get; set; } = "";
+    [Parameter] public bool HasFilters { get; set; }
+    [Parameter] public string? Search { get; set; }
+    [Parameter] public EventCallback<string> SearchChanged { get; set; }
+    [Parameter] public string? RoleValue { get; set; }
+    [Parameter] public EventCallback<string> RoleValueChanged { get; set; }
+    [Parameter] public string? StatusValue { get; set; }
+    [Parameter] public EventCallback<string> StatusValueChanged { get; set; }
+    [Parameter] public EventCallback OnClear { get; set; }
+}

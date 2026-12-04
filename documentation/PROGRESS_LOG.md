@@ -564,3 +564,15 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** a mutation helper that silently changed nothing (found by comparing with the backup; redone with an assert); a failed build followed by a smoke run on the old exe (lesson repeated).
 - **Decisions:** 8 in the Close Report (temporary passwords, deactivate only, Accounts sidebar row, service location, reset lifts lockout, self-protection in the view model, edit dialog, JS helper).
 - **Next steps:** steps 4–8 of the approved plan (components, `/accounts`, forced change-password dialog, sidebar row, UI-GATE targets with owner approval each, Playwright pass); owner answers whether the self-protection rules belong in the service; push still waiting for a yes.
+
+## 2026-12-04 — P04 s48: account-management screen (P04-UI-03, forced change-password dialog still to do)
+
+- **Status:** Partially completed, stopped at a clean point (auto-pilot, owner only, Sonnet 5.5; no push).
+- **Goal:** P04-UI-03 `teacher-account-management`: components, page, sidebar row, targets, Playwright pass, real-window check.
+- **Changes made:** `AccountFilterBar`, `AccountListTable`, `AccountFormDialog`, `AccountConfirmDialog`, `TemporaryPasswordDialog`, `Pages/Accounts.razor`; `AccountDisplay` / `AccountRowActions` (pure rules, tested); `ShellRole.Administrator` + Accounts row; view model registered; 7 UI-GATE targets (agent-approved); `npm run app-accounts`.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s48_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 751/751 (+40); Playwright pass first Mismatch (found touching badges and a table wider than the page), then **No Mismatch 28/28**; `app-accounts` 28 checks OK; `app-smoke` 4 modes, `app-gate`, `app-login`, `app-contrast` (56), `theme-check` OK; 7 mutations red.
+- **Problems and diagnosis:** Razor drops whitespace between `@if` blocks; table 1142 px in a 1078 px card (measured); targets lacked `components.css`; `app-smoke` row count hard-coded; I wrote `AccountDisplay` and its tests together (closed with mutations).
+- **Decisions:** 8 in the Close Report (wireframe deviations, no Unlock, Edit moves to the menu on locked rows, tighter padding, shell role, live filters, result alert, Copy).
+- **Next steps:** forced change-password dialog (a temporary password is not yet forced to change), then tick P04-UI-03; owner reviews the agent-approved targets and decisions; push still waiting for a yes.
+

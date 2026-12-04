@@ -16,6 +16,7 @@
     "app-contrast": "node scripts/app-contrast.mjs",
     "app-login": "node scripts/app-login.mjs",
     "app-gate": "node scripts/app-gate.mjs",
+    "app-accounts": "node scripts/app-accounts.mjs",
     "capture-title-bar": "node scripts/capture-title-bar.mjs",
     "capture-targets": "node scripts/capture-targets.mjs",
     "pass": "node scripts/pass.mjs"

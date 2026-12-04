@@ -1,0 +1,180 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Target: teacher-account-management / reset</title>
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/components.css">
+<style>html, body { margin: 0; }</style>
+</head>
+<body>
+<div class="page">
+<aside class="navbar navbar-vertical navbar-expand-lg" aria-label="Main navigation">
+ <div class="container-fluid">
+  <div class="navbar-brand">
+   <a href="#" class="d-inline-flex align-items-center text-reset text-decoration-none">
+    <img src="../../../src/AdAstra.UI/wwwroot/img/ad-astra-logo.svg" width="32" height="32" alt="" class="navbar-brand-image">
+    <span class="ms-2 fs-3">Ad Astra</span>
+   </a>
+  </div>
+  <div class="collapse navbar-collapse" id="sidebar-menu">
+   <ul class="navbar-nav pt-lg-3">
+    <li class="nav-section-title">Teaching</li>
+    <li class="nav-item">
+     <a class="nav-link" href="#"><span class="nav-link-icon"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l-2 0l9 -9l9 9l-2 0 M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7 M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6" /></svg></span><span class="nav-link-title">Dashboard</span></a>
+    </li>
+    <li class="nav-item">
+     <a class="nav-link" href="#"><span class="nav-link-icon"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4 M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z M10 13l-1 2l1 2 M14 13l1 2l-1 2" /></svg></span><span class="nav-link-title">Assessments</span></a>
+    </li>
+    <li class="nav-item">
+     <a class="nav-link" href="#"><span class="nav-link-icon"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6m-8 0a8 3 0 1 0 16 0a8 3 0 1 0 -16 0 M4 6v6a8 3 0 0 0 16 0v-6 M4 12v6a8 3 0 0 0 16 0v-6" /></svg></span><span class="nav-link-title">Question bank</span></a>
+    </li>
+    <li class="nav-section-title">Results</li>
+    <li class="nav-item">
+     <a class="nav-link" href="#"><span class="nav-link-icon"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14z M3 10h18 M10 3v18" /></svg></span><span class="nav-link-title">Gradebook</span></a>
+    </li>
+    <li class="nav-item">
+     <a class="nav-link" href="#"><span class="nav-link-icon"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1" /></svg></span><span class="nav-link-title">Clarifications</span></a>
+    </li>
+    <li class="nav-section-title">Administration</li>
+    <li class="nav-item active">
+     <a class="nav-link" href="#" aria-current="page"><span class="nav-link-icon"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0 M3 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2 M16 3.13a4 4 0 0 1 0 7.75 M21 21v-2a4 4 0 0 0 -3 -3.85" /></svg></span><span class="nav-link-title">Accounts</span></a>
+    </li>
+   </ul>
+   <div class="navbar-side">
+    <div class="d-flex align-items-center px-3 py-2 border-top">
+     <span class="avatar avatar-sm">SA</span>
+     <div class="ms-2 lh-sm">
+      <div>Sample Administrator</div>
+      <div class="small text-secondary">Administrator</div>
+     </div>
+     <button type="button" class="btn btn-ghost-secondary btn-icon ms-auto" aria-label="Sign out" title="Sign out"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2 M9 12h12l-3 -3 M18 15l3 -3" /></svg></button>
+    </div>
+   </div>
+  </div>
+ </div>
+</aside>
+<div class="page-wrapper">
+<header class="navbar navbar-expand-md d-print-none">
+ <div class="container-fluid">
+  <ol class="breadcrumb" aria-label="Breadcrumb">
+   <li class="breadcrumb-item">Administration</li>
+   <li class="breadcrumb-item active" aria-current="page">Accounts</li>
+  </ol>
+  <div class="navbar-nav flex-row ms-auto">
+   <div class="nav-item">
+    <div class="dropdown">
+     <button type="button" class="btn btn-ghost-secondary btn-icon" aria-label="Theme" title="Theme" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25 M8.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M12.5 7.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M16.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg></button>
+    </div>
+   </div>
+  </div>
+ </div>
+</header>
+<div class="page-header d-print-none">
+ <div class="container-xl">
+  <div class="row g-2 align-items-center">
+   <div class="col">
+    <div class="page-pretitle">Administration</div>
+    <h2 class="page-title">Accounts</h2>
+   </div>
+   <div class="col-auto ms-auto d-print-none">
+    <button type="button" class="btn btn-primary"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14 M5 12l14 0" /></svg> New account</button>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="page-body">
+ <div class="container-xl">
+  <div class="row row-cards">
+   <div class="col-12">
+    <div class="card">
+     <div class="card-body py-3">
+      <div class="d-flex flex-wrap align-items-center gap-2">
+       <div class="input-icon" style="width: 260px;"><span class="input-icon-addon"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M21 21l-6 -6" /></svg></span><input id="accounts-search" type="search" class="form-control" placeholder="Search name or username" aria-label="Search accounts" value="" autocomplete="off"></div>
+       <select id="accounts-role" class="form-select" style="width: auto; min-width: 140px;" aria-label="Role"><option value="" selected>All roles</option><option value="Student">Student</option><option value="Teacher">Teacher</option><option value="Administrator">Administrator</option></select>
+       <select id="accounts-status" class="form-select" style="width: auto; min-width: 140px;" aria-label="Status"><option value="" selected>All statuses</option><option value="Active">Active</option><option value="Deactivated">Deactivated</option></select>
+       <span class="text-secondary ms-auto" id="accounts-count" role="status">6 accounts</span>
+       
+      </div>
+     </div>
+    </div>
+   </div>
+   <div class="col-12">
+    <div class="card">
+     <div class="table-responsive" style="overflow: visible;">
+      <table class="table table-vcenter table-hover table-nowrap card-table table-accounts" id="accounts-table">
+       <thead><tr><th>Name</th><th>Username</th><th>Roles</th><th>Status</th><th>Last sign-in</th><th class="w-1"></th></tr></thead>
+       <tbody>
+      <tr data-account-id="1">
+       <td><div class="d-flex align-items-center gap-2"><span class="avatar avatar-sm avatar-rounded" title="Sample Administrator" role="img" aria-label="Sample Administrator">SA</span> Sample Administrator <span class="text-secondary small">(you)</span></div></td>
+       <td class="text-secondary">admin.sample</td>
+       <td><div class="d-flex gap-1"><span class="badge bg-purple-lt">Administrator</span><span class="badge bg-blue-lt">Teacher</span></div></td>
+       <td><span class="badge bg-success-lt">Active</span></td>
+       <td class="text-secondary">Today, 07:58</td>
+       <td><div class="d-flex gap-1"><button type="button" class="btn btn-sm btn-ghost-primary" data-action="edit">Edit</button><div class="dropdown"><button type="button" class="btn btn-sm btn-ghost-secondary btn-icon" aria-label="More actions" title="More actions" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg></button></div></div></td>
+      </tr>
+      <tr data-account-id="2">
+       <td><div class="d-flex align-items-center gap-2"><span class="avatar avatar-sm avatar-rounded" title="Sample Teacher" role="img" aria-label="Sample Teacher">ST</span> Sample Teacher </div></td>
+       <td class="text-secondary">teacher.sample</td>
+       <td><div class="d-flex gap-1"><span class="badge bg-blue-lt">Teacher</span></div></td>
+       <td><span class="badge bg-success-lt">Active</span></td>
+       <td class="text-secondary">Today, 08:02</td>
+       <td><div class="d-flex gap-1"><button type="button" class="btn btn-sm btn-ghost-primary" data-action="edit">Edit</button><div class="dropdown"><button type="button" class="btn btn-sm btn-ghost-secondary btn-icon" aria-label="More actions" title="More actions" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg></button></div></div></td>
+      </tr>
+      <tr data-account-id="3">
+       <td><div class="d-flex align-items-center gap-2"><span class="avatar avatar-sm avatar-rounded" title="Sample Student 02" role="img" aria-label="Sample Student 02">SS</span> Sample Student 02 </div></td>
+       <td class="text-secondary">2026-00002</td>
+       <td><div class="d-flex gap-1"><span class="badge bg-secondary-lt">Student</span></div></td>
+       <td><span class="badge bg-warning-lt"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1 icon-sm" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z M8 11v-4a4 4 0 1 1 8 0v4" /></svg> Locked</span></td>
+       <td class="text-secondary">Yesterday, 13:12</td>
+       <td><div class="d-flex gap-1"><button type="button" class="btn btn-sm btn-ghost-warning" data-action="reset-inline">Reset password</button><div class="dropdown"><button type="button" class="btn btn-sm btn-ghost-secondary btn-icon" aria-label="More actions" title="More actions" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg></button></div></div></td>
+      </tr>
+      <tr data-account-id="4">
+       <td><div class="d-flex align-items-center gap-2"><span class="avatar avatar-sm avatar-rounded" title="Sample Student 03" role="img" aria-label="Sample Student 03">SS</span> Sample Student 03 </div></td>
+       <td class="text-secondary">2026-00003</td>
+       <td><div class="d-flex gap-1"><span class="badge bg-secondary-lt">Student</span></div></td>
+       <td><span class="badge bg-info-lt">Must change password</span></td>
+       <td class="text-secondary">Never</td>
+       <td><div class="d-flex gap-1"><button type="button" class="btn btn-sm btn-ghost-primary" data-action="edit">Edit</button><div class="dropdown"><button type="button" class="btn btn-sm btn-ghost-secondary btn-icon" aria-label="More actions" title="More actions" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg></button></div></div></td>
+      </tr>
+      <tr data-account-id="5">
+       <td><div class="d-flex align-items-center gap-2"><span class="avatar avatar-sm avatar-rounded" title="Sample Student 04" role="img" aria-label="Sample Student 04">SS</span> <span class="text-secondary">Sample Student 04</span> </div></td>
+       <td class="text-secondary">2026-00004</td>
+       <td><div class="d-flex gap-1"><span class="badge bg-secondary-lt">Student</span></div></td>
+       <td><span class="badge bg-secondary-lt">Deactivated</span></td>
+       <td class="text-secondary">12 Nov, 10:40</td>
+       <td><div class="d-flex gap-1"><button type="button" class="btn btn-sm btn-ghost-primary" data-action="edit">Edit</button><div class="dropdown"><button type="button" class="btn btn-sm btn-ghost-secondary btn-icon" aria-label="More actions" title="More actions" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg></button></div></div></td>
+      </tr>
+      <tr data-account-id="6">
+       <td><div class="d-flex align-items-center gap-2"><span class="avatar avatar-sm avatar-rounded" title="Sample Student 01" role="img" aria-label="Sample Student 01">SS</span> Sample Student 01 </div></td>
+       <td class="text-secondary">2026-00001</td>
+       <td><div class="d-flex gap-1"><span class="badge bg-secondary-lt">Student</span></div></td>
+       <td><span class="badge bg-success-lt">Active</span></td>
+       <td class="text-secondary">30 Dec 2025, 09:05</td>
+       <td><div class="d-flex gap-1"><button type="button" class="btn btn-sm btn-ghost-primary" data-action="edit">Edit</button><div class="dropdown"><button type="button" class="btn btn-sm btn-ghost-secondary btn-icon" aria-label="More actions" title="More actions" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0" /></svg></button></div></div></td>
+      </tr>
+       </tbody>
+      </table>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<div class="modal modal-blur d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="dlg-title">
+ <div class="modal-dialog modal-dialog-centered" role="document">
+  <div class="modal-content">
+   <div class="modal-header"><h5 class="modal-title" id="dlg-title">Reset password?</h5><button type="button" class="btn-close" aria-label="Close"></button></div>
+   <div class="modal-body"><div class="d-flex align-items-center gap-2 mb-3"><span class="avatar avatar-sm avatar-rounded" title="Sample Student 02" role="img" aria-label="Sample Student 02">SS</span><div><div>Sample Student 02</div><div class="text-secondary small">2026-00002</div></div></div><p class="mb-2">Ad Astra makes a new temporary password. The old password stops working at once.</p><ul class="mb-0 text-secondary"><li>The person must choose a new password at the next sign-in.</li><li>If the account is locked, this also unlocks it.</li></ul></div>
+   <div class="modal-footer"><button type="button" class="btn me-auto">Cancel</button><button type="button" class="btn btn-primary" id="account-confirm-submit">Reset password</button></div>
+  </div>
+ </div>
+</div>
+<div class="modal-backdrop show"></div>
+</div>
+</div>
+</body>
+</html>

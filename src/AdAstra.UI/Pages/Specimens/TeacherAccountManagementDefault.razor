@@ -1,0 +1,56 @@
+@* Specimen for the `teacher-account-management` targets (design/targets/teacher-account-management/<state>.html): the whole shell as an
+   administrator (Accounts row active) with the real components and fixed, made-up data, so the pass is the same on every PC (time and zone
+   are fixed too). States: default, filtered, create (with a refusal), edit, reset, temporary-password, deactivate. The real page is
+   Pages/Accounts.razor, which feeds the same components from AccountManagementViewModel. *@
+@using AdAstra.Domain
+<AppShell Role="ShellRole.Administrator" UserName="Sample Administrator" UserRole="Administrator"
+          Current="@NavCatalog.Find(NavCatalog.For(ShellRole.Administrator), "accounts")">
+    <PageHeader Pretitle="Administration" Title="Accounts">
+        <AppButton><Icon Name="plus" /> New account</AppButton>
+    </PageHeader>
+    <PageBody>
+        <div class="col-12">
+            <AccountFilterBar CountText="@AccountDisplay.CountText(Shown.Count, Filtered)" HasFilters="Filtered" Search="@(Filtered ? "sample" : "")"
+                              RoleValue="@(Filtered ? "Student" : "")" />
+        </div>
+        <div class="col-12">
+            <AccountListTable Accounts="Shown" CurrentUserId="1" NowUtc="Now" Zone="TimeZoneInfo.Utc" />
+        </div>
+    </PageBody>
+    <AccountFormDialog Open="FormOpen" IsEdit="IsEdit" DisplayName="@(IsEdit ? "Sample Teacher" : "Sample Student 05")"
+                       Username="@(IsEdit ? "teacher.sample" : "2026-00001")"
+                       Role="IsEdit ? RoleChoice.TeacherAndAdministrator : RoleChoice.Student" Error="@FormError" />
+    <AccountConfirmDialog Open="ConfirmOpen" Kind="ConfirmKind" Target="ConfirmTarget" />
+    <TemporaryPasswordDialog Open="PasswordOpen" Password="Comet-7215-Qxzk" For="2026-00002" IsReset="true" />
+</AppShell>
+
+@code {
+    [Parameter] public string State { get; set; } = "default";
+
+    private static readonly DateTime Now = new(2026, 12, 4, 10, 0, 0, DateTimeKind.Utc);
+
+    private bool Filtered => State == "filtered";
+    private bool IsEdit => State == "edit";
+    private bool FormOpen => State is "create" or "edit";
+    private string? FormError => State == "create" ? AccountManagementViewModel.Describe(AccountError.UsernameTaken) : null;
+    private bool ConfirmOpen => State is "reset" or "deactivate";
+    private AccountDialog ConfirmKind => State == "reset" ? AccountDialog.ConfirmReset : AccountDialog.ConfirmDeactivate;
+    private AccountSummary ConfirmTarget => State == "reset" ? All[2] : All[3];
+    private bool PasswordOpen => State == "temporary-password";
+
+    private IReadOnlyList<AccountSummary> Shown => Filtered ? [All[2], All[3]] : All;
+
+    private static AccountSummary Row(long id, string name, string user, DateTime? last, UserStatus status = UserStatus.Active, bool locked = false, bool must = false,
+        params Role[] roles) => new(id, user, name, roles.ToHashSet(), status, locked, must, last);
+
+    /// <summary>Placeholder people only (no real names): an administrator, a teacher and four students in the states the list can show.</summary>
+    private static readonly IReadOnlyList<AccountSummary> All =
+    [
+        Row(1, "Sample Administrator", "admin.sample", new(2026, 12, 4, 7, 58, 0, DateTimeKind.Utc), roles: [Role.Teacher, Role.Administrator]),
+        Row(2, "Sample Teacher", "teacher.sample", new(2026, 12, 4, 8, 2, 0, DateTimeKind.Utc), roles: [Role.Teacher]),
+        Row(3, "Sample Student 02", "2026-00002", new(2026, 12, 3, 13, 12, 0, DateTimeKind.Utc), locked: true, roles: [Role.Student]),
+        Row(4, "Sample Student 03", "2026-00003", null, must: true, roles: [Role.Student]),
+        Row(5, "Sample Student 04", "2026-00004", new(2026, 11, 12, 10, 40, 0, DateTimeKind.Utc), status: UserStatus.Deactivated, roles: [Role.Student]),
+        Row(6, "Sample Student 01", "2026-00001", new(2025, 12, 30, 9, 5, 0, DateTimeKind.Utc), roles: [Role.Student]),
+    ];
+}

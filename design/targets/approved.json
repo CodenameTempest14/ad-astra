@@ -107,5 +107,10 @@
     "approvedBy": "agent (approval delegated by the owner for session s45; owner reviews at session end)",
     "date": "2026-12-04",
     "note": "s46 added states first-run and first-run-error (agent approval delegated by the owner for session s46; owner reviews at session end): looked at first-run astra-dark and astra-light and first-run-error astra-light against the approved first-run template image (display name, username, password with strength bar and rule checklist, confirm password, one button); compacted (48 px logo, one-line intro, rules in two columns) so the default state fits 1366x768 without scrolling. Looked at the astra-dark (locked) and astra-light (default) images against the Tabler sign-in template (default, error, locked wireframes). App icon above a card-md, title, one D-042 message (error) plus the 'ask your teacher' hint (locked), username, password with show/hide, full-width Sign in. No social buttons, no forgot-password link, no remember-me, no sign-up link (accounts are local; a teacher resets passwords)."
+  },
+  "teacher-account-management": {
+    "approvedBy": "agent (approval delegated by the owner for session s48; owner reviews at session end)",
+    "date": "2026-12-04",
+    "note": "Drawn from the Approved wireframes account-filter-bar, account-list-table, account-create-edit-dialog, password-reset-dialog (both steps) inside the shared-toolchain-status shell frame as an administrator (Accounts row active). 7 states: default, filtered, create (with a refusal), edit, reset, temporary-password, deactivate. Changes from the wireframes are in the README next to the targets."
   }
 }

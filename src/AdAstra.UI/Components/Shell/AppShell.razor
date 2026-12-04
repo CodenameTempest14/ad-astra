@@ -30,7 +30,12 @@
 <ToastHost />
 
 @code {
-    private readonly IReadOnlyList<NavEntry> _rows = NavCatalog.For(ShellRole.Teacher);
+    private IReadOnlyList<NavEntry> _rows = NavCatalog.For(ShellRole.Teacher);
+
+    /// <summary>Which rows the sidebar shows. The UI-GATE specimens keep the default (Teacher), as their targets were drawn.</summary>
+    [Parameter] public ShellRole Role { get; set; } = ShellRole.Teacher;
+
+    protected override void OnParametersSet() => _rows = NavCatalog.For(Role);
 
     /// <summary>The sidebar row of the page being shown, or null when the page has no row (nothing is highlighted).</summary>
     [Parameter] public NavEntry? Current { get; set; }

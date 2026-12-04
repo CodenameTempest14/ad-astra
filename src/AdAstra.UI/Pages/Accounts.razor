@@ -1,0 +1,125 @@
+@page "/accounts"
+@using AdAstra.Domain
+@inject AccountManagementViewModel Model
+@* Screen `teacher-account-management` (P04-UI-03, administrators): the list of accounts and the actions on them. All rules live in
+   AccountManagementViewModel (tested without a browser); this file only binds fields, shows what it says and calls it. A fresh
+   view model per visit (registered transient), so a temporary password can never be seen again after leaving the page.
+   The service is the authority: hiding a row or a menu item is not security. *@
+<PageTitle>Accounts - Ad Astra</PageTitle>
+<PageHeader Pretitle="Administration" Title="Accounts">
+    <AppButton id="accounts-new" OnClick="OpenCreate"><Icon Name="plus" /> New account</AppButton>
+</PageHeader>
+<PageBody>
+    @if (Model.AccessDenied)
+    {
+        <div class="col-12">
+            <AppAlert Variant="danger" Title="@Model.Message" />
+        </div>
+    }
+    else
+    {
+        @if (Model.Message is not null)
+        {
+            <div class="col-12" id="accounts-message">
+                <AppAlert Variant="@(Model.MessageIsError ? "danger" : "success")" Title="@Model.Message" />
+            </div>
+        }
+        <div class="col-12">
+            <AccountFilterBar CountText="@AccountDisplay.CountText(Model.Accounts.Count, HasFilters)" HasFilters="HasFilters"
+                              Search="@Model.Search" SearchChanged="SearchChangedAsync"
+                              RoleValue="@Model.RoleFilter?.ToString()" RoleValueChanged="RoleChangedAsync"
+                              StatusValue="@Model.StatusFilter?.ToString()" StatusValueChanged="StatusChangedAsync"
+                              OnClear="ClearFiltersAsync" />
+        </div>
+        <div class="col-12">
+            @if (!_loaded)
+            {
+                <AppCard><div class="d-flex align-items-center gap-2 text-secondary"><AppSpinner Small Label="Loading accounts…" /> Loading accounts…</div></AppCard>
+            }
+            else if (Model.Accounts.Count == 0)
+            {
+                <AppCard>
+                    <AppEmptyState Icon="users" Title="@(HasFilters ? "No accounts match" : "No accounts yet")"
+                                   Subtitle="@(HasFilters ? "Try a different search, or clear the filters." : "Choose New account to add the first one.")" />
+                </AppCard>
+            }
+            else
+            {
+                <AccountListTable Accounts="Model.Accounts" CurrentUserId="Model.CurrentUserId" OnEdit="OpenEdit" OnReset="OpenReset"
+                                  OnDeactivate="OpenDeactivate" OnReactivate="OpenReactivate" />
+            }
+        </div>
+    }
+</PageBody>
+
+<AccountFormDialog Open="Model.Dialog is AccountDialog.Create or AccountDialog.Edit" IsEdit="Model.Dialog == AccountDialog.Edit"
+                   DisplayName="@Model.FormDisplayName" DisplayNameChanged="v => Model.FormDisplayName = v ?? string.Empty"
+                   Username="@(Model.Dialog == AccountDialog.Edit ? Model.Target?.Username : Model.FormUsername)" UsernameChanged="v => Model.FormUsername = v ?? string.Empty"
+                   Role="Model.FormRole" RoleChanged="v => Model.FormRole = v"
+                   RolesLocked="Model.Dialog == AccountDialog.Edit && Model.Target?.Id == Model.CurrentUserId"
+                   Error="@Model.FormError" Busy="Model.Busy" OnSubmit="SubmitFormAsync" OnClose="Close" />
+<AccountConfirmDialog Open="Model.Dialog is AccountDialog.ConfirmReset or AccountDialog.ConfirmDeactivate or AccountDialog.ConfirmReactivate"
+                      Kind="Model.Dialog" Target="Model.Target" Error="@Model.FormError" Busy="Model.Busy" OnConfirm="ConfirmAsync" OnClose="Close" />
+<TemporaryPasswordDialog Open="Model.Dialog == AccountDialog.TemporaryPassword" Password="@Model.IssuedPassword" For="@Model.IssuedFor"
+                         IsReset="Model.IssuedIsReset" OnClose="Close" />
+
+@code {
+    private bool _loaded;
+
+    private bool HasFilters => !string.IsNullOrWhiteSpace(Model.Search) || Model.RoleFilter is not null || Model.StatusFilter is not null;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Model.LoadAsync();
+        _loaded = true;
+    }
+
+    private async Task SearchChangedAsync(string value)
+    {
+        Model.Search = value;
+        await Model.LoadAsync();
+    }
+
+    private async Task RoleChangedAsync(string value)
+    {
+        Model.RoleFilter = Enum.TryParse<Role>(value, out var role) ? role : null;
+        await Model.LoadAsync();
+    }
+
+    private async Task StatusChangedAsync(string value)
+    {
+        Model.StatusFilter = Enum.TryParse<UserStatus>(value, out var status) ? status : null;
+        await Model.LoadAsync();
+    }
+
+    private async Task ClearFiltersAsync()
+    {
+        Model.Search = "";
+        Model.RoleFilter = null;
+        Model.StatusFilter = null;
+        await Model.LoadAsync();
+    }
+
+    private void OpenCreate() => Model.OpenCreate();
+    private void OpenEdit(long id) => Model.OpenEdit(id);
+    private void OpenReset(long id) => Model.OpenReset(id);
+    private void OpenDeactivate(long id) => Model.OpenDeactivate(id);
+    private void OpenReactivate(long id) => Model.OpenReactivate(id);
+    private void Close() => Model.CloseDialog();
+
+    private async Task SubmitFormAsync()
+    {
+        if (Model.Dialog == AccountDialog.Create) await Model.SubmitCreateAsync();
+        else await Model.SubmitEditAsync();
+    }
+
+    private async Task ConfirmAsync()
+    {
+        switch (Model.Dialog)
+        {
+            case AccountDialog.ConfirmReset: await Model.ConfirmResetAsync(); break;
+            case AccountDialog.ConfirmDeactivate: await Model.ConfirmDeactivateAsync(); break;
+            case AccountDialog.ConfirmReactivate: await Model.ConfirmReactivateAsync(); break;
+        }
+    }
+}

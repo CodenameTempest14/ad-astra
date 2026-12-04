@@ -83,6 +83,15 @@ else
             case ("shared-login", "first-run-error"):
                 <SharedLoginFirstRun State="@State" />
                 break;
+            case ("teacher-account-management", "default"):
+            case ("teacher-account-management", "filtered"):
+            case ("teacher-account-management", "create"):
+            case ("teacher-account-management", "edit"):
+            case ("teacher-account-management", "reset"):
+            case ("teacher-account-management", "temporary-password"):
+            case ("teacher-account-management", "deactivate"):
+                <TeacherAccountManagementDefault State="@State" />
+                break;
             default:
                 <p id="unknown-specimen">No specimen for @Id / @State.</p>
                 break;

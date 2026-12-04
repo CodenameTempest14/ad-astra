@@ -4,16 +4,18 @@
 @inject ICurrentSession Session
 @* The layout of every signed-in page: AppShell around the page (@Body). It works out which sidebar row the
    current route belongs to, and shows the signed-in person in the sidebar (Sign out ends the session) (NavCatalog.Find) and re-works it whenever the route changes. *@
-<AppShell Current="_current" UserName="@(Session.User?.DisplayName ?? "Not signed in")" UserRole="@(Session.User is { } user ? RoleRules.Label(user.Roles) : "")"
+<AppShell Current="_current" Role="Role" UserName="@(Session.User?.DisplayName ?? "Not signed in")" UserRole="@(Session.User is { } user ? RoleRules.Label(user.Roles) : "")"
           OnSignOut="SignOut">@Body</AppShell>
 
 @code {
-    private static readonly IReadOnlyList<NavEntry> Rows = NavCatalog.For(ShellRole.Teacher);
+    private ShellRole Role => Session.User is { } user ? NavCatalog.RoleFor(user.Roles) : ShellRole.Teacher;
+    private IReadOnlyList<NavEntry> Rows => NavCatalog.For(Role);
     private NavEntry? _current;
 
     protected override void OnInitialized()
     {
         Navigation.LocationChanged += OnLocationChanged;
+        Session.Changed += OnSessionChanged;
         UpdateCurrent();
     }
 
@@ -22,6 +24,8 @@
         UpdateCurrent();
         StateHasChanged();
     }
+
+    private void OnSessionChanged() => _ = InvokeAsync(() => { UpdateCurrent(); StateHasChanged(); });
 
     /// <summary>Sign out: forget the person, then go to the sign-in page (SessionGate would send them there anyway).</summary>
     private void SignOut()
@@ -32,5 +36,9 @@
 
     private void UpdateCurrent() => _current = NavCatalog.FindPage(Rows, Navigation.ToBaseRelativePath(Navigation.Uri));
 
-    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        Session.Changed -= OnSessionChanged;
+    }
 }
