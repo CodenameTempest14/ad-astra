@@ -39,6 +39,7 @@ public static class NavCatalog
     private static readonly NavEntry[] HiddenPages =
     [
         new("System", "Toolchains", "", "toolchains"),
+        new("Administration", "Import a class list", "", "import"),   // P04-UI-06: reached from Academic structure → Sections (s56)
     ];
 
     /// <summary>The rows a role sees, in display order.</summary>

@@ -113,6 +113,12 @@ else
             case ("admin-academic-structure", "delete-refused"):
                 <AdminAcademicStructureDefault State="@State" />
                 break;
+            case ("admin-class-import", "default"):
+            case ("admin-class-import", "file-problem"):
+            case ("admin-class-import", "preview"):
+            case ("admin-class-import", "done"):
+                <AdminClassImportDefault State="@State" />
+                break;
             case ("change-password-dialog", "default"):
             case ("change-password-dialog", "typing"):
             case ("change-password-dialog", "mismatch"):

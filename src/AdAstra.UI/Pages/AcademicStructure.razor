@@ -18,7 +18,10 @@
             <AppButton id="academic-new" OnClick="Model.OpenNewSubject"><Icon Name="plus" /> New subject</AppButton>
             break;
         default:
-            <AppButton id="academic-new" OnClick="Model.OpenNewSection"><Icon Name="plus" /> New section</AppButton>
+            <div class="btn-list">
+                <a id="academic-import" class="btn btn-secondary" href="import"><Icon Name="upload" /> Import class list</a>
+                <AppButton id="academic-new" OnClick="Model.OpenNewSection"><Icon Name="plus" /> New section</AppButton>
+            </div>
             break;
     }
 </PageHeader>

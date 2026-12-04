@@ -1,0 +1,196 @@
+@* Template `admin-class-import` (Tabler wizard): a centred card with the step's title and explanation, a divider naming the step, the step's
+   content, and under the card a progress bar and the step's buttons. Three steps: choose (section + file), preview (what each row would
+   do, errors in red), done (summary + one-time passwords, Print and Done). Shows only what it is given and raises events; the rules live
+   in ClassImportViewModel (tested), the service decides what is allowed. *@
+@using AdAstra.Application
+@using AdAstra.Application.Academic
+@using AdAstra.Application.Import
+@using Microsoft.AspNetCore.Components.Forms
+@* Fixed widths (44 rem box, 15 rem progress bar), not col-lg-8 / col-4: a percentage put the card at x = 454.33 px, and Playwright's Chromium
+   and WebView2 round text at a fractional position differently (every state was a Mismatch, s56). *@
+<div class="col-12" id="import-wizard" data-step="@StepName">
+<div class="mx-auto" style="max-width: 44rem">
+    <div class="card card-md">
+        <div class="card-body text-center py-4">
+            <h2 class="mb-1">@Heading</h2>
+            <p class="text-secondary mb-0">@Explanation</p>
+        </div>
+        <div class="hr-text hr-text-center hr-text-spaceless">Step @StepNumber of 3</div>
+        <div class="card-body">
+            @if (Error is not null)
+            {
+                <div id="import-error"><AppAlert Variant="danger" Title="@Error" /></div>
+            }
+            @switch (Step)
+            {
+                case ImportStep.Choose:
+                    <SelectInput Id="import-section" Label="Section" Required Value="@SectionId" ValueChanged="SectionIdChanged" Disabled="Busy">
+                        <option value="" selected="@(string.IsNullOrEmpty(SectionId))">Choose a section…</option>
+                        @foreach (var choice in Sections)
+                        {
+                            <option value="@choice.Value" selected="@(choice.Value == SectionId)">@choice.Text</option>
+                        }
+                    </SelectInput>
+                    <div>
+                        <label class="form-label required" for="import-file">Class-list file</label>
+                        @* The real input is hidden but still takes keyboard focus (its ring is drawn on the button label, components.css); the
+                           label opens the file chooser. Our own markup, so it follows a theme switch like every other control. *@
+                        <InputFile id="import-file" class="visually-hidden import-file-input" accept=".csv,.txt,.xlsx" OnChange="OnFileChosen" disabled="@Busy" />
+                        <div class="input-group">
+                            <label class="btn" for="import-file" aria-hidden="true"><Icon Name="upload" /> Choose file…</label>
+                            <span class="form-control @(FileName is null ? "text-secondary" : null)" id="import-file-name">@(FileName ?? "No file chosen")</span>
+                        </div>
+                        <div class="form-hint">A .csv, .txt or .xlsx file of at most 5 MB with a "Student number" column and a "Name" column (or "Last name" and "First name").</div>
+                    </div>
+                    @if (FileProblem is not null)
+                    {
+                        <div class="mt-3" id="import-file-problem">
+                            <AppAlert Variant="danger" Title="@FileProblem.What">@($"{FileProblem.Why} {FileProblem.Fix}")</AppAlert>
+                        </div>
+                    }
+                    else if (FileSummary is not null)
+                    {
+                        <div class="mt-3 d-flex align-items-center gap-2" id="import-file-summary"><Icon Name="check" /> @FileSummary</div>
+                    }
+                    break;
+
+                case ImportStep.Preview when Preview is not null:
+                    <div class="mb-2">Into <strong>@SectionText</strong></div>
+                    <div class="d-flex flex-wrap gap-2 mb-3" id="import-counts">
+                        <AppBadge Variant="primary" Light>@Count(Preview.ToCreate, "new account")</AppBadge>
+                        <AppBadge Variant="secondary" Light>@Count(Preview.ToEnrolExisting, "to enrol", plural: "to enrol")</AppBadge>
+                        <AppBadge Variant="secondary" Light>@Preview.AlreadyEnrolled already in section</AppBadge>
+                        <AppBadge Variant="danger" Light>@Count(Preview.Errors, "skipped", plural: "skipped")</AppBadge>
+                    </div>
+                    <div class="table-responsive border rounded table-scroll import-scroll">
+                        <table class="table table-vcenter card-table" id="import-preview" style="table-layout: fixed;">
+                            <thead>
+                                <tr><th style="width: 4.5rem">Row</th><th style="width: 9.5rem">Student number</th><th style="width: 13rem">Name</th><th>Result</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var row in Preview.Rows)
+                                {
+                                    var bad = row.Outcome == ImportRowOutcome.Error;
+                                    <tr class="@(bad ? "import-row-error" : null)">
+                                        <td class="text-secondary">@row.Row.Line</td>
+                                        <td class="text-truncate" title="@row.Row.StudentNumber">@row.Row.StudentNumber</td>
+                                        <td class="text-truncate" title="@row.Row.DisplayName">@row.Row.DisplayName</td>
+                                        <td>
+                                            <AppBadge Variant="@BadgeVariant(row.Outcome)" Light>@ClassImportViewModel.OutcomeText(row.Outcome)</AppBadge>
+                                            @if (row.Error is { } error)
+                                            {
+                                                <div class="text-danger small mt-1">@ClassImportViewModel.Describe(error)</div>
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    break;
+
+                case ImportStep.Done when Result is not null:
+                    <div id="import-result"><AppAlert Variant="success" Title="@(ResultSummary ?? "")" /></div>
+                    @if (Result.Issued.Count == 0)
+                    {
+                        <p class="text-secondary mb-0">No new accounts were made, so there are no passwords to hand out.</p>
+                    }
+                    else
+                    {
+                        <p class="mb-2">Give each new student their temporary password; they choose their own when they first sign in. <strong>The passwords are shown only now</strong>: print them before you choose Done.</p>
+                        <div class="table-responsive border rounded table-scroll import-scroll">
+                            <table class="table table-vcenter card-table" id="import-passwords" style="table-layout: fixed;">
+                                <thead>
+                                    <tr><th style="width: 11rem">Student number</th><th style="width: 16rem">Name</th><th>Temporary password</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var account in Result.Issued)
+                                    {
+                                        <tr><td class="text-truncate">@account.Username</td><td class="text-truncate" title="@account.DisplayName">@account.DisplayName</td><td class="font-monospace">@account.TemporaryPassword</td></tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    }
+                    break;
+            }
+        </div>
+    </div>
+    <div class="row align-items-center mt-3 d-print-none">
+        <div class="col-auto">
+            <div class="progress" style="width: 15rem">
+                <div class="progress-bar" style="width: @(StepNumber * 100 / 3)%" role="progressbar" aria-valuenow="@StepNumber" aria-valuemin="1" aria-valuemax="3" aria-label="Step @StepNumber of 3"></div>
+            </div>
+        </div>
+        <div class="col">
+            <div class="btn-list justify-content-end">
+                @switch (Step)
+                {
+                    case ImportStep.Choose:
+                        <AppButton id="import-next" OnClick="OnNext" Disabled="Busy">Next</AppButton>
+                        break;
+                    case ImportStep.Preview:
+                        <AppButton id="import-back" Variant="link" class="link-secondary" OnClick="OnBack" Disabled="Busy">Back</AppButton>
+                        <AppButton id="import-confirm" OnClick="OnImport" Loading="Busy" Disabled="@(Preview is null || Preview.ToCreate + Preview.ToEnrolExisting == 0)"><Icon Name="upload" /> @ImportLabel</AppButton>
+                        break;
+                    default:
+                        <AppButton id="import-print" Variant="secondary" OnClick="OnPrint"><Icon Name="printer" /> Print</AppButton>
+                        <AppButton id="import-done" OnClick="OnDone">Done</AppButton>
+                        break;
+                }
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+
+@code {
+    [Parameter] public ImportStep Step { get; set; }
+    [Parameter] public IReadOnlyList<AcademicChoice> Sections { get; set; } = [];
+    [Parameter] public string? SectionId { get; set; }
+    [Parameter] public EventCallback<string?> SectionIdChanged { get; set; }
+    [Parameter] public string? FileName { get; set; }
+    [Parameter] public UserFacingProblem? FileProblem { get; set; }
+    [Parameter] public string? FileSummary { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public ImportPreview? Preview { get; set; }
+    [Parameter] public string SectionText { get; set; } = "";
+    [Parameter] public ImportResult? Result { get; set; }
+    [Parameter] public string? ResultSummary { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback<InputFileChangeEventArgs> OnFileChosen { get; set; }
+    [Parameter] public EventCallback OnNext { get; set; }
+    [Parameter] public EventCallback OnBack { get; set; }
+    [Parameter] public EventCallback OnImport { get; set; }
+    [Parameter] public EventCallback OnPrint { get; set; }
+    [Parameter] public EventCallback OnDone { get; set; }
+
+    private int StepNumber => Step switch { ImportStep.Choose => 1, ImportStep.Preview => 2, _ => 3 };
+
+    private string StepName => Step.ToString().ToLowerInvariant();
+
+    private string Heading => Step switch
+    {
+        ImportStep.Choose => "Choose the section and the file",
+        ImportStep.Preview => "Check the list",
+        _ => "Class list imported",
+    };
+
+    private string Explanation => Step switch
+    {
+        ImportStep.Choose => "Students without an account get one; students who already have one are only added to the section. Nothing is saved until you import.",
+        ImportStep.Preview => "This is what importing will do. Rows in red are skipped: fix them in the file and import it again.",
+        _ => "The new accounts can sign in with the temporary passwords below.",
+    };
+
+    private string ImportLabel => Preview is null ? "Import" : $"Import {Count(Preview.ToCreate + Preview.ToEnrolExisting, "student")}";
+
+    private static string BadgeVariant(ImportRowOutcome outcome) => outcome switch
+    {
+        ImportRowOutcome.CreateAndEnrol => "primary",
+        ImportRowOutcome.Error => "danger",
+        _ => "secondary",
+    };
+
+    private static string Count(int n, string word, string? plural = null) => n == 1 ? $"1 {word}" : $"{n} {plural ?? word + "s"}";
+}

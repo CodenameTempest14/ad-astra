@@ -126,6 +126,11 @@
   "admin-academic-structure": {
     "approvedBy": "agent (approval delegated by the owner for session s53; owner reviews at session end)",
     "date": "2026-12-04",
-    "note": "10 states x 4 themes drawn from the approved Tabler tabs + table pattern (admin-academic-structure) with Ad Astra content; images looked at by the agent: default, sections, people, year-form. Fixed in the components while looking: column widths aligned across school years, sections table fits 1078 px, people dialog shorter so the modal does not scroll."
+    "note": "10 states x 4 themes drawn from the approved Tabler tabs + table pattern (admin-academic-structure) with Ad Astra content; images looked at by the agent: default, sections, people, year-form. Fixed in the components while looking: column widths aligned across school years, sections table fits 1078 px, people dialog shorter so the modal does not scroll. s56: the Sections tab header got a secondary 'Import class list' button (the way into admin-class-import); states sections, section-form, people and people-readonly patched at that one spot and re-captured; re-approved by the agent (approval delegated by the owner for session s56; owner reviews at session end)."
+  },
+  "admin-class-import": {
+    "approvedBy": "agent (approval delegated by the owner for session s56; owner reviews at session end)",
+    "date": "2026-12-04",
+    "note": "4 states x 4 themes (default, file-problem, preview, done) drawn from the approved Tabler wizard (centred card: title + text, hr-text divider naming the step, form; under the card a progress bar and the step's buttons) inside the administrator shell, with Ad Astra content. Differences from the template: no illustration and no logo above the card (the shell has both), the card is wider (col-lg-8, about 720 px) so the preview table fits, the preview and password lists scroll inside a 15 rem box. Images looked at by the agent: default and preview astra-dark, preview high-contrast-light, done astra-light, file-problem high-contrast-dark and astra-dark. Fixed while looking: the chosen section was not shown (options now carry selected), names wrapped (number and name cells no-wrap), the made-up rows put an error row inside the visible part."
   }
 }

@@ -10,4 +10,4 @@ Class-list import (F-ADM-03, P04-F02, P04-UI-06). Rules in DATABASE.md §3.4 ite
 
 - `IClassListFileReader.cs` — the reader contract and the 5 MB limit; the reader itself is `src/AdAstra.Infrastructure/Import` (ClosedXML).
 
-Not built yet: the screen (`admin-class-import`).
+- `ClassImportViewModel.cs` — the state of the import screen (`admin-class-import`, P04-UI-06): the three steps, the sections of active terms, the file's problem in words, refusals in words, and forgetting the one-time passwords on Done. Tested in `tests/AdAstra.IntegrationTests/Import/ClassImportViewModelTests.cs`.

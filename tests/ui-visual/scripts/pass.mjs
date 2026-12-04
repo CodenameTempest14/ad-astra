@@ -98,24 +98,35 @@ try {
       try {
         // The very first navigation after start-up once timed out (s04, card) and worked on a rerun, so ask once more before
         // calling it a failure. This only retries the navigation; the pixel comparison is never loosened.
-        let ready = false;
-        for (let attempt = 1; attempt <= 2 && !ready; attempt++) {
-          await page.evaluate((r) => window.Blazor.navigateTo(r), route);
-          // 'attached', not the default 'visible': a specimen made only of fixed-position parts (the shell sidebar) leaves the
-          // wrapper with zero size, so it never counts as visible. Blazor sets the attribute in the same render as the content.
-          ready = await page.waitForSelector('[data-pass-ready]', { state: 'attached', timeout: 10000 }).then(() => true).catch(() => false);
+        // This exact specimen, not any [data-pass-ready]: the previous state's wrapper must not count as ready (s56).
+        const readySelector = `[data-pass-ready="${id}/${state}"]`;
+        let shot = null;
+        // s56: the app's own start-up redirect (the session gate sending an empty database to /first-run) once landed AFTER the first
+        // specimen had drawn, so the first capture of every run was the first-run page. A capture now only counts when this specimen is
+        // still on screen right after it; otherwise navigate and capture once more. The pixel comparison is never loosened.
+        for (let capture = 1; capture <= 2 && !shot; capture++) {
+          let ready = false;
+          for (let attempt = 1; attempt <= 2 && !ready; attempt++) {
+            await page.evaluate((r) => window.Blazor.navigateTo(r), route);
+            // 'attached', not the default 'visible': a specimen made only of fixed-position parts (the shell sidebar) leaves the
+            // wrapper with zero size, so it never counts as visible. Blazor sets the attribute in the same render as the content.
+            ready = await page.waitForSelector(readySelector, { state: 'attached', timeout: 10000 }).then(() => true).catch(() => false);
+          }
+          if (!ready) throw new Error(`Route ${route} never showed ${readySelector} (is the specimen screen built and reachable in visual-test mode?)`);
+          // The fallback "No specimen" page also carries data-pass-ready. A mostly empty target (a top bar) differed from it by
+          // only 0.39 %, so a stale build once "matched" (s09). No specimen is never a Match.
+          if (await page.$('#unknown-specimen')) throw new Error(`The app has no specimen for ${id}/${state} (stale build? run dotnet build AdAstra.slnx)`);
+          await page.evaluate(() => document.fonts.ready);
+          await sleep(300);
+          // Capture by CDP viewport emulation, not by window size: at 125 % Windows scaling the window is not 1366x768 (spike finding).
+          await cdp.send('Emulation.setDeviceMetricsOverride', { width: VIEWPORT.width, height: VIEWPORT.height, deviceScaleFactor: 1, mobile: false });
+          await sleep(200);
+          row.env = await pageEnv();
+          const taken = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: VIEWPORT.width, height: VIEWPORT.height, scale: 1 } });
+          if (await page.$(readySelector)) shot = taken;
+          else row.env += ` · capture ${capture} was not the specimen (the app navigated away), taken again`;
         }
-        if (!ready) throw new Error(`Route ${route} never showed [data-pass-ready] (is the specimen screen built and reachable in visual-test mode?)`);
-        // The fallback "No specimen" page also carries data-pass-ready. A mostly empty target (a top bar) differed from it by
-        // only 0.39 %, so a stale build once "matched" (s09). No specimen is never a Match.
-        if (await page.$('#unknown-specimen')) throw new Error(`The app has no specimen for ${id}/${state} (stale build? run dotnet build AdAstra.slnx)`);
-        await page.evaluate(() => document.fonts.ready);
-        await sleep(300);
-        // Capture by CDP viewport emulation, not by window size: at 125 % Windows scaling the window is not 1366x768 (spike finding).
-        await cdp.send('Emulation.setDeviceMetricsOverride', { width: VIEWPORT.width, height: VIEWPORT.height, deviceScaleFactor: 1, mobile: false });
-        await sleep(200);
-        row.env = await pageEnv();
-        const shot =await cdp.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: VIEWPORT.width, height: VIEWPORT.height, scale: 1 } });
+        if (!shot) throw new Error(`The app left ${route} twice while it was being captured (start-up redirect?)`);
         // Layout check for elements that stretch to the page height (marked data-pass-fill): they must leave a bottom margin and
         // the page itself must not scroll. A filled card that touches the bottom edge fails even if the pixels happen to match.
         const layout = await page.evaluate((minGap) => {

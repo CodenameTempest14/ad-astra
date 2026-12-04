@@ -8,3 +8,5 @@ Routable screens (`@page`). `SectionPage.razor` is the placeholder behind the fi
 `BackupRestore.razor` (`/backup`, administrators; P04-UI-04) makes a backup and restores one; it only binds `BackupRestoreViewModel` to `BackupListTable` and `RestoreConfirmDialog` (`../Components/Backup/`). `Specimens/TeacherBackupRestoreDefault.razor` is its UI-GATE specimen (7 states).
 
 `AcademicStructure.razor` (`/academic`, administrators; P04-UI-05) shows school years and terms, subjects, and sections with their teachers and students in three tabs; it only binds `AcademicStructureViewModel` to the components in `../Components/Academic/`. `Specimens/AdminAcademicStructureDefault.razor` is its UI-GATE specimen (10 states).
+
+`ClassImport.razor` (`/import`, administrators; P04-UI-06) imports a class list (.csv / .txt / .xlsx) into a section in three steps; reached from the Sections tab of `/academic` (no sidebar row; `NavCatalog` lists it as a hidden page for the breadcrumb). It binds `ClassImportViewModel` to `../Components/Import/ClassImportWizard.razor`; `Specimens/AdminClassImportDefault.razor` is its UI-GATE specimen (4 states).

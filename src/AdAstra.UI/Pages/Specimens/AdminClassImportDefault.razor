@@ -1,0 +1,61 @@
+@* Specimen for the `admin-class-import` targets (design/targets/admin-class-import/<state>.html): the whole shell as an administrator (no sidebar
+   row is active: the page is reached from Academic structure → Sections) with the real wizard component and fixed, made-up data, so the pass is
+   the same on every PC. States: default (step 1, nothing chosen), file-problem (step 1, section chosen, the reader's 5 MB refusal), preview
+   (step 2, four kinds of row, two of them errors) and done (step 3, two one-time passwords). The real page is Pages/ClassImport.razor, which
+   feeds the same component from ClassImportViewModel. *@
+@using AdAstra.Application
+@using AdAstra.Application.Academic
+@using AdAstra.Application.Import
+<AppShell Role="ShellRole.Administrator" UserName="Sample Administrator" UserRole="Administrator"
+          Current="@NavCatalog.FindPage(NavCatalog.For(ShellRole.Administrator), "import")">
+    <PageHeader Pretitle="Administration" Title="Import a class list" />
+    <PageBody>
+        <ClassImportWizard Step="Step" Sections="Sections" SectionId='@(State == "default" ? "" : "41")'
+                           FileName='@(State == "file-problem" ? "all-sections-2026.xlsx" : null)' FileProblem='@(State == "file-problem" ? TooBig : null)'
+                           Preview='@(State == "preview" ? SamplePreview : null)' SectionText="@Sections[0].Text"
+                           Result='@(State == "done" ? SampleResult : null)' ResultSummary="2 accounts made, 3 students enrolled, 2 rows skipped." />
+    </PageBody>
+</AppShell>
+
+@code {
+    [Parameter] public string State { get; set; } = "default";
+
+    private ImportStep Step => State switch
+    {
+        "preview" => ImportStep.Preview,
+        "done" => ImportStep.Done,
+        _ => ImportStep.Choose,
+    };
+
+    private static readonly IReadOnlyList<AcademicChoice> Sections =
+    [
+        new("41", "CS101 · BSCS 1-A (2026-2027 · 1st Semester)"),
+        new("42", "CS101 · BSCS 1-B (2026-2027 · 1st Semester)"),
+        new("43", "IT102 · BSIT 1-A (2026-2027 · 1st Semester)"),
+    ];
+
+    // The words the reader gives for a file over 5 MB (Infrastructure/Import/ClassListFileReader).
+    private static readonly UserFacingProblem TooBig = new(
+        "The file is too big.",
+        "A class-list file can be at most 5 MB.",
+        "Remove extra sheets, pictures and columns, or split the list into one file per section.");
+
+    private static ImportRowPreview Row(int line, string number, string name, ImportRowOutcome outcome, ImportRowError? error = null) =>
+        new(new ClassListRow(line, number, name), outcome, error);
+
+    private static readonly ImportPreview SamplePreview = new(41,
+    [
+        Row(2, "2026001", "Sample Student One", ImportRowOutcome.CreateAndEnrol),
+        Row(3, "2026 005", "Sample Student Five", ImportRowOutcome.Error, ImportRowError.InvalidUsername),
+        Row(4, "2026002", "Sample Student Two", ImportRowOutcome.CreateAndEnrol),
+        Row(5, "2025117", "Sample Student Three", ImportRowOutcome.EnrolExisting),
+        Row(6, "2025120", "Sample Student Four", ImportRowOutcome.AlreadyEnrolled),
+        Row(7, "2026001", "Sample Student One Again", ImportRowOutcome.Error, ImportRowError.DuplicateInFile),
+    ]);
+
+    private static readonly ImportResult SampleResult = new(null,
+    [
+        new IssuedAccount("2026001", "Sample Student One", "Rv7#kQ2m-Xp9w"),
+        new IssuedAccount("2026002", "Sample Student Two", "Tb4!nH8s-Lc3z"),
+    ], 2, 3, SamplePreview.Rows.Where(r => r.Outcome == ImportRowOutcome.Error).ToList());
+}

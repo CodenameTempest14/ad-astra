@@ -24,3 +24,4 @@ Approved by the agent under auto-pilot (s53); the owner reviews (see `approved.j
 - **Roster scrolls** (max 11 rem) so the people dialog stays inside a 768 px window.
 - **Accepted deviation** (`deviations.json`): the native date field draws its calendar glyph differently in WebView2 (the app) than in the Chromium that made these images, twice per dialog (`year-form`, `term-form`, about 300 px). The cap is 330 px.
 - The sidebar frame of `teacher-account-management`, `teacher-backup-restore` and `change-password-dialog` got the new **Academic structure** row (re-captured and re-passed, s53).
+- **s56:** the Sections tab header (states `sections`, `section-form`, `people`, `people-readonly`) got a secondary **Import class list** button, the way into `admin-class-import`; patched at that one spot, re-captured and re-passed.

@@ -11,3 +11,18 @@
 /* account-list-table: six columns must fit the 1078 px content area of a 1366 px window (D-015), so the inner cells give back
    4 px each side (Tabler's .75rem -> .5rem). The first and last cell keep Tabler's card padding. */
 .table-accounts > :not(caption) > tr > :not(:first-child):not(:last-child) { padding-left: .5rem; padding-right: .5rem; }
+
+/* admin-class-import: the preview and password lists scroll inside the wizard card so the step's buttons stay in a 768 px window. */
+.import-scroll { max-height: 15rem; }
+
+/* admin-class-import (Print on the last step): only the page body is printed; the sidebar, top bar, page header and buttons are not. */
+@media print {
+  .navbar-vertical, .page-header, header.navbar { display: none !important; }
+  .page-wrapper { margin-left: 0 !important; }
+  .import-scroll { max-height: none; overflow: visible; }
+}
+
+/* admin-class-import (s56): the native file input is hidden (its ::file-selector-button kept the previous theme's colours after a theme
+   switch in Chromium 141) and a Tabler input group stands in for it. The hidden input still takes keyboard focus, so its ring is drawn
+   on the button label next to it. */
+.import-file-input:focus-visible + .input-group .btn { outline: 2px solid var(--aa-focus, var(--tblr-primary)); outline-offset: 2px; }

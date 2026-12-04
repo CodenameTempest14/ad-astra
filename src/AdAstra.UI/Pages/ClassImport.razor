@@ -1,0 +1,53 @@
+@page "/import"
+@using AdAstra.Application.Import
+@using Microsoft.AspNetCore.Components.Forms
+@using Microsoft.JSInterop
+@inject ClassImportViewModel Model
+@inject IJSRuntime Js
+@* Screen `admin-class-import` (P04-UI-06, F-ADM-03, administrators): import a class list (.csv / .txt / .xlsx) into a section in three steps.
+   Reached from Academic structure → Sections (no sidebar row of its own). All rules live in ClassImportViewModel (tested against the real
+   service without a browser); this file only binds fields, reads the chosen file and calls it. A fresh view model per visit (registered
+   transient), so the one-time passwords never outlive the visit. The service is the authority: hiding a button is not security. *@
+<PageTitle>Import a class list - Ad Astra</PageTitle>
+<PageHeader Pretitle="Administration" Title="Import a class list" />
+<PageBody>
+    @if (Model.AccessDenied)
+    {
+        <div class="col-12">
+            <AppAlert Variant="danger" Title="@(Model.Error ?? "")" />
+        </div>
+    }
+    else if (!_loaded)
+    {
+        <div class="col-12"><div class="d-flex align-items-center gap-2 text-secondary"><AppSpinner Small Label="Loading…" /> Loading…</div></div>
+    }
+    else
+    {
+        <ClassImportWizard Step="Model.Step" Sections="Model.SectionChoices" SectionId="@Model.SectionId" SectionIdChanged="v => Model.SectionId = v ?? string.Empty"
+                           FileName="@Model.FileName" FileProblem="Model.FileProblem" FileSummary="@Model.FileSummary" Error="@Model.Error" Preview="Model.Preview"
+                           SectionText="@Model.SectionText" Result="Model.Result" ResultSummary="@Model.ResultSummary" Busy="Model.Busy"
+                           OnFileChosen="ChooseFileAsync" OnNext="() => Model.PreviewAsync()" OnBack="Model.Back" OnImport="() => Model.ImportAsync()"
+                           OnPrint="PrintAsync" OnDone="Model.StartOver" />
+    }
+</PageBody>
+
+@code {
+    private bool _loaded;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Model.LoadAsync();
+        _loaded = true;
+    }
+
+    private async Task ChooseFileAsync(InputFileChangeEventArgs e)
+    {
+        // Blazor refuses to open a file whose declared size is over maxAllowedSize (it throws before reading a byte), so the limit given
+        // here is the file's own size: the READER enforces the 5 MB (it stops reading at 5 MB + 1 byte, never loads a big file) and says
+        // so in plain words. Found by app-import (s56): OpenReadStream(MaxBytes + 1) threw for a 6 MB file and nothing was shown.
+        await using var stream = e.File.OpenReadStream(maxAllowedSize: Math.Max(e.File.Size, 1));
+        await Model.ChooseFileAsync(e.File.Name, stream);
+    }
+
+    private async Task PrintAsync() => await Js.InvokeVoidAsync("print");
+}
