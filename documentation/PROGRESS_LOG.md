@@ -609,3 +609,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 3 in the Close Report.
 - **Next steps:** P04-UI-05 `admin-academic-structure` starts with the academic table design and acceptance test (Opus 5.5); push still pending the owner's yes.
 
+
+## 2026-12-04 — P04 s52: academic structure data half (tables, migration, service)
+
+- **Status:** Completed as planned (auto-pilot, owner only, Opus 5.5; no push asked). No item ticked: P04-F03 waits for its screen.
+- **Goal:** first half of P04-UI-05 / P04-F03 (F-ADM-04): design and delete rules, acceptance test first, migration, service.
+- **Changes made:** DATABASE.md §2.1 keys and delete rules; entities `AcademicStructure.cs`; migration `AcademicStructure` (6 tables, only CREATE); `AcademicStructureService` + result/view types; DI registration; 33 new tests (acceptance 2, schema 11, migration 2, service 18); two older tests no longer hard-code the migration count.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s52_CLOSE.md).
+- **Build/tests run:** build 0 warnings; compile-red, run-red, then green; `dotnet test` 838/838; 8 mutations each red only in their own tests; copy of the real local database upgraded (integrity ok); `app-smoke` OK.
+- **Problems and diagnosis:** 2 older tests asserted "2 migrations" as "up to date"; now they count the app's migrations.
+- **Decisions:** 9 in the Close Report (archive instead of delete for used terms; section delete cascades its member rows; archived term read-only; and others).
+- **Next steps:** P04-UI-05 screen (view model, page, sidebar row, targets, Playwright pass, re-pass `/accounts` and `/backup`); Sonnet 5.5.

@@ -19,6 +19,12 @@ public sealed class AdAstraDbContext(DbContextOptions<AdAstraDbContext> options)
     public DbSet<UserRole> UserRoles => Set<UserRole>();
     public DbSet<AuditEvent> AuditEvents => Set<AuditEvent>();
     public DbSet<SystemSetting> SystemSettings => Set<SystemSetting>();
+    public DbSet<SchoolYear> SchoolYears => Set<SchoolYear>();
+    public DbSet<Term> Terms => Set<Term>();
+    public DbSet<Subject> Subjects => Set<Subject>();
+    public DbSet<Section> Sections => Set<Section>();
+    public DbSet<SectionTeacher> SectionTeachers => Set<SectionTeacher>();
+    public DbSet<Enrolment> Enrolments => Set<Enrolment>();
 
     /// <summary>
     /// SQLite keeps a DateTime as text without a zone, so EF reads it back as "Unspecified". Every time in this
@@ -76,6 +82,59 @@ public sealed class AdAstraDbContext(DbContextOptions<AdAstraDbContext> options)
             e.ToTable("SystemSettings");
             e.HasKey(x => x.Key);
             e.Property(x => x.Key).HasMaxLength(100);
+        });
+
+        // F-ADM-04 academic structure (DATABASE.md §2.1, "keys and delete rules", s52). Dates are DateOnly, stored as
+        // ISO yyyy-MM-dd text, so the CHECK "StartsOn" < "EndsOn" compares them in date order. Every parent→child key
+        // is RESTRICT (a used year, term or subject can't be deleted) except Sections → SectionTeachers/Enrolments,
+        // which CASCADE: those rows only say who is in the class. Keys to Users are RESTRICT, like every other table.
+        const string datesInOrder = "\"StartsOn\" < \"EndsOn\"";
+        modelBuilder.Entity<SchoolYear>(e =>
+        {
+            e.ToTable("SchoolYears", t => t.HasCheckConstraint("CK_SchoolYears_Dates", datesInOrder));
+            e.Property(x => x.Name).HasMaxLength(50).UseCollation("NOCASE");
+            e.HasIndex(x => x.Name).IsUnique();
+        });
+        modelBuilder.Entity<Term>(e =>
+        {
+            e.ToTable("Terms", t =>
+            {
+                t.HasCheckConstraint("CK_Terms_Dates", datesInOrder);
+                t.HasCheckConstraint("CK_Terms_Status", OneOf<TermStatus>("Status"));
+            });
+            e.Property(x => x.Name).HasMaxLength(50).UseCollation("NOCASE");
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.HasIndex(x => new { x.SchoolYearId, x.Name }).IsUnique();
+            e.HasOne<SchoolYear>().WithMany().HasForeignKey(x => x.SchoolYearId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<Subject>(e =>
+        {
+            e.ToTable("Subjects");
+            e.Property(x => x.Code).HasMaxLength(20).UseCollation("NOCASE");
+            e.HasIndex(x => x.Code).IsUnique();
+            e.Property(x => x.Name).HasMaxLength(200);
+        });
+        modelBuilder.Entity<Section>(e =>
+        {
+            e.ToTable("Sections");
+            e.Property(x => x.Name).HasMaxLength(100).UseCollation("NOCASE");
+            e.HasIndex(x => new { x.TermId, x.SubjectId, x.Name }).IsUnique();
+            e.HasOne<Term>().WithMany().HasForeignKey(x => x.TermId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<Subject>().WithMany().HasForeignKey(x => x.SubjectId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<SectionTeacher>(e =>
+        {
+            e.ToTable("SectionTeachers");
+            e.HasKey(x => new { x.SectionId, x.TeacherUserId });
+            e.HasOne<Section>().WithMany().HasForeignKey(x => x.SectionId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.TeacherUserId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<Enrolment>(e =>
+        {
+            e.ToTable("Enrolments");
+            e.HasKey(x => new { x.SectionId, x.StudentUserId });
+            e.HasOne<Section>().WithMany().HasForeignKey(x => x.SectionId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.StudentUserId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<SchemaInfo>(e =>

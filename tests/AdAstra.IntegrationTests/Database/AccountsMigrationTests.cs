@@ -52,6 +52,13 @@ public sealed class AccountsMigrationTests : IDisposable
         cmd.ExecuteNonQuery();
     }
 
+    /// <summary>How many migrations this build of the app has: "brought up to date" means all of them are applied.</summary>
+    private static string AllMigrations()
+    {
+        using var db = AdAstraDbContext.ForFile(Path.Combine(Path.GetTempPath(), "adastra-no-file.db"));
+        return db.Database.GetMigrations().Count().ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
     [Fact]
     public void An_Initial_era_database_is_upgraded_at_start_up_and_keeps_its_rows()
     {
@@ -61,7 +68,7 @@ public sealed class AccountsMigrationTests : IDisposable
         var result = new DatabaseInitializer(DbFile, NullLogger<DatabaseInitializer>.Instance).Initialize();
 
         Assert.True(result.Success, result.Problem?.What);
-        Assert.Equal("2", Scalar(DbFile, "SELECT COUNT(*) FROM __EFMigrationsHistory"));
+        Assert.Equal(AllMigrations(), Scalar(DbFile, "SELECT COUNT(*) FROM __EFMigrationsHistory"));   // every later migration too
         Assert.Equal("Initial-era test", Scalar(DbFile, "SELECT Value FROM SchemaInfo WHERE Key = 'CreatedBy'"));
         Assert.Equal("2", Scalar(DbFile, "SELECT COUNT(*) FROM AppEvents WHERE Message LIKE 'old row %'"));
         Assert.Equal("4", Scalar(DbFile,

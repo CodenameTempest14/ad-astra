@@ -117,6 +117,18 @@ erDiagram
 
 Rules the database itself enforces: the primary and unique keys above; foreign keys (no cascade delete from `Users`, which are deactivated instead); `CHECK` constraints on the `Status`, `Role`, `Kind` and `Outcome` values. Rules only the services can enforce (because they span rows): a user's role combination is Student alone, Teacher, or Teacher + Administrator (D-007); the last active administrator can't be deactivated or lose the role; only Students are enrolled, and only Teachers are assigned to sections.
 
+#### Academic structure: keys and delete rules (F-ADM-04, written s52 before the migration)
+| Table | Keys and checks (database) | Delete |
+|---|---|---|
+| `SchoolYears` | `Name` unique, NOCASE, ≤ 50; CHECK `StartsOn < EndsOn` (ISO `yyyy-MM-dd` text compares in date order) | only while it has no terms (FK from `Terms` is RESTRICT) |
+| `Terms` | FK `SchoolYearId`; (`SchoolYearId`, `Name` NOCASE) unique; CHECK `StartsOn < EndsOn`; CHECK `Status IN ('Active','Archived')` | only while it has no sections (RESTRICT). A term with sections is **archived** instead. Deleting a whole term with its contents is D-016 / F-ADM-17 work, not P4. |
+| `Subjects` | `Code` unique, NOCASE, ≤ 20; `Name` ≤ 200 | only while no section uses it (RESTRICT) |
+| `Sections` | FK `TermId`, FK `SubjectId`; (`TermId`, `SubjectId`, `Name` NOCASE) unique | allowed while its term is active; its `SectionTeachers` and `Enrolments` rows go with it (CASCADE from `Sections` only; the audit row records how many). From P5 on, a section that received an assessment is refused (the P5 FK will be RESTRICT). |
+| `SectionTeachers` | PK (`SectionId`, `TeacherUserId`); FK to `Users` RESTRICT | removing a teacher from a section deletes the row |
+| `Enrolments` | PK (`SectionId`, `StudentUserId`); FK to `Users` RESTRICT; `EnrolledUtc` | un-enrolling deletes the row (P7 attempts keep their own student and assessment keys) |
+
+Service rules (span rows, so not in the database): a term's dates lie inside its school year, and a school year's dates can't change so that a term falls outside; an **archived** term is read-only (no new sections; no rename, delete, assign or enrol in its sections) until it is made active again; only an **active Teacher** is assigned and only an **active Student** is enrolled (a deactivated person keeps the rows they already have); assigning or enrolling someone already there is a no-op, not an error. Every change needs `ManageAcademicStructure` and writes one `AuditEvents` row (`TargetType` = the table's singular name). Names and codes are trimmed; empty is refused.
+
 ### 2.2 Later phases (concepts only)
 
 ```mermaid

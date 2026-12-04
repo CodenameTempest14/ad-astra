@@ -86,6 +86,24 @@ namespace AdAstra.Infrastructure.Database.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AdAstra.Domain.Enrolment", b =>
+                {
+                    b.Property<long>("SectionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("StudentUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("EnrolledUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("SectionId", "StudentUserId");
+
+                    b.HasIndex("StudentUserId");
+
+                    b.ToTable("Enrolments", (string)null);
+                });
+
             modelBuilder.Entity("AdAstra.Domain.SchemaInfo", b =>
                 {
                     b.Property<string>("Key")
@@ -101,6 +119,103 @@ namespace AdAstra.Infrastructure.Database.Migrations
                     b.ToTable("SchemaInfo", (string)null);
                 });
 
+            modelBuilder.Entity("AdAstra.Domain.SchoolYear", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("EndsOn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT")
+                        .UseCollation("NOCASE");
+
+                    b.Property<DateOnly>("StartsOn")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("SchoolYears", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SchoolYears_Dates", "\"StartsOn\" < \"EndsOn\"");
+                        });
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.Section", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(100)
+                        .HasColumnType("TEXT")
+                        .UseCollation("NOCASE");
+
+                    b.Property<long>("SubjectId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("TermId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SubjectId");
+
+                    b.HasIndex("TermId", "SubjectId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("Sections", (string)null);
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.SectionTeacher", b =>
+                {
+                    b.Property<long>("SectionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("TeacherUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("SectionId", "TeacherUserId");
+
+                    b.HasIndex("TeacherUserId");
+
+                    b.ToTable("SectionTeachers", (string)null);
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.Subject", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT")
+                        .UseCollation("NOCASE");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Code")
+                        .IsUnique();
+
+                    b.ToTable("Subjects", (string)null);
+                });
+
             modelBuilder.Entity("AdAstra.Domain.SystemSetting", b =>
                 {
                     b.Property<string>("Key")
@@ -114,6 +229,45 @@ namespace AdAstra.Infrastructure.Database.Migrations
                     b.HasKey("Key");
 
                     b.ToTable("SystemSettings", (string)null);
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.Term", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("EndsOn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("TEXT")
+                        .UseCollation("NOCASE");
+
+                    b.Property<long>("SchoolYearId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateOnly>("StartsOn")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SchoolYearId", "Name")
+                        .IsUnique();
+
+                    b.ToTable("Terms", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Terms_Dates", "\"StartsOn\" < \"EndsOn\"");
+
+                            t.HasCheckConstraint("CK_Terms_Status", "\"Status\" IN ('Active', 'Archived')");
+                        });
                 });
 
             modelBuilder.Entity("AdAstra.Domain.User", b =>
@@ -196,6 +350,60 @@ namespace AdAstra.Infrastructure.Database.Migrations
                         .WithMany()
                         .HasForeignKey("ActorUserId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.Enrolment", b =>
+                {
+                    b.HasOne("AdAstra.Domain.Section", null)
+                        .WithMany()
+                        .HasForeignKey("SectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AdAstra.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("StudentUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.Section", b =>
+                {
+                    b.HasOne("AdAstra.Domain.Subject", null)
+                        .WithMany()
+                        .HasForeignKey("SubjectId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AdAstra.Domain.Term", null)
+                        .WithMany()
+                        .HasForeignKey("TermId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.SectionTeacher", b =>
+                {
+                    b.HasOne("AdAstra.Domain.Section", null)
+                        .WithMany()
+                        .HasForeignKey("SectionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AdAstra.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("TeacherUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.Term", b =>
+                {
+                    b.HasOne("AdAstra.Domain.SchoolYear", null)
+                        .WithMany()
+                        .HasForeignKey("SchoolYearId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("AdAstra.Domain.UserRole", b =>

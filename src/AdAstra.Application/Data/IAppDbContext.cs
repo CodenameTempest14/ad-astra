@@ -26,6 +26,12 @@ public interface IAppDbContext : IDisposable
     DbSet<UserRole> UserRoles { get; }
     DbSet<AuditEvent> AuditEvents { get; }
     DbSet<SystemSetting> SystemSettings { get; }
+    DbSet<SchoolYear> SchoolYears { get; }
+    DbSet<Term> Terms { get; }
+    DbSet<Subject> Subjects { get; }
+    DbSet<Section> Sections { get; }
+    DbSet<SectionTeacher> SectionTeachers { get; }
+    DbSet<Enrolment> Enrolments { get; }
 
     /// <summary>Saves every pending change in one transaction.</summary>
     int SaveChanges();

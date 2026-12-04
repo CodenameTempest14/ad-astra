@@ -272,6 +272,13 @@ public sealed class BackupRestoreTests : IDisposable
         Assert.Equal(["admin1", "later-student"], Usernames());   // untouched
     }
 
+    /// <summary>How many migrations this build of the app has: "brought up to date" means all of them are applied.</summary>
+    private static string AllMigrations()
+    {
+        using var db = AdAstraDbContext.ForFile(Path.Combine(Path.GetTempPath(), "adastra-no-file.db"));
+        return db.Database.GetMigrations().Count().ToString(System.Globalization.CultureInfo.InvariantCulture);
+    }
+
     [Fact]
     public async Task A_backup_from_an_older_schema_is_restored_and_then_brought_up_to_date()
     {
@@ -284,7 +291,7 @@ public sealed class BackupRestoreTests : IDisposable
         var restore = await _backup.RestoreAsync(admin, oldBackup);
 
         Assert.True(restore.Succeeded, restore.Problem?.Why);
-        Assert.Equal("2", Scalar(DbFile, "SELECT COUNT(*) FROM __EFMigrationsHistory"));   // migrations ran after the swap
+        Assert.Equal(AllMigrations(), Scalar(DbFile, "SELECT COUNT(*) FROM __EFMigrationsHistory"));   // every migration ran after the swap
         Assert.Empty(Usernames());   // it was an empty old database
     }
 
