@@ -23,7 +23,7 @@ Carry: P05/P07 register **one shared** `ConcurrencyLimitedExecutor` (D-036) and 
 - **Review of the s41 work:** decisions 1–8 in the [s41 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-04_s41_CLOSE.md) (esp. 1: async `Guard`; 5: the small `AccountAdministrationService` added now).
 - **Review of the s38 work:** the 7 agent-approved wireframe templates + 2 login states (`design/TEMPLATE_REGISTRY.md`, images under `design/templates/sections|components/<id>/approved/` and `pages/shared-login/approved/`), and decisions 1–10 in the [s38 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-03_s38_CLOSE.md) (esp. 7: EF Core base package in Application; 3: account-table actions).
 - **Review of the s37 work (still open):** decisions 1–6 in the [s37 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-03_s37_CLOSE.md), D-037..D-042, `DATABASE.md`.
-- **Push:** s41 commits are local; ask before pushing to `codenametempest14`.
+- **Push:** pushed up to `7def8c4` at the s41 close (owner's yes); the commit fixing this note is pushed with its own yes. Ask before pushing to `codenametempest14`.
 - Phase 3 reviews (s09–s36) were closed by the Phase 3 sign-off (s36). Still open from earlier phases:
   - **Look at the real window once:** icon, title, taskbar (P02-02 and P02-20). Run `src/AdAstra.Desktop/bin/Debug/net10.0-windows10.0.17763.0/AdAstra.exe` (after `dotnet build AdAstra.slnx`).
   - Decide whether to re-open the caveats inside ticked items (see Known issues).
