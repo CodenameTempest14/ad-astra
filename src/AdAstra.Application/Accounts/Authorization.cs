@@ -79,6 +79,9 @@ public interface ICurrentSession
     /// <summary>Null = nobody is signed in.</summary>
     Actor? Actor { get; }
 
+    /// <summary>Raised after someone signed in or out. The theme service listens: the theme follows the account (P04-09).</summary>
+    event Action? Changed;
+
     void SignIn(SignedInUser user);
 
     void SignOut();
@@ -90,9 +93,19 @@ public sealed class CurrentSession : ICurrentSession
 
     public Actor? Actor => _actor;
 
-    public void SignIn(SignedInUser user) => _actor = Accounts.Actor.From(user);
+    public event Action? Changed;
 
-    public void SignOut() => _actor = null;
+    public void SignIn(SignedInUser user)
+    {
+        _actor = Accounts.Actor.From(user);
+        Changed?.Invoke();
+    }
+
+    public void SignOut()
+    {
+        _actor = null;
+        Changed?.Invoke();
+    }
 }
 
 /// <summary>
