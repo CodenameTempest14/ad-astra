@@ -507,3 +507,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** none that cost time; an uncommitted s36 Close Report edit that is not mine was left alone and asked about.
 - **Decisions:** 6 in the Close Report (online backup, no `BackupRecords` table yet, restore order and migration-history check, actor column after restore, backup folder, scan scope).
 - **Next steps:** P04-09, P04-UI-01 / UI-02; push needs the owner's yes.
+
+## 2026-12-04 — P04 s43: P04-09 theme follows the account
+
+- **Status:** Completed (auto-pilot, owner only; P04-UI-01 left for a fresh session).
+- **Goal:** P04-09, test-first.
+- **Changes made:** `ThemeService` reads and saves the theme on `Users.ThemeId` while someone is signed in and uses `settings.json` as the device default otherwise; `ICurrentSession.Changed` event; `AccountThemeTests` (10).
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s43_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 550/550; compile-red first; 2 mutations caught; `app-smoke` OK.
+- **Problems and diagnosis:** none; the s36 Close Report edit that is not mine was left uncommitted and asked about again.
+- **Decisions:** 5 in the Close Report (device default kept, session event, save equal choice, DB error fallback, optional constructor parameters).
+- **Next steps:** P04-UI-01, P04-UI-02; push approved by the owner for `codenametempest14`.
