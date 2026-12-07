@@ -2,7 +2,7 @@
 
 > Overwritten at every session close. The first file read in every session (CLAUDE.md).
 
-**Current phase:** P04 — Accounts and Persistence, **IN PROGRESS** (39/43, P04-F06b ruled out; opened s37 2026-12-03; plan approved: [PHASE_PLAN.md](../phase-reports/phase-04-accounts/PHASE_PLAN.md), [Opening Report](../phase-reports/phase-04-accounts/PHASE_OPENING.md), brief `phase-04-brief.md`). Phase 3 is complete (tag `phase-03-complete`, PR #7 merged as `8670884`); its history is in `documentation/phase-reports/phase-03-execution-engine/` and in git (this file before s37: `5fe5c85`).
+**Current phase:** P04 — Accounts and Persistence, **IN PROGRESS** (41/43, P04-F06b ruled out; opened s37 2026-12-03; plan approved: [PHASE_PLAN.md](../phase-reports/phase-04-accounts/PHASE_PLAN.md), [Opening Report](../phase-reports/phase-04-accounts/PHASE_OPENING.md), brief `phase-04-brief.md`). Phase 3 is complete (tag `phase-03-complete`, PR #7 merged as `8670884`); its history is in `documentation/phase-reports/phase-03-execution-engine/` and in git (this file before s37: `5fe5c85`).
 **Last session:** 2026-12-07 s60 — [close report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s60_CLOSE.md) · previous: s59 — [close report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s59_CLOSE.md)
 **Branches:** owner works on `codenametempest14`, Shem Dumpor on `shem-dumpor`. `main` = `8670884` (Phase 3 merge). See `git log -1`.
 **Status line:** run `node tools/phase-report.mjs` · progress table: `node tools/phase-report.mjs --md`
@@ -18,7 +18,7 @@
 - Focus ring of show/hide password fields fixed (found by the owner); check `npm run app-focus-ring`.
 - Regression: 26/26 elements, no Mismatch. Reviews: nothing from the security review; code review nits recorded.
 
-**Next:** write the Phase Closing Report (CLOSE-05, template `documentation/phase-reports/_templates/PHASE_CLOSING.md`, with the `dotnet test` output for CLOSE-02: 1194/1194 at s61) and the phase review for the owner. CLOSE-06 (sign-off, merge and tag `phase-04-complete`) only by pull request, asking first. Never start P05 on your own.
+**Next:** the owner reviews the [Phase Closing Report](../phase-reports/phase-04-accounts/PHASE_CLOSING.md) (written s61; CLOSE-02 and CLOSE-05 ticked) and decides the open items in it. Then CLOSE-06: sign-off, then a pull request into `main` that Shem reviews, then tag `phase-04-complete`: ask before the merge, naming `main`. Never start P05 on your own.
 Lessons (s60):
 - An acceptance test that passes on the first run needs a mutation that turns it red, or it proves nothing.
 - A mutation in a helper the test setup also uses breaks every test. Make it narrow, so only the target test goes red.

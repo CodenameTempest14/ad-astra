@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P04 · Accounts and Persistence · 39/43 done · 0 blocked · templates 79/79 · unverified 0]
+[P04 · Accounts and Persistence · 41/43 done · 0 blocked · templates 79/79 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -23,13 +23,13 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
-| P4 Accounts and Persistence | 39 / 43 | █████████░ | 91% |
+| P4 Accounts and Persistence | 41 / 43 | ██████████ | 95% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 200 / 399 | █████░░░░░ | **50%** |
+| **Whole project** | 202 / 399 | █████░░░░░ | **51%** |
 
 ### Recommended model for this session
 **Sonnet 5.5** (the Phase Closing Report and a review; no new logic). **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
@@ -40,7 +40,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 - Focus ring of show/hide password fields fixed (found by the owner); check `npm run app-focus-ring`.
 - Regression: 26/26 elements, no Mismatch. Reviews: nothing from the security review; code review nits recorded.
 
-**Next:** write the Phase Closing Report (CLOSE-05, template `documentation/phase-reports/_templates/PHASE_CLOSING.md`, with the `dotnet test` output for CLOSE-02: 1194/1194 at s61) and the phase review for the owner. CLOSE-06 (sign-off, merge and tag `phase-04-complete`) only by pull request, asking first. Never start P05 on your own.
+**Next:** the owner reviews the [Phase Closing Report](../phase-reports/phase-04-accounts/PHASE_CLOSING.md) (written s61; CLOSE-02 and CLOSE-05 ticked) and decides the open items in it. Then CLOSE-06: sign-off, then a pull request into `main` that Shem reviews, then tag `phase-04-complete`: ask before the merge, naming `main`. Never start P05 on your own.
 Lessons (s60):
 - An acceptance test that passes on the first run needs a mutation that turns it red, or it proves nothing.
 - A mutation in a helper the test setup also uses breaks every test. Make it narrow, so only the target test goes red.
