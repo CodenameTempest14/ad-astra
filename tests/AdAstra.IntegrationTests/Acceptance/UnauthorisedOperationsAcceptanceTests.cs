@@ -27,7 +27,7 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
 
     private readonly PhaseFourBed _bed = new();
     private Actor _admin = null!, _teacher = null!, _student = null!;
-    private long _otherStudent, _year, _term, _subject, _section;
+    private long _otherStudent, _year, _term, _subject, _section, _question;
     private string _backupFile = null!;
 
     /// <summary>Who may call a method. Everyone else is refused.</summary>
@@ -84,6 +84,14 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
         ["MyClassesService.GetMyClassesAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.MyClasses.GetMyClassesAsync(a)),
         ["MyClassesService.GetRosterAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.MyClasses.GetRosterAsync(a, t._section)),
 
+        // ---- the question bank (ManageQuestions to write, ViewQuestionBank to read; both are Teacher permissions)
+        ["QuestionService.GetAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Questions.GetAsync(a, t._question)),
+        ["QuestionService.ListAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Questions.ListAsync(a, new())),
+        ["QuestionService.CreateAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Questions.CreateAsync(a, SampleQuestion("Another"))),
+        ["QuestionService.UpdateAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Questions.UpdateAsync(a, t._question, SampleQuestion("Renamed"))),
+        ["QuestionService.CloneAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Questions.CloneAsync(a, t._question)),
+        ["QuestionService.DeleteAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Questions.DeleteAsync(a, t._question)),
+
         // ---- own password (ChangeOwnPassword; every role has it, nobody signed in does not)
         ["AuthenticationService.ChangePasswordAsync"] = new(Allowed.AnyoneSignedIn, (t, a) => t._bed.Auth.ChangePasswordAsync(a, StudentPassword, NewPassword)),
         ["AuthenticationService.ChooseNewPasswordAsync"] = new(Allowed.AnyoneSignedIn, (t, a) => t._bed.Auth.ChooseNewPasswordAsync(a, NewPassword)),
@@ -104,6 +112,9 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
         ["SqliteBackupService.ListBackups"] = "file names and sizes in the backup folder; the screen asking for it is administrator-only (s60 finding)",
     };
 
+    private static AdAstra.Application.Assessments.QuestionInput SampleQuestion(string title) =>
+        new(title, "Print the sum.", "", "python", QuestionDifficulty.Easy, "", false, AdAstra.Application.Execution.ScoringMode.PartialCredit, "");
+
     public async ValueTask InitializeAsync()
     {
         _admin = _bed.AddUser("admin1", "Admin-2026a", UserStatus.Active, Role.Teacher, Role.Administrator);
@@ -117,6 +128,8 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
         _section = (await _bed.Academic.CreateSectionAsync(_admin, _term, _subject, "BSCS 1-A")).Id!.Value;
         Assert.True((await _bed.Academic.AssignTeacherAsync(_admin, _section, _teacher.UserId)).Succeeded);
         Assert.True((await _bed.Academic.EnrolAsync(_admin, _section, _student.UserId)).Succeeded);
+
+        _question = (await _bed.Questions.CreateAsync(_teacher, SampleQuestion("Sum"))).Id!.Value;
 
         var backup = await _bed.Backup.CreateBackupAsync(_admin);
         Assert.True(backup.Succeeded, backup.Problem?.What);

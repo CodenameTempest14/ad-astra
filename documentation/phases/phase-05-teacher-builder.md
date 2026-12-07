@@ -14,7 +14,7 @@
 
 ## Work items (test-first)
 - [x] P05-01 Assessment + Question + TestCase entities and migrations — evidence (s65): migration `20261207054213_Assessments` adds 7 tables (Questions, TestCases, Assessments, AssessmentQuestions, AssessmentTestCases, AssessmentSections, Accommodations); 4 permissions (Teacher role); `AssessmentsMigrationTests` (previous-era database with rows kept, no DROP/rebuild in the script) and `AssessmentPermissionTests`; seen red first; mutations turned the permission test and the script-scan test red; `dotnet test` 1205/1205, build 0 warnings
-- [ ] P05-02 Create/edit/save/reopen services with validation messages
+- [x] P05-02 Create/edit/save/reopen services with validation messages — evidence (s66): `QuestionService` (create, edit, reopen, list with filters, clone, delete; every method starts with `Guard.RequireAsync`; owner-only writes; shared read; one message per bad field; "ready" cleared when language or solution changes); `StatementRenderer` (Markdig 1.6.0: raw HTML as text, http/https/mailto links only, no images); `QuestionServiceTests` (16) + `StatementRendererTests` (19) + 6 rows in the P04-21 refusal table; mutations (owner check, ready reset, shared read, HTML on, link scheme, images, advanced extensions) each turned tests red; `dotnet test` 1258/1258, build 0 warnings
 - [ ] P05-03 Visible/hidden test-case configuration enforced in services
 - [ ] P05-04 Draft → published states
 - [ ] P05-05 Student-view preview uses the same filtering as the real student path

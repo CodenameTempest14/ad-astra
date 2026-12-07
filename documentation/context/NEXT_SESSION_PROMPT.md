@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P05 · Teacher Assessment Builder · 7/40 done · 0 blocked · templates 84/84 · unverified 0]
+[P05 · Teacher Assessment Builder · 8/40 done · 0 blocked · templates 84/84 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -24,20 +24,20 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
 | P4 Accounts and Persistence | 42 / 42 | ██████████ | 100% |
-| P5 Teacher Assessment Builder | 7 / 40 | ██░░░░░░░░ | 18% |
+| P5 Teacher Assessment Builder | 8 / 40 | ██░░░░░░░░ | 20% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 42 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 210 / 401 | █████░░░░░ | **52%** |
+| **Whole project** | 211 / 401 | █████░░░░░ | **53%** |
 
 ### Recommended model for this session
-**Sonnet 5.5** for P05-02 (the schema is settled; services follow existing patterns). Switch to Opus 5.5 for the publish/freeze slice (P05-04). **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
+**Sonnet 5.5** for P05-03 (same service patterns; use Opus 5.5 if you want a second opinion on the hidden-test filtering, which is security-relevant). Opus 5.5 for the publish/freeze slice (P05-04). **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
 
 ### Next concrete step
-**s65 done:** P05-01 ticked (7/40). Four Teacher permissions, seven new tables (migration `Assessments`), migration test with a previous-era database, mutations seen red; `dotnet test` 1205/1205. No service reads or writes the tables yet. Eight decisions for the owner in the [s65 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s65_CLOSE.md) (confirm the `FeedbackRelease` values in particular).
+**s66 done:** P05-02 ticked (8/40). `QuestionService` (create/edit/reopen/list/clone/delete) and `StatementRenderer` (Markdig 1.6.0); `dotnet test` 1258/1258; seven mutations seen red. Ten decisions for the owner in the [s66 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s66_CLOSE.md) (note 3: a clone copies the reference solution and hidden tests). No screen uses the service yet.
 
-**Next: P05-02** — question service: create/edit/save/reopen with validation messages and bank rules (F-TCH-03/04); acceptance test first, every method starts with `Guard.RequireAsync`. The Markdown/sanitizer library is still to verify (test: a `<script>` in a statement is not rendered). Steps 3–4 of `PHASE_PLAN.md`.
+**Next: P05-03** — test cases: visible/hidden enforced in the service, comparison policy, weights (acceptance 21: a student-view call never returns hidden input or expected output). Step 4 of `PHASE_PLAN.md`. `TestCases` rows exist and `CloneAsync` copies them; nothing yet creates or edits them.
 
 Lessons (s60):
 - An acceptance test that passes on the first run needs a mutation that turns it red, or it proves nothing.
@@ -50,6 +50,7 @@ Lessons (s56): give a page FIXED widths (rem / px), never percentage columns (`c
 Carry: P05/P07 register **one shared** `ConcurrencyLimitedExecutor` (D-036) and run toolchain detection at start-up when the executor is wired in (s21). Every new migration gets the `AccountsMigrationTests` treatment (previous-era database with rows; no `DROP TABLE`/`ef_temp_` in the script). The P06 host must stop serving before a restore. UI carry-overs (s10–s12): the error page's database title carries the full file path; every `ErrorPage` `Fix` starts in lower case; `Icon.razor` lists only the icons used so far. The first-run page keeps "at least 8 characters" on purpose (a first run always has an empty database; settled in s57). `/dev/components` and `/dev/editor` are open without a session: close them in the shipped build (P8/P9). UI-GATE targets for the P4 elements are drawn when each screen is built. Lessons: never run `pass` after a failed build (chain commands, `set -o pipefail`); in smoke checks wait for elements; never run `dotnet test` while the stress tool runs; `capture-templates -- shared-login` re-downloads the live Tabler/shadcn candidates: restore them with `git checkout`; a schema mutation check must edit the generated migration, not the model; after restoring a mutated file touch it and rebuild; **a mutation helper must back up to a quoted path without spaces (e.g. `/tmp`), check the backup is not empty, and prove the restore with `cmp`**; since the gate, every real-window script needs a seeded account and a sign-in (`scripts/lib/app-account.mjs`); `AppButton` merges a caller's `class`. `check-readmes` lists the git-ignored `TestResults` after a test run (delete it) and the `.qodo/*` folders (not ours).
 
 ### Waiting on the owner
+- **s66 decisions 1–10 (agent, auto-pilot) for the owner's review:** in the [s66 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s66_CLOSE.md): private foreign question = "not found"; read/write permissions; clone copies solution and tests; "ready" cleared on language/solution change; size limits; tag tidy-up; audit = title only; delete refused while used; Markdig 1.6.0 rules; service only.
 - **s65 decisions 1–8: all confirmed by the owner (2026-12-07)** (seven tables incl. `AssessmentTestCases`, frozen-copy columns, D-044 penalty fields, extra question fields and `FeedbackRelease` values, text columns fenced by CHECKs, delete rules, uniqueness, optional windows with sanity CHECKs). Listed in the [s65 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s65_CLOSE.md).
 - **s60 decisions: all confirmed by the owner (2026-12-07), `ListBackups()` stays unguarded.** Were: 9 in the [s60 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s60_CLOSE.md):
   - the Guard reads the account on every check;
@@ -61,7 +62,7 @@ Carry: P05/P07 register **one shared** `ConcurrencyLimitedExecutor` (D-036) and 
   - test-only triggers;
   - the untested `-wal` delete;
   - the ticks.
-- **Push:** everything up to `d510ac3` (the s65 commit) is on `origin/codenametempest14` (pushed on the owner's yes). Only the push-notes fix commit after it may be unpushed: ask before pushing to `codenametempest14`. The tag `phase-04-complete` is on `origin`.
+- **Push:** everything up to `d510ac3` (the s65 commit) is on `origin/codenametempest14`. The s65 follow-up commits and the s66 commit are **not pushed**: ask before pushing to `codenametempest14`. The tag `phase-04-complete` is on `origin`.
 - **s59 decisions 1–15: all confirmed by the owner (2026-12-07).** Decisions 1–12 were confirmed first; retention was then built as "the most optimized alternative" (restic-style 7/4/12), and its decisions 13–15 (counts are constants, periods are UTC, deleted files are not wiped) were confirmed after. Listed in the [s59 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s59_CLOSE.md).
 - **s58 decisions: confirmed by the owner (2026-12-07).** Were: 8 in the [s58 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s58_CLOSE.md): own permission `ViewOwnClasses`; same refusal for a foreign and a non-existent section; archived terms listed; an administrator sees only the sections they teach; reads not audited; read models reused; teacher-creates-a-class split off as P04-F06b; tick as service only. **Ruled by the owner 2026-12-07: only the administrator creates classes (teacher-creates-a-class is not built).**
 - **s55 and s57 decisions: confirmed by the owner (2026-12-07).** (s56 was confirmed in s62.)

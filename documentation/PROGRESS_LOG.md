@@ -735,3 +735,10 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; `dotnet test` 1205/1205; two mutations turned the new tests red and were restored with `cmp`.
 - **Decisions:** 8 in the Close Report.
 - **Next steps:** P05-02 question service (acceptance test first); Sonnet 5.5 is fine now the schema is settled.
+
+## 2026-12-07 — P05 s66 (auto-pilot, owner only)
+- **Goal:** P05-02 — question service and Markdown sanitizer.
+- **Changes made:** `QuestionService` (create/edit/reopen/list/clone/delete, owner-only writes, shared read, validation per field); `StatementRenderer` on Markdig 1.6.0; 6 rows in the P04-21 refusal table. Close Report: [s66](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s66_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1258/1258; seven mutations turned tests red and were restored with `cmp`.
+- **Decisions:** 10 in the Close Report.
+- **Next steps:** P05-03 test cases (visible/hidden enforced in the service); Sonnet 5.5.

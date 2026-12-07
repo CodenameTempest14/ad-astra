@@ -38,6 +38,7 @@ public sealed class PhaseFourBed : IDisposable
     public AccountAdministrationService Accounts { get; private set; } = null!;
     public AcademicStructureService Academic { get; private set; } = null!;
     public MyClassesService MyClasses { get; private set; } = null!;
+    public AdAstra.Application.Assessments.QuestionService Questions { get; private set; } = null!;
     public ClassListImportService Import { get; private set; } = null!;
     public SystemSettingsService Settings { get; private set; } = null!;
     public SqliteBackupService Backup { get; private set; } = null!;
@@ -63,6 +64,7 @@ public sealed class PhaseFourBed : IDisposable
         Accounts = new AccountAdministrationService(Factory, Guard, Hasher, Clock);
         Academic = new AcademicStructureService(Factory, Guard, Clock);
         MyClasses = new MyClassesService(Factory, Guard, Clock);
+        Questions = new AdAstra.Application.Assessments.QuestionService(Factory, Guard, Clock);
         Import = new ClassListImportService(Factory, Guard, Hasher, Clock);
         Settings = new SystemSettingsService(Factory, Guard, Clock);
         Backup = new SqliteBackupService(DbFile, BackupFolder, Guard, Factory, Session, Initializer, Clock, NullLogger<SqliteBackupService>.Instance);
