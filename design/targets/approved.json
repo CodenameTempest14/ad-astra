@@ -157,5 +157,10 @@
     "approvedBy": "agent (approval delegated by the owner for session s72; owner reviews at session end)",
     "date": "2026-12-07",
     "note": "2 states x 4 themes (default, empty) drawn from the approved Tabler dashboard (welcome card with two small figures, KPI cards, table cards) inside the teacher shell, Dashboard row active. Differences from the template: no charts, illustration or header buttons; KPI cards My classes and To review ('None yet' until P07 brings submissions); tables are the data-table markup with table-layout fixed and rem columns; times in UTC in the specimen. Images looked at by the agent: default and empty astra-dark (from the specimen dump), then the captured target images. Fixed while looking: a horizontal scrollbar in both tables (columns summed to the card width; the last column now takes the rest) and unequal card heights in the empty state (cards now stretch)."
+  },
+  "teacher-assessment-list": {
+    "approvedBy": "agent (approval delegated by the owner for session s73; owner reviews at session end)",
+    "date": "2026-12-07",
+    "note": "4 states x 4 themes (default, empty, filtered, delete) drawn from the approved Tabler datatable and the authored empty wireframe inside the teacher shell, Assessments row active. Differences from the template: no Attempts column until P07 (no submissions: no made-up figure); no sort buttons or paging (own list, newest edit first); search + status filter in their own card like account-filter-bar; Open on every row, Delete only for drafts behind a confirm dialog; table-layout fixed with rem columns; times in UTC in the specimen. Images looked at by the agent: all four states in astra-dark from the specimen dump (scripts/dump-specimen.mjs), then the captured target images. Fixed while looking: the Languages column cut off five languages (2 rem moved from Title, 1 rem from Updated)."
   }
 }

@@ -129,6 +129,12 @@ else
             case ("teacher-dashboard", "empty"):
                 <TeacherDashboardDefault State="@State" />
                 break;
+            case ("teacher-assessment-list", "default"):
+            case ("teacher-assessment-list", "empty"):
+            case ("teacher-assessment-list", "filtered"):
+            case ("teacher-assessment-list", "delete"):
+                <TeacherAssessmentListDefault State="@State" />
+                break;
             case ("change-password-dialog", "default"):
             case ("change-password-dialog", "typing"):
             case ("change-password-dialog", "mismatch"):

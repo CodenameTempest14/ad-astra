@@ -80,7 +80,8 @@ public sealed record AssessmentView(
     DateTime UpdatedUtc,
     DateTime? PublishedUtc);
 
-/// <summary>A row of the teacher's assessment list.</summary>
+/// <summary>A row of the teacher's assessment list. <paramref name="Languages"/>: the toolchain ids of its questions, each once, in
+/// the order of <see cref="QuestionRules.Languages"/>; a draft reads the live bank questions, a published one its frozen copy (D-044).</summary>
 public sealed record AssessmentSummary(
     long Id,
     string Title,
@@ -89,7 +90,8 @@ public sealed record AssessmentSummary(
     int QuestionCount,
     decimal TotalPoints,
     DateTime UpdatedUtc,
-    DateTime? PublishedUtc);
+    DateTime? PublishedUtc,
+    IReadOnlyList<string> Languages);
 
 /// <summary>The limits an assessment must keep (s68 decisions).</summary>
 public static class AssessmentRules

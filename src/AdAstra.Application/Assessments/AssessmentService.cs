@@ -35,13 +35,22 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
         if (rows.Count == 0) return [];
 
         var ids = rows.Select(a => a.Id).ToList();
-        var questions = (await db.AssessmentQuestions.AsNoTracking().Where(q => ids.Contains(q.AssessmentId))
-                .Select(q => new { q.AssessmentId, q.Points }).ToListAsync())
-            .ToLookup(q => q.AssessmentId, q => q.Points);
+        // One row per question: its points, plus both languages; which one counts depends on the assessment's status (D-044).
+        var questions = (await (from aq in db.AssessmentQuestions.AsNoTracking()
+                                join q in db.Questions.AsNoTracking() on aq.QuestionId equals q.Id
+                                where ids.Contains(aq.AssessmentId)
+                                select new { aq.AssessmentId, aq.Points, Live = q.Language, aq.FrozenLanguage }).ToListAsync())
+            .ToLookup(q => q.AssessmentId);
 
         return rows
             .OrderByDescending(a => a.UpdatedUtc).ThenByDescending(a => a.Id)
-            .Select(a => new AssessmentSummary(a.Id, a.Title, a.Mode, a.Status, questions[a.Id].Count(), questions[a.Id].Sum(), a.UpdatedUtc, a.PublishedUtc))
+            .Select(a =>
+            {
+                var mine = questions[a.Id].ToList();
+                var languages = mine.Select(q => a.Status == AssessmentStatus.Draft ? q.Live : q.FrozenLanguage ?? "").ToHashSet();
+                return new AssessmentSummary(a.Id, a.Title, a.Mode, a.Status, mine.Count, mine.Sum(q => q.Points), a.UpdatedUtc, a.PublishedUtc,
+                    QuestionRules.Languages.Where(languages.Contains).ToList());
+            })
             .ToList();
     }
 

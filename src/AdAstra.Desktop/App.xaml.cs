@@ -85,6 +85,7 @@ public partial class App : System.Windows.Application
         services.AddSingleton<AdAstra.Application.Assessments.ReferenceSolutionService>();   // P05-F04/F05, F-TCH-05/06 (runs through the shared ICodeExecutor)
         services.AddSingleton<AdAstra.Application.Dashboard.TeacherDashboardService>();   // P05-F01, F-TCH-01 (read-only; own classes and assessments only)
         services.AddTransient<AdAstra.Application.Dashboard.TeacherDashboardViewModel>();   // P05-UI-02 (one per visit to /, so the figures are read again)
+        services.AddTransient<AdAstra.Application.Assessments.AssessmentListViewModel>();   // P05-UI-03 (one per visit to /assessments; filters and dialog start fresh)
         services.AddSingleton<AdAstra.Application.Import.IClassListFileReader, AdAstra.Infrastructure.Import.ClassListFileReader>();   // P04-F02, D-039 (.csv / .xlsx, stateless)
         services.AddSingleton<AdAstra.Application.Import.ClassListImportService>();   // P04-F02, F-ADM-03 (stateless; one context per call)
         services.AddSingleton<AdAstra.Application.Accounts.AuthenticationService>();   // P04-03 (stateless; one context per call)

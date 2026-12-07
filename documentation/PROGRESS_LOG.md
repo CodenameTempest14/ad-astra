@@ -783,3 +783,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; `dotnet test` 1466/1466; acceptance test and text tests red against stubs first; 14 mutations red, restores `cmp`-proven; `npm run pass` No Mismatch 8/8; `app-smoke --visual-test` OK with 3 new real-window checks; `app-contrast` 112 combinations, 0 failures.
 - **Decisions:** 9 in the Close Report (awaiting the owner).
 - **Next steps:** P05-UI-03 `teacher-assessment-list` or service-only P05-F06/F09/F10; Opus 5.5 for the page.
+
+## 2026-12-07 — P05 s73 (auto-pilot, owner only, Opus 5.5)
+
+- **Status:** Completed (P05-UI-03; P5 18/40)
+- **Changes made:** the real assessment list on `/assessments` (`Assessments.razor`, `AssessmentListViewModel`, `AssessmentListText`, `Components/Assessments/`: filter bar, table, delete-a-draft dialog); `AssessmentSummary.Languages` (draft = live bank, published = frozen copy); editor stand-in on `/assessments/new` and `/assessments/{id}` until P05-UI-04; specimen and UI-GATE target `teacher-assessment-list` (4 states, agent-approved) written by the new `tests/ui-visual/scripts/dump-specimen.mjs`; app-smoke and app-contrast extended. Close Report: [s73](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s73_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1501/1501; service, text and view-model tests red first; 11 mutations red (10 code, 1 real window), restores `cmp`-proven; `npm run pass` No Mismatch 16/16; `app-smoke --visual-test` OK with 4 new real-window checks (a real draft listed and deleted); `app-contrast` 128 combinations, 0 failures.
+- **Decisions:** 10 in the Close Report (awaiting the owner).
+- **Next steps:** P05-UI-04 `teacher-assessment-editor` or service-only P05-F06/F09/F10; Opus 5.5 for the page.

@@ -1,0 +1,19 @@
+@page "/assessments/new"
+@page "/assessments/{Id:long}"
+@* Stand-in for the assessment editor until P05-UI-04 builds it (that page takes these two routes and this file goes). It exists so
+   "New assessment" and "Open" on the assessment list never lead to a dead link. It reads and changes nothing. *@
+<PageTitle>Assessment editor - Ad Astra</PageTitle>
+<PageHeader Pretitle="Teaching" Title="@(Id is null ? "New assessment" : "Assessment")" />
+<PageBody>
+    <div class="col-12">
+        <AppCard>
+            <AppEmptyState Icon="file-code" Title="The assessment editor is not built yet" Subtitle="It arrives with the next step of this phase.">
+                <a class="btn" id="editor-back" href="assessments">Back to assessments</a>
+            </AppEmptyState>
+        </AppCard>
+    </div>
+</PageBody>
+
+@code {
+    [Parameter] public long? Id { get; set; }
+}

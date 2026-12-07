@@ -13,7 +13,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { seedAccount, signInIfAsked } from './lib/app-account.mjs';
+import { DatabaseSync } from 'node:sqlite';
+import { ACCOUNT, seedAccount, signInIfAsked } from './lib/app-account.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const exe = path.join(root, 'src', 'AdAstra.Desktop', 'bin', 'Debug', 'net10.0-windows10.0.17763.0', 'AdAstra.exe');
@@ -144,6 +145,60 @@ try {
       figures === 'open=0 upcoming=0 classes=0 review=None yet' && summary === 'No assessments yet.', `figures "${figures}", summary "${summary}"`);
     const empties = await page.$$eval('[data-dashboard] .empty-title', (els) => els.map((e) => e.textContent.trim()).join(' | '));
     check('Dashboard: both tables show their empty state', empties === 'Nothing open or coming up | No classes this term', `empty states "${empties}"`);
+  }
+
+  // P05-UI-03: Assessments is the real list, fed by AssessmentService through DI (not the placeholder). The smoke account owns nothing,
+  // so it shows the empty state; "New assessment" reaches the editor's stand-in (P05-UI-04) and comes back. Then ONE placeholder draft is
+  // written straight into this run's throwaway database (no editor yet) to see a real row and a real delete in the real window.
+  {
+    // Wait for the LIST itself (its table or its own New assessment action), not any .empty-title: the Dashboard's empty states
+    // are still on screen until Blazor re-renders (s57 lesson; the first version of this check read the Dashboard's).
+    const openAssessments = async () => {
+      await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Assessments"))');
+      return page.waitForFunction(() => document.querySelector('.page-header .page-title')?.textContent.trim() === 'Assessments'
+        && !!document.querySelector('#assessments-table tbody tr, #assessments-new-empty'), null, { timeout: 8000 }).then(() => true).catch(() => false);
+    };
+    const listReady = await openAssessments();
+    const emptyTitle = await text('.empty-title');
+    check('Assessments: the real list shows "No assessments yet" and New assessment for an account with none, without a filter bar',
+      listReady && emptyTitle === 'No assessments yet' && (await page.locator('#assessments-new, #assessments-new-empty').count()) === 2
+        && (await page.locator('#assessments-search').count()) === 0 && (await page.locator('.alert-danger').count()) === 0,
+      `ready ${listReady}, empty title "${emptyTitle}"`);
+
+    await page.click('#assessments-new-empty');
+    const stand = await page.waitForFunction(() => document.querySelector('.page-header .page-title')?.textContent.trim() === 'New assessment', null, { timeout: 4000 }).then(() => true).catch(() => false);
+    const standText = await text('.empty-title');
+    await page.click('#editor-back');
+    const back = await page.waitForSelector('.empty-title:text-is("No assessments yet")', { timeout: 4000 }).then(() => true).catch(() => false);
+    check('Assessments: New assessment opens the editor stand-in and Back returns to the list',
+      stand && standText === 'The assessment editor is not built yet' && back, `stand-in ${stand} "${standText}", back ${back}`);
+
+    const db = new DatabaseSync(path.join(dataFolder, 'adastra.db'));
+    const owner = db.prepare('SELECT Id FROM Users WHERE Username = ?').get(ACCOUNT.user).Id;
+    db.prepare(`INSERT INTO Assessments (OwnerUserId, Title, Instructions, Mode, Status, MaxSubmissions, PenaltyPercent, FeedbackRelease, CreatedUtc, UpdatedUtc, PublishedUtc)
+                VALUES (?, 'Smoke draft', '', 'Exam', 'Draft', NULL, '0', 'Immediately', '2026-12-07 09:00:00', '2026-12-07 09:00:00', NULL)`).run(owner);
+    await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Dashboard"))');
+    await page.waitForSelector('[data-dashboard="figures"]', { timeout: 8000 }).catch(() => {});
+    await openAssessments();
+    const row = await page.$eval('#assessments-table tbody tr', (r) => [...r.cells].slice(0, 5).map((c) => c.innerText.replace(/\s+/g, ' ').trim()).join(' | ')).catch(() => '');
+    const count = await text('#assessments-count');
+    check('Assessments: a draft in the database is listed with its mode, languages, status and counts',
+      row === 'Smoke draft Exam | None yet | Draft | 0 | 0' && count === '1 assessment', `row "${row}", count "${count}"`);
+
+    await page.click('#assessments-table [aria-label="More actions"]');
+    await page.click('[data-action="delete"]');
+    const dialogTitle = await page.waitForSelector('.modal .fw-medium', { timeout: 4000 }).then((e) => e.textContent()).catch(() => null);
+    await page.click('#assessment-delete-submit');
+    const deleted = await page.waitForSelector('#assessments-message', { timeout: 6000 }).then(() => true).catch(() => false);
+    const note = await text('#assessments-message .alert-heading');
+    const left = db.prepare('SELECT COUNT(*) AS n FROM Assessments').get().n;
+    db.close();
+    check('Assessments: Delete asks first (names the draft), then removes it from the list and the database and says so',
+      dialogTitle === 'Smoke draft' && deleted && note === '“Smoke draft” was deleted.' && left === 0
+        && (await text('.empty-title')) === 'No assessments yet' && (await page.locator('.modal.d-block').count()) === 0,
+      `dialog "${dialogTitle}", note "${note}", rows left ${left}`);
+    await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Dashboard"))');
+    await page.waitForSelector('[data-dashboard="figures"]', { timeout: 8000 }).catch(() => {});
   }
 
   // Routing (page -> .NET -> page): click each other sidebar row; the active row, breadcrumb and page title must follow the

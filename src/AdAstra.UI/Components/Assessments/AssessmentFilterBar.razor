@@ -1,0 +1,37 @@
+@* Filter bar of `teacher-assessment-list` (P05-UI-03; the Tabler datatable's search, laid out like the approved `account-filter-bar`):
+   search by title, a status filter and the count, in one card. Filters apply as they change (no Apply button); "Clear filters"
+   shows only while one is set. Status values are the enum names ("" = all); the page turns them into the view model's filter. *@
+@using Microsoft.AspNetCore.Components.Web
+<div class="card">
+    <div class="card-body py-3">
+        <div class="d-flex align-items-center gap-2">
+            <div class="input-icon" style="width: 260px;">
+                <span class="input-icon-addon"><Icon Name="search" /></span>
+                <input id="assessments-search" type="search" class="form-control" placeholder="Search by title" aria-label="Search assessments"
+                       value="@Search" autocomplete="off" @oninput="e => SearchChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)" />
+            </div>
+            <select id="assessments-status" class="form-select" style="width: 160px;" aria-label="Status"
+                    @onchange="e => StatusValueChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)">
+                <option value="" selected="@(string.IsNullOrEmpty(StatusValue))">All statuses</option>
+                <option value="Draft" selected="@(StatusValue == "Draft")">Draft</option>
+                <option value="Published" selected="@(StatusValue == "Published")">Published</option>
+                <option value="Closed" selected="@(StatusValue == "Closed")">Closed</option>
+            </select>
+            <span class="text-secondary ms-auto" id="assessments-count" role="status">@CountText</span>
+            @if (HasFilters)
+            {
+                <button type="button" id="assessments-clear" class="btn btn-link" @onclick="OnClear">Clear filters</button>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string CountText { get; set; } = "";
+    [Parameter] public bool HasFilters { get; set; }
+    [Parameter] public string? Search { get; set; }
+    [Parameter] public EventCallback<string> SearchChanged { get; set; }
+    [Parameter] public string? StatusValue { get; set; }
+    [Parameter] public EventCallback<string> StatusValueChanged { get; set; }
+    [Parameter] public EventCallback OnClear { get; set; }
+}

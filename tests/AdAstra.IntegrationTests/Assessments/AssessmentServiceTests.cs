@@ -410,6 +410,33 @@ public sealed class AssessmentServiceTests : IDisposable
         Assert.Equal(new[] { id, second }, list.Select(a => a.Id).ToList());   // most recently edited first
     }
 
+    /// <summary>P05-UI-03: the list's Languages column. A draft follows the bank (here a question changes language after the
+    /// publish), a published assessment keeps what it was published with; each language once, in the fixed toolchain order
+    /// (csharp is last there but would sort before java alphabetically), and an empty draft has none.</summary>
+    [Fact]
+    public async Task The_list_names_the_languages_of_a_draft_from_the_live_bank_and_of_a_published_assessment_from_its_frozen_copy()
+    {
+        var owner = _bed.Teacher();
+        var sum = await ReadyQuestionAsync(owner, "Sum");
+        var product = await ReadyQuestionAsync(owner, "Product");
+        var loops = (await _questions.CreateAsync(owner, Q("Loops") with { Language = "java" })).Id!.Value;
+
+        var draft = await NewAssessmentAsync(owner, "Draft");
+        foreach (var q in new[] { sum, loops, product })
+            Assert.True((await _svc.AddQuestionAsync(owner, draft, q, 1m)).Succeeded);
+        var published = await NewAssessmentAsync(owner, "Published");
+        Assert.True((await _svc.AddQuestionAsync(owner, published, sum, 1m)).Succeeded);
+        Assert.True((await _svc.PublishAsync(owner, published)).Succeeded);
+        var empty = await NewAssessmentAsync(owner, "Empty");
+
+        Assert.True((await _questions.UpdateAsync(owner, sum, Q("Sum") with { Language = "csharp" })).Succeeded);
+
+        var list = (await _svc.ListAsync(owner)).ToDictionary(a => a.Id, a => a.Languages);
+        Assert.Equal(["java", "python", "csharp"], list[draft]);
+        Assert.Equal(["python"], list[published]);
+        Assert.Empty(list[empty]);
+    }
+
     [Fact]
     public async Task Deleting_a_draft_takes_its_question_rows_and_frees_the_bank_question()
     {

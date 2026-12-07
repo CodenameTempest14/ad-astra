@@ -1,0 +1,34 @@
+@page "/assessments"
+@using AdAstra.Application.Assessments
+@using AdAstra.Domain
+@inject AssessmentListViewModel Model
+@* Screen `teacher-assessment-list` (P05-UI-03, F-TCH-04..: the teacher's own assessments). The rules live in AssessmentService
+   (permission, own assessments only, only a draft can be deleted), AssessmentListViewModel (filters, the delete dialog) and
+   AssessmentListText (the words); this file only binds them. A fresh view model per visit (registered transient). "New assessment"
+   and "Open" lead to the editor (P05-UI-04; a placeholder page until then). *@
+<PageTitle>Assessments - Ad Astra</PageTitle>
+<PageHeader Pretitle="Teaching" Title="Assessments">
+    @if (!Model.AccessDenied)
+    {
+        <a class="btn btn-primary" id="assessments-new" href="assessments/new"><Icon Name="plus" /> New assessment</a>
+    }
+</PageHeader>
+<PageBody>
+    <AssessmentListView AccessDenied="Model.AccessDenied" Loaded="Model.Loaded" Message="@Model.Message" MessageIsError="Model.MessageIsError"
+                        Total="Model.All.Count" Rows="Model.Shown" CountText="@Model.CountText" HasFilters="Model.HasFilters"
+                        Search="@Model.Search" StatusValue="@Model.StatusFilter?.ToString()" Zone="Model.Zone"
+                        OnSearch="SetSearch" OnStatus="SetStatus" OnClear="Model.ClearFilters" OnDelete="Model.OpenDelete" />
+</PageBody>
+
+<DeleteAssessmentDialog Target="Model.DeleteTarget" Error="@Model.DeleteError" Busy="Model.Busy"
+                        OnConfirm="ConfirmAsync" OnClose="Model.CloseDelete" />
+
+@code {
+    protected override async Task OnInitializedAsync() => await Model.LoadAsync();
+
+    private void SetSearch(string value) => Model.Search = value;
+
+    private void SetStatus(string value) => Model.StatusFilter = Enum.TryParse<AssessmentStatus>(value, out var status) ? status : null;
+
+    private async Task ConfirmAsync() => await Model.ConfirmDeleteAsync();
+}
