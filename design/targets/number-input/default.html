@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Target: number-input / default</title>
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/components.css">
+<style>html, body { margin: 0; }</style>
+</head>
+<body>
+<div style="padding: 32px; display: grid; grid-template-columns: repeat(3, 22rem); gap: 1rem; align-items: start;"><div class="card"><div class="card-header"><h3 class="card-title">Points</h3></div><div class="card-body"><div class="mb-3"><label class="form-label required" for="ni1">Points</label>
+        <div class="number-input"><button type="button" class="btn btn-icon" data-bs-number-input-action="decrement" aria-label="Decrease Points"></button>
+            <input id="ni1" type="text" class="form-control" role="spinbutton" inputmode="decimal" aria-valuemin="0.5" aria-valuemax="1000.0" aria-valuenow="10.0" required="" autocomplete="off" value="10.0">
+            <button type="button" class="btn btn-icon" data-bs-number-input-action="increment" aria-label="Increase Points"></button></div>
+        <div class="form-hint">Above 0 and at most 1,000.</div></div></div></div>
+    <div class="card"><div class="card-header"><h3 class="card-title">At the minimum</h3></div><div class="card-body"><div class="mb-3"><label class="form-label" for="ni2">Submissions allowed</label>
+        <div class="number-input"><button type="button" class="btn btn-icon" data-bs-number-input-action="decrement" aria-label="Decrease Submissions allowed" disabled=""></button>
+            <input id="ni2" type="text" class="form-control" role="spinbutton" inputmode="numeric" aria-valuemin="1" aria-valuemax="100" aria-valuenow="1" autocomplete="off" value="1">
+            <button type="button" class="btn btn-icon" data-bs-number-input-action="increment" aria-label="Increase Submissions allowed"></button></div>
+        <div class="form-hint">From 1 to 100.</div></div></div></div>
+    <div class="card"><div class="card-header"><h3 class="card-title">At the maximum</h3></div><div class="card-body"><div class="mb-3"><label class="form-label" for="ni3">Test weight</label>
+        <div class="number-input"><button type="button" class="btn btn-icon" data-bs-number-input-action="decrement" aria-label="Decrease Test weight"></button>
+            <input id="ni3" type="text" class="form-control" role="spinbutton" inputmode="numeric" aria-valuemin="1" aria-valuemax="1000" aria-valuenow="1000" style="--tblr-number-input-input-width: 5rem" autocomplete="off" value="1000">
+            <button type="button" class="btn btn-icon" data-bs-number-input-action="increment" aria-label="Increase Test weight" disabled=""></button></div>
+        <div class="form-hint">At most 1,000.</div></div></div></div>
+    <div class="card"><div class="card-header"><h3 class="card-title">Step</h3></div><div class="card-body"><div class="mb-3"><label class="form-label" for="ni4">Penalty per extra submission (%)</label>
+        <div class="number-input"><button type="button" class="btn btn-icon" data-bs-number-input-action="decrement" aria-label="Decrease Penalty per extra submission (%)"></button>
+            <input id="ni4" type="text" class="form-control" role="spinbutton" inputmode="numeric" aria-valuemin="0" aria-valuemax="100" aria-valuenow="10" autocomplete="off" value="10">
+            <button type="button" class="btn btn-icon" data-bs-number-input-action="increment" aria-label="Increase Penalty per extra submission (%)"></button></div>
+        </div></div></div>
+    <div class="card"><div class="card-header"><h3 class="card-title">Wider input</h3></div><div class="card-body"><div class="mb-3"><label class="form-label" for="ni5">Time limit (minutes)</label>
+        <div class="number-input"><button type="button" class="btn btn-icon" data-bs-number-input-action="decrement" aria-label="Decrease Time limit (minutes)"></button>
+            <input id="ni5" type="text" class="form-control" role="spinbutton" inputmode="numeric" aria-valuemin="5" aria-valuemax="600" aria-valuenow="120" style="--tblr-number-input-input-width: 5rem" autocomplete="off" value="120">
+            <button type="button" class="btn btn-icon" data-bs-number-input-action="increment" aria-label="Increase Time limit (minutes)"></button></div>
+        </div></div></div>
+    <div class="card"><div class="card-header"><h3 class="card-title">Validation</h3></div><div class="card-body"><div class="mb-3"><label class="form-label required" for="ni6">Points</label>
+        <div class="number-input"><button type="button" class="btn btn-icon" data-bs-number-input-action="decrement" aria-label="Decrease Points"></button>
+            <input id="ni6" type="text" class="form-control is-invalid" role="spinbutton" inputmode="numeric" aria-valuenow="0" aria-invalid="true" required="" autocomplete="off" value="0">
+            <button type="button" class="btn btn-icon" data-bs-number-input-action="increment" aria-label="Increase Points"></button></div>
+        <div class="invalid-feedback">Points must be above 0 and at most 1,000.</div></div></div></div>
+    <div class="card"><div class="card-header"><h3 class="card-title">Disabled</h3></div><div class="card-body"><div class="mb-3"><label class="form-label" for="ni7">Submissions allowed</label>
+        <div class="number-input"><button type="button" class="btn btn-icon" data-bs-number-input-action="decrement" aria-label="Decrease Submissions allowed" disabled=""></button>
+            <input id="ni7" type="text" class="form-control" role="spinbutton" inputmode="numeric" aria-valuenow="3" disabled="" autocomplete="off" value="3">
+            <button type="button" class="btn btn-icon" data-bs-number-input-action="increment" aria-label="Increase Submissions allowed" disabled=""></button></div>
+        <div class="form-hint">A published assessment cannot change.</div></div></div></div>
+    <div class="card"><div class="card-header"><h3 class="card-title">Read only</h3></div><div class="card-body"><div class="mb-3"><label class="form-label" for="ni8">Submissions allowed</label>
+        <div class="number-input"><button type="button" class="btn btn-icon" data-bs-number-input-action="decrement" aria-label="Decrease Submissions allowed" disabled=""></button>
+            <input id="ni8" type="text" class="form-control" role="spinbutton" inputmode="numeric" aria-valuenow="3" readonly="" autocomplete="off" value="3">
+            <button type="button" class="btn btn-icon" data-bs-number-input-action="increment" aria-label="Increase Submissions allowed" disabled=""></button></div>
+        </div></div></div>
+    <div class="card"><div class="card-header"><h3 class="card-title">Small, in a table row</h3></div><div class="card-body"><div class="number-input number-input-sm"><button type="button" class="btn btn-icon" data-bs-number-input-action="decrement" aria-label="Decrease Weight of test 1"></button>
+            <input id="ni9" type="text" class="form-control form-control-sm" role="spinbutton" inputmode="numeric" aria-label="Weight of test 1" aria-valuemin="1" aria-valuemax="1000" aria-valuenow="2" autocomplete="off" value="2">
+            <button type="button" class="btn btn-icon" data-bs-number-input-action="increment" aria-label="Increase Weight of test 1"></button></div></div></div></div>
+</body>
+</html>

@@ -21,7 +21,7 @@
 - [ ] P05-06 Monaco integrated for starter code (offline bundle)
 
 ## UI pages (one at a time — UI-GATE)
-- [ ] P05-UI-01 `tabs`, `segmented-control`, `number-input` components — Playwright pass no Mismatch
+- [x] P05-UI-01 `tabs`, `segmented-control`, `number-input` components — Playwright pass no Mismatch — evidence (s71): `AppTabs` (+ `TabItem`), `SegmentedControl<TValue>` (+ `SegmentOption`) and `NumberInput`, all without Tabler JS (D-029): rules in C# (`NumberStepper`: step, bounds, rounding, typed text read with a dot; `RovingSelection`: arrow keys, disabled skipped); 54 unit tests seen red against stubs first, 10 render tests; targets `design/targets/{tabs,segmented-control,number-input}/default.html` taken from the rendered specimens, looked at against the Tabler templates in 2 themes each, agent-approved (auto-pilot); `npm run pass` **No Mismatch** 4/4 themes for each of the three (`design/captures/phase-02/2026-12-07_s71/`); found while looking: the invalid number-input box kept the plain border, fixed in `themes.json` (valid/invalid rule now covers `.number-input`), `theme-check` 0 failures; `app-smoke --visual-test` 13 new real-window checks on `/dev/components` (click, arrow keys, one Tab stop, buttons off at a bound, clamp / refuse / empty typed text, Enter keeps focus), APP SMOKE OK; 6 mutations each turned a test or check red (4 render, 2 real-window), restores `cmp`-proven; `dotnet test` 1440/1440, build 0 warnings. No screen uses them yet (P05-UI-04/05)
 - [ ] P05-UI-02 `teacher-dashboard` — Playwright pass no Mismatch
 - [ ] P05-UI-03 `teacher-assessment-list` (incl. empty state) — Playwright pass no Mismatch
 - [ ] P05-UI-04 `teacher-assessment-editor` (incl. validation errors) — Playwright pass no Mismatch

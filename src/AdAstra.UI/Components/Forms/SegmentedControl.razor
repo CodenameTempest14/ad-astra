@@ -1,0 +1,121 @@
+@* Template `segmented-control` (Tabler .nav-segmented, no Tabler JS: D-029). Picks ONE value from a small, always-visible set, so it
+   is a radio group (role="radiogroup" / "radio"), not a tab list. Tabler's own radio variant hides the <input> with display:none,
+   which takes it out of the keyboard order; buttons are used instead: only the chosen one is in the Tab order, arrow keys /
+   Home / End move and choose (RovingSelection, WAI-ARIA radio group). Optional label and hint, like the other form controls. *@
+@typeparam TValue
+@using AdAstra.UI.Components.Icons
+@using AdAstra.UI.Components.Tabs
+@using Microsoft.AspNetCore.Components.Web
+@if (Label is not null || Hint is not null)
+{
+    <div class="mb-3">
+        @if (Label is not null)
+        {
+            <div class="@(Required ? "form-label required" : "form-label")" id="@LabelId">@Label</div>
+        }
+        @Group
+        @if (Hint is not null)
+        {
+            <div class="form-hint">@Hint</div>
+        }
+    </div>
+}
+else
+{
+    @Group
+}
+
+@code {
+    private static int next;
+    private readonly string autoId = "seg" + Interlocked.Increment(ref next);
+    private ElementReference[] buttons = [];
+    private int? focusIndex;
+    private TValue? current;
+
+    [Parameter, EditorRequired] public IReadOnlyList<SegmentOption<TValue>> Options { get; set; } = [];
+    [Parameter] public TValue? Value { get; set; }
+    [Parameter] public EventCallback<TValue> ValueChanged { get; set; }
+    /// <summary>Visible label above the control; it also names the group for screen readers.</summary>
+    [Parameter] public string? Label { get; set; }
+    /// <summary>Accessible name when there is no visible label.</summary>
+    [Parameter] public string? AriaLabel { get; set; }
+    [Parameter] public string? Hint { get; set; }
+    [Parameter] public bool Required { get; set; }
+    /// <summary>Every choice off (the group cannot be changed).</summary>
+    [Parameter] public bool Disabled { get; set; }
+    /// <summary>Stretch across the container (Tabler w-100).</summary>
+    [Parameter] public bool FullWidth { get; set; }
+    /// <summary>"sm" or "lg" (Tabler nav-sm / nav-lg); null for the normal size.</summary>
+    [Parameter] public string? Size { get; set; }
+    [Parameter] public string? Id { get; set; }
+
+    private string LabelId => (Id ?? autoId) + "-label";
+
+    protected override void OnParametersSet()
+    {
+        if (buttons.Length != Options.Count) buttons = new ElementReference[Options.Count];
+        current = Value;
+    }
+
+    private bool IsOff(int index) => Disabled || Options[index].Disabled;
+
+    private bool IsChosen(int index) => EqualityComparer<TValue>.Default.Equals(Options[index].Value, current);
+
+    // The chosen option is the Tab stop; if nothing is chosen (or the chosen one is off), the first enabled option is.
+    private int TabStop()
+    {
+        for (var i = 0; i < Options.Count; i++)
+            if (IsChosen(i) && !IsOff(i)) return i;
+        for (var i = 0; i < Options.Count; i++)
+            if (!IsOff(i)) return i;
+        return -1;
+    }
+
+    private RenderFragment Group => __builder =>
+    {
+        var stop = TabStop();
+        <div class="@("nav nav-segmented" + (Size is null ? "" : " nav-" + Size) + (FullWidth ? " w-100" : ""))" role="radiogroup" id="@(Id ?? autoId)"
+             aria-labelledby="@(Label is null ? null : LabelId)" aria-label="@(Label is null ? AriaLabel : null)" aria-disabled="@(Disabled ? "true" : null)">
+            @for (var i = 0; i < Options.Count; i++)
+            {
+                var index = i;
+                var option = Options[i];
+                var chosen = IsChosen(i);
+                <button type="button" role="radio" class="@("nav-link" + (chosen ? " active" : "") + (IsOff(i) ? " disabled" : ""))"
+                        aria-checked="@(chosen ? "true" : "false")" tabindex="@(i == stop ? "0" : "-1")" disabled="@IsOff(i)"
+                        data-value="@option.Value" @ref="buttons[index]"
+                        @onclick="() => ChooseAsync(index, false)" @onkeydown="e => OnKeyDownAsync(e, index)">
+                    @if (option.Icon is not null)
+                    {
+                        <Icon Name="@option.Icon" Class="nav-link-icon" />
+                    }
+                    @option.Label
+                </button>
+            }
+        </div>
+    };
+
+    private async Task ChooseAsync(int index, bool focus)
+    {
+        if (IsOff(index)) return;
+        if (focus) focusIndex = index;
+        if (IsChosen(index)) return;
+        current = Options[index].Value;
+        await ValueChanged.InvokeAsync(current!);
+    }
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs e, int index)
+    {
+        if (RovingSelection.Move(Enumerable.Range(0, Options.Count).Select(IsOff).ToArray(), index, e.Key) is { } target && target != index)
+            await ChooseAsync(target, focus: true);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusIndex is { } i && i < buttons.Length)
+        {
+            focusIndex = null;
+            await buttons[i].FocusAsync();
+        }
+    }
+}

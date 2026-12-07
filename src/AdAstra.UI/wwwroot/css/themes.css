@@ -37,7 +37,7 @@
   --tblr-info-fg: #0b1220;
 }
 :root[data-theme="astra-dark"] {
-  .alert-important, .alert-important :is(.alert-heading,.alert-description,.alert-title,a,li), .page-item.active .page-link { color: #0b1220 !important; } .form-control, .form-select, .form-check-input, .form-selectgroup-label, .input-group-flat, .input-group-flat .input-group-text, .number-input, textarea.form-control { border-color: var(--aa-control-border) !important; } :focus-visible, .form-control:focus, .form-select:focus, .btn:focus-visible { outline: 2px solid var(--aa-focus) !important; outline-offset: 2px !important; } .form-control.is-valid, .form-select.is-valid { border-color: var(--tblr-success) !important; } .form-control.is-invalid, .form-select.is-invalid { border-color: var(--tblr-danger) !important; }
+  .alert-important, .alert-important :is(.alert-heading,.alert-description,.alert-title,a,li), .page-item.active .page-link { color: #0b1220 !important; } .form-control, .form-select, .form-check-input, .form-selectgroup-label, .input-group-flat, .input-group-flat .input-group-text, .number-input, textarea.form-control { border-color: var(--aa-control-border) !important; } :focus-visible, .form-control:focus, .form-select:focus, .btn:focus-visible { outline: 2px solid var(--aa-focus) !important; outline-offset: 2px !important; } .form-control.is-valid, .form-select.is-valid, .number-input:has(> .form-control.is-valid) { border-color: var(--tblr-success) !important; } .form-control.is-invalid, .form-select.is-invalid, .number-input:has(> .form-control.is-invalid) { border-color: var(--tblr-danger) !important; }
 }
 
 /* Ad Astra Light: Bright rooms and printing. Same blue accent on white surfaces. */
@@ -77,7 +77,7 @@
   --tblr-info-fg: #ffffff;
 }
 :root[data-theme="astra-light"] {
-  .form-control, .form-select, .form-check-input, .form-selectgroup-label, .input-group-flat, .input-group-flat .input-group-text, .number-input, textarea.form-control { border-color: var(--aa-control-border) !important; } :focus-visible, .form-control:focus, .form-select:focus, .btn:focus-visible { outline: 2px solid var(--aa-focus) !important; outline-offset: 2px !important; } .form-control.is-valid, .form-select.is-valid { border-color: var(--tblr-success) !important; } .form-control.is-invalid, .form-select.is-invalid { border-color: var(--tblr-danger) !important; }
+  .form-control, .form-select, .form-check-input, .form-selectgroup-label, .input-group-flat, .input-group-flat .input-group-text, .number-input, textarea.form-control { border-color: var(--aa-control-border) !important; } :focus-visible, .form-control:focus, .form-select:focus, .btn:focus-visible { outline: 2px solid var(--aa-focus) !important; outline-offset: 2px !important; } .form-control.is-valid, .form-select.is-valid, .number-input:has(> .form-control.is-valid) { border-color: var(--tblr-success) !important; } .form-control.is-invalid, .form-select.is-invalid, .number-input:has(> .form-control.is-invalid) { border-color: var(--tblr-danger) !important; }
 }
 
 /* High Contrast Dark: Accessibility (F-STU-12). Pure black, white text, yellow accent, white borders. */
@@ -118,7 +118,7 @@
   --tblr-info-fg: #000000;
 }
 :root[data-theme="high-contrast-dark"] {
-  .alert-important, .alert-important :is(.alert-heading,.alert-description,.alert-title,a,li), .page-item.active .page-link { color: #000000 !important; } .form-control, .form-select, .form-check-input, .form-selectgroup-label, .input-group-flat, .input-group-flat .input-group-text, .number-input, textarea.form-control { border-color: var(--aa-control-border) !important; } :focus-visible, .form-control:focus, .form-select:focus, .btn:focus-visible { outline: 2px solid var(--aa-focus) !important; outline-offset: 2px !important; } .form-control.is-valid, .form-select.is-valid { border-color: var(--tblr-success) !important; } .form-control.is-invalid, .form-select.is-invalid { border-color: var(--tblr-danger) !important; }
+  .alert-important, .alert-important :is(.alert-heading,.alert-description,.alert-title,a,li), .page-item.active .page-link { color: #000000 !important; } .form-control, .form-select, .form-check-input, .form-selectgroup-label, .input-group-flat, .input-group-flat .input-group-text, .number-input, textarea.form-control { border-color: var(--aa-control-border) !important; } :focus-visible, .form-control:focus, .form-select:focus, .btn:focus-visible { outline: 2px solid var(--aa-focus) !important; outline-offset: 2px !important; } .form-control.is-valid, .form-select.is-valid, .number-input:has(> .form-control.is-valid) { border-color: var(--tblr-success) !important; } .form-control.is-invalid, .form-select.is-invalid, .number-input:has(> .form-control.is-invalid) { border-color: var(--tblr-danger) !important; }
 }
 
 /* High Contrast Light: Accessibility (F-STU-12). White, black text, deep blue accent, black borders. */
@@ -159,5 +159,5 @@
   --tblr-info-fg: #ffffff;
 }
 :root[data-theme="high-contrast-light"] {
-  .form-control, .form-select, .form-check-input, .form-selectgroup-label, .input-group-flat, .input-group-flat .input-group-text, .number-input, textarea.form-control { border-color: var(--aa-control-border) !important; } :focus-visible, .form-control:focus, .form-select:focus, .btn:focus-visible { outline: 2px solid var(--aa-focus) !important; outline-offset: 2px !important; } .form-control.is-valid, .form-select.is-valid { border-color: var(--tblr-success) !important; } .form-control.is-invalid, .form-select.is-invalid { border-color: var(--tblr-danger) !important; }
+  .form-control, .form-select, .form-check-input, .form-selectgroup-label, .input-group-flat, .input-group-flat .input-group-text, .number-input, textarea.form-control { border-color: var(--aa-control-border) !important; } :focus-visible, .form-control:focus, .form-select:focus, .btn:focus-visible { outline: 2px solid var(--aa-focus) !important; outline-offset: 2px !important; } .form-control.is-valid, .form-select.is-valid, .number-input:has(> .form-control.is-valid) { border-color: var(--tblr-success) !important; } .form-control.is-invalid, .form-select.is-invalid, .number-input:has(> .form-control.is-invalid) { border-color: var(--tblr-danger) !important; }
 }

@@ -1,0 +1,33 @@
+@* Specimen for the `segmented-control` target (design/targets/segmented-control/default.html): the choices the P05 screens make
+   with it, built from SegmentedControl. Fixed column widths (rem), never percentages (s56 lesson). *@
+<div style="padding: 32px; display: grid; grid-template-columns: repeat(2, 34rem); gap: 1rem; align-items: start;">
+    <AppCard Title="Assessment mode">
+        <SegmentedControl TValue="string" Id="sm1" Label="Mode" Required Options="modes" Value="@("assignment")"
+                          Hint="Practice has unlimited runs, an assignment has a due date, an exam is timed." />
+    </AppCard>
+    <AppCard Title="Feedback release">
+        <SegmentedControl TValue="string" Id="sm2" Label="Students see their feedback" Options="release" Value="@("after-close")" />
+    </AppCard>
+    <AppCard Title="Full width">
+        <SegmentedControl TValue="string" Id="sm3" Label="Scoring" Options="scoring" Value="@("partial")" FullWidth />
+    </AppCard>
+    <AppCard Title="With icons">
+        <SegmentedControl TValue="string" Id="sm4" AriaLabel="Questions shown" Options="bank" Value="@("mine")" />
+    </AppCard>
+    <AppCard Title="Small, one option off">
+        <SegmentedControl TValue="string" Id="sm5" AriaLabel="Language" Options="languages" Value="@("python")" Size="sm" />
+    </AppCard>
+    <AppCard Title="Disabled">
+        <SegmentedControl TValue="string" Id="sm6" Label="Mode" Options="modes" Value="@("exam")" Disabled
+                          Hint="A published assessment cannot change its mode." />
+    </AppCard>
+</div>
+
+@code {
+    private readonly SegmentOption<string>[] modes = [new("practice", "Practice"), new("assignment", "Assignment"), new("exam", "Exam")];
+    private readonly SegmentOption<string>[] release = [new("immediately", "Immediately"), new("after-close", "After it closes"), new("never", "Never")];
+    private readonly SegmentOption<string>[] scoring = [new("partial", "Partial credit"), new("all", "All or nothing")];
+    private readonly SegmentOption<string>[] bank = [new("mine", "Mine", Icon: "user"), new("shared", "Shared", Icon: "users")];
+    private readonly SegmentOption<string>[] languages =
+        [new("c", "C"), new("cpp", "C++"), new("java", "Java", Disabled: true), new("python", "Python"), new("csharp", "C#")];
+}

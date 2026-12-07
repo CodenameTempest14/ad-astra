@@ -317,6 +317,47 @@ try {
     await page.click('button[aria-label="Hide password"]');
     await page.waitForFunction(() => document.querySelector('#dev-password')?.type === 'password', null, { timeout: 3000 }).catch(() => {});
     check('Password field: clicking again hides it', (await pwType()) === 'password', `type ${await pwType()}`);
+    // s71 (P05-UI-01): tabs, segmented control, number input. No Tabler JS (D-029): every behaviour here is C#, so it is driven
+    // like a person would and read back from the bound value the page prints.
+    const textOf = (sel) => page.locator(sel).innerText().then((t) => t.trim());
+    const waitText = (sel, want) => page.waitForFunction(([s, w]) => document.querySelector(s)?.textContent.trim() === w, [sel, want], { timeout: 3000 }).then(() => true).catch(() => false);
+    const focused = () => page.evaluate(() => { const a = document.activeElement; return a ? (a.dataset.tab ?? a.dataset.value ?? a.id ?? a.getAttribute('role') ?? a.tagName) : 'none'; });
+    await page.click('#dev-tabs [data-tab="starter"]');
+    check('Tabs: a click chooses the tab and marks it selected', (await waitText('#dev-tab-value', 'starter')) && (await page.getAttribute('#dev-tabs [data-tab="starter"]', 'aria-selected')) === 'true', `chosen "${await textOf('#dev-tab-value')}"`);
+    await page.keyboard.press('ArrowRight');
+    const tabRight = await waitText('#dev-tab-value', 'tests');
+    await page.keyboard.press('ArrowRight');
+    const tabWrap = await waitText('#dev-tab-value', 'statement');
+    check('Tabs: ArrowRight moves on, skips the disabled tab, wraps to the first, and focus follows', tabRight && tabWrap && (await focused()) === 'statement', `chosen "${await textOf('#dev-tab-value')}", focus on ${await focused()}`);
+    await page.keyboard.press('Tab');
+    const afterTab = await page.evaluate(() => document.activeElement?.getAttribute('role'));
+    check('Tabs: only the chosen tab is a Tab stop (Tab leaves the tab list for the panel)', afterTab === 'tabpanel', `focus on role ${afterTab}`);
+    await page.click('#dev-seg [data-value="assignment"]');
+    check('Segmented control: a click chooses the value (aria-checked)', (await waitText('#dev-seg-value', 'assignment')) && (await page.getAttribute('#dev-seg [data-value="assignment"]', 'aria-checked')) === 'true', `mode "${await textOf('#dev-seg-value')}"`);
+    await page.keyboard.press('ArrowRight');
+    check('Segmented control: ArrowRight skips the disabled Exam, wraps to Practice, and focus follows', (await waitText('#dev-seg-value', 'practice')) && (await focused()) === 'practice', `mode "${await textOf('#dev-seg-value')}", focus on ${await focused()}`);
+    const incBtn = '.number-input:has(#dev-num) button[data-bs-number-input-action="increment"]';
+    const decBtn = '.number-input:has(#dev-num) button[data-bs-number-input-action="decrement"]';
+    for (let i = 0; i < 3; i++) await page.click(incBtn);
+    const atMax = await waitText('#dev-num-value', '5');
+    check('Number input: the plus button steps up to the maximum and then turns off', atMax && (await page.inputValue('#dev-num')) === '5' && (await page.isDisabled(incBtn)), `value ${await textOf('#dev-num-value')}, field "${await page.inputValue('#dev-num')}", plus off ${await page.isDisabled(incBtn)}`);
+    await page.click(decBtn);
+    check('Number input: the minus button steps down and the plus button comes back', (await waitText('#dev-num-value', '4')) && !(await page.isDisabled(incBtn)), `value ${await textOf('#dev-num-value')}`);
+    await page.fill('#dev-num', '99'); await page.keyboard.press('Tab');
+    check('Number input: a typed number above the maximum is kept at the maximum', (await waitText('#dev-num-value', '5')) && (await page.inputValue('#dev-num')) === '5', `value ${await textOf('#dev-num-value')}, field "${await page.inputValue('#dev-num')}"`);
+    await page.fill('#dev-num', 'abc'); await page.keyboard.press('Tab');
+    const backAfterText = await page.waitForFunction(() => document.querySelector('#dev-num')?.value === '5', null, { timeout: 3000 }).then(() => true).catch(() => false);
+    check('Number input: text that is not a number puts the last value back', backAfterText && (await textOf('#dev-num-value')) === '5', `field "${await page.inputValue('#dev-num')}", value ${await textOf('#dev-num-value')}`);
+    await page.fill('#dev-num', ''); await page.keyboard.press('Tab');
+    check('Number input: an emptied field means no value', await waitText('#dev-num-value', 'none'), `value ${await textOf('#dev-num-value')}`);
+    await page.focus('#dev-num'); await page.keyboard.press('ArrowUp');
+    check('Number input: ArrowUp on an empty field starts at the minimum', await waitText('#dev-num-value', '1'), `value ${await textOf('#dev-num-value')}`);
+    await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowDown');
+    check('Number input: ArrowUp / ArrowDown step from the keyboard', await waitText('#dev-num-value', '2'), `value ${await textOf('#dev-num-value')}`);
+    await page.fill('#dev-num', '0'); await page.keyboard.press('Enter');
+    const minAfterEnter = await page.waitForFunction(() => document.querySelector('#dev-num')?.value === '1', null, { timeout: 3000 }).then(() => true).catch(() => false);
+    check('Number input: Enter takes typed text (0 kept at the minimum 1) and the field keeps focus', minAfterEnter && (await textOf('#dev-num-value')) === '1' && (await focused()) === 'dev-num', `field "${await page.inputValue('#dev-num')}", value ${await textOf('#dev-num-value')}, focus on ${await focused()}`);
     // s12: the real Toolchains page asks IToolchainService about this PC (no fake data): five rows, each Ready or Missing.
     await page.evaluate(() => window.Blazor.navigateTo('/toolchains'));
     const rowsOk = await page.waitForFunction(() => document.querySelectorAll('tr[data-language]').length === 5, null, { timeout: 60000 }).then(() => true).catch(() => false);

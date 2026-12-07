@@ -767,3 +767,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 
 - **Status:** Completed (P05-05 + P05-F11; P5 14/40)
 - **Changes made:** `AssessmentService.PreviewAsync` — the assessment as a student would see it (statement as safe HTML, starter code, visible tests in full, hidden tests as a count; no reference solution), through the one filter `TestCaseVisibility.ForStudent`; draft = live bank, published = frozen copy (D-044); owner only; 1 row in the P04-21 refusal table. `dotnet test` 1376/1376; 5 mutations red (2 survivors closed). Close Report: [s70](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s70_CLOSE.md).
+
+## 2026-12-07 — P05 s71 (auto-pilot, owner only, Opus 5.5)
+
+- **Status:** Completed (P05-UI-01; P5 15/40)
+- **Changes made:** `AppTabs` (+ `TabItem`), `SegmentedControl<TValue>` (+ `SegmentOption`), `NumberInput` with the rules in `NumberStepper` and the arrow keys in `RovingSelection` (no Tabler JS, D-029); three specimens and UI-GATE targets (agent-approved); a P05-UI-01 card on `/dev/components`; `themes.json` valid/invalid border now covers the number-input box. Close Report: [s71](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s71_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1440/1440; 54 rule tests red against stubs first; `npm run pass` No Mismatch 4/4 themes for `tabs`, `segmented-control`, `number-input`; `theme-check` 0 failures; `app-smoke --visual-test` OK with 13 new real-window checks; 6 mutations red, restores `cmp`-proven.
+- **Decisions:** 10 in the Close Report (awaiting the owner).
+- **Next steps:** P05-UI-02 `teacher-dashboard` or service-only P05-F06/F09/F10; Opus 5.5 for the page.

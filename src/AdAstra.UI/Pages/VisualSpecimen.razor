@@ -130,6 +130,15 @@ else
             case ("change-password-dialog", "mismatch"):
                 <ChangePasswordDialogDefault State="@State" />
                 break;
+            case ("tabs", "default"):
+                <TabsDefault />
+                break;
+            case ("segmented-control", "default"):
+                <SegmentedControlDefault />
+                break;
+            case ("number-input", "default"):
+                <NumberInputDefault />
+                break;
             default:
                 <p id="unknown-specimen">No specimen for @Id / @State.</p>
                 break;

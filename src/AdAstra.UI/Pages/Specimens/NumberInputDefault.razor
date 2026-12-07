@@ -1,0 +1,31 @@
+@* Specimen for the `number-input` target (design/targets/number-input/default.html): the P05 number fields with the services' real
+   bounds and messages (AssessmentRules, TestCaseRules), built from NumberInput. Fixed column widths (rem), never percentages (s56). *@
+<div style="padding: 32px; display: grid; grid-template-columns: repeat(3, 22rem); gap: 1rem; align-items: start;">
+    <AppCard Title="Points">
+        <NumberInput Id="ni1" Label="Points" Required Value="10m" Min="0.5m" Max="1000m" Step="0.5m" Hint="Above 0 and at most 1,000." />
+    </AppCard>
+    <AppCard Title="At the minimum">
+        <NumberInput Id="ni2" Label="Submissions allowed" Value="1m" Min="1m" Max="100m" Hint="From 1 to 100." />
+    </AppCard>
+    <AppCard Title="At the maximum">
+        <NumberInput Id="ni3" Label="Test weight" Value="1000m" Min="1m" Max="1000m" InputWidth="5rem" Hint="At most 1,000." />
+    </AppCard>
+    <AppCard Title="Step">
+        <NumberInput Id="ni4" Label="Penalty per extra submission (%)" Value="10m" Min="0m" Max="100m" Step="5m" />
+    </AppCard>
+    <AppCard Title="Wider input">
+        <NumberInput Id="ni5" Label="Time limit (minutes)" Value="120m" Min="5m" Max="600m" Step="5m" InputWidth="5rem" />
+    </AppCard>
+    <AppCard Title="Validation">
+        <NumberInput Id="ni6" Label="Points" Required Value="0m" Invalid Feedback="Points must be above 0 and at most 1,000." />
+    </AppCard>
+    <AppCard Title="Disabled">
+        <NumberInput Id="ni7" Label="Submissions allowed" Value="3m" Disabled Hint="A published assessment cannot change." />
+    </AppCard>
+    <AppCard Title="Read only">
+        <NumberInput Id="ni8" Label="Submissions allowed" Value="3m" ReadOnly />
+    </AppCard>
+    <AppCard Title="Small, in a table row">
+        <NumberInput Id="ni9" AriaLabel="Weight of test 1" Value="2m" Min="1m" Max="1000m" Small />
+    </AppCard>
+</div>

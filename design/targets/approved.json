@@ -137,5 +137,20 @@
     "approvedBy": "agent (approval delegated by the owner for session s57; owner reviews at session end)",
     "date": "2026-12-04",
     "note": "4 states x 4 themes (default, edited, saved, errors) drawn from the approved Tabler settings layout (a list of setting groups on the left, a card per group on the right) inside the administrator shell, Settings row active. Differences from the template: only two groups (School, Passwords) because logo, retention and assessment defaults are not built yet (owner choice s57); the list links jump to the cards (no 'active' row); one Save / Discard pair for the whole form instead of a button per card; no avatar block. Fixed widths (12 rem list, 48 rem column, 8 rem number box). Images looked at by the agent: default astra-dark, errors astra-light and astra-dark, saved high-contrast-dark. Fixed while looking: the logo path in the first drawing, the error text wrapping inside an 8 rem box (width now on the input only)."
+  },
+  "tabs": {
+    "approvedBy": "agent (approval delegated by the owner for session s71; owner reviews at session end)",
+    "date": "2026-12-07",
+    "note": "Looked at astra-dark and high-contrast-dark against the Tabler tabs template (card-header tabs). Four tab cards with P05 content: question parts with a count badge, assessment tabs with icons, a disabled Results tab, visible/hidden test counts. Same markup as Tabler's (nav nav-tabs card-header-tabs, card-body panel) but buttons instead of links, no Tabler JS (D-029). Not drawn: tabs reversed to the right, the dropdown tab, the settings-icon tab at the end, full-width tabs (no P05 screen needs them). Fixed widths (2 x 34 rem)."
+  },
+  "segmented-control": {
+    "approvedBy": "agent (approval delegated by the owner for session s71; owner reviews at session end)",
+    "date": "2026-12-07",
+    "note": "Looked at astra-dark and astra-light against the Tabler segmented-control template (nav-segmented). Six cards: mode (with label, required mark and hint), feedback release, full-width scoring, icons, small with one option off, the whole control disabled with the chosen value still shown. A radio group of buttons instead of Tabler's hidden radio inputs (display:none takes them out of the keyboard order). Not drawn: vertical, icon-only and large variants, emoji. Fixed widths (2 x 34 rem)."
+  },
+  "number-input": {
+    "approvedBy": "agent (approval delegated by the owner for session s71; owner reviews at session end)",
+    "date": "2026-12-07",
+    "note": "Looked at astra-dark and high-contrast-light against the Tabler number-input template. Nine cards with the services' real bounds and messages: points (step 0.5), submissions at the minimum (minus off), weight at 1,000 (plus off), penalty step 5, a wider time-limit box, invalid, disabled, read only, small without a label. Tabler's markup (number-input, btn-icon with data-bs-number-input-action, masked +/- icons) with the stepping in C#. Fixed while looking: the invalid box kept the plain control border (the themes' !important control border covered .number-input; the valid/invalid rule in themes.json now covers the wrapper too). Not drawn: large size, custom chevron buttons, hold-to-repeat (not built). Fixed widths (3 x 22 rem)."
   }
 }
