@@ -45,6 +45,7 @@
 - [ ] P05-F09 F-TCH-11 Attempt limits and penalty regime (e — acceptance test written first
 - [ ] P05-F10 F-TCH-13 Feedback release control — acceptance test written first
 - [ ] P05-F11 F-TCH-14 Preview as student — acceptance test written first
+- [ ] P05-F12 F-ADM-12 (carried from P04-F05b) Default assessment policies in system settings — acceptance test written first; P05 first decides which policies exist (attempt limits, penalty regime, feedback release, modes); the settings group is added to the existing `SystemSettingsService` and Settings page (Guard, audit, UI-GATE for any new section)
 
 ## Closing
 - [ ] P05-CLOSE-01 Full Playwright regression, no Mismatch; baselines approved

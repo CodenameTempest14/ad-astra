@@ -48,6 +48,7 @@
 - [ ] P08-F08 F-TCH-16 Rejudge — acceptance test written first
 - [ ] P08-F09 F-TCH-19 Gradebook with export (CSV/Excel) — acceptance test written first
 - [ ] P08-F10 F-TCH-20 Question analytics — acceptance test written first
+- [ ] P08-F11 F-ADM-12 (carried from P04-F05b) Data-retention rules and school logo in system settings — acceptance test written first; retention rules apply to the data P08 reports on; the logo appears on reports; added to the existing `SystemSettingsService` and Settings page (Guard, audit, UI-GATE for any new section)
 
 ## Closing
 - [ ] P08-CLOSE-01 Full Playwright regression of the whole app, no Mismatch
