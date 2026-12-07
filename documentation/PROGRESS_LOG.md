@@ -823,3 +823,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; `dotnet test` 1665/1665; words and view-model tests red first; 12 mutations red (11 code, 1 real window); pass No Mismatch 16/16 (bank) plus 12 + 4 + 4 (re-passed); app-smoke OK; app-contrast 212 / 0 (10 before the theme fix); theme-check 0.
 - **Decisions:** 10 in the Close Report (awaiting the owner).
 - **Next steps:** the P05-21/22 evidence check, then service-only P05-F06/F09/F10 or F07 scheduling; Sonnet 5.5 for service work, Opus 5.5 for F07.
+
+## 2026-12-08 — P05 s78 (auto-pilot, owner only, Sonnet 5.5)
+
+- **Status:** Completed for options 1 and 2 (P05-21, P05-22, P05-F09, P05-F10 ticked; P5 28/40; F06 left open on purpose)
+- **Changes made:** `SubmissionRules` (attempt limit, percentage-of-score penalty) and `FeedbackRules` (release) in `Application/Assessments/SubmissionRules.cs` with 26 unit tests; evidence and mutations for P05-21/22; no UI change.
+- **Build/tests run:** build 0 warnings; `dotnet test` 1691/1691; tests red against a stub first (24/26); 17 mutations red (5 existing code, 12 new); no Playwright (no page changed).
+- **Decisions:** 8 in the Close Report (awaiting the owner): penalty reading, mode forcing, F09/F10 as rules only.
+- **Next steps:** owner answers; F07 scheduling (Opus 5.5).

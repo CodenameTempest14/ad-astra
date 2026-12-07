@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P05 · Teacher Assessment Builder · 24/40 done · 0 blocked · templates 84/84 · unverified 0]
+[P05 · Teacher Assessment Builder · 28/40 done · 0 blocked · templates 84/84 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -24,17 +24,23 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
 | P4 Accounts and Persistence | 42 / 42 | ██████████ | 100% |
-| P5 Teacher Assessment Builder | 24 / 40 | ██████░░░░ | 60% |
+| P5 Teacher Assessment Builder | 28 / 40 | ███████░░░ | 70% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 42 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 227 / 401 | ██████░░░░ | **57%** |
+| **Whole project** | 231 / 401 | ██████░░░░ | **58%** |
 
 ### Recommended model for this session
-**Sonnet 5.5** for the P05-21/22 evidence check and the service-only P05-F06/F09/F10 (test-first service work, no new page); **Opus 5.5** if F07 scheduling is chosen (it touches the assessment editor and its target). **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
+**Opus 5.5** for F07 scheduling (it touches the assessment editor, its Playwright target and the service together); Sonnet 5.5 if only F12 (default policies) or the service half of F08 is chosen. **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase, and put owner questions 1, 6 and 7 of the s78 Close Report.**
 
 ### Next concrete step
+**s78 done:** P05-21, P05-22, P05-F09, P05-F10 ticked (28/40). P05-21/22: evidence from existing tests, backed by 5 mutations on existing code (each red). New `SubmissionRules` (`CheckNext`, `ScoreFactor`, `ApplyPenalty`: attempt limit and a percentage of the score per submission after the first, never below 0) and `FeedbackRules.MayShow` (immediately / after close / never; "closed" is passed in) in `Application/Assessments/SubmissionRules.cs`: pure, no caller until P07; `SubmissionRulesTests` 26 seen red against a stub first (24/26), 12 mutations red, `dotnet test` 1691/1691, build 0 warnings. P05-F06 (modes) left open on purpose. 8 decisions in the [s78 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-08_s78_CLOSE.md); the owner must answer **1 (penalty is a percentage of the score earned, not of the maximum)**, **6 (does a mode force settings or only suggest defaults?)** and **7 (F09/F10 ticked as "rules only")**. Not pushed.
+
+**Next:** ask decisions 1, 6, 7; then F07 scheduling (opens / closes / time limit / classes in the service and the editor; re-pass `teacher-assessment-editor`; feeds F06, F08 and the "closed" input of `FeedbackRules`). Also open: F02 / F03 (no proof their acceptance test came first), F08, F12, CLOSE-01..06.
+
+Lesson (s78): a mutation that does not compile is not a kill (warnings are errors): use a change that still builds (`> 0` → `> 1000`, not `false`). P07 must call `SubmissionRules`, `FeedbackRules` and `TestCaseVisibility.ForStudent`; none of them has a caller yet.
+
 **s77 done:** P05-UI-07 ticked (24/40). The real question bank on `/question-bank` (`Pages/QuestionBank.razor` → `QuestionBankViewModel` → `Components/Questions/QuestionBankView`, `QuestionBankFilters`, `QuestionBankCard`, `DeleteQuestionDialog`; words in `QuestionBankText`); the s75 stand-in is deleted. Tabler search-results layout: filter column (title search; Show all / mine / shared with me with counts; Difficulty radios; Language select; the eight most used tags as check boxes, every ticked tag must match) and 16 rem cards (title, language · difficulty, tags, readiness, owner, Open / Clone / Delete on own). Clone stays on the bank and names the copy; Delete behind a dialog, "in use" shown inside it. Filters in the view model; no service change. Playwright pass No Mismatch 16/16 (`default`, `empty`, `filtered`, `delete` × 4 themes; agent-approved); app-contrast found the astra-light success badge at 4.37:1 (latent since s75): fixed in `themes.json` (`.bg-success-lt` text #166534), theme-check 0 failures, `change-password-dialog` / `shared-toolchain-status` / `status-badge` re-passed No Mismatch; app-contrast 212 combinations, 0 failures; app-smoke 5 new real-window bank checks; 11 code + 1 real-window mutations red; `dotnet test` 1665/1665. 10 decisions for the owner in the [s77 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-08_s77_CLOSE.md). P05-F02 not ticked (no proof its acceptance test came first).
 
 **Next:** every P5 page in the checklist is built. Check whether P05-21/22 can be ticked from existing tests, then service-only P05-F06/F09/F10, or F07 scheduling (the editor's times / classes / time limit wait for it). Ask the owner which.
