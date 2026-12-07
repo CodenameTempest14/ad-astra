@@ -43,7 +43,7 @@ public sealed class AssessmentServiceTests : IDisposable
     private static AssessmentInput A(string title = "Quiz 1", int? max = 3, decimal penalty = 10m) =>
         new(title, "Answer every question.", AssessmentMode.Exam, max, penalty, FeedbackRelease.AfterClose);
 
-    /// <summary>A question with one visible and one hidden test, marked ready (nothing sets "ready" yet: F-TCH-05 is a later step).</summary>
+    /// <summary>A question with one visible and one hidden test, marked ready directly (the real path is the reference-solution check, F-TCH-05, tested in ReferenceSolutionServiceTests).</summary>
     private async Task<long> ReadyQuestionAsync(Actor owner, string title = "Sum", bool shared = false)
     {
         var id = (await _questions.CreateAsync(owner, Q(title, shared))).Id!.Value;

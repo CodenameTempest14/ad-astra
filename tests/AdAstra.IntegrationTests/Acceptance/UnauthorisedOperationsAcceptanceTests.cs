@@ -99,6 +99,10 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
         ["TestCaseService.UpdateAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.TestCases.UpdateAsync(a, t._testCase, SampleTest())),
         ["TestCaseService.DeleteAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.TestCases.DeleteAsync(a, t._testCase)),
 
+        // ---- reference solution (ManageQuestions; owner only, P05-F04/F05)
+        ["ReferenceSolutionService.CheckAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.ReferenceSolutions.CheckAsync(a, t._question, CancellationToken.None)),
+        ["ReferenceSolutionService.GenerateExpectedOutputsAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.ReferenceSolutions.GenerateExpectedOutputsAsync(a, t._question, true, CancellationToken.None)),
+
         // ---- assessments (ManageAssessments to read and edit, PublishAssessment to publish; both are Teacher permissions)
         ["AssessmentService.ListAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.ListAsync(a)),
         ["AssessmentService.GetAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.GetAsync(a, t._assessment)),

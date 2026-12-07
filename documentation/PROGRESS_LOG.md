@@ -755,3 +755,10 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; `dotnet test` 1342/1342 (one earlier full run hit the known load-test flake); new tests seen red first; ten mutations turned tests red and were restored with a byte compare.
 - **Decisions:** 13 in the Close Report (awaiting the owner).
 - **Next steps:** reference-solution check + expected-output generator (F-TCH-05/06; nothing sets "ready" yet, so nothing can be published in the app); Opus 5.5.
+
+## 2026-12-07 — P05 s69 (auto-pilot, owner only)
+- **Goal:** P05-F04/F05 — reference-solution check and expected-output generator (F-TCH-05/06), and the execution engine wired into the app.
+- **Changes made:** `ReferenceSolutionService` (check sets ready only when every test passes; generate fills expected outputs all or nothing; both save nothing if the question changed during the runs); one `LanguageExecutor` behind one `ConcurrencyLimitedExecutor` registered as `ICodeExecutor` (D-036); toolchain detection at start-up; 2 rows in the P04-21 refusal table. Close Report: [s69](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s69_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1366/1366; new tests seen red first; 14 mutations red (one survivor closed with a new test); real-Python service test; real app on a scratch folder logged all five toolchains.
+- **Decisions:** 12 in the Close Report (awaiting the owner).
+- **Next steps:** P05-05 student-view preview (service); Sonnet 5.5.

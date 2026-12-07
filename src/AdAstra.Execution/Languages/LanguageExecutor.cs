@@ -31,6 +31,12 @@ public sealed class LanguageExecutor : ICodeExecutor
         _toolchains = new(() => toolchains.DetectAllAsync(CancellationToken.None));
     }
 
+    /// <summary>
+    /// Starts toolchain detection now instead of at the first run (the app calls it at start-up, s21 carry) and returns what
+    /// was found. Detection happens once: this and every later run share the same answer. Never throws for a missing tool.
+    /// </summary>
+    public Task<IReadOnlyList<ToolchainStatus>> DetectToolchainsAsync() => _toolchains.Value;
+
     public async Task<ExecutionResult> ExecuteAsync(ExecutionRequest request, CancellationToken ct = default)
     {
         try

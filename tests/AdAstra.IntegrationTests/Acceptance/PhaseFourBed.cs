@@ -41,6 +41,7 @@ public sealed class PhaseFourBed : IDisposable
     public AdAstra.Application.Assessments.QuestionService Questions { get; private set; } = null!;
     public AdAstra.Application.Assessments.TestCaseService TestCases { get; private set; } = null!;
     public AdAstra.Application.Assessments.AssessmentService Assessments { get; private set; } = null!;
+    public AdAstra.Application.Assessments.ReferenceSolutionService ReferenceSolutions { get; private set; } = null!;
     public ClassListImportService Import { get; private set; } = null!;
     public SystemSettingsService Settings { get; private set; } = null!;
     public SqliteBackupService Backup { get; private set; } = null!;
@@ -69,6 +70,8 @@ public sealed class PhaseFourBed : IDisposable
         Questions = new AdAstra.Application.Assessments.QuestionService(Factory, Guard, Clock);
         TestCases = new AdAstra.Application.Assessments.TestCaseService(Factory, Guard, Clock);
         Assessments = new AdAstra.Application.Assessments.AssessmentService(Factory, Guard, Clock);
+        ReferenceSolutions = new AdAstra.Application.Assessments.ReferenceSolutionService(Factory, Guard, new AdAstra.IntegrationTests.Assessments.ScriptedExecutor(), Clock,
+            NullLogger<AdAstra.Application.Assessments.ReferenceSolutionService>.Instance);   // scripted engine: no toolchain needed here
         Import = new ClassListImportService(Factory, Guard, Hasher, Clock);
         Settings = new SystemSettingsService(Factory, Guard, Clock);
         Backup = new SqliteBackupService(DbFile, BackupFolder, Guard, Factory, Session, Initializer, Clock, NullLogger<SqliteBackupService>.Instance);
