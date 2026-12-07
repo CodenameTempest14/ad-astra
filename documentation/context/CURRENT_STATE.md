@@ -40,7 +40,7 @@ Carry: P05/P07 register **one shared** `ConcurrencyLimitedExecutor` (D-036) and 
   - test-only triggers;
   - the untested `-wal` delete;
   - the ticks.
-- **Push:** everything up to `d510ac3` (the s65 commit) is on `origin/codenametempest14`. The s65 follow-up commits and the s66 commit are **not pushed**: ask before pushing to `codenametempest14`. The tag `phase-04-complete` is on `origin`.
+- **Push:** everything up to `d66d1c9` (the s66 commit) is on `origin/codenametempest14` (pushed on the owner's yes). Only this notes-fix commit may be unpushed: ask before pushing. The tag `phase-04-complete` is on `origin`.
 - **s59 decisions 1–15: all confirmed by the owner (2026-12-07).** Decisions 1–12 were confirmed first; retention was then built as "the most optimized alternative" (restic-style 7/4/12), and its decisions 13–15 (counts are constants, periods are UTC, deleted files are not wiped) were confirmed after. Listed in the [s59 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s59_CLOSE.md).
 - **s58 decisions: confirmed by the owner (2026-12-07).** Were: 8 in the [s58 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s58_CLOSE.md): own permission `ViewOwnClasses`; same refusal for a foreign and a non-existent section; archived terms listed; an administrator sees only the sections they teach; reads not audited; read models reused; teacher-creates-a-class split off as P04-F06b; tick as service only. **Ruled by the owner 2026-12-07: only the administrator creates classes (teacher-creates-a-class is not built).**
 - **s55 and s57 decisions: confirmed by the owner (2026-12-07).** (s56 was confirmed in s62.)
