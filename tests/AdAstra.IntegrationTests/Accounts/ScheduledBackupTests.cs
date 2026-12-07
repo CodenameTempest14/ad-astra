@@ -197,6 +197,43 @@ public sealed class ScheduledBackupTests : IDisposable
         Assert.Equal($"scheduled: {Scheduled(T0)}", row.Details);
     }
 
+    // ---- retention (owner s59: grandfather-father-son, BackupRetention) ----
+
+    [Fact]
+    public async Task After_a_scheduled_backup_old_scheduled_backups_are_thinned_out_and_manual_ones_stay()
+    {
+        for (var d = 1; d <= 60; d++) Plant(T0.AddDays(-d), "-scheduled");   // Oct 8 .. Dec 6
+        Plant(T0.AddYears(-2));                                               // a manual backup, two years old
+
+        _runner.Start();   // last backup a day ago: due now
+        await _runner.LastRun;
+
+        // Kept: Dec 1-7 (daily), Nov 29 and Nov 22 (weekly; Dec 7 and Dec 6 already kept), Nov 30 and Oct 31 (monthly).
+        var expected = new[] { 0, 1, 2, 3, 4, 5, 6 }.Select(d => Scheduled(T0.AddDays(-d)))
+            .Concat([Scheduled(new(2026, 11, 30, 8, 0, 0, TimeSpan.Zero)), Scheduled(new(2026, 11, 29, 8, 0, 0, TimeSpan.Zero)),
+                     Scheduled(new(2026, 11, 22, 8, 0, 0, TimeSpan.Zero)), Scheduled(new(2026, 10, 31, 8, 0, 0, TimeSpan.Zero))])
+            .Append($"adastra-{T0.AddYears(-2).UtcDateTime:yyyyMMdd'T'HHmmss'Z'}.db")
+            .Order(StringComparer.Ordinal).ToList();
+        Assert.Equal(expected, Files());
+        var row = Assert.Single(Audit(), e => e.Action == "BackupsPruned");
+        Assert.Null(row.ActorUserId);
+        Assert.Equal("deleted 50 old scheduled backups", row.Details);
+    }
+
+    [Fact]
+    public async Task A_failed_scheduled_backup_deletes_nothing()
+    {
+        for (var d = 1; d <= 60; d++) Plant(T0.AddDays(-d), "-scheduled");
+        Directory.CreateDirectory(Path.Combine(BackupFolder, Scheduled(T0) + ".partial"));   // the copy cannot be written
+
+        _runner.Start();
+        await _runner.LastRun;
+
+        Assert.Contains(Audit(), e => e.Action == "BackupCreated" && e.Outcome == AuditOutcome.Failed);
+        Assert.Equal(60, Files().Count);
+        Assert.DoesNotContain(Audit(), e => e.Action == "BackupsPruned");
+    }
+
     [Fact]
     public void The_schedule_rule_reads_the_last_backup_from_the_file_names()
     {

@@ -40,6 +40,7 @@ public sealed class SqliteBackupService(
 {
     private const string BackupAction = "BackupCreated";
     private const string RestoreAction = "BackupRestored";
+    private const string PruneAction = "BackupsPruned";
     private const string FilePattern = "adastra-*.db";
 
     /// <summary>One backup or restore at a time: the daily backup runs on its own timer and must not meet a restore's swap.</summary>
@@ -52,12 +53,12 @@ public sealed class SqliteBackupService(
     public async Task<BackupResult> CreateBackupAsync(Actor? actor)
     {
         await guard.RequireAsync(actor, Permission.ManageBackups, "CreateBackup");
-        return await BackUpAsync(actor, suffix: "", detailPrefix: "");
+        return await BackUpAsync(actor, suffix: "", detailPrefix: "", prune: false);
     }
 
-    public Task<BackupResult> CreateScheduledBackupAsync() => BackUpAsync(actor: null, suffix: "-scheduled", detailPrefix: "scheduled: ");
+    public Task<BackupResult> CreateScheduledBackupAsync() => BackUpAsync(actor: null, suffix: "-scheduled", detailPrefix: "scheduled: ", prune: true);
 
-    private async Task<BackupResult> BackUpAsync(Actor? actor, string suffix, string detailPrefix)
+    private async Task<BackupResult> BackUpAsync(Actor? actor, string suffix, string detailPrefix, bool prune)
     {
         await _busy.WaitAsync();
         try
@@ -65,6 +66,7 @@ public sealed class SqliteBackupService(
             var path = Copy(databaseFile, NewBackupPath(suffix));
             await AuditAsync(factory, actor, BackupAction, AuditOutcome.Succeeded, detailPrefix + Path.GetFileName(path));
             log.LogInformation("Backup written: {BackupFile}", path);
+            if (prune) await PruneAsync(keep: path);   // only after a backup that succeeded: a failing PC keeps its old ones
             return new BackupResult(path, null);
         }
         catch (Exception ex)
@@ -89,6 +91,39 @@ public sealed class SqliteBackupService(
             .Select(f => new BackupFile(f.FullName, f.CreationTimeUtc, f.Length))
             .OrderByDescending(b => b.Path, StringComparer.Ordinal)   // the UTC stamp in the name sorts oldest to newest
             .ToList();
+    }
+
+    /// <summary>
+    /// Deletes the scheduled backups <see cref="BackupRetention"/> no longer needs (caller holds the lock). Never the file
+    /// just written, never a manual backup or a safety copy. A file that cannot be deleted is left for next time; nothing
+    /// here can fail the backup. One audit row names how many went.
+    /// </summary>
+    private async Task PruneAsync(string keep)
+    {
+        var deleted = 0;
+        try
+        {
+            foreach (var old in BackupRetention.ToDelete(ListBackups()))
+            {
+                if (string.Equals(old.Path, keep, StringComparison.OrdinalIgnoreCase)) continue;
+                try
+                {
+                    File.Delete(old.Path);
+                    deleted++;
+                }
+                catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+                {
+                    log.LogWarning(ex, "Old scheduled backup {BackupFile} could not be deleted; tried again after the next backup", old.Path);
+                }
+            }
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException)
+        {
+            log.LogWarning(ex, "The backup folder could not be read to remove old scheduled backups");
+        }
+        if (deleted == 0) return;
+        log.LogInformation("Removed {Count} old scheduled backup(s)", deleted);
+        await AuditAsync(factory, null, PruneAction, AuditOutcome.Succeeded, $"deleted {deleted} old scheduled backups");
     }
 
     // ---- restore -----------------------------------------------------------------------------------

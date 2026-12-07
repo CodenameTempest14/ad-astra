@@ -194,7 +194,7 @@ same parent folder.
   (Known issues, revisit in P8).
 - When P6 moves the host to its own low-privilege account (D-035), the data folder moves with it. This section and
   the test must then be redone for that account's folder.
-- No retention yet: old backups are never deleted, so old password hashes stay on disk (DATABASE.md §4).
+- Retention (s59) deletes old *scheduled* backups (at most 23 kept, about a year), but manual backups and safety copies stay forever, and so do the old password hashes in them. `File.Delete` does not wipe the disk blocks (DATABASE.md §4).
 - Encrypting backups is not planned; it would need a key the teacher must keep, and it is not in FEATURES.md.
 
 Re-run: `dotnet test --project tests/AdAstra.IntegrationTests -- --filter-class "*BackupFolderAccessTests"` and

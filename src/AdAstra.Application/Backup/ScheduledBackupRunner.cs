@@ -28,13 +28,26 @@ public static partial class BackupSchedule
         DateTime? last = null;
         foreach (var file in files)
         {
-            var m = BackupName().Match(file.Name);
-            if (!m.Success) continue;
-            if (!DateTime.TryParseExact(m.Groups[1].Value, "yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture,
-                    DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out var stamp)) continue;
+            if (!TryReadName(file.Name, out var stamp, out _)) continue;
             if (last is null || stamp > last) last = stamp;
         }
         return last;
+    }
+
+    /// <summary>
+    /// Reads a backup file name: its UTC stamp and whether it is a scheduled one. False for a safety copy
+    /// (<c>-before-restore</c>) and for any other name. Shared with <see cref="BackupRetention"/>.
+    /// </summary>
+    internal static bool TryReadName(string name, out DateTime stampUtc, out bool scheduled)
+    {
+        stampUtc = default;
+        scheduled = false;
+        var m = BackupName().Match(name);
+        if (!m.Success) return false;
+        if (!DateTime.TryParseExact(m.Groups[1].Value, "yyyyMMdd'T'HHmmss'Z'", CultureInfo.InvariantCulture,
+                DateTimeStyles.AssumeUniversal | DateTimeStyles.AdjustToUniversal, out stampUtc)) return false;
+        scheduled = m.Groups[2].Success;
+        return true;
     }
 
     /// <summary>
