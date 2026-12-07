@@ -707,3 +707,8 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** `dotnet test` 1194/1194; 26/26 elements No Mismatch; app-focus-ring, app-login, app-smoke OK; security review nothing; code review 5 findings (1 false, 4 nits recorded).
 - **Decisions:** triage of the code review; focus-ring rule shared; see the Close Report.
 - **Next steps:** Phase Closing Report (CLOSE-02, 05), owner review, CLOSE-06 by pull request; Sonnet 5.5.
+
+## 2026-12-07 — P04 s62: owner sign-off of Phase 4
+
+- **Status:** Phase 4 signed off by the owner; merge into `main` and the tag `phase-04-complete` pending.
+- **Changes made:** documentation only (sign-off, s56/s58/s60 decisions confirmed). Close Report: [s62](phase-reports/phase-04-accounts/sessions/2026-12-07_s62_CLOSE.md).

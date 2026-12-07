@@ -58,4 +58,4 @@
 - [x] P04-CLOSE-03 `/code-review` + `/security-review` on the phase diff — s61: `/security-review` on the s58–s61 diff: nothing at confidence >= 8; `/code-review medium`: 5 findings, 1 false (audit cannot throw), 4 nits recorded in the s61 Close Report (timer after restore/sleep, CSS selector breadth, Guard query per call).
 - [x] P04-CLOSE-04 Docs: DATABASE.md, SECURITY.md, DEBUGGING.md (migration failure) — s61: DATABASE.md (s59, s60 section 2.1), SECURITY.md (sections 9 and 10) were updated with the work; DEBUGGING.md section 8 (database will not open / migration failed) written now.
 - [x] P04-CLOSE-05 Phase Closing Report + phase-report output + end-of-session question — s61: `documentation/phase-reports/phase-04-accounts/PHASE_CLOSING.md` written with the phase-report output; the end-of-session question is answered in the report ("Which parts were actually run, and what is uncertain").
-- [ ] P04-CLOSE-06 Owner sign-off; merge + tag `phase-04-complete`
+- [ ] P04-CLOSE-06 Owner sign-off; merge + tag `phase-04-complete` — s62: owner signed off 2026-12-07; merge into `main` (PR reviewed by Shem) and the tag are pending, so not ticked yet

@@ -1,4 +1,4 @@
-# Phase 04 — Accounts and Persistence — Closing Report — 2026-12-07 (awaiting the owner's review; CLOSE-06 sign-off pending)
+# Phase 04 — Accounts and Persistence — Closing Report — 2026-12-07 (signed off by the owner 2026-12-07; merge and tag pending)
 
 [P04 · Accounts and Persistence · 41/43 done · 0 blocked · templates 79/79 · unverified 0]
 
@@ -32,7 +32,7 @@ Written for: the owner, who reviews and signs off the phase, and Shem, who revie
 - **Which parts were actually run, and what is uncertain:** **Run:** build, 1194 tests, the 26-element regression, the real-window scripts above, the owner's walk from the screen to the rows (twice, s61), a security review and a code review. **Uncertain:** (1) the refused path was not walked by hand (the teacher has no way to ask for it); (2) the focus-ring check never failed without the fix, the owner's screenshot is the only "before"; (3) the review scope (see Reviews); (4) the open decisions below were taken by the agent in auto-pilot and are not yet all confirmed.
 - **Owner walkthrough:** 2026-12-07 (s61): a password reset from `/accounts` to the `Users` and `AuditEvents` rows, a teacher account created and signed in with a forced password change; the owner also found and had fixed the focus-ring bug. Open questions: see the list below.
 - **Decisions still open for the owner's review:** the 9 s60 decisions (including whether `ListBackups()` gets a guard); the 10 s56 decisions; the s52 and s53 decisions if not yet confirmed (listed in `CURRENT_STATE.md`); the code-review triage above.
-- **Owner sign-off:** pending
+- **Owner sign-off:** **signed off by the owner, 2026-12-07 (s62)**, with the s56, s58 and s60 decisions confirmed (`ListBackups()` stays unguarded). The s52/s53 decisions and the code-review nits were not mentioned in the sign-off and stay as listed.
 - **Git tag:** `phase-04-complete` (not created: only after the sign-off, by pull request reviewed by Shem; the agent asks before the merge)
 
 ## Phase report
