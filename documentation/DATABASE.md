@@ -119,6 +119,14 @@ Rules the database itself enforces: the primary and unique keys above; foreign k
 
 Service rules (span rows, so not in the database): a term's dates lie inside its school year, and a school year's dates can't change so that a term falls outside; an **archived** term is read-only (no new sections; no rename, delete, assign or enrol in its sections) until it is made active again; only an **active Teacher** is assigned and only an **active Student** is enrolled (a deactivated person keeps the rows they already have); assigning or enrolling someone already there is a no-op, not an error. Every change needs `ManageAcademicStructure` and writes one `AuditEvents` row (`TargetType` = the table's singular name). Names and codes are trimmed; empty is refused.
 
+#### Integrity, checked as a whole (P04-22, s60)
+`DatabaseIntegrityAcceptanceTests` (`tests/AdAstra.IntegrationTests/Acceptance/`) pins the rules above in the real file:
+- **The 9 foreign keys and their delete rules:** CASCADE only from `Sections` to its `SectionTeachers` and `Enrolments`; everything else RESTRICT.
+- **The 5 unique indexes and the 6 named CHECKs.**
+- **`PRAGMA foreign_keys` = 1** on the app's connections.
+
+After every kind of P4 write (deletes, the cascade, an import, a restore), `integrity_check` is ok and `foreign_key_check` is empty on the live file and on every backup. A write of several rows that fails part-way (an import, a new section with its audit row, a section delete with its cascade) leaves nothing behind. The tests plant the failure with a test-only trigger.
+
 ### 2.2 Later phases (concepts only)
 
 ```mermaid

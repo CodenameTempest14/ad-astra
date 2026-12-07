@@ -11,3 +11,6 @@ Phase acceptance lines proven end to end over the real services and a real SQLit
 - `RestartSurvivalAcceptanceTests.cs`: **P04-20**. Everything P4 stores is written through the services, the app is
   "restarted", and every row, audit entry, read and password must be the same and still work. A restore survives a
   restart.
+- `DatabaseIntegrityAcceptanceTests.cs`: **P04-22**. `integrity_check` and `foreign_key_check` after every kind of
+  write (live file and every backup), the catalogue of foreign keys / unique indexes / CHECKs, and all-or-nothing writes
+  (failures planted with a test-only trigger) (DATABASE.md §2.1).
