@@ -26,3 +26,8 @@
    switch in Chromium 141) and a Tabler input group stands in for it. The hidden input still takes keyboard focus, so its ring is drawn
    on the button label next to it. */
 .import-file-input:focus-visible + .input-group .btn { outline: 2px solid var(--aa-focus, var(--tblr-primary)); outline-offset: 2px; }
+
+/* Show/hide password fields (s61): the theme draws the focus ring on the <input> only, so it stopped short of the eye button.
+   For an input group the ring goes on the whole group (:focus-within) and the input's own ring is switched off. */
+.input-group.input-group-flat:focus-within { outline: 2px solid var(--aa-focus, var(--tblr-primary)) !important; outline-offset: 2px !important; border-radius: var(--tblr-border-radius, 4px); }
+.input-group.input-group-flat > .form-control:focus { outline: none !important; box-shadow: none !important; }
