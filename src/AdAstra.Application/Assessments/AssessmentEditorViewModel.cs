@@ -1,3 +1,5 @@
+using System.Globalization;
+using AdAstra.Application.Academic;
 using AdAstra.Application.Accounts;
 using AdAstra.Domain;
 
@@ -13,7 +15,7 @@ public sealed record PublishCheck(bool Passed, string Text, string? Detail = nul
 /// can't do. Fields are saved with <see cref="SaveAsync"/>; adding, re-pointing and removing a question are their own service
 /// calls and happen at once. One instance per visit (registered transient).
 /// </summary>
-public sealed class AssessmentEditorViewModel(AssessmentService service, QuestionService questions, ICurrentSession session, TimeProvider clock)
+public sealed class AssessmentEditorViewModel(AssessmentService service, QuestionService questions, MyClassesService classes, ICurrentSession session, TimeProvider clock)
 {
     public const string NotAllowedMessage = "You are not allowed to edit assessments.";
     public const decimal DefaultPoints = 10m;
@@ -132,6 +134,8 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
                 Questions = [];
                 Bank = [];
             }
+            if (NotFound) Schedule = [];
+            else await RefreshScheduleAsync();   // empty for a new assessment
         }
         catch (NotAuthorizedException)
         {
@@ -163,6 +167,7 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
             {
                 Id = result.Id;
                 await RefreshAsync(resetFields: true);
+                if (creating) await RefreshScheduleAsync();   // the tab lists the classes once the draft exists
                 SetMessage(creating ? AssessmentEditorText.Created : AssessmentEditorText.Saved, isError: false);
                 return true;
             }
@@ -298,6 +303,168 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
         {
             Busy = false;
         }
+    }
+
+    // ---- classes and schedule (F-TCH-09) ---------------------------------------------------------------------
+
+    public const string ScheduleTab = "schedule";
+
+    /// <summary>What the browser's date-time field holds (it may add seconds).</summary>
+    private static readonly string[] LocalFormats = ["yyyy-MM-ddTHH:mm", "yyyy-MM-ddTHH:mm:ss"];
+
+    private readonly Dictionary<(long SectionId, ScheduleField Field), string> scheduleErrors = [];
+
+    /// <summary>The teacher's own classes in active terms, plus every class the assessment is already given to (an archived one is
+    /// <see cref="ScheduleRow.Locked"/>), by subject code then section name. Empty for a new assessment.</summary>
+    public IReadOnlyList<ScheduleRow> Schedule { get; private set; } = [];
+
+    /// <summary>A saved draft or a published assessment (a deadline may still move, s79 decision 1); never a closed one.</summary>
+    public bool CanEditSchedule => Loaded && !AccessDenied && !NotFound && !IsNew && Status != AssessmentStatus.Closed;
+
+    /// <summary>The tab differs from what was last loaded or saved. Separate from <see cref="IsChanged"/>: the schedule has its own Save.</summary>
+    public bool ScheduleChanged => Schedule.Any(r => r.Current != r.Saved);
+
+    public bool ScheduleHasErrors => scheduleErrors.Count > 0;
+
+    /// <summary>The message beside a class (or one of its fields) after the last schedule save, or null.</summary>
+    public string? ScheduleError(long sectionId, ScheduleField field) => scheduleErrors.GetValueOrDefault((sectionId, field));
+
+    /// <summary>
+    /// Sends every ticked class with its times (converted from the PC's zone to UTC) to the service, which replaces the whole
+    /// schedule. An unreadable time is refused here, before the service is asked; the service's refusals go beside their class.
+    /// </summary>
+    public async Task<bool> SaveScheduleAsync()
+    {
+        if (!CanEditSchedule || Busy) return false;
+        scheduleErrors.Clear();
+        var entries = new List<ScheduleEntry>();
+        foreach (var row in Schedule.Where(r => r.Given))
+        {
+            if (!TryToUtc(row.Opens, Zone, out var opens)) scheduleErrors[(row.SectionId, ScheduleField.Opens)] = AssessmentEditorText.UnreadableTime;
+            if (!TryToUtc(row.Closes, Zone, out var closes)) scheduleErrors[(row.SectionId, ScheduleField.Closes)] = AssessmentEditorText.UnreadableTime;
+            entries.Add(new(row.SectionId, opens, closes, row.TimeLimit is { } t ? (int)Math.Clamp(Math.Round(t), int.MinValue, int.MaxValue) : null));
+        }
+        if (scheduleErrors.Count > 0)
+        {
+            RefuseSchedule();
+            return false;
+        }
+
+        Busy = true;
+        try
+        {
+            var result = await service.SetScheduleAsync(session.Actor, Id!.Value, entries);
+            if (result.Succeeded)
+            {
+                await RefreshScheduleAsync();
+                SetMessage(AssessmentEditorText.ScheduleSaved, isError: false);
+                return true;
+            }
+
+            if (result.Error == AssessmentError.Invalid)
+            {
+                foreach (var p in result.Problems)
+                {
+                    if (p.SectionId is not { } section) continue;
+                    scheduleErrors.TryAdd((section, p.Field switch
+                    {
+                        AssessmentField.Window => ScheduleField.Closes,
+                        AssessmentField.TimeLimit => ScheduleField.TimeLimit,
+                        _ => ScheduleField.Class,
+                    }), p.Message);
+                }
+                RefuseSchedule();
+            }
+            else
+            {
+                // Closed (or deleted) in another window meanwhile: read the status again so the tab stops offering a change.
+                if (!await RefreshAsync(resetFields: false)) NotFound = true;
+                SetMessage(AssessmentEditorText.Describe(result.Error!.Value), isError: true);
+            }
+            return false;
+        }
+        catch (NotAuthorizedException)
+        {
+            Deny();
+            return false;
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    /// <summary>Puts every class back to what was last loaded or saved.</summary>
+    public void DiscardSchedule()
+    {
+        foreach (var row in Schedule) row.Restore();
+        scheduleErrors.Clear();
+        Message = null;
+    }
+
+    /// <summary>Reads the date-time field's local text in <paramref name="zone"/>; empty means no time. False when it can't be read,
+    /// or names a time the zone skips (a clock change).</summary>
+    public static bool TryToUtc(string? local, TimeZoneInfo zone, out DateTime? utc)
+    {
+        utc = null;
+        if (string.IsNullOrWhiteSpace(local)) return true;
+        if (!DateTime.TryParseExact(local.Trim(), LocalFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed)) return false;
+        parsed = DateTime.SpecifyKind(parsed, DateTimeKind.Unspecified);
+        if (zone.IsInvalidTime(parsed)) return false;
+        utc = TimeZoneInfo.ConvertTimeToUtc(parsed, zone);
+        return true;
+    }
+
+    /// <summary>A stored UTC time as the date-time field takes it, in <paramref name="zone"/>; null stays empty.</summary>
+    public static string? ToLocalInput(DateTime? utc, TimeZoneInfo zone) => utc is { } t
+        ? TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(t, DateTimeKind.Utc), zone).ToString(LocalFormats[0], CultureInfo.InvariantCulture)
+        : null;
+
+    /// <summary>Reads the schedule and the teacher's classes again and starts the tab from them.</summary>
+    private async Task RefreshScheduleAsync()
+    {
+        scheduleErrors.Clear();
+        if (Id is not { } id)
+        {
+            Schedule = [];
+            return;
+        }
+        var given = (await service.GetScheduleAsync(session.Actor, id) ?? []).ToDictionary(s => s.SectionId);
+        var rows = new List<(string Subject, string Section, ScheduleRow Row)>();
+        foreach (var s in given.Values)
+        {
+            rows.Add((s.SubjectCode, s.SectionName, NewRow(s.SectionId, s.SubjectCode, s.SectionName, s.TermName, s.TermStatus, s)));
+        }
+        foreach (var c in await classes.GetMyClassesAsync(session.Actor))
+        {
+            if (c.TermStatus == TermStatus.Active && !given.ContainsKey(c.Id))
+                rows.Add((c.SubjectCode, c.Name, NewRow(c.Id, c.SubjectCode, c.Name, c.TermName, c.TermStatus, null)));
+        }
+        Schedule = rows
+            .OrderBy(r => r.Subject, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(r => r.Section, StringComparer.OrdinalIgnoreCase)
+            .Select(r => r.Row)
+            .ToList();
+    }
+
+    private ScheduleRow NewRow(long sectionId, string subject, string section, string term, TermStatus status, ScheduleView? given)
+    {
+        var row = new ScheduleRow
+        {
+            SectionId = sectionId,
+            Name = $"{subject} · {section}",
+            TermName = term,
+            Locked = status == TermStatus.Archived,
+        };
+        row.Saved = new(given is not null, ToLocalInput(given?.OpensUtc, Zone), ToLocalInput(given?.ClosesUtc, Zone), given?.TimeLimitMinutes);
+        row.Restore();
+        return row;
+    }
+
+    private void RefuseSchedule()
+    {
+        Tab = ScheduleTab;
+        SetMessage(AssessmentEditorText.ScheduleFixErrors, isError: true);
     }
 
     // ---- helpers ---------------------------------------------------------------------------------------------

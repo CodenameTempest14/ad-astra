@@ -839,3 +839,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; `dotnet test` 1713/1713; schedule tests red against a stub first (13/15); 16 mutations red; no Playwright (no page changed).
 - **Decisions:** 9 in the Close Report (awaiting the owner): published schedules editable, replace-the-list, archived classes kept, 1–1440 min, publish needs no class.
 - **Next steps:** owner answers; editor half of F07 + `teacher-assessment-editor` re-pass (Opus 5.5).
+
+## 2026-12-08 — P05 s80 (auto-pilot, owner only, Opus 5.5)
+
+- **Status:** Completed (P05-F07 ticked; P5 29/40)
+- **Changes made:** the editor half of F07: a third tab Classes and schedule in the assessment editor (`AssessmentScheduleTab.razor`, `ScheduleRow`, schedule part of `AssessmentEditorViewModel`; local time ↔ UTC; own Save / Discard that also works once published); published wording updated; `teacher-assessment-editor` target 8 states (new `schedule`, `schedule-invalid`) with `deviations.json`; app-smoke and app-contrast extended. Owner answered P05-F06: a mode only suggests defaults. Close Report: [s80](phase-reports/phase-05-teacher-builder/sessions/2026-12-08_s80_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1737/1737; schedule view-model tests red against a stub first (19/22); 16 mutations red; pass No Mismatch (24 Match + 8 Acceptable deviation, the native calendar glyph); app-smoke 49 PASS; app-contrast 220, 0 failures.
+- **Decisions:** 11 in the Close Report (awaiting the owner): own schedule save, which classes are listed, the native date-time field, the published wording.
+- **Next steps:** owner confirms s80; P05-F06 (defaults per mode, Sonnet 5.5), then F08 / F12.

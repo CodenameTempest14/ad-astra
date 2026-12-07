@@ -31,3 +31,7 @@
    For an input group the ring goes on the whole group (:focus-within) and the input's own ring is switched off. */
 .input-group.input-group-flat:focus-within { outline: 2px solid var(--aa-focus, var(--tblr-primary)) !important; outline-offset: 2px !important; border-radius: var(--tblr-border-radius, 4px); }
 .input-group.input-group-flat > .form-control:focus { outline: none !important; box-shadow: none !important; }
+
+/* assessment editor, Classes and schedule (s80): a date-time field already ends in the browser's calendar button, so Tabler's
+   invalid icon would sit on top of the time and hide its last digits. The red border and the sentence under the field carry it. Tabler sets that padding !important (as it does for .number-input), so this must too. */
+.form-control.is-invalid[type="datetime-local"] { background-image: none; padding-inline-end: var(--tblr-control-padding-x) !important; }

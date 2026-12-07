@@ -1,0 +1,92 @@
+@* P05-F07 editor half (s80): the "Classes and schedule" tab of the assessment editor, from the `assessment-settings-panel` wireframe
+   (label + field + hint rows, actions at the bottom right): one block per class the teacher may give the assessment to, a check box
+   with the class's name, and for a ticked class its opening time, closing time (the browser's date-time field, local time) and time
+   limit. The schedule has its OWN Save and Discard: a published assessment's schedule still changes while its fields don't (s79
+   decision 1). Fixed rem widths and one string per sentence (s56/s57). Shows what it is given and raises events: the real page
+   feeds it from AssessmentEditorViewModel, the specimen from made-up rows. The SERVICE decides what is valid. *@
+@using AdAstra.Application.Assessments
+<div id="editor-schedule" data-changed="@(Changed ? "true" : "false")">
+    @if (IsNew)
+    {
+        <AppEmptyState Icon="file-code" Title="@AssessmentEditorText.SaveFirstTitle" Subtitle="@AssessmentEditorText.ScheduleSaveFirst" />
+    }
+    else if (Rows.Count == 0)
+    {
+        <AppEmptyState Icon="school" Title="@AssessmentEditorText.NoClassesTitle" Subtitle="@AssessmentEditorText.NoClassesSubtitle" />
+    }
+    else
+    {
+        <div class="form-hint mt-0 mb-3" id="editor-schedule-hint">@Hint</div>
+        @foreach (var row in Rows)
+        {
+            var off = !CanEdit || row.Locked;
+            <div class="border-top pt-3 pb-1" data-schedule-row="@row.SectionId" data-given="@(row.Given ? "true" : "false")">
+                <div class="d-flex align-items-center mb-2">
+                    <CheckInput Checked="row.Given" Disabled="off" CheckedChanged="v => Change(() => row.Given = v)" data-schedule-given="@row.SectionId">@AssessmentEditorText.ClassLine(row.Name, row.TermName)</CheckInput>
+                    @if (row.Locked)
+                    {
+                        <span class="badge bg-secondary-lt ms-auto" data-schedule-locked="@row.SectionId">Archived term</span>
+                    }
+                </div>
+                @if (Error(row.SectionId, ScheduleField.Class) is { } classError)
+                {
+                    <div class="text-danger small mb-2" data-schedule-error="@row.SectionId">@classError</div>
+                }
+                @if (row.Given)
+                {
+                    <div class="d-flex align-items-start gap-3">
+                        <div class="flex-shrink-0" style="width: 12rem">
+                            <TextInput Type="datetime-local" Label="Opens" Value="@row.Opens" ValueChanged="v => Change(() => row.Opens = v)" Disabled="off"
+                                       Invalid="@(Error(row.SectionId, ScheduleField.Opens) is not null)" Feedback="@Error(row.SectionId, ScheduleField.Opens)"
+                                       data-schedule-opens="@row.SectionId" />
+                        </div>
+                        <div class="flex-shrink-0" style="width: 12rem">
+                            <TextInput Type="datetime-local" Label="Closes" Value="@row.Closes" ValueChanged="v => Change(() => row.Closes = v)" Disabled="off"
+                                       Invalid="@(Error(row.SectionId, ScheduleField.Closes) is not null)" Feedback="@Error(row.SectionId, ScheduleField.Closes)"
+                                       data-schedule-closes="@row.SectionId" />
+                        </div>
+                        <div class="flex-shrink-0" style="width: 8.5rem">
+                            <NumberInput Label="Time limit (min)" Value="row.TimeLimit" ValueChanged="v => Change(() => row.TimeLimit = v)" Disabled="off"
+                                         Min="1" Max="AssessmentRules.MaxTimeLimitMinutes" Step="1" InputWidth="3rem"
+                                         Invalid="@(Error(row.SectionId, ScheduleField.TimeLimit) is not null)" Feedback="@Error(row.SectionId, ScheduleField.TimeLimit)"
+                                         data-schedule-limit="@row.SectionId" />
+                        </div>
+                    </div>
+                }
+            </div>
+        }
+        @if (CanEdit)
+        {
+            <div class="d-flex justify-content-end gap-2 border-top pt-3" id="editor-schedule-actions">
+                <button type="button" class="btn" id="editor-schedule-discard" disabled="@(!Changed || Busy)" @onclick="OnDiscard">Discard</button>
+                <button type="button" class="btn btn-primary" id="editor-schedule-save" disabled="@Busy" @onclick="OnSave">Save schedule</button>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public bool IsNew { get; set; }
+
+    /// <summary>A saved draft or a published assessment; false for a closed one (everything is shown, nothing changes).</summary>
+    [Parameter] public bool CanEdit { get; set; }
+
+    [Parameter] public IReadOnlyList<ScheduleRow> Rows { get; set; } = [];
+    [Parameter] public string? Hint { get; set; }
+    [Parameter] public bool Changed { get; set; }
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>The message beside a class or one of its fields, or null.</summary>
+    [Parameter] public Func<long, ScheduleField, string?> Error { get; set; } = (_, _) => null;
+
+    /// <summary>Raised after a row changed, so the page draws again (the rows are the view model's own objects).</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+    [Parameter] public EventCallback OnSave { get; set; }
+    [Parameter] public EventCallback OnDiscard { get; set; }
+
+    private Task Change(Action apply)
+    {
+        apply();
+        return OnChanged.InvokeAsync();
+    }
+}

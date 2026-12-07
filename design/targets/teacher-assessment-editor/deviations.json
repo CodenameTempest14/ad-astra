@@ -1,0 +1,34 @@
+{
+  "schedule__astra-dark": {
+    "reason": "The native date-time field draws its calendar glyph differently in WebView2 (the app) than in the Playwright Chromium that captured the target, four times in the window (Opens and Closes of the two ticked classes). It is the browser's own control, not our markup; everything else on the page matches (the same deviation s53 accepted for the academic date fields). Cap: four glyphs of about 146 px plus 10 %. s80, agent (auto-pilot); the owner confirms at the end of the session.",
+    "maxPixels": 640
+  },
+  "schedule__astra-light": {
+    "reason": "The native date-time field draws its calendar glyph differently in WebView2 (the app) than in the Playwright Chromium that captured the target, four times in the window (Opens and Closes of the two ticked classes). It is the browser's own control, not our markup; everything else on the page matches (the same deviation s53 accepted for the academic date fields). Cap: four glyphs of about 146 px plus 10 %. s80, agent (auto-pilot); the owner confirms at the end of the session.",
+    "maxPixels": 640
+  },
+  "schedule__high-contrast-dark": {
+    "reason": "The native date-time field draws its calendar glyph differently in WebView2 (the app) than in the Playwright Chromium that captured the target, four times in the window (Opens and Closes of the two ticked classes). It is the browser's own control, not our markup; everything else on the page matches (the same deviation s53 accepted for the academic date fields). Cap: four glyphs of about 146 px plus 10 %. s80, agent (auto-pilot); the owner confirms at the end of the session.",
+    "maxPixels": 640
+  },
+  "schedule__high-contrast-light": {
+    "reason": "The native date-time field draws its calendar glyph differently in WebView2 (the app) than in the Playwright Chromium that captured the target, four times in the window (Opens and Closes of the two ticked classes). It is the browser's own control, not our markup; everything else on the page matches (the same deviation s53 accepted for the academic date fields). Cap: four glyphs of about 146 px plus 10 %. s80, agent (auto-pilot); the owner confirms at the end of the session.",
+    "maxPixels": 640
+  },
+  "schedule-invalid__astra-dark": {
+    "reason": "The native date-time field draws its calendar glyph differently in WebView2 (the app) than in the Playwright Chromium that captured the target, four times in the window (Opens and Closes of the two ticked classes). It is the browser's own control, not our markup; everything else on the page matches (the same deviation s53 accepted for the academic date fields). Cap: four glyphs of about 146 px plus 10 %. s80, agent (auto-pilot); the owner confirms at the end of the session.",
+    "maxPixels": 640
+  },
+  "schedule-invalid__astra-light": {
+    "reason": "The native date-time field draws its calendar glyph differently in WebView2 (the app) than in the Playwright Chromium that captured the target, four times in the window (Opens and Closes of the two ticked classes). It is the browser's own control, not our markup; everything else on the page matches (the same deviation s53 accepted for the academic date fields). Cap: four glyphs of about 146 px plus 10 %. s80, agent (auto-pilot); the owner confirms at the end of the session.",
+    "maxPixels": 640
+  },
+  "schedule-invalid__high-contrast-dark": {
+    "reason": "The native date-time field draws its calendar glyph differently in WebView2 (the app) than in the Playwright Chromium that captured the target, four times in the window (Opens and Closes of the two ticked classes). It is the browser's own control, not our markup; everything else on the page matches (the same deviation s53 accepted for the academic date fields). Cap: four glyphs of about 146 px plus 10 %. s80, agent (auto-pilot); the owner confirms at the end of the session.",
+    "maxPixels": 640
+  },
+  "schedule-invalid__high-contrast-light": {
+    "reason": "The native date-time field draws its calendar glyph differently in WebView2 (the app) than in the Playwright Chromium that captured the target, four times in the window (Opens and Closes of the two ticked classes). It is the browser's own control, not our markup; everything else on the page matches (the same deviation s53 accepted for the academic date fields). Cap: four glyphs of about 146 px plus 10 %. s80, agent (auto-pilot); the owner confirms at the end of the session.",
+    "maxPixels": 640
+  }
+}

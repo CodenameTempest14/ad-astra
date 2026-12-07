@@ -84,6 +84,8 @@ try {
     { name: 'Assessment editor (Submission rules tab with a refused penalty)', route: '/visual/teacher-assessment-editor/rules', ready: '[data-pass-ready]' },
     { name: 'Assessment editor (publish dialog: crosses and checks)', route: '/visual/teacher-assessment-editor/publish', ready: '[data-pass-ready]' },
     { name: 'Assessment editor (read-only: disabled fields, info note)', route: '/visual/teacher-assessment-editor/published', ready: '[data-pass-ready]' },
+    { name: 'Assessment editor (Classes and schedule: hint, check boxes, date-time fields, Save schedule)', route: '/visual/teacher-assessment-editor/schedule', ready: '[data-pass-ready]' },
+    { name: 'Assessment editor (Classes and schedule refused: message under Closes, marked tab)', route: '/visual/teacher-assessment-editor/schedule-invalid', ready: '[data-pass-ready]' },
     { name: 'Question editor (new: empty form, No tests badge)', route: '/visual/teacher-question-editor/new', ready: '[data-pass-ready]' },
     { name: 'Question editor (details: Not checked badge, share switch, segmented controls)', route: '/visual/teacher-question-editor/default', ready: '[data-pass-ready]' },
     { name: 'Question editor (invalid: field message, marked tab)', route: '/visual/teacher-question-editor/invalid', ready: '[data-pass-ready]' },

@@ -50,7 +50,10 @@
                               Questions="Model.Questions" TotalPoints="Model.TotalPoints" Bank="Model.Bank"
                               AddQuestionId="Model.AddQuestionId" AddQuestionIdChanged="v => Model.AddQuestionId = v"
                               AddPoints="Model.AddPoints" AddPointsChanged="v => Model.AddPoints = v"
-                              QuestionError="@Model.QuestionError" OnAdd="AddAsync" OnPoints="PointsAsync" OnRemove="RemoveAsync" />
+                              QuestionError="@Model.QuestionError" OnAdd="AddAsync" OnPoints="PointsAsync" OnRemove="RemoveAsync"
+                              Schedule="Model.Schedule" CanEditSchedule="Model.CanEditSchedule" ScheduleChanged="Model.ScheduleChanged"
+                              ScheduleHasErrors="Model.ScheduleHasErrors" ScheduleHint="@AssessmentEditorText.ScheduleHint(Model.Zone)" Busy="Model.Busy"
+                              ScheduleError="Model.ScheduleError" OnScheduleChanged="() => { }" OnSaveSchedule="SaveScheduleAsync" OnDiscardSchedule="Model.DiscardSchedule" />
     }
 </PageBody>
 
@@ -89,4 +92,6 @@
     private async Task RemoveAsync(long rowId) => await Model.RemoveQuestionAsync(rowId);
 
     private async Task PublishAsync() => await Model.ConfirmPublishAsync();
+
+    private async Task SaveScheduleAsync() => await Model.SaveScheduleAsync();
 }

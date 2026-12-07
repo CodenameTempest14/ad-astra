@@ -231,6 +231,52 @@ try {
     const reopened = await waitTitle('Edit assessment') && await page.waitForFunction(() => document.querySelector('#editor-title')?.value === 'Smoke draft', null, { timeout: 6000 }).then(() => true).catch(() => false);
     const reopenMode = await text('#editor-mode .nav-link.active');
     check('Editor: Open on the list reopens the saved draft with its title and mode', reopened && reopenMode === 'Exam', `reopened ${reopened}, mode "${reopenMode}", title now "${await title()}"`);
+
+    // P05-F07 editor half (s80): Classes and schedule in the real window. The smoke account gets one class written straight into
+    // this run's throwaway database (no screen makes classes for it yet), then the editor is opened again so the tab reads it.
+    // Times are typed in the PC's own zone; the database must hold the same instant in UTC (worked out here in Node, same zone).
+    const me = db.prepare("SELECT Id FROM Users WHERE Username = 'smoke.admin'").get().Id;
+    const yearId = db.prepare("INSERT INTO SchoolYears (Name, StartsOn, EndsOn) VALUES ('2026-2027', '2026-06-01', '2027-05-31')").run().lastInsertRowid;
+    const termId = db.prepare("INSERT INTO Terms (SchoolYearId, Name, StartsOn, EndsOn, Status) VALUES (?, '1st Semester', '2026-08-01', '2026-12-20', 'Active')").run(yearId).lastInsertRowid;
+    const subjectId = db.prepare("INSERT INTO Subjects (Code, Name) VALUES ('CS101', 'Programming 1')").run().lastInsertRowid;
+    const sectionId = Number(db.prepare("INSERT INTO Sections (TermId, SubjectId, Name) VALUES (?, ?, 'Smoke 1-A')").run(termId, subjectId).lastInsertRowid);
+    db.prepare('INSERT INTO SectionTeachers (SectionId, TeacherUserId) VALUES (?, ?)').run(sectionId, me);
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('#editor-title')?.value === 'Smoke draft', null, { timeout: 8000 }).catch(() => {});
+    await page.click('#editor-form [data-tab="schedule"]');
+    const rowShown = await page.waitForSelector(`[data-schedule-given="${sectionId}"]`, { timeout: 6000 }).then(() => true).catch(() => false);
+    const rowText = (await text(`[data-schedule-row="${sectionId}"] .form-check-label`)) ?? '';
+    await page.check(`[data-schedule-given="${sectionId}"]`);
+    await page.waitForSelector(`[data-schedule-opens="${sectionId}"]`, { timeout: 4000 }).catch(() => {});
+    await page.fill(`[data-schedule-opens="${sectionId}"]`, '2026-12-10T08:00');
+    await page.fill(`[data-schedule-closes="${sectionId}"]`, '2026-12-10T07:00');
+    await page.click('#editor-schedule-save');
+    const windowError = await page.waitForSelector('#editor-schedule .invalid-feedback', { timeout: 6000 }).then((e) => e.textContent()).catch(() => null);
+    const nothingStored = db.prepare('SELECT COUNT(*) AS n FROM AssessmentSections').get().n === 0;
+    check('Schedule: the Classes and schedule tab lists the teacher\'s class; a closing time before the opening time is refused beside it and nothing is stored',
+      rowShown && rowText === 'CS101 · Smoke 1-A · 1st Semester' && windowError?.trim() === 'The closing time must be after the opening time.' && nothingStored,
+      `row ${rowShown} "${rowText}", message "${windowError}", nothing stored ${nothingStored}`);
+
+    await page.fill(`[data-schedule-closes="${sectionId}"]`, '2026-12-10T10:00');
+    await page.fill(`[data-schedule-limit="${sectionId}"]`, '90');
+    await page.press(`[data-schedule-limit="${sectionId}"]`, 'Tab');
+    await page.click('#editor-schedule-save');
+    const scheduleSaved = await page.waitForFunction(() => document.querySelector('#editor-message .alert-heading')?.textContent.trim() === 'Schedule saved.', null, { timeout: 6000 }).then(() => true).catch(() => false);
+    const asUtc = (v) => (v ? new Date(String(v).replace(' ', 'T') + 'Z').toISOString() : null);
+    const storedWindow = db.prepare('SELECT SectionId, OpensUtc, ClosesUtc, TimeLimitMinutes FROM AssessmentSections').all()
+      .map((r) => `${r.SectionId}/${asUtc(r.OpensUtc)}/${asUtc(r.ClosesUtc)}/${r.TimeLimitMinutes}`).join(',');
+    const wantWindow = `${sectionId}/${new Date(2026, 11, 10, 8, 0).toISOString()}/${new Date(2026, 11, 10, 10, 0).toISOString()}/90`;
+    check('Schedule: Save schedule stores the class with its local times as UTC and its time limit',
+      scheduleSaved && storedWindow === wantWindow, `saved ${scheduleSaved}, stored "${storedWindow}", wanted "${wantWindow}"`);
+
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('#editor-title')?.value === 'Smoke draft', null, { timeout: 8000 }).catch(() => {});
+    await page.click('#editor-form [data-tab="schedule"]');
+    const reread = await page.waitForSelector(`[data-schedule-opens="${sectionId}"]`, { timeout: 6000 }).then(() => true).catch(() => false);
+    const shownOpens = reread ? await page.inputValue(`[data-schedule-opens="${sectionId}"]`) : '';
+    const shownLimit = reread ? await page.inputValue(`[data-schedule-limit="${sectionId}"]`) : '';
+    check('Schedule: reopening the editor shows the stored class in local time again', shownOpens === '2026-12-10T08:00' && shownLimit === '90',
+      `opens "${shownOpens}", limit "${shownLimit}"`);
     await page.click('#editor-back');
     await page.waitForFunction(() => !!document.querySelector('#assessments-table tbody tr'), null, { timeout: 8000 }).catch(() => {});
     const row = await page.$eval('#assessments-table tbody tr', (r) => [...r.cells].slice(0, 5).map((c) => c.innerText.replace(/\s+/g, ' ').trim()).join(' | ')).catch(() => '');

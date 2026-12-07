@@ -29,7 +29,7 @@ public sealed class AssessmentEditorViewModelTests : IDisposable
 
     public void Dispose() => _bed.Dispose();
 
-    private AssessmentEditorViewModel NewViewModel() => new(_svc, _questions, _session, _bed.Clock);
+    private AssessmentEditorViewModel NewViewModel() => new(_svc, _questions, _bed.MyClasses, _session, _bed.Clock);
 
     private void SignIn(Actor actor) =>
         _session.SignIn(new SignedInUser(actor.UserId, "someone", "Sample Teacher", actor.Roles, false));
