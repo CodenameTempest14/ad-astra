@@ -1,4 +1,4 @@
-# Phase 04 — Accounts and Persistence — Closing Report — 2026-12-07 (signed off by the owner 2026-12-07; merge and tag pending)
+# Phase 04 — Accounts and Persistence — Closing Report — 2026-12-07 (signed off by the owner 2026-12-07; merged into main as f16c926)
 
 [P04 · Accounts and Persistence · 41/43 done · 0 blocked · templates 79/79 · unverified 0]
 
@@ -33,7 +33,7 @@ Written for: the owner, who reviews and signs off the phase, and Shem, who revie
 - **Owner walkthrough:** 2026-12-07 (s61): a password reset from `/accounts` to the `Users` and `AuditEvents` rows, a teacher account created and signed in with a forced password change; the owner also found and had fixed the focus-ring bug. Open questions: see the list below.
 - **Decisions still open for the owner's review:** the 9 s60 decisions (including whether `ListBackups()` gets a guard); the 10 s56 decisions; the s52 and s53 decisions if not yet confirmed (listed in `CURRENT_STATE.md`); the code-review triage above.
 - **Owner sign-off:** **signed off by the owner, 2026-12-07 (s62)**, with the s56, s58 and s60 decisions confirmed (`ListBackups()` stays unguarded). The s52/s53 decisions and the code-review nits were not mentioned in the sign-off and stay as listed.
-- **Git tag:** `phase-04-complete` (not created: only after the sign-off, by pull request reviewed by Shem; the agent asks before the merge)
+- **Git tag:** `phase-04-complete` on `f16c926` (PR #9, reviewed by Shem, merged into `main`; tag created locally in s62, pushed only on the owner's yes)
 
 ## Phase report
 ```

@@ -18,7 +18,7 @@
 - Focus ring of show/hide password fields fixed (found by the owner); check `npm run app-focus-ring`.
 - Regression: 26/26 elements, no Mismatch. Reviews: nothing from the security review; code review nits recorded.
 
-**s62: the owner signed off Phase 4 (2026-12-07)** and confirmed the s56, s58 and s60 decisions. **Next:** CLOSE-06 is finished by the merge: push `codenametempest14` (ask), open a pull request into `main` that Shem reviews (ask before the merge, naming `main`), then tag `phase-04-complete` and tick CLOSE-06. Never start P05 on your own.
+**s62: Phase 4 is signed off and merged.** PR #9 (reviewed by Shem) is in `main` as `f16c926`; tag `phase-04-complete` exists locally (push it on the owner's yes); P04-CLOSE-06 ticked (42/43; the one left is the deferred P04-F05b). **Next:** the owner decides whether to start Phase 5 (Teacher Assessment Builder): present the phase plan first, in plan mode, and wait for approval. Never start P05 on your own.
 Lessons (s60):
 - An acceptance test that passes on the first run needs a mutation that turns it red, or it proves nothing.
 - A mutation in a helper the test setup also uses breaks every test. Make it narrow, so only the target test goes red.
