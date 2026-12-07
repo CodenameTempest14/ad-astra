@@ -199,3 +199,44 @@ same parent folder.
 
 Re-run: `dotnet test --project tests/AdAstra.IntegrationTests -- --filter-class "*BackupFolderAccessTests"` and
 `icacls "%LOCALAPPDATA%\AdAstra"`.
+
+## 10. Who may do what: the services decide (P04-21, s60, 2026-12-07)
+
+**Rule (CLAUDE.md):** hiding a button is not security. Every Phase 4 operation is a service method that takes the
+`Actor` and starts with `Guard.RequireAsync(actor, permission, action)`. The role → permission table is
+`RoleRules` in `Application/Accounts/Authorization.cs` (Student: own password; Teacher: + own classes; Administrator:
++ accounts, academic structure, import, settings, backups, audit log).
+
+**The Guard checks the account as it is now (s60).** Before s60 it trusted the roles the actor carried since sign-in.
+Since s60 it reads the account on every check, and refuses when:
+- nobody is signed in;
+- the account id does not exist (the audit row then names nobody, because the column is a foreign key);
+- the account is not active (deactivated while signed in);
+- none of the account's *current* roles grants the permission (demoted while signed in, or an actor made up in code).
+
+Each refusal writes one `Refused` audit row saying which of these it was and the permission needed, then throws
+`NotAuthorizedException`. Every screen catches it and shows a refusal. Cost: one small read per guarded call.
+
+**Enforced by a test:** `UnauthorisedOperationsAcceptanceTests` (`tests/AdAstra.IntegrationTests/Acceptance/`).
+- **Every guarded method (36, 7 services)** is called by nobody, a Student and a Teacher, whenever that caller lacks the
+  permission (98 calls). Each must be refused, leave exactly one `Refused` row, and leave every other table (read with
+  plain SQL) and the backup folder unchanged.
+- **The control:** the same 36 calls by a caller who has the permission are not refused.
+- **Reflection keeps the list complete.** The test fails on a new public method that takes an `Actor` but is not in the
+  table. It also fails on a new public method of these services that takes no actor and is not on the named list below.
+- **The stale session:** deactivated, demoted, forged roles, an unknown id.
+
+**Public methods without an actor, on purpose:**
+
+| Method | Why |
+|---|---|
+| `NeedsFirstAdministratorAsync`, `CreateFirstAdministratorAsync` | first run, only while there are no accounts (D-038) |
+| `SignInAsync` | signing in is how a person becomes an actor |
+| `SystemSettingsService.PublicAsync`, `PasswordMinimumLengthAsync` | school name and password length, needed before sign-in (s57) |
+| `SqliteBackupService.CreateScheduledBackupAsync` | the daily backup; only adds a file (s59) |
+| `SqliteBackupService.ListBackups` | file names, dates and sizes. **Not guarded** (s60 finding); only the administrator's backup screen asks for it. Guarding it would change `IBackupService` (left for the owner to decide) |
+
+**Not covered:** the P6 host will build an `Actor` per network request; the same Guard then applies, but the
+request's identity (how a lab PC proves who it is) is P6 work.
+
+Re-run: `dotnet test --project tests/AdAstra.IntegrationTests -- --filter-class "*UnauthorisedOperationsAcceptanceTests"`.

@@ -404,7 +404,13 @@ public sealed class AuthenticationServiceTests : IDisposable
     public async Task A_deactivated_account_cannot_change_its_password()
     {
         var id = AddUser("gone", GoodPassword, UserStatus.Deactivated);
-        Assert.Equal(AccountError.NotAllowed, (await _service.ChangePasswordAsync(Self(id), GoodPassword, OtherGoodPassword)).Error);
+        var before = Load(id).PasswordHash;
+
+        // s60: the Guard reads the account as it is now, so a deactivated account is refused before the method runs.
+        await Assert.ThrowsAsync<NotAuthorizedException>(() => _service.ChangePasswordAsync(Self(id), GoodPassword, OtherGoodPassword));
+
+        Assert.Equal(before, Load(id).PasswordHash);
+        Assert.Contains(Audit(), r => r.Outcome == AuditOutcome.Refused && r.ActorUserId == id && r.Details!.StartsWith("account not active", StringComparison.Ordinal));
     }
 
     // ---- forced change after a reset: no current password asked (the sign-in just proved it) --------
@@ -465,7 +471,11 @@ public sealed class AuthenticationServiceTests : IDisposable
     {
         var id = AddUser("gone", GoodPassword, UserStatus.Deactivated);
         SetMustChange(id, true);
-        Assert.Equal(AccountError.NotAllowed, (await _service.ChooseNewPasswordAsync(Self(id), OtherGoodPassword)).Error);
+        var before = Load(id).PasswordHash;
+
+        await Assert.ThrowsAsync<NotAuthorizedException>(() => _service.ChooseNewPasswordAsync(Self(id), OtherGoodPassword));   // s60: refused by the Guard
+
+        Assert.Equal(before, Load(id).PasswordHash);
     }
 
     // ---- end to end with the real PBKDF2 hasher: no secret anywhere in the database ----------------
