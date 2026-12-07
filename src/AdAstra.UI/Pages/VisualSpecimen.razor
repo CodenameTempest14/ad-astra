@@ -135,6 +135,14 @@ else
             case ("teacher-assessment-list", "delete"):
                 <TeacherAssessmentListDefault State="@State" />
                 break;
+            case ("teacher-assessment-editor", "new"):
+            case ("teacher-assessment-editor", "default"):
+            case ("teacher-assessment-editor", "invalid"):
+            case ("teacher-assessment-editor", "rules"):
+            case ("teacher-assessment-editor", "publish"):
+            case ("teacher-assessment-editor", "published"):
+                <TeacherAssessmentEditorDefault State="@State" />
+                break;
             case ("change-password-dialog", "default"):
             case ("change-password-dialog", "typing"):
             case ("change-password-dialog", "mismatch"):

@@ -6,3 +6,4 @@ Unit tests for `AdAstra.Application` (for example visual-test mode and its froze
 - `StartupGateTests.cs` — P04-UI-02c: every branch of the start-up gate rule (first run, signed out, signed in, open pages, path clean-up).
 - `DashboardTextTests.cs` — P05-UI-02: the teacher dashboard's words (one string per sentence, counts, local times from UTC).
 - `CurrentSessionTests.cs` — P04-UI-02c: the session keeps/clears the signed-in user, announces both, and the role label is the highest role.
+- `AssessmentEditorTextTests.cs` — P05-UI-04: the assessment editor's words (modes and feedback release with their one-sentence hints, the question summary and options, the publish checks, the settings line, the published note in local time, the refusal reasons).

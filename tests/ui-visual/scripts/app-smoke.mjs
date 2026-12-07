@@ -147,9 +147,9 @@ try {
     check('Dashboard: both tables show their empty state', empties === 'Nothing open or coming up | No classes this term', `empty states "${empties}"`);
   }
 
-  // P05-UI-03: Assessments is the real list, fed by AssessmentService through DI (not the placeholder). The smoke account owns nothing,
-  // so it shows the empty state; "New assessment" reaches the editor's stand-in (P05-UI-04) and comes back. Then ONE placeholder draft is
-  // written straight into this run's throwaway database (no editor yet) to see a real row and a real delete in the real window.
+  // P05-UI-03 / P05-UI-04: Assessments is the real list, fed by AssessmentService through DI. The smoke account owns nothing, so it shows
+  // the empty state; "New assessment" opens the real editor, where a draft is made, refused, saved, discarded and reopened (s74); the
+  // list then shows that draft and deletes it. The throwaway database is only read, to see what the screen claims is really there.
   {
     // Wait for the LIST itself (its table or its own New assessment action), not any .empty-title: the Dashboard's empty states
     // are still on screen until Blazor re-renders (s57 lesson; the first version of this check read the Dashboard's).
@@ -158,6 +158,7 @@ try {
       return page.waitForFunction(() => document.querySelector('.page-header .page-title')?.textContent.trim() === 'Assessments'
         && !!document.querySelector('#assessments-table tbody tr, #assessments-new-empty'), null, { timeout: 8000 }).then(() => true).catch(() => false);
     };
+    const db = new DatabaseSync(path.join(dataFolder, 'adastra.db'));
     const listReady = await openAssessments();
     const emptyTitle = await text('.empty-title');
     check('Assessments: the real list shows "No assessments yet" and New assessment for an account with none, without a filter bar',
@@ -165,21 +166,73 @@ try {
         && (await page.locator('#assessments-search').count()) === 0 && (await page.locator('.alert-danger').count()) === 0,
       `ready ${listReady}, empty title "${emptyTitle}"`);
 
+    // P05-UI-04: the real editor (no more stand-in). Every step goes through the real view model and service in the real window.
+    const title = () => page.evaluate(() => document.querySelector('.page-header .page-title')?.textContent.trim() ?? '');
+    const waitTitle = (want) => page.waitForFunction((w) => document.querySelector('.page-header .page-title')?.textContent.trim() === w, want, { timeout: 6000 }).then(() => true).catch(() => false);
     await page.click('#assessments-new-empty');
-    const stand = await page.waitForFunction(() => document.querySelector('.page-header .page-title')?.textContent.trim() === 'New assessment', null, { timeout: 4000 }).then(() => true).catch(() => false);
-    const standText = await text('.empty-title');
-    await page.click('#editor-back');
-    const back = await page.waitForSelector('.empty-title:text-is("No assessments yet")', { timeout: 4000 }).then(() => true).catch(() => false);
-    check('Assessments: New assessment opens the editor stand-in and Back returns to the list',
-      stand && standText === 'The assessment editor is not built yet' && back, `stand-in ${stand} "${standText}", back ${back}`);
+    const editorNew = await waitTitle('New assessment') && await page.waitForSelector('#editor-title', { timeout: 4000 }).then(() => true).catch(() => false);
+    const saveFirst = await text('#editor-questions .empty-title');
+    check('Editor: New assessment opens the real editor with an empty form and "Save the draft first"',
+      editorNew && saveFirst === 'Save the draft first' && (await page.inputValue('#editor-title')) === '' && (await page.locator('#editor-publish').count()) === 0,
+      `editor ${editorNew}, questions "${saveFirst}"`);
 
-    const db = new DatabaseSync(path.join(dataFolder, 'adastra.db'));
-    const owner = db.prepare('SELECT Id FROM Users WHERE Username = ?').get(ACCOUNT.user).Id;
-    db.prepare(`INSERT INTO Assessments (OwnerUserId, Title, Instructions, Mode, Status, MaxSubmissions, PenaltyPercent, FeedbackRelease, CreatedUtc, UpdatedUtc, PublishedUtc)
-                VALUES (?, 'Smoke draft', '', 'Exam', 'Draft', NULL, '0', 'Immediately', '2026-12-07 09:00:00', '2026-12-07 09:00:00', NULL)`).run(owner);
-    await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Dashboard"))');
-    await page.waitForSelector('[data-dashboard="figures"]', { timeout: 8000 }).catch(() => {});
-    await openAssessments();
+    await page.click('#editor-save');
+    const refused = await page.waitForSelector('#editor-message .alert-danger', { timeout: 6000 }).then(() => true).catch(() => false);
+    const titleError = await text('#editor-details .invalid-feedback');
+    check('Editor: saving with no title is refused, with the message beside the title and nothing saved',
+      refused && titleError === 'Give the assessment a title.' && (await text('#editor-message .alert-heading')) === 'Nothing was saved. Fix the fields marked in red.'
+        && db.prepare('SELECT COUNT(*) AS n FROM Assessments').get().n === 0,
+      `refused ${refused}, title message "${titleError}"`);
+
+    await page.fill('#editor-title', 'Smoke draft');
+    await page.click('#editor-mode [data-value="Exam"]');
+    await page.click('#editor-save');
+    const created = await waitTitle('Edit assessment') && await page.waitForSelector('#editor-message .alert-success', { timeout: 6000 }).then(() => true).catch(() => false);
+    const stored = db.prepare("SELECT Title, Mode, Status FROM Assessments").all().map((r) => `${r.Title}/${r.Mode}/${r.Status}`).join(',');
+    check('Editor: Save draft creates the draft in the database, the page becomes "Edit assessment" and says so',
+      created && stored === 'Smoke draft/Exam/Draft' && (await text('#editor-message .alert-heading')) === 'Draft saved. You can now add questions from your bank.'
+        && page.url().match(/assessments\/\d+$/) !== null,
+      `created ${created}, stored "${stored}", url ${page.url()}`);
+
+    // A refused rule opens its own tab: set one submission with a 5 % penalty on the Submission rules tab, then save.
+    await page.click('#editor-form [data-tab="rules"]');
+    await page.waitForSelector('#editor-max-submissions', { timeout: 4000 });
+    await page.fill('#editor-max-submissions', '1');
+    await page.press('#editor-max-submissions', 'Tab');
+    await page.fill('#editor-penalty', '5');
+    await page.press('#editor-penalty', 'Tab');
+    await page.waitForFunction(() => document.querySelector('#assessment-editor')?.dataset.changed === 'true', null, { timeout: 4000 }).catch(() => {});
+    await page.click('#editor-form [data-tab="details"]');
+    await page.click('#editor-save');
+    const penaltyShown = await page.waitForSelector('#editor-rules .invalid-feedback', { timeout: 6000 }).then((e) => e.textContent()).catch(() => null);
+    check('Editor: a refused penalty opens the Submission rules tab with its message, and nothing is saved',
+      penaltyShown?.trim() === 'A penalty needs more than one submission allowed; set it to 0 or allow more submissions.'
+        && db.prepare('SELECT MaxSubmissions FROM Assessments').get().MaxSubmissions === null,
+      `message "${penaltyShown?.trim()}"`);
+
+    await page.click('#editor-discard');
+    const discarded = await page.waitForFunction(() => document.querySelector('#assessment-editor')?.dataset.changed === 'false'
+      && document.querySelector('#editor-max-submissions')?.value === '', null, { timeout: 4000 }).then(() => true).catch(() => false);
+    check('Editor: Discard changes puts the saved values back', discarded, `discarded ${discarded}`);
+
+    await page.click('#editor-publish');
+    const blocked = await page.waitForSelector('.modal.d-block #publish-checks', { timeout: 4000 }).then(() => true).catch(() => false);
+    const modalTitle = await text('.modal.d-block .modal-title');
+    const firstCheck = await text('#publish-checks li[data-passed="false"]');
+    check('Editor: Publish with no questions shows "Cannot publish yet" with the reason, and Publish is off',
+      blocked && modalTitle === 'Cannot publish yet' && firstCheck === 'Add at least one question' && await page.isDisabled('#publish-submit'),
+      `dialog "${modalTitle}", first failed check "${firstCheck}"`);
+    await page.click('#publish-cancel');
+    await page.waitForSelector('.modal.d-block', { state: 'detached', timeout: 4000 }).catch(() => {});
+
+    await page.click('#editor-back');
+    await page.waitForFunction(() => !!document.querySelector('#assessments-table tbody tr'), null, { timeout: 8000 }).catch(() => {});
+    await page.click('#assessments-table [data-action="open"]');
+    const reopened = await waitTitle('Edit assessment') && await page.waitForFunction(() => document.querySelector('#editor-title')?.value === 'Smoke draft', null, { timeout: 6000 }).then(() => true).catch(() => false);
+    const reopenMode = await text('#editor-mode .nav-link.active');
+    check('Editor: Open on the list reopens the saved draft with its title and mode', reopened && reopenMode === 'Exam', `reopened ${reopened}, mode "${reopenMode}", title now "${await title()}"`);
+    await page.click('#editor-back');
+    await page.waitForFunction(() => !!document.querySelector('#assessments-table tbody tr'), null, { timeout: 8000 }).catch(() => {});
     const row = await page.$eval('#assessments-table tbody tr', (r) => [...r.cells].slice(0, 5).map((c) => c.innerText.replace(/\s+/g, ' ').trim()).join(' | ')).catch(() => '');
     const count = await text('#assessments-count');
     check('Assessments: a draft in the database is listed with its mode, languages, status and counts',

@@ -791,3 +791,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; `dotnet test` 1501/1501; service, text and view-model tests red first; 11 mutations red (10 code, 1 real window), restores `cmp`-proven; `npm run pass` No Mismatch 16/16; `app-smoke --visual-test` OK with 4 new real-window checks (a real draft listed and deleted); `app-contrast` 128 combinations, 0 failures.
 - **Decisions:** 10 in the Close Report (awaiting the owner).
 - **Next steps:** P05-UI-04 `teacher-assessment-editor` or service-only P05-F06/F09/F10; Opus 5.5 for the page.
+
+## 2026-12-07 — P05 s74 (auto-pilot, owner only, Opus 5.5)
+
+- **Status:** Completed (P05-UI-04; P5 19/40)
+- **Changes made:** the real assessment editor on `/assessments/new` and `/assessments/{id}` (`AssessmentEditor.razor`, `AssessmentEditorViewModel`, `AssessmentEditorText`, `Components/Assessments/AssessmentEditorView`, `AssessmentEditorActions`, `PublishAssessmentDialog`); the stand-in page deleted; icons `x`, `trash`, `send`; specimen and UI-GATE target `teacher-assessment-editor` (6 states, agent-approved); app-smoke (7 real editor checks replace the stand-in check and the database insert) and app-contrast extended. Pushed at start (owner's yes): `cf1cd14`, `e658187`. Close Report: [s74](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s74_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1539/1539 (one earlier full run had 1 flaky failure in the P3 load test, passed alone twice and in the next full run); words and view-model tests red first; 11 mutations red (10 code, 1 real window), restores `cmp`-proven; `npm run pass` No Mismatch 24/24; `app-smoke --visual-test` OK; `app-contrast` 152 combinations, 0 failures.
+- **Decisions:** 10 in the Close Report (awaiting the owner).
+- **Next steps:** P05-UI-05 `teacher-question-editor` (with P05-06 Monaco) or service-only P05-F06/F09/F10; Opus 5.5 for the page.

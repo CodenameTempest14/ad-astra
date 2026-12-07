@@ -11,6 +11,11 @@ The teacher's assessment builder, service layer (Phase 5).
 - `AssessmentListViewModel.cs` / `AssessmentListText.cs` — the teacher's assessment list screen (P05-UI-03): the view model filters the
   service's list (title search, status) and runs the delete-a-draft dialog (refusals become notes); the words are one string each and use
   the invariant culture. `AssessmentSummary.Languages` (s73) gives each assessment's languages: live bank for a draft, frozen copy once published.
+- `AssessmentEditorViewModel.cs` / `AssessmentEditorText.cs` — the assessment editor screen (P05-UI-04): create, save, reopen, edit and
+  publish. The view model holds the form (saved with Save draft; each refusal beside its field, and the first tab with a message opens),
+  the question list (add from the teacher's own bank, points, remove: each its own service call at once, typed fields kept) and the publish
+  dialog (the service's checks worked out on screen, plus unsaved changes; the service's own refusal shown in the dialog). Published =
+  read-only. The words are one string each and use the invariant culture.
 - `AssessmentPreview.cs` — `AssessmentPreview` / `PreviewQuestion`: the assessment as a student would see it (P05-05, F-TCH-14); built by `AssessmentService.PreviewAsync` through `TestCaseVisibility.ForStudent`, so hidden tests are only a count.
 - `AssessmentResults.cs` — the input, result, view and summary records and `AssessmentRules` (limits).
 - `ReferenceSolutionService.cs` — the reference-solution check and the expected-output generator (F-TCH-05/06, P05-F04/F05). Runs the owner's reference solution on every test through the one shared `ICodeExecutor` (`ConcurrencyLimitedExecutor`, D-036): the first test alone (a build failure is reported once), the rest at most 4 at a time. The check sets "ready" only when every test passed under its own comparison rule; a failure takes it away; an application error decides nothing. The generator fills empty (or all) expected outputs, all or nothing, and clears "ready". Both re-read the question and tests inside the write transaction and save nothing if they changed while the runs went on.
