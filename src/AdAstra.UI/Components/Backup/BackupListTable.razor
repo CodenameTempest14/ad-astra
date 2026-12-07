@@ -1,0 +1,54 @@
+@* Template `backup-history-table` (Ad Astra wireframe from the approved data-table and the Tabler settings page cards): one row per file in the
+   backup folder, newest first: file name, a type badge (Backup, or Safety copy = what a restore leaves behind, never colour alone), when it was
+   made, its size, and "Restore…" which opens the confirmation (it never restores by itself). No sort buttons or paging: the list is short
+   (one backup a day at most, F-ADM-10). Which files are listed and what a restore does is decided by IBackupService, not by this file. *@
+@using AdAstra.Application.Backup
+@inject TimeProvider Clock
+<div class="card">
+    <div class="table-responsive" style="overflow: visible;">
+        <table class="table table-vcenter table-hover table-nowrap card-table" id="backups-table">
+            <thead>
+                <tr>
+                    <th>Backup</th>
+                    <th>Type</th>
+                    <th>Made</th>
+                    <th>Size</th>
+                    <th class="w-1"></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Rows)
+                {
+                    <tr data-backup="@row.Name">
+                        <td>
+                            <div class="d-flex align-items-center gap-2"><Icon Name="database" Class="text-secondary" /> @row.Name</div>
+                        </td>
+                        <td>
+                            @if (row.Kind == BackupKind.SafetyCopy)
+                            {
+                                <span class="badge bg-secondary-lt">Safety copy</span>
+                            }
+                            else
+                            {
+                                <span class="badge bg-primary-lt">Backup</span>
+                            }
+                        </td>
+                        <td class="text-secondary">@AccountDisplay.LastSignIn(row.File.CreatedUtc, NowUtc ?? Clock.GetUtcNow().UtcDateTime, Zone ?? TimeZoneInfo.Local)</td>
+                        <td class="text-secondary">@BackupRestoreViewModel.SizeText(row.File.SizeBytes)</td>
+                        <td>
+                            <button type="button" class="btn btn-sm btn-ghost-danger" data-action="restore" @onclick="() => OnRestore.InvokeAsync(row.Name)">Restore…</button>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<BackupRow> Rows { get; set; } = [];
+    [Parameter] public EventCallback<string> OnRestore { get; set; }
+    /// <summary>Fixed "now" and zone so the UI-GATE specimen reads the same on every PC; the real page leaves them empty.</summary>
+    [Parameter] public DateTime? NowUtc { get; set; }
+    [Parameter] public TimeZoneInfo? Zone { get; set; }
+}

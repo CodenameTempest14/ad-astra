@@ -1,0 +1,58 @@
+@* Template `account-create-edit-dialog` (Ad Astra wireframe from the approved modal-dialog + form-controls). Create: name, username and ONE role
+   (Student / Teacher / Teacher and Administrator, D-007); Ad Astra makes the temporary password and shows it once afterwards (owner decision s47),
+   so there is no password box. Edit: the same without a password; the username can't change; roles are locked on your own account (the service
+   still allows it, the screen does not: owner decision s47). Deactivating is a menu action, not a switch here. A refusal shows inside the dialog. *@
+@using Microsoft.AspNetCore.Components.Web
+<AppModal Open="Open" Title="@(IsEdit ? "Edit account" : "New account")" OnClose="OnClose">
+    <ChildContent>
+        <form id="account-form" @onsubmit="OnSubmit" novalidate>
+            @if (Error is not null)
+            {
+                <div class="alert alert-danger" role="alert" id="account-form-error">
+                    <Icon Name="alert-circle" Class="alert-icon" />
+                    <div><div class="alert-title">@Error</div></div>
+                </div>
+            }
+            <TextInput Id="account-name" Label="Display name" Required="true" Placeholder="The person's name, as it should be shown" Value="@DisplayName"
+                       ValueChanged="DisplayNameChanged" autocomplete="off" />
+            <TextInput Id="account-username" Label="Username" Required="true" Placeholder="Letters, digits, dot, dash, underscore" Value="@Username"
+                       ValueChanged="UsernameChanged" ReadOnly="IsEdit" autocomplete="off" autocapitalize="none" spellcheck="false"
+                       Hint="@(IsEdit ? "The username can't be changed." : null)" />
+            <div class="mb-1">
+                <div class="form-label required">Role</div>
+                <CheckInput Kind="radio" Name="account-role" Checked="Role == RoleChoice.Student" Disabled="RolesLocked" CheckedChanged="_ => RoleChanged.InvokeAsync(RoleChoice.Student)">Student</CheckInput>
+                <CheckInput Kind="radio" Name="account-role" Checked="Role == RoleChoice.Teacher" Disabled="RolesLocked" CheckedChanged="_ => RoleChanged.InvokeAsync(RoleChoice.Teacher)">Teacher</CheckInput>
+                <CheckInput Kind="radio" Name="account-role" Checked="Role == RoleChoice.TeacherAndAdministrator" Disabled="RolesLocked" CheckedChanged="_ => RoleChanged.InvokeAsync(RoleChoice.TeacherAndAdministrator)">Teacher and Administrator</CheckInput>
+                @if (RolesLocked)
+                {
+                    <div class="form-hint">You can't change the roles of the account you are signed in with. Ask another administrator.</div>
+                }
+                else if (!IsEdit)
+                {
+                    <div class="form-hint">Ad Astra makes a temporary password and shows it once after you create the account. The person must choose their own at the first sign-in.</div>
+                }
+            </div>
+        </form>
+    </ChildContent>
+    <Footer>
+        <button type="button" class="btn me-auto" id="account-form-cancel" @onclick="OnClose">Cancel</button>
+        <AppButton Type="submit" form="account-form" id="account-form-submit" Loading="Busy">@(IsEdit ? "Save changes" : "Create account")</AppButton>
+    </Footer>
+</AppModal>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public bool IsEdit { get; set; }
+    [Parameter] public string? DisplayName { get; set; }
+    [Parameter] public EventCallback<string?> DisplayNameChanged { get; set; }
+    [Parameter] public string? Username { get; set; }
+    [Parameter] public EventCallback<string?> UsernameChanged { get; set; }
+    [Parameter] public RoleChoice Role { get; set; }
+    [Parameter] public EventCallback<RoleChoice> RoleChanged { get; set; }
+    /// <summary>True when the roles can't be changed here (the account being edited is the signed-in one).</summary>
+    [Parameter] public bool RolesLocked { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnSubmit { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+}

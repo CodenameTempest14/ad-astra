@@ -1,0 +1,103 @@
+@page "/academic"
+@using AdAstra.Application.Academic
+@inject AcademicStructureViewModel Model
+@* Screen `admin-academic-structure` (P04-UI-05, administrators): school years and terms, subjects, and sections with their teachers and students.
+   All rules live in AcademicStructureViewModel (tested against the real service without a browser); this file only binds fields, shows what it says and
+   calls it. A fresh view model per visit (registered transient). The service is the authority: hiding a button is not security. *@
+<PageTitle>Academic structure - Ad Astra</PageTitle>
+<PageHeader Pretitle="Administration" Title="Academic structure">
+    @switch (Model.Tab)
+    {
+        case AcademicTab.Terms:
+            <div class="btn-list">
+                <AppButton id="academic-new-term" Variant="secondary" OnClick="() => Model.OpenNewTerm()" Disabled="Model.Structure.SchoolYears.Count == 0"><Icon Name="plus" /> New term</AppButton>
+                <AppButton id="academic-new" OnClick="Model.OpenNewYear"><Icon Name="plus" /> New school year</AppButton>
+            </div>
+            break;
+        case AcademicTab.Subjects:
+            <AppButton id="academic-new" OnClick="Model.OpenNewSubject"><Icon Name="plus" /> New subject</AppButton>
+            break;
+        default:
+            <div class="btn-list">
+                <a id="academic-import" class="btn btn-secondary" href="import"><Icon Name="upload" /> Import class list</a>
+                <AppButton id="academic-new" OnClick="Model.OpenNewSection"><Icon Name="plus" /> New section</AppButton>
+            </div>
+            break;
+    }
+</PageHeader>
+<PageBody>
+    @if (Model.AccessDenied)
+    {
+        <div class="col-12">
+            <AppAlert Variant="danger" Title="@Model.Message" />
+        </div>
+    }
+    else
+    {
+        @if (Model.Message is not null)
+        {
+            <div class="col-12" id="academic-message">
+                <AppAlert Variant="@(Model.MessageIsError ? "danger" : "success")" Title="@Model.Message" />
+            </div>
+        }
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <AcademicTabs Current="Model.Tab" CurrentChanged="t => Model.ShowTab(t)"
+                                  TermCount="Model.Structure.SchoolYears.Sum(y => y.Terms.Count)" SubjectCount="Model.Structure.Subjects.Count"
+                                  SectionCount="Model.Structure.Sections.Count" />
+                </div>
+                @if (!_loaded)
+                {
+                    <div class="card-body"><div class="d-flex align-items-center gap-2 text-secondary"><AppSpinner Small Label="Loading…" /> Loading…</div></div>
+                }
+                else if (Model.Tab == AcademicTab.Terms)
+                {
+                    <TermsPanel Years="Model.Structure.SchoolYears" OnNewTerm="id => Model.OpenNewTerm(id)" OnEditYear="id => Model.OpenEditYear(id)"
+                                OnDeleteYear="id => Model.OpenDelete(AcademicItem.SchoolYear, id)" OnEditTerm="id => Model.OpenEditTerm(id)"
+                                OnToggleTerm="id => Model.ToggleTermStatusAsync(id)" OnDeleteTerm="id => Model.OpenDelete(AcademicItem.Term, id)" />
+                }
+                else if (Model.Tab == AcademicTab.Subjects)
+                {
+                    <SubjectsPanel Subjects="Model.Structure.Subjects" OnEdit="id => Model.OpenEditSubject(id)" OnDelete="id => Model.OpenDelete(AcademicItem.Subject, id)" />
+                }
+                else
+                {
+                    <SectionsPanel Sections="Model.Structure.Sections" OnPeople="id => Model.OpenPeopleAsync(id)" OnRename="id => Model.OpenRenameSection(id)"
+                                   OnDelete="id => Model.OpenDelete(AcademicItem.Section, id)" />
+                }
+            </div>
+        </div>
+    }
+</PageBody>
+
+<AcademicFormDialog Open="Model.Dialog is AcademicDialog.SchoolYear or AcademicDialog.Term or AcademicDialog.Subject or AcademicDialog.Section"
+                    Kind="Model.Dialog" IsEdit="Model.EditingId is not null"
+                    Name="@Model.FormName" NameChanged="v => Model.FormName = v ?? string.Empty"
+                    Code="@Model.FormCode" CodeChanged="v => Model.FormCode = v ?? string.Empty"
+                    Starts="@Model.FormStarts" StartsChanged="v => Model.FormStarts = v ?? string.Empty"
+                    Ends="@Model.FormEnds" EndsChanged="v => Model.FormEnds = v ?? string.Empty"
+                    YearId="@Model.FormYearId" YearIdChanged="v => Model.FormYearId = v ?? string.Empty"
+                    TermId="@Model.FormTermId" TermIdChanged="v => Model.FormTermId = v ?? string.Empty"
+                    SubjectId="@Model.FormSubjectId" SubjectIdChanged="v => Model.FormSubjectId = v ?? string.Empty"
+                    Years="Model.YearChoices" Terms="Model.TermChoices" Subjects="Model.SubjectChoices"
+                    Error="@Model.FormError" Busy="Model.Busy" OnSubmit="() => Model.SubmitFormAsync()" OnClose="Model.CloseDialog" />
+<AcademicPeopleDialog Open="Model.Dialog == AcademicDialog.People" Section="Model.PeopleSection" ReadOnly="Model.PeopleReadOnly" Roster="Model.Roster"
+                      TeacherChoices="Model.TeacherChoices" StudentChoices="Model.StudentChoices"
+                      PickedTeacher="@Model.PickedTeacher" PickedTeacherChanged="v => Model.PickedTeacher = v ?? string.Empty"
+                      PickedStudent="@Model.PickedStudent" PickedStudentChanged="v => Model.PickedStudent = v ?? string.Empty"
+                      Error="@Model.FormError" Busy="Model.Busy" OnAssignTeacher="() => Model.AssignTeacherAsync()" OnRemoveTeacher="id => Model.RemoveTeacherAsync(id)"
+                      OnEnrol="() => Model.EnrolAsync()" OnUnenrol="id => Model.UnenrolAsync(id)" OnClose="Model.CloseDialog" />
+<AcademicDeleteDialog Open="Model.Dialog == AcademicDialog.ConfirmDelete" Kind="@(Model.DeleteItem is { } item ? AcademicStructureViewModel.KindWord(item) : "")"
+                      ItemName="@Model.DeleteName" Detail="@Model.DeleteDetail" Error="@Model.FormError" Busy="Model.Busy"
+                      OnConfirm="() => Model.ConfirmDeleteAsync()" OnClose="Model.CloseDialog" />
+
+@code {
+    private bool _loaded;
+
+    protected override async Task OnInitializedAsync()
+    {
+        await Model.LoadAsync();
+        _loaded = true;
+    }
+}

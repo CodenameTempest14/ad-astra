@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Login form panel (wireframe)</title>
+<!-- Uses the app's own bundled CSS (Tabler 1.7.1, Inter, generated theme), so the wireframe renders offline and like the app. -->
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/components.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--tblr-body-bg); color: var(--tblr-body-color); font-family: var(--tblr-font-sans-serif); }
+  #frame { width: 480px; padding: 16px 0; }
+  .brand { display: flex; align-items: center; justify-content: center; gap: 10px; margin-bottom: 24px; font-size: 1.25rem; font-weight: 600; }
+  .brand img { width: 36px; height: 36px; }
+</style>
+</head>
+<body><div id="frame">
+<!-- Tabler sign-in, adopted: logo above, one centred card, title, two fields, full-width primary button.
+     Changed: username (students: student number) instead of email; no remember-me (shared lab PCs); no social sign-in;
+     no sign-up or "forgot password" link: accounts and resets come from a teacher, so the hint says so. -->
+<div class="brand"><img src="../../../src/AdAstra.UI/wwwroot/img/ad-astra-logo.svg" alt="">Ad Astra</div>
+<div class="card card-md">
+ <div class="card-body">
+  <h2 class="h2 text-center mb-4">Sign in to Ad Astra</h2>
+  <div class="mb-3">
+   <label class="form-label" for="u">Username</label>
+   <input id="u" class="form-control" placeholder="Your username or student number" autocomplete="username">
+  </div>
+  <div class="mb-2">
+   <label class="form-label" for="p">Password</label>
+   <div class="input-group input-group-flat">
+    <input id="p" type="password" class="form-control" placeholder="Your password" autocomplete="current-password">
+    <span class="input-group-text">
+     <a href="#" class="link-secondary" title="Show password" aria-label="Show password"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/></svg></a>
+    </span>
+   </div>
+  </div>
+  <div class="form-footer"><button type="button" class="btn btn-primary w-100">Sign in</button></div>
+ </div>
+</div>
+<div class="text-center text-secondary mt-3">Forgot your password? Ask your teacher.</div>
+</div></body></html>

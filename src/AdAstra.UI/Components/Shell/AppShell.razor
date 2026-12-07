@@ -1,7 +1,8 @@
 @inject NavigationManager Navigation
 @* The shell frame (template `shell-content-area` around `shell-navigation-sidebar` and `shell-top-bar`): sidebar on the left,
    top bar and the page's content (ChildContent) on the right. Rows come from NavCatalog for the role; Current is the row
-   of the page being shown (active row + breadcrumb). Until accounts exist (Phase 4) the user is a placeholder teacher.
+   of the page being shown (active row + breadcrumb). The sidebar user comes from the parameters (ShellLayout passes the signed-in account); the UI-GATE
+   specimens do not pass any, so they keep the placeholder "Sample Teacher" their targets were drawn with.
    ToastHost lives here, once, so any page can show toasts. ShellLayout decides Current from the route; the UI-GATE
    specimen passes it directly. *@
 <div class="page">
@@ -18,7 +19,7 @@
             }
         </ChildContent>
         <Footer>
-            <SidebarUser Name="Sample Teacher" Role="Teacher" />
+            <SidebarUser Name="@UserName" Role="@UserRole" OnSignOut="OnSignOut" />
         </Footer>
     </NavSidebar>
     <div class="page-wrapper">
@@ -29,10 +30,20 @@
 <ToastHost />
 
 @code {
-    private readonly IReadOnlyList<NavEntry> _rows = NavCatalog.For(ShellRole.Teacher);
+    private IReadOnlyList<NavEntry> _rows = NavCatalog.For(ShellRole.Teacher);
+
+    /// <summary>Which rows the sidebar shows. The UI-GATE specimens keep the default (Teacher), as their targets were drawn.</summary>
+    [Parameter] public ShellRole Role { get; set; } = ShellRole.Teacher;
+
+    protected override void OnParametersSet() => _rows = NavCatalog.For(Role);
 
     /// <summary>The sidebar row of the page being shown, or null when the page has no row (nothing is highlighted).</summary>
     [Parameter] public NavEntry? Current { get; set; }
 
     [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    [Parameter] public string UserName { get; set; } = "Sample Teacher";
+    [Parameter] public string UserRole { get; set; } = "Teacher";
+    /// <summary>Raised by the Sign out button of the sidebar.</summary>
+    [Parameter] public EventCallback OnSignOut { get; set; }
 }

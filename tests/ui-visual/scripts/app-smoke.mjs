@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { seedAccount, signInIfAsked } from './lib/app-account.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const exe = path.join(root, 'src', 'AdAstra.Desktop', 'bin', 'Debug', 'net10.0-windows10.0.17763.0', 'AdAstra.exe');
@@ -42,6 +43,8 @@ fs.mkdirSync(freshRun, { recursive: true });
 fs.writeFileSync(path.join(oldRun, 'main.c'), 'int main(void){return 0;}');
 const twoHoursAgo = new Date(Date.now() - 2 * 3600 * 1000);
 fs.utimesSync(oldRun, twoHoursAgo, twoHoursAgo);
+// The start-up gate opens /login: every mode that needs the shell seeds a placeholder administrator and signs in (scripts/lib/app-account.mjs).
+if (!BROKEN && !BROKEN_PATH && !EXPECT_CLOSED) seedAccount(root, dataFolder);
 const env = { ...process.env, ADASTRA_DATA_FOLDER: dataFolder, WEBVIEW2_USER_DATA_FOLDER: profile };
 delete env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
 if (!VISUAL && !EXPECT_CLOSED) env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = `--remote-debugging-port=${PORT}`;
@@ -51,7 +54,8 @@ const launch = () => spawn(exe, VISUAL ? ['--visual-test'] : [], { env, stdio: '
 let app = launch();   // replaced once by the restart check (P02-12: the theme choice survives a restart)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 // Wait for the debug port, attach over CDP and return the page that shows the shell (the page header's title).
-async function attach(readySelector = '.page-header .page-title') {
+const SHELL_TITLE = '.page-header .page-title';
+async function attach(readySelector = SHELL_TITLE) {
   let up = false;
   for (let i = 0; i < 60 && !up; i++) {
     try { up = (await fetch(`http://127.0.0.1:${PORT}/json/version`)).ok; } catch { await sleep(500); }
@@ -59,7 +63,10 @@ async function attach(readySelector = '.page-header .page-title') {
   if (!up) throw new Error(`WebView2 debug port ${PORT} never opened (did the app start? is it already crashed?)`);
   const browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
   for (let i = 0; i < 40; i++) {
-    for (const p of browser.contexts().flatMap((c) => c.pages())) if (await p.$(readySelector).catch(() => null)) return { browser, page: p };
+    for (const p of browser.contexts().flatMap((c) => c.pages())) {
+      if (await p.$(readySelector).catch(() => null)) return { browser, page: p };
+      if (readySelector === SHELL_TITLE && await signInIfAsked(p).catch(() => false)) return { browser, page: p };
+    }
     await sleep(500);
   }
   throw new Error('attached over CDP, but no page shows the page title of the shell (the Blazor root never rendered)');
@@ -125,11 +132,12 @@ try {
   // Routing (page -> .NET -> page): click each other sidebar row; the active row, breadcrumb and page title must follow the
   // route, with exactly one active row at a time. Blazor re-renders after the round trip, so wait for the title, never read at once.
   const rows = await page.$$eval('.navbar-vertical .nav-link', (els) => els.map((e) => e.querySelector('.nav-link-title').textContent.trim()));
-  const sectionOf = { Dashboard: 'Teaching', Assessments: 'Teaching', 'Question bank': 'Teaching', Gradebook: 'Results', Clarifications: 'Results' };
-  let routeOk = rows.length === 5, routeDetail = [];
+  const sectionOf = { Dashboard: 'Teaching', Assessments: 'Teaching', 'Question bank': 'Teaching', Gradebook: 'Results', Clarifications: 'Results', Accounts: 'Administration', 'Academic structure': 'Administration', 'Backup and restore': 'Administration' };
+  // The smoke account is an administrator (seeded), so it sees the five teacher rows plus Accounts (P04-UI-03, s48), Backup and restore (P04-UI-04, s50) and Academic structure (P04-UI-05, s53).
+  let routeOk = rows.length === 8, routeDetail = [];
   for (const row of [...rows].reverse()) {   // last row first, so the first click really changes the page
     await page.click(`.navbar-vertical .nav-link:has(.nav-link-title:text-is("${row}"))`);
-    const arrived = await page.waitForFunction((t) => document.querySelector('.page-header .page-title')?.textContent.trim() === t, row, { timeout: 4000 }).then(() => true).catch(() => false);
+    const arrived = await page.waitForFunction((t) => document.querySelector('.page-header .page-title')?.textContent.trim() === t && [...document.querySelectorAll('.navbar-vertical .nav-item.active .nav-link-title')].map((e) => e.textContent.trim()).join(',') === t, row, { timeout: 4000 }).then(() => true).catch(() => false);   // title AND active row (the sidebar can re-render a moment after the page title, s50)
     const ok = arrived && (await activeNav()) === row && (await crumb()) === `${sectionOf[row]} / ${row}`;
     routeDetail.push(`${row}${ok ? '' : ' FAILED (active "' + await activeNav() + '", crumb "' + await crumb() + '")'}`);
     routeOk &&= ok;
@@ -177,7 +185,7 @@ try {
   // P02-12 theme engine: choose each theme with the top-bar switcher (palette button -> menu row) in the real window and
   // compare what the browser computed with themes.json.
   const themesCfg = JSON.parse(fs.readFileSync(path.resolve(import.meta.dirname, '../../../design/themes/themes.json'), 'utf8'));
-  const settingsFile = path.join(dataFolder, 'settings.json');
+  let lastPicked;
   const toggle = 'header.navbar button[aria-label="Theme"]';
   // Blazor re-renders after the click's round trip to .NET, so wait (up to 3 s) for the menu to appear or go, never read at once.
   const menuBecomes = (open) => page.waitForSelector('header.navbar .dropdown-menu.show', { state: open ? 'attached' : 'detached', timeout: 3000 }).then(() => true).catch(() => false);
@@ -215,11 +223,11 @@ try {
         bodyPaint: getComputedStyle(document.body).backgroundColor, btnBg: toRgb(btn.backgroundColor), btnFg: toRgb(btn.color), probeGone: probe.remove() };
     });
     const rgb = (hex) => `rgb(${[1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)).join(', ')})`;
-    const saved = fs.existsSync(settingsFile) ? JSON.parse(fs.readFileSync(settingsFile, 'utf8')).themeId ?? JSON.parse(fs.readFileSync(settingsFile, 'utf8')).ThemeId : undefined;
+    lastPicked = id;   // signed in (P04-09): the choice is saved on the ACCOUNT, not in settings.json; the restart check below proves it
     const ok = closedAfterPick && got.theme === id && got.bs === t.base && got.primary === t.semantic.primary.fill && got.bodyBg === t.vars['--tblr-body-bg']
-      && got.bodyPaint === rgb(t.vars['--tblr-body-bg']) && got.btnBg === rgb(t.semantic.primary.fill) && got.btnFg === rgb(t.semantic.primary.fg) && (saved === id || (id === themesCfg.default && saved === undefined));   // the default is never written until another theme is chosen
-    check(`theme ${id} (chosen in the top-bar switcher): page colours match themes.json and the choice is saved`, ok,
-      `menu closed ${closedAfterPick}, data-theme ${got.theme}/${got.bs}, primary ${got.primary}, body ${got.bodyPaint}, button ${got.btnBg} on ${got.btnFg}, saved "${saved}"`);
+      && got.bodyPaint === rgb(t.vars['--tblr-body-bg']) && got.btnBg === rgb(t.semantic.primary.fill) && got.btnFg === rgb(t.semantic.primary.fg) ;   // the default is never written until another theme is chosen
+    check(`theme ${id} (chosen in the top-bar switcher): page colours match themes.json`, ok,
+      `menu closed ${closedAfterPick}, data-theme ${got.theme}/${got.bs}, primary ${got.primary}, body ${got.bodyPaint}, button ${got.btnBg} on ${got.btnFg}`);
   }
 
   const shot = path.join(outDir, 'app-smoke.png');
@@ -270,6 +278,15 @@ try {
     await page.click('#dev-modal-open');
     const opened = await page.waitForSelector('.modal[role=dialog]', { timeout: 5000 }).then(() => true).catch(() => false);
     check('Modal: opens from a button', opened, opened ? 'dialog drawn' : 'no dialog');
+    // s47 (P04-UI-03): the focus trap. Tab and Shift+Tab must never leave the dialog (the forced change-password dialog
+    // depends on it). Ten presses each way cover the wrap in both directions (the dev dialog has two focusable controls).
+    const insideDialog = () => page.evaluate(() => !!document.activeElement && !!document.activeElement.closest('.modal[role=dialog]'));
+    let tabStayed = true, tabWhere = 'inside';
+    for (let i = 0; i < 10 && tabStayed; i++) { await page.keyboard.press('Tab'); if (!(await insideDialog())) { tabStayed = false; tabWhere = `left the dialog after ${i + 1} Tab(s)`; } }
+    check('Modal: Tab stays inside the dialog (focus trap)', tabStayed, tabWhere);
+    let backStayed = true, backWhere = 'inside';
+    for (let i = 0; i < 10 && backStayed; i++) { await page.keyboard.press('Shift+Tab'); if (!(await insideDialog())) { backStayed = false; backWhere = `left the dialog after ${i + 1} Shift+Tab(s)`; } }
+    check('Modal: Shift+Tab stays inside the dialog (focus trap)', backStayed, backWhere);
     await page.keyboard.press('Escape');
     const escClosed = await gone('.modal[role=dialog]');
     check('Modal: Escape closes it', escClosed, escClosed ? 'closed' : 'still open (nothing inside the dialog has focus)');
@@ -277,9 +294,27 @@ try {
     await page.click('#dev-modal-open'); await page.waitForSelector('.modal[role=dialog]');
     await page.click('.modal .btn-close');
     check('Modal: the X button closes it', await gone('.modal[role=dialog]'), 'closed');
+    const backOnOpener = await page.waitForFunction(() => document.activeElement && document.activeElement.id === 'dev-modal-open', null, { timeout: 3000 }).then(() => true).catch(() => false);
+    check('Modal: closing gives focus back to the button that opened it', backOnOpener, backOnOpener ? 'focus is on "Open modal"' : `focus is on ${await page.evaluate(() => document.activeElement && (document.activeElement.id || document.activeElement.tagName))}`);
     check('Spinner and skeleton: drawn (they animate, which visual-test mode switches off)',
       (await page.locator('#dev-spinner .spinner-border[role=status]').count()) === 1 && (await page.locator('.placeholder-glow .placeholder').count()) >= 1, 'spinner + glow placeholders found');
     check('Alert: shown with its title', (await page.locator('.alert').first().innerText()).includes('Please fix the form'), 'alert text found');
+    // s44 (P04-UI-01): the password field's show/hide button and strength bar, driven like a person would.
+    const pwType = () => page.getAttribute('#dev-password', 'type');
+    const pwActive = () => page.locator('.strength .strength-segment.active').count();
+    check('Password field: starts hidden, bar empty, rules shown', (await pwType()) === 'password' && (await pwActive()) === 0 && (await page.locator('.form-hint').count()) >= 1, `type ${await pwType()}, active ${await pwActive()}`);
+    await page.fill('#dev-password', 'abc');
+    await page.waitForFunction(() => document.querySelectorAll('.strength .strength-segment.active').length === 1, null, { timeout: 3000 }).catch(() => {});
+    check('Password field: typing "abc" fills 1 segment and says Weak', (await pwActive()) === 1 && (await page.locator('.strength-text').innerText()).trim() === 'Weak', `active ${await pwActive()}`);
+    await page.fill('#dev-password', 'Abcdef1!');
+    await page.waitForFunction(() => document.querySelectorAll('.strength .strength-segment.active').length === 4, null, { timeout: 3000 }).catch(() => {});
+    check('Password field: a full password fills 4 segments and says Strong', (await pwActive()) === 4 && (await page.locator('.strength-text').innerText()).trim() === 'Strong', `active ${await pwActive()}`);
+    await page.click('button[aria-label="Show password"]');
+    await page.waitForFunction(() => document.querySelector('#dev-password')?.type === 'text', null, { timeout: 3000 }).catch(() => {});
+    check('Password field: the eye button shows the password and keeps what was typed', (await pwType()) === 'text' && (await page.inputValue('#dev-password')) === 'Abcdef1!' && (await page.locator('button[aria-label="Hide password"]').count()) === 1, `type ${await pwType()}`);
+    await page.click('button[aria-label="Hide password"]');
+    await page.waitForFunction(() => document.querySelector('#dev-password')?.type === 'password', null, { timeout: 3000 }).catch(() => {});
+    check('Password field: clicking again hides it', (await pwType()) === 'password', `type ${await pwType()}`);
     // s12: the real Toolchains page asks IToolchainService about this PC (no fake data): five rows, each Ready or Missing.
     await page.evaluate(() => window.Blazor.navigateTo('/toolchains'));
     const rowsOk = await page.waitForFunction(() => document.querySelectorAll('tr[data-language]').length === 5, null, { timeout: 60000 }).then(() => true).catch(() => false);
@@ -307,8 +342,9 @@ try {
   await browser.close();
 
   // P02-12: the saved theme survives a restart. Stop this copy, start a new one on the same data folder, and the page
-  // must open in the theme settings.json holds (not the default, so the check can fail).
-  const savedId = JSON.parse(fs.readFileSync(settingsFile, 'utf8')).themeId ?? JSON.parse(fs.readFileSync(settingsFile, 'utf8')).ThemeId;
+  // must open in the last theme picked (not the default, so the check can fail). Since P04-09 that choice lives on the signed-in account;
+  // the new copy opens /login, attach() signs in again and the account's theme must be applied.
+  const savedId = lastPicked;
   try { execFileSync('taskkill', ['/PID', String(app.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* already gone */ }
   for (let i = 0; i < 20; i++) { try { await fetch(`http://127.0.0.1:${PORT}/json/version`); await sleep(500); } catch { break; } }   // wait for the port to close
   app = launch();

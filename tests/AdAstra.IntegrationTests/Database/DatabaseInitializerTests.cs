@@ -1,3 +1,4 @@
+using AdAstra.Domain;
 using AdAstra.Infrastructure.Database;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
@@ -19,6 +20,17 @@ public sealed class DatabaseInitializerTests : IDisposable
         if (Directory.Exists(_folder)) Directory.Delete(_folder, recursive: true);
     }
 
+    /// <summary>How many migrations this build of the app carries (Initial, Accounts, …), read from the assembly, not hard-coded.</summary>
+    private static readonly string ShippedMigrations = CountShippedMigrations();
+
+    private static string CountShippedMigrations()
+    {
+        using var db = AdAstraDbContext.ForFile(Path.Combine(Path.GetTempPath(), "adastra-count-" + Guid.NewGuid().ToString("N") + ".db"));
+        var count = db.Database.GetMigrations().Count();   // reads the compiled migrations; opens no file
+        Assert.True(count >= 2, "Expected at least Initial and Accounts.");
+        return count.ToString();
+    }
+
     private DatabaseInitializer NewInitializer(string? file = null) => new(file ?? DbFile, NullLogger<DatabaseInitializer>.Instance);
 
     private static string Scalar(string file, string sql)
@@ -31,13 +43,13 @@ public sealed class DatabaseInitializerTests : IDisposable
     }
 
     [Fact]
-    public void Initialising_a_missing_database_creates_the_file_with_the_first_migration()
+    public void Initialising_a_missing_database_creates_the_file_with_every_migration()
     {
         var result = NewInitializer().Initialize();
 
         Assert.True(result.Success, result.Problem?.What);
         Assert.True(File.Exists(DbFile));
-        Assert.Equal("1", Scalar(DbFile, "SELECT COUNT(*) FROM __EFMigrationsHistory"));
+        Assert.Equal(ShippedMigrations, Scalar(DbFile, "SELECT COUNT(*) FROM __EFMigrationsHistory"));
         Assert.Equal("2", Scalar(DbFile, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name IN ('SchemaInfo','AppEvents')"));
     }
 
@@ -66,7 +78,7 @@ public sealed class DatabaseInitializerTests : IDisposable
 
         Assert.True(second.Success);
         Assert.Equal("1", Scalar(DbFile, "SELECT COUNT(*) FROM AppEvents WHERE Message = 'kept'"));
-        Assert.Equal("1", Scalar(DbFile, "SELECT COUNT(*) FROM __EFMigrationsHistory"));
+        Assert.Equal(ShippedMigrations, Scalar(DbFile, "SELECT COUNT(*) FROM __EFMigrationsHistory"));
     }
 
     [Fact]

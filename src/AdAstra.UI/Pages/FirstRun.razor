@@ -1,0 +1,39 @@
+@page "/first-run"
+@layout BareLayout
+@* Screen `shared-login`, state `first-run` (P04-UI-02b, D-038): creates the first administrator when the database holds no account.
+   All rules live in FirstRunViewModel (tested without a browser); this file binds the fields, shows its state and moves on.
+   If an account already exists the page leaves at once (the service would refuse anyway). *@
+@inject FirstRunViewModel Model
+@inject ICurrentSession Session
+@inject NavigationManager Navigation
+
+<PageTitle>Create the administrator account - Ad Astra</PageTitle>
+@if (_ready)
+{
+    <FirstRunPanel DisplayName="@Model.DisplayName" DisplayNameChanged="v => Model.DisplayName = v ?? string.Empty"
+                   Username="@Model.Username" UsernameChanged="v => Model.Username = v ?? string.Empty"
+                   Password="@Model.Password" PasswordChanged="v => Model.Password = v ?? string.Empty"
+                   ConfirmPassword="@Model.ConfirmPassword" ConfirmPasswordChanged="v => Model.ConfirmPassword = v ?? string.Empty"
+                   Message="@Model.Message" Busy="@Model.Busy" OnSubmit="SubmitAsync" />
+}
+
+@code {
+    private bool _ready;
+
+    protected override async Task OnInitializedAsync()
+    {
+        if (!await Model.IsNeededAsync())
+        {
+            Navigation.NavigateTo(Session.Actor is null ? "/login" : "/", replace: true);
+            return;
+        }
+        _ready = true;
+    }
+
+    private async Task SubmitAsync()
+    {
+        var outcome = await Model.SubmitAsync();
+        if (outcome == FirstRunOutcome.Created) Navigation.NavigateTo(Session.Actor is null ? "/login" : "/");
+        else if (outcome == FirstRunOutcome.NotAllowed) Navigation.NavigateTo("/login");
+    }
+}

@@ -31,6 +31,13 @@
             </AppCard>
         </div>
         <div class="col-md-6">
+            <AppCard Title="Password field">
+                <PasswordField Id="dev-password" Label="New password" Placeholder="Type a password" ShowStrength @bind-Value="_password"
+                               Hint="Use 8 or more characters with upper and lower case letters, a digit and a special character." />
+                <div class="d-flex gap-2"><AppAvatar Name="Ada Lovelace" /><AppAvatar /></div>
+            </AppCard>
+        </div>
+        <div class="col-md-6">
             <AppCard>
                 <AppSkeleton Glow="true">
                     <AppPlaceholder Cols="6" />
@@ -51,6 +58,7 @@ else
 
 @code {
     private bool _open;
+    private string? _password;
 
     private void ShowSuccess() => Toasts.Show(ToastKind.Success, "Saved.", "Success");
     private void ShowError() => Toasts.Show(ToastKind.Error, "Something went wrong.", "Error");

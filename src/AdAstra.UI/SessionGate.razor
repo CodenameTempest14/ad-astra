@@ -1,0 +1,46 @@
+@implements IDisposable
+@inject NavigationManager Navigation
+@inject ICurrentSession Session
+@inject AuthenticationService Auth
+@* P04-UI-02c: the start-up gate. Wraps the routed page (AppRoot) and, for every page change, asks StartupGate (a pure rule, tested)
+   where the person belongs: no account at all -> /first-run, nobody signed in -> /login, signed in -> not the login or first-run
+   page again. Until it has decided, the page is not drawn (no flash of the shell for a signed-out person). It also decides again
+   when the session changes (sign out), so a page can never stay on screen after the person left. The service layer is still the
+   authority: this gate decides which SCREEN is shown, never what is allowed. *@
+@if (_allowed)
+{
+    @ChildContent
+}
+
+@code {
+    private bool _allowed;
+    private int _decision;
+
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    protected override void OnInitialized() => Session.Changed += OnSessionChanged;
+
+    protected override Task OnParametersSetAsync() => DecideAsync();
+
+    private async Task DecideAsync()
+    {
+        var mine = ++_decision;   // a newer decision (another navigation) wins over a slower older one
+        var path = Navigation.ToBaseRelativePath(Navigation.Uri);
+        var signedIn = Session.Actor is not null;
+        // The database is only asked while nobody is signed in: once somebody is, an account exists by definition.
+        var needsFirst = !signedIn && await Auth.NeedsFirstAdministratorAsync();
+        if (mine != _decision) return;
+
+        var redirect = StartupGate.RedirectFor(path, needsFirst, signedIn);
+        _allowed = redirect is null;
+        if (redirect is not null) Navigation.NavigateTo(redirect, replace: true);
+    }
+
+    private void OnSessionChanged() => _ = InvokeAsync(async () =>
+    {
+        await DecideAsync();
+        StateHasChanged();
+    });
+
+    public void Dispose() => Session.Changed -= OnSessionChanged;
+}

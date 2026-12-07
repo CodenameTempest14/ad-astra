@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Login first-run state (wireframe)</title>
+<!-- Uses the app's own bundled CSS (Tabler 1.7.1, Inter, generated theme), so the wireframe renders offline and like the app. -->
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/components.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--tblr-body-bg); color: var(--tblr-body-color); font-family: var(--tblr-font-sans-serif); }
+  #frame { width: 480px; }
+  .rules { list-style: none; padding: 0; margin: .5rem 0 0; font-size: .8125rem; }
+  .rules li { display: flex; align-items: center; gap: 6px; }
+  .rules .icon { width: 16px; height: 16px; }
+  .rules .met { color: var(--tblr-body-color); } .rules .met .icon { color: var(--tblr-success); }
+  .rules .unmet { color: var(--tblr-secondary-color); }
+</style>
+</head>
+<body><div id="frame">
+<!-- D-038: the database holds no accounts, so the login page asks for the first administrator.
+     No account ships with a known password. The P9 first-run wizard wraps this step later.
+     D-041 rules are listed under the new password; each rule shows an icon AND a word, never colour alone. -->
+<div class="card card-md">
+ <div class="card-body">
+  <h2 class="h2 text-center mb-2">Create the administrator account</h2>
+  <p class="text-secondary text-center mb-4">No accounts exist yet. This first account can create teachers, students and other administrators.</p>
+  <div class="mb-3">
+   <label class="form-label required" for="n">Display name</label>
+   <input id="n" class="form-control" value="Sample Administrator">
+  </div>
+  <div class="mb-3">
+   <label class="form-label required" for="u">Username</label>
+   <input id="u" class="form-control" value="admin.sample">
+  </div>
+  <div class="mb-3">
+   <label class="form-label required" for="p">Password</label>
+   <div class="input-group input-group-flat">
+    <input id="p" type="password" class="form-control" value="Sample-pw1">
+    <span class="input-group-text">
+     <a href="#" class="link-secondary" title="Show password" aria-label="Show password"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 12a2 2 0 1 0 4 0a2 2 0 0 0 -4 0"/><path d="M21 12c-2.4 4 -5.4 6 -9 6c-3.6 0 -6.6 -2 -9 -6c2.4 -4 5.4 -6 9 -6c3.6 0 6.6 2 9 6"/></svg></a>
+    </span>
+   </div>
+   <div class="strength" data-bs-strength="good"><div class="strength-segment active"></div><div class="strength-segment active"></div><div class="strength-segment active"></div><div class="strength-segment"></div></div>
+   <ul class="rules">
+    <li class="met"><svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg>At least 8 characters</li>
+    <li class="met"><svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg>An uppercase and a lowercase letter</li>
+    <li class="met"><svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg>A number</li>
+    <li class="met"><svg xmlns="http://www.w3.org/2000/svg" class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg>A special character, for example ! ? # -</li>
+   </ul>
+  </div>
+  <div class="mb-2">
+   <label class="form-label required" for="c">Confirm password</label>
+   <input id="c" type="password" class="form-control" value="Sample-pw1">
+  </div>
+  <div class="form-footer"><button type="button" class="btn btn-primary w-100">Create account and sign in</button></div>
+ </div>
+</div>
+</div></body></html>

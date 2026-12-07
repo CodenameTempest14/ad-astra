@@ -1,9 +1,17 @@
 <Project Sdk="Microsoft.NET.Sdk">
 
-  <!-- Use cases and service interfaces. References nothing: the inner layer (MASTER-PLAN §8). -->
+  <!-- Use cases and service interfaces (MASTER-PLAN §8). References only AdAstra.Domain (P04-05; checked by
+       SolutionWiringTests). EF Core's base package (no SQLite provider) is here so services can query through
+       IAppDbContext with LINQ; the provider, mapping and migrations stay in Infrastructure. -->
   <PropertyGroup>
     <TargetFramework>net10.0</TargetFramework>
     <RootNamespace>AdAstra.Application</RootNamespace>
   </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.EntityFrameworkCore" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AdAstra.Domain\AdAstra.Domain.csproj" />
+  </ItemGroup>
 
 </Project>

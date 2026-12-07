@@ -438,4 +438,240 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** s36 decisions 1–6 (Close Report).
 - **Next steps:** CLOSE-06 (sign-off, push, PR, tag).
 - **Owner explanation/review needed:** s36 decisions 1 and 3; push approval.
+- **Addendum (same session):** owner signed off Phase 3; PR #7 approved by Shem and merged (`8670884`); tag `phase-03-complete` pushed; **P03-CLOSE-06 ticked — Phase 3 complete (31/31)**. Stress-test rule stays Phase 3 only. Next: Phase 4 plan for owner approval.
+- **Owner review:** s36 decisions 1–6 confirmed by the owner.
 
+## 2026-12-03 — P04 s37: Phase 4 opened (plan approved, OPEN-01..06)
+
+- **Status:** Completed (auto-pilot, owner only). No code changed.
+- **Goal:** present the Phase 4 plan in plan mode, get it approved, open the phase.
+- **Changes made:** plan approved with 4 owner choices (D-037 PBKDF2-SHA256 600k, D-038 first-run admin on the login page, D-039 ClosedXML, D-040 F-TCH-02 service only); Opening Report, brief, `PHASE_PLAN.md`; `DATABASE.md` (ERDs + 11 walkthroughs); checklist +P04-09 (theme on the account) and +UI-05..07; PHASE_INDEX brought up to date; CURRENT_STATE cut back to Phase 4.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-03_s37_CLOSE.md).
+- **Build/tests run:** none (docs only); `phase-report`, `check-readmes`.
+- **Problems and diagnosis:** the OPEN-04 web re-check contradicted the plan twice (NIST rev 4: 15-char minimum for password-only; OWASP: generic message even when locked); raised as owner questions with defaults.
+- **Decisions:** D-037..D-040; s37 decisions 1–6 (Close Report).
+- **Next steps:** owner answers the 2 questions; P04-OPEN-07 targets; then P04-05/01/02 test-first.
+- **Owner explanation/review needed:** s37 decisions, push of the s37 commits. The 2 questions were answered at the close: D-041 (password: 8+ with upper, lower, digit, special), D-042 (generic message).
+
+## 2026-12-03 — P04 s38: OPEN-07 wireframe templates, P04-05 data-access pattern
+
+- **Status:** Completed (auto-pilot, owner only; owner ended the session after P04-05).
+- **Goal:** P04-OPEN-07, then P04-05.
+- **Changes made:** 7 authored wireframe templates (login panel, account filter bar and table, create/edit, reset, change-password, confirm-destructive dialogs) + `shared-login` locked/first-run states, agent-approved, registry 79/79. New `AdAstra.Domain` project (entities moved), `IAppDbContext`/`IAppDbContextFactory` in Application (+ EF Core base package), `AppDbContextFactory` (FK on, pooling off) in DI. P4 8/40.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-03_s38_CLOSE.md).
+- **Build/tests run:** build OK; `dotnet test` 392/392; new tests red first (compile); FK-off and planted raw-SQL mutations both caught; `app-smoke` OK; captures OK; check-readmes (known folders only).
+- **Problems and diagnosis:** capturing `shared-login` overwrote its live candidate images (restored); first table draft overflowed the content width (redesigned).
+- **Decisions:** 10 in the Close Report (EF Core in Application, templates-not-targets for OPEN-07, account-table actions, …). No new D- number.
+- **Next steps:** P04-01 migration (on a copy of an `Initial`-era database), P04-02 hasher; push needs the owner's yes.
+
+## 2026-12-03 — P04 s39: P04-01 accounts migration, P04-02 PBKDF2 hasher
+
+- **Status:** Completed (auto-pilot, owner only; stopped after the session goal on purpose).
+- **Goal:** P04-01, then P04-02, both test-first.
+- **Changes made:** `User`/`UserRole`/`AuditEvent`/`SystemSetting` + enums in `AdAstra.Domain`; mapping (NOCASE unique username, CHECK from enum names, RESTRICT FKs, UTC on read) and migration `Accounts` (CREATE only). `IPasswordHasher` (Application) + `Pbkdf2PasswordHasher` (Infrastructure, D-037: 600,000 iterations, NFKC, fixed-time compare), registered in DI. P4 10/40.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-03_s39_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 433/433; new tests red first (compile, then pending-model run-time red); 4 schema and 3 hasher mutations each caught by their own tests only; a copy of the real `Initial`-era database upgraded (integrity ok); `app-smoke` OK twice; check-readmes (known folders only).
+- **Problems and diagnosis:** a wrong expected role order in a new test (enum order); two P02 tests hard-coded one migration (now read the shipped count).
+- **Decisions:** 11 in the Close Report (enums as names + CHECK, UTC on read, NFKC, 10M iteration cap, dummy verify needed in P04-03, …); implementation note under D-037. No new D- number.
+- **Next steps:** P04-03 authentication service, P04-03a/04 roles and Guard; push needs the owner's yes.
+
+## 2026-12-03 — P04 s40: P04-03 authentication service
+
+- **Status:** Completed (auto-pilot, owner only; owner chose to close after P04-03 instead of starting P04-03a).
+- **Goal:** P04-03 test-first; P04-03a as a stretch only.
+- **Changes made:** `AccountRules.cs` (`PasswordPolicy` D-041 with the `Accounts.PasswordMinimumLength` setting, never below 8; `UsernameRule` ASCII letters/digits/`._-`), `AuthenticationService` (sign-in with one shared failure object, D-042; one `Verify` per attempt with a dummy hash; lockout 5 → 15 min from `TimeProvider`; rehash; audit rows without secrets or typed unknown usernames; first administrator Teacher + Administrator, D-038/D-007; change password), registered in DI. P4 11/40.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-03_s40_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 488/488; new tests compile-red then stub-red (21/28, 25/27); 12 mutations each caught by their own tests only; end-to-end scan with the real PBKDF2 hasher finds no password in any stored row; `app-smoke` OK; check-readmes (known folders only).
+- **Problems and diagnosis:** a `sed` left a blank first line (fixed before commit); unread primary-constructor parameters break the warnings-as-errors build of a stub (pragma on the stub only).
+- **Decisions:** 12 in the Close Report (shared failure object, dummy verify for every failure, unknown usernames not stored, counter reset on lock, trimming, space as special, same-password refused, …). No new D- number.
+- **Next steps:** P04-03a/04 `Actor`/`Permission`/`Guard`/`ICurrentSession` and role combinations (Opus 5.5); push needs the owner's yes.
+
+## 2026-12-04 — P04 s41: P04-03a roles and P04-04 service-level guards
+
+- **Status:** Completed (auto-pilot, owner only; ran on Sonnet 5.5 although Opus 5.5 was advised).
+- **Goal:** P04-03a and P04-04, test-first.
+- **Changes made:** `Authorization.cs` (`Permission`, `RoleRules`, `Actor`, `NotAuthorizedException`, `ICurrentSession`/`CurrentSession`, `Guard`, `AccountAdministrationService`); `ChangePasswordAsync` now takes the actor; three new `AccountError` values; DI registrations. P4 13/40.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s41_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 526/526; compile-red first; 10 mutations each caught by their own tests only; `app-smoke` OK; check-readmes (known folders only).
+- **Problems and diagnosis:** a live mutation was caught by the Stop hook (my own, restored); `mv` restore kept an old timestamp so MSBuild did not rebuild (touch fixes it); an unused-parameter mutation broke the warnings-as-errors build.
+- **Decisions:** 8 in the Close Report (async `Guard`, refusal audit shape, permission table, actor-only password change, small administration service, session without events, last-admin rule, atomicity limit). No new D- number.
+- **Next steps:** P04-08 audit scan, P04-06/07 backup and restore; push needs the owner's yes.
+
+## 2026-12-04 — P04 s42: P04-08 secret scan, P04-06 backup, P04-07 restore
+
+- **Status:** Completed (auto-pilot, owner only).
+- **Goal:** P04-08, then P04-06 and P04-07, test-first.
+- **Changes made:** `SecretLeakTests` (real PBKDF2 + real Serilog file; scans audit columns and log lines for passwords, typed unknown name, stored hashes; two canary tests); `IBackupService` + `SqliteBackupService` (online backup to `backups\adastra-<UTC>.db`, integrity check, staged and validated restore with `-before-restore` safety copy, sign-out, audit row in the restored database); `AppPaths.BackupFolder`; DI registration.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s42_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 540/540; compile-red first; 5 mutations each caught by their own tests; `app-smoke` OK; check-readmes (known folders only).
+- **Problems and diagnosis:** none that cost time; an uncommitted s36 Close Report edit that is not mine was left alone and asked about.
+- **Decisions:** 6 in the Close Report (online backup, no `BackupRecords` table yet, restore order and migration-history check, actor column after restore, backup folder, scan scope).
+- **Next steps:** P04-09, P04-UI-01 / UI-02; push needs the owner's yes.
+
+## 2026-12-04 — P04 s43: P04-09 theme follows the account
+
+- **Status:** Completed (auto-pilot, owner only; P04-UI-01 left for a fresh session).
+- **Goal:** P04-09, test-first.
+- **Changes made:** `ThemeService` reads and saves the theme on `Users.ThemeId` while someone is signed in and uses `settings.json` as the device default otherwise; `ICurrentSession.Changed` event; `AccountThemeTests` (10).
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s43_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 550/550; compile-red first; 2 mutations caught; `app-smoke` OK.
+- **Problems and diagnosis:** none; the s36 Close Report edit that is not mine was left uncommitted and asked about again.
+- **Decisions:** 5 in the Close Report (device default kept, session event, save equal choice, DB error fallback, optional constructor parameters).
+- **Next steps:** P04-UI-01, P04-UI-02; push approved by the owner for `codenametempest14`.
+
+## 2026-12-04 — P04 s44: P04-UI-01 password-field + avatar
+
+- **Status:** Completed (auto-pilot, owner only).
+- **Goal:** P04-UI-01, test-first, UI-GATE.
+- **Changes made:** `PasswordField` (show/hide, strength bar from `PasswordPolicy`), `AppAvatar` (initials/icon, shapes, sizes, tint, status), 3 icons, 2 UI-GATE targets (agent-approved), specimens, dev-page demo, 5 new app-smoke checks.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s44_CLOSE.md).
+- **Build/tests run:** build 0 warnings; compile-red first; `dotnet test` 581/581; Playwright pass No Mismatch (both, 4 themes); `app-smoke` OK; `theme-check` 0 failures; 3 mutations red in the new tests.
+- **Problems and diagnosis:** the Playwright limit (0.5 % of the page) did not see square avatars drawn round (0.06 %); render tests cover small details. Proposal for a stricter small-element check is with the owner.
+- **Decisions:** 7 in the Close Report (strength = unmet rules, no Tabler JS, no photos, no red border, agent-approved targets, render tests, dev page demo).
+- **Next steps:** P04-UI-02 login; push needs the owner's yes.
+
+- **Addendum (s44, owner yes):** D-043 local limit in `compare.mjs` (40 px per 32×32 tile), test-first; the square-avatar mutation is now a Mismatch; all 19 existing elements still pass.
+
+## 2026-12-04 — P04 s45: P04-UI-02 shared-login (+ housekeeping)
+
+- **Status:** Completed (auto-pilot, owner only).
+- **Goal:** owner answers (push, revert the stray s36 edit, confirm reviews), then P04-UI-02, test-first, UI-GATE.
+- **Changes made:** `LoginViewModel` (rules), `LoginPanel` + `/login` page, 3 UI-GATE targets (agent-approved), `AppButton` merges a caller's `class` (bug found by the first pass), `app-login` real-window check with `tools/seed-account`; s44 commits pushed (`81489d7..34ecc80`); s36 stray edit reverted; s37/38/41–44 reviews recorded as confirmed.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s45_CLOSE.md).
+- **Build/tests run:** build 0 warnings; stub-red first; `dotnet test` 596/596; Playwright pass No Mismatch (12 captures, 0 px); `app-smoke` OK; `app-login` OK (real window, account theme applied); `theme-check` 0 failures; 7 mutations red in the new tests.
+- **Problems and diagnosis:** first pass Mismatch = `AppButton` lost its `btn` classes when a caller added `class`; fixed test-first.
+- **Decisions:** 8 in the Close Report (view-model, locked = hint after 3 failures, empty field message, template changes, AppButton merge, agent-approved targets, seed helper, redirect to `/`).
+- **Next steps:** owner decides the start-up gate and the first-run screen (nothing sends a signed-out person to `/login`; a fresh install has no account); then P04-UI-03.
+
+## 2026-12-04 — P04 s46: first-run screen + start-up gate (P04-UI-02b, 02c)
+
+- **Status:** Completed (auto-pilot, owner only). Owner confirmed s45 and said yes to the gate and the first-run screen.
+- **Goal:** first-run screen (D-038) and the start-up gate with the sidebar user and Sign out wired to the session; test-first, UI-GATE.
+- **Changes made:** `FirstRunViewModel`, `FirstRunPanel` + `/first-run`, two new `shared-login` target states (agent-approved), `StartupGate` (pure rule) + `SessionGate` in `AppRoot`, `ICurrentSession.User`, real name and role in the sidebar, Sign out; `app-gate` real-window check; `app-login`, `app-smoke`, `app-contrast` now sign in first.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s46_CLOSE.md).
+- **Build/tests run:** build 0 warnings; stub-red first; `dotnet test` 647/647 (+51); Playwright pass `shared-login` 20 Match, 0 px; `app-gate` 19 checks OK; `app-login`, `app-smoke` (5 modes), `app-contrast` (56 combinations), `theme-check` all OK; mutations red (one survivor on the view-model found and closed with a new test).
+- **Problems and diagnosis:** card taller than 768 px (compacted); the gate broke three real-window scripts and `app-smoke`'s settings.json theme check (fixed: sign in, restart check proves the account theme); a mutation helper's backup path bug (restored, proved with `cmp`).
+- **Decisions:** 9 in the Close Report.
+- **Next steps:** P04-UI-03 `teacher-account-management`, then P04-UI-04; owner reviews the Close Report decisions and answers two questions (error-state scroll, dev pages in the shipped build).
+
+## 2026-12-04 — P04 s47: account service, view model and modal focus trap (for P04-UI-03)
+
+- **Status:** Partially completed, stopped at a clean point (step-by-step, owner only, Sonnet 5.5; owner: don't push yet).
+- **Goal:** P04-UI-03 `teacher-account-management`; this session did the non-visual first half.
+- **Changes made:** `AccountAdministrationService` gained list / create / rename / reset password (app-made temporary passwords via `TemporaryPassword`, shown once, never stored or audited); `AccountManagementViewModel` (dialogs, plain-word errors, no self role change or self deactivate); `AppModal` focus trap (`adAstra.trapFocus` in `index.html`, focus returns to the opener); `SecretLeakTests` covers create and reset.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s47_CLOSE.md).
+- **Build/tests run:** build 0 warnings; stub-red / compile-red first; `dotnet test` 711/711 (+64); `app-smoke` OK in all 5 modes (new modal checks failed first, then passed); 9 mutations red in their own tests.
+- **Problems and diagnosis:** a mutation helper that silently changed nothing (found by comparing with the backup; redone with an assert); a failed build followed by a smoke run on the old exe (lesson repeated).
+- **Decisions:** 8 in the Close Report (temporary passwords, deactivate only, Accounts sidebar row, service location, reset lifts lockout, self-protection in the view model, edit dialog, JS helper).
+- **Next steps:** steps 4–8 of the approved plan (components, `/accounts`, forced change-password dialog, sidebar row, UI-GATE targets with owner approval each, Playwright pass); owner answers whether the self-protection rules belong in the service; push still waiting for a yes.
+
+## 2026-12-04 — P04 s48: account-management screen (P04-UI-03, forced change-password dialog still to do)
+
+- **Status:** Partially completed, stopped at a clean point (auto-pilot, owner only, Sonnet 5.5; no push).
+- **Goal:** P04-UI-03 `teacher-account-management`: components, page, sidebar row, targets, Playwright pass, real-window check.
+- **Changes made:** `AccountFilterBar`, `AccountListTable`, `AccountFormDialog`, `AccountConfirmDialog`, `TemporaryPasswordDialog`, `Pages/Accounts.razor`; `AccountDisplay` / `AccountRowActions` (pure rules, tested); `ShellRole.Administrator` + Accounts row; view model registered; 7 UI-GATE targets (agent-approved); `npm run app-accounts`.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s48_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 751/751 (+40); Playwright pass first Mismatch (found touching badges and a table wider than the page), then **No Mismatch 28/28**; `app-accounts` 28 checks OK; `app-smoke` 4 modes, `app-gate`, `app-login`, `app-contrast` (56), `theme-check` OK; 7 mutations red.
+- **Problems and diagnosis:** Razor drops whitespace between `@if` blocks; table 1142 px in a 1078 px card (measured); targets lacked `components.css`; `app-smoke` row count hard-coded; I wrote `AccountDisplay` and its tests together (closed with mutations).
+- **Decisions:** 8 in the Close Report (wireframe deviations, no Unlock, Edit moves to the menu on locked rows, tighter padding, shell role, live filters, result alert, Copy).
+- **Next steps:** forced change-password dialog (a temporary password is not yet forced to change), then tick P04-UI-03; owner reviews the agent-approved targets and decisions; push still waiting for a yes.
+
+## 2026-12-04 — P04 s49: forced change-password dialog (P04-UI-03 done)
+
+- **Status:** Completed (auto-pilot, owner only, Sonnet 5.5; owner: don't push yet).
+- **Goal:** finish P04-UI-03: a person who signs in with a temporary password must choose their own before using anything.
+- **Changes made:** `ChooseNewPasswordAsync` + `MarkPasswordChanged`, `ChangePasswordViewModel`, `AppModal Closable`, `ChangePasswordDialog` in `ShellLayout`, 3 `change-password-dialog` target states (agent-approved), `PasswordField` is-invalid fix + corrected `password-field` target, `app-accounts` +13 checks, P04-UI-03 ticked, P04-F01 noted.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s49_CLOSE.md).
+- **Build/tests run:** build 0 warnings; stubs red first (15), `dotnet test` 769/769 (+18); 4 mutations red; Playwright `change-password-dialog` 12 Match, `shared-login` 20 Match, `password-field` 4 Match; `app-accounts` 41 checks, `app-login`, `app-gate`, `app-smoke`, `theme-check` OK.
+- **Problems and diagnosis:** first pass a Mismatch, found the PasswordField invalid-state bug; a useless stash "baseline"; one unexplained flake on `password-field` astra-dark.
+- **Decisions:** 8 in the Close Report.
+- **Next steps:** P04-UI-04 `teacher-backup-restore`; owner reviews decisions and answers whether to tick P04-F01 and whether to push.
+
+## 2026-12-04 — P04 s50: backup and restore screen (P04-UI-04 done)
+
+- **Status:** Completed (auto-pilot, owner only, Sonnet 5.5; owner: don't push yet).
+- **Goal:** the administrator's screen over `IBackupService`: make a backup, see the history, restore one behind a typed-word confirmation.
+- **Changes made:** `BackupRestoreViewModel` (28 tests), `BackupListTable` + `RestoreConfirmDialog` (7 render tests), `/backup` page and sidebar row, 7 `teacher-backup-restore` target states (agent-approved), `app-backup` real-window script (23 checks), P04-UI-04 ticked. Bug fix in `SqliteBackupService` (a non-database file got the generic message). Backup badge colour moved to `bg-primary-lt` (contrast).
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s50_CLOSE.md).
+- **Build/tests run:** build 0 warnings; stub red 27/27 then green; `dotnet test` 805/805 (+36); 6 mutations red; Playwright `teacher-backup-restore` 28 Match; `app-backup`, `app-accounts`, `app-gate`, `app-smoke`, `app-contrast` (64 combinations, 0 failures), `theme-check` OK.
+- **Problems and diagnosis:** the real window found the plain-text-file message bug; contrast scan found `bg-blue-lt` failing (and the same flaw in the accounts list, not changed); smoke script hard-coded 6 rows; two load-related flakes, cause not found.
+- **Decisions:** 10 in the Close Report.
+- **Next steps:** owner answers the accounts-badge question; P04-UI-05 `admin-academic-structure`; owner reviews decisions and answers whether to push.
+
+## 2026-12-04 — P04 s51: accounts-list badge contrast fix, F01 ticked
+
+- **Status:** Completed (auto-pilot, owner only, Sonnet 5.5; no push asked).
+- **Goal:** fix the four failing accounts-list badges (owner yes) and record the owner's confirmation of the s46–s50 reviews.
+- **Changes made:** badge classes in `AccountListTable`, accounts route added to the committed `app-contrast` scan, `teacher-account-management` targets re-captured (and given the missing "Backup and restore" sidebar row), P04-F01 ticked.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s51_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 805/805; `app-contrast` red (16) then 68 combinations 0 failures; Playwright `teacher-account-management` 28 Match.
+- **Problems and diagnosis:** first pass 28/28 Mismatch in one sidebar tile: the targets lacked the s50 sidebar row (not the badges); fixed.
+- **Decisions:** 3 in the Close Report.
+- **Next steps:** P04-UI-05 `admin-academic-structure` starts with the academic table design and acceptance test (Opus 5.5); push still pending the owner's yes.
+
+
+## 2026-12-04 — P04 s52: academic structure data half (tables, migration, service)
+
+- **Status:** Completed as planned (auto-pilot, owner only, Opus 5.5; no push asked). No item ticked: P04-F03 waits for its screen.
+- **Goal:** first half of P04-UI-05 / P04-F03 (F-ADM-04): design and delete rules, acceptance test first, migration, service.
+- **Changes made:** DATABASE.md §2.1 keys and delete rules; entities `AcademicStructure.cs`; migration `AcademicStructure` (6 tables, only CREATE); `AcademicStructureService` + result/view types; DI registration; 33 new tests (acceptance 2, schema 11, migration 2, service 18); two older tests no longer hard-code the migration count.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s52_CLOSE.md).
+- **Build/tests run:** build 0 warnings; compile-red, run-red, then green; `dotnet test` 838/838; 8 mutations each red only in their own tests; copy of the real local database upgraded (integrity ok); `app-smoke` OK.
+- **Problems and diagnosis:** 2 older tests asserted "2 migrations" as "up to date"; now they count the app's migrations.
+- **Decisions:** 9 in the Close Report (archive instead of delete for used terms; section delete cascades its member rows; archived term read-only; and others).
+- **Next steps:** P04-UI-05 screen (view model, page, sidebar row, targets, Playwright pass, re-pass `/accounts` and `/backup`); Sonnet 5.5.
+
+
+## 2026-12-04 — P04 s53: academic structure screen (P04-UI-05) and the academic feature (P04-F03)
+
+- **Status:** Completed as planned (auto-pilot, owner only, Sonnet 5.5). Pushed `codenametempest14` to the s52 commit at the start and to the s53 commit `d430f97` at the end (owner's yes both times). The owner's "fix the badge contrast" needed nothing (s51 had done it).
+- **Goal:** P04-UI-05 `admin-academic-structure`: view model, components, `/academic` page, sidebar row, UI-GATE targets, Playwright pass, real-window script.
+- **Changes made:** `AcademicStructureViewModel` + `AcademicDisplay`; `Components/Academic/*`; `Pages/AcademicStructure.razor`; specimen with 10 states; `school` icon; sidebar row; DI; targets for 10 states x 4 themes; three earlier targets got the new sidebar row; `app-academic.mjs`; contrast scan +4 states; smoke test updated.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s53_CLOSE.md).
+- **Build/tests run:** build 0 warnings; compile-red then green; `dotnet test` 888/888; view model mutations 4 of 5 red (the busy guard cannot be tested against real SQLite: test removed), render mutations 2 of 2 red; Playwright pass 32 Match + 8 Acceptable deviation (native date glyph) + 0 Mismatch; earlier pages re-passed (28/28, 28/28, 12/12); `app-academic` 41 checks, `app-accounts`, `app-backup`, `app-gate`, `app-smoke` OK; `app-contrast` 84 combinations 0 failures; `theme-check` 0 failures.
+- **Problems and diagnosis:** a busy-guard test that could not fail (removed); three layout faults found by looking at the target images (fixed in the components); a greedy-regex patch that mis-placed the sidebar row in 14 files (reverted, redone); `change-password-dialog` targets stale since s50 (fixed); two flakes, cause not found.
+- **Decisions:** 12 in the Close Report (one page with three tabs; archive is one click; native date fields with an accepted deviation; no search in the people pick-lists; and others).
+- **Next steps:** ask the owner the decisions; P04-UI-06 `admin-class-import` (Opus 5.5 for the import rules), then P04-UI-07; P04-F04 still open; push pending the owner's yes.
+
+
+## 2026-12-04 — P04 s54: class-list import, rules half (P04-UI-06 / P04-F02, not ticked)
+
+- **Status:** Partly done on purpose (auto-pilot, owner only, Sonnet 5.5; stopped at a clean point, the session was very long). Not pushed.
+- **Goal:** F-ADM-03 import rules, tests first.
+- **Changes made:** owner decisions in DATABASE.md §3.4; `CsvTableParser`, `ClassListInterpreter`, `ClassListImportService` with result types; 36 unit and 13 integration tests; READMEs.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s54_CLOSE.md).
+- **Build/tests run:** build 0 warnings; compile-red first; `dotnet test` 937/937; 15 mutations all red (one survivor fixed with a new test).
+- **Problems and diagnosis:** line numbers equal to row positions hid a wrong line number (new test with non-sequential lines).
+- **Decisions:** 8 in the Close Report (error rows skipped, duplicates, already-enrolled, limits, permissions).
+- **Next steps:** file readers (.csv encoding, .xlsx via ClosedXML), then the wizard screen and its UI-GATE; Sonnet 5.5.
+
+
+## 2026-12-04 — P04 s55: class-list file reader (P04-UI-06 / P04-F02, not ticked)
+
+- **Status:** Part (a) done (auto-pilot, owner only, Opus 5.5); stopped at a clean point, the owner chose to refresh before the screen. Not pushed.
+- **Goal:** `.csv` / `.xlsx` file reading for F-ADM-03, tests first.
+- **Changes made:** `IClassListFileReader` (Application), `ClassListFileReader` (Infrastructure, ClosedXML 0.105.1 added to `Directory.Packages.props`), DI registration of the reader and `ClassListImportService`; 28 unit tests; READMEs.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s55_CLOSE.md).
+- **Build/tests run:** build 0 warnings; compile-red, then red against a stub; `dotnet test` 965/965; 14 mutations all red (one survivor closed by a circular-formula test); app-smoke OK.
+- **Problems and diagnosis:** ClosedXML saves formulas without a stored value (reader now works them out when missing); a weak `.xls` assertion tightened.
+- **Decisions:** 7 in the Close Report (formula values, UTF-16, 50 MB unpacked guard, refused types, number text, row numbers, singletons).
+- **Next steps:** the `admin-class-import` wizard screen and its UI-GATE, then tick P04-UI-06 and P04-F02; Sonnet 5.5.
+
+## 2026-12-04 — P04 s56: class-list import screen (P04-UI-06 and P04-F02 done)
+
+- **Status:** Done (auto-pilot, owner only, Opus 5.5); P04 28/42. Stopped after the session goal. Not pushed.
+- **Goal:** the `admin-class-import` wizard screen, its UI-GATE and real-window script; tick P04-UI-06 and P04-F02.
+- **Changes made:** `ClassImportViewModel` (Application/Import), `ClassImportWizard` component, `/import` page, "Import class list" button on the Sections tab of `/academic`, hidden-page breadcrumb entry, two icons, CSS (scroll box, print, focus ring), DI registration; targets `admin-class-import` (4 states x 4 themes) and 4 re-captured `admin-academic-structure` states; `app-import` script; `pass.mjs` capture check; 3 states added to `app-contrast`; READMEs.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s56_CLOSE.md).
+- **Build/tests run:** build 0 warnings; tests compile-red, 14/15 red against a stub, green; `dotnet test` 980/980; 12/12 mutations red; pass 16/16 Match 0 px; academic re-pass no Mismatch (twice); `app-import` 23/23; `app-contrast` 96 combinations 0 failures; `app-academic`, `app-smoke` OK.
+- **Problems and diagnosis:** a file over 5 MB made Blazor throw before the reader (declared-size check in `OpenReadStream`); fractional layout positions drew text differently in the two Chromium builds; the native file button kept the old theme after a switch; split text nodes shaped differently; the first capture of a pass caught the app's start-up redirect. All fixed (Close Report).
+- **Decisions:** 10 in the Close Report (no sidebar row, steps, sections offered, preview layout, Back/Done, Print, file input, words, pass.mjs change, approvals and ticks).
+- **Next steps:** P04-UI-07 `admin-system-settings` (F-ADM-12 / P04-F05); Opus 5.5.
+
+### 2026-12-04 — Phase 04 — s57 — P04-UI-07 / P04-F05 system settings
+- **Changes made:** `SystemSettingsService` + `SystemSettingsViewModel` (Application/SystemSettings), `SystemSettingsForm` component, `/settings` page, Settings sidebar row and gear icon, DI registrations; `ChangePasswordViewModel.MinimumLength` so the dialog follows the saved length; targets `admin-system-settings` (4 states x 4 themes); the sidebar row patched into five earlier pages' targets (27 files, re-captured); `app-settings` script; 2 states added to `app-contrast`; READMEs; new checklist line P04-F05b.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-04_s57_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1011/1011; 6/6 mutations red; pass 16/16 Match 0 px; five earlier pages re-passed; `app-settings` 13/13; `app-contrast` 104 combinations 0 failures.
+- **Problems and diagnosis:** a sentence with an inserted value was two text nodes (55 px Mismatch in one tile), fixed with one string; broken logo path and narrow error box in the first drawing; a script timing fault in `app-settings`; the first view model mutation survived until two cases were added.
+- **Decisions:** 11 in the Close Report (scope chosen by the owner; range 8–64; below-8 reads as 8; name optional and not shown yet; `PublicAsync`; audit keys; approvals and ticks).
+- **Next steps:** P04-F06 (service only); then P04-F04 leftovers; Sonnet 5.5.

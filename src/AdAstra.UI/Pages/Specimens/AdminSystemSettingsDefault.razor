@@ -1,0 +1,35 @@
+@* Specimen for the `admin-system-settings` targets (design/targets/admin-system-settings/<state>.html): the whole shell as an administrator
+   ("Settings" row active) with the real form component and fixed, made-up data, so the pass is the same on every PC. States: default (saved
+   values, Save disabled), edited (a name typed and a length changed: Save enabled), saved (the success message), errors (a length of 7 and a
+   101-character name, each explained beside its field). The real page is Pages/SystemSettings.razor, which feeds the same component from
+   SystemSettingsViewModel. *@
+@using AdAstra.Application.SystemSettings
+<AppShell Role="ShellRole.Administrator" UserName="Sample Administrator" UserRole="Administrator"
+          Current="@NavCatalog.Find(NavCatalog.For(ShellRole.Administrator), "settings")">
+    <PageHeader Pretitle="Administration" Title="System settings" />
+    <PageBody>
+        <SystemSettingsForm SchoolName="@Name" MinimumLength="@Length" NameError='@(State == "errors" ? "Use 100 characters or fewer." : null)'
+                            LengthError='@(State == "errors" ? "The shortest allowed is 8 characters." : null)'
+                            Message='@(State == "saved" ? SystemSettingsViewModel.SavedMessage : null)' Changed='State is "edited" or "errors"' />
+    </PageBody>
+</AppShell>
+
+@code {
+    [Parameter] public string State { get; set; } = "default";
+
+    private string Name => State switch
+    {
+        "edited" => "Sample High School",
+        "errors" => new string('A', 101),
+        "saved" => "Sample High School",
+        _ => "",
+    };
+
+    private string Length => State switch
+    {
+        "edited" => "12",
+        "errors" => "7",
+        "saved" => "12",
+        _ => "8",
+    };
+}

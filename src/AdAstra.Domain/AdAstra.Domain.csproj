@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- Entities and rules with no I/O: the inner layer (MASTER-PLAN §8). References no project and no package,
+       so it never learns about SQLite, EF Core or the UI (P04-05; checked by SolutionWiringTests). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AdAstra.Domain</RootNamespace>
+  </PropertyGroup>
+
+</Project>

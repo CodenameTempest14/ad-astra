@@ -2,6 +2,7 @@
   <Folder Name="/src/">
     <Project Path="src/AdAstra.Application/AdAstra.Application.csproj" />
     <Project Path="src/AdAstra.Desktop/AdAstra.Desktop.csproj" />
+    <Project Path="src/AdAstra.Domain/AdAstra.Domain.csproj" />
     <Project Path="src/AdAstra.Execution/AdAstra.Execution.csproj" />
     <Project Path="src/AdAstra.Infrastructure/AdAstra.Infrastructure.csproj" />
     <Project Path="src/AdAstra.UI/AdAstra.UI.csproj" />

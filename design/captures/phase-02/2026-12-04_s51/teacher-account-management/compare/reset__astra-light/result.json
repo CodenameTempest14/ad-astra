@@ -1,0 +1,18 @@
+{
+  "verdict": "Match",
+  "template": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\targets\\teacher-account-management\\reset__astra-light__1366x768.png",
+  "actual": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-04_s51\\teacher-account-management\\reset__astra-light__1366x768.png",
+  "sameSize": true,
+  "templateSize": "1366x768",
+  "actualSize": "1366x768",
+  "totalPixels": 1049088,
+  "mismatchPixels": 0,
+  "mismatchPct": 0,
+  "worstTilePixels": 0,
+  "worstTileAt": null,
+  "tile": 32,
+  "maxTilePx": 40,
+  "threshold": 0.1,
+  "maxMismatchPct": 0.5,
+  "outDir": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-04_s51\\teacher-account-management\\compare\\reset__astra-light"
+}

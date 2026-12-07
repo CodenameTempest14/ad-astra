@@ -1,0 +1,85 @@
+@* Template `admin-academic-structure` (Tabler sortable-table pattern, without sort buttons: the lists are short): the Terms tab. One block per
+   school year (newest first) with its terms by start date. A term is "Active" or "Archived" (words, never colour alone); an archived term makes
+   its sections read-only. Row actions: Edit inline, a "More actions" menu for Archive / Make active and Delete. What each action does is decided by
+   AcademicStructureViewModel and the service, not by this file. *@
+@using AdAstra.Application.Academic
+@using AdAstra.Domain
+<div id="terms-panel">
+    @if (Years.Count == 0)
+    {
+        <AppEmptyState Icon="school" Title="No school years yet" Subtitle="Choose New school year to start the structure." />
+    }
+    else
+    {
+        @foreach (var year in Years)
+        {
+            <div class="academic-year" data-year="@year.Id">
+                <div class="d-flex align-items-center gap-2 px-3 py-3 border-bottom">
+                    <div class="flex-fill">
+                        <h3 class="card-title mb-0">@year.Name</h3>
+                        <div class="text-secondary small">@AcademicDisplay.DateRange(year.StartsOn, year.EndsOn)</div>
+                    </div>
+                    <button type="button" class="btn btn-sm" data-action="new-term" @onclick="() => OnNewTerm.InvokeAsync(year.Id)"><Icon Name="plus" /> New term</button>
+                    <button type="button" class="btn btn-sm btn-ghost-primary" data-action="edit-year" @onclick="() => OnEditYear.InvokeAsync(year.Id)">Edit</button>
+                    <AppDropdown Label="More actions for this school year" ToggleClass="btn-sm btn-ghost-secondary btn-icon" MenuEnd="true">
+                        <ToggleContent><Icon Name="dots-vertical" /></ToggleContent>
+                        <ChildContent>
+                            <AppDropdownItem OnClick="() => OnDeleteYear.InvokeAsync(year.Id)" data-action="delete-year" class="text-danger">Delete school year…</AppDropdownItem>
+                        </ChildContent>
+                    </AppDropdown>
+                </div>
+                @if (year.Terms.Count == 0)
+                {
+                    <div class="px-3 py-3 text-secondary">No terms in this school year yet.</div>
+                }
+                else
+                {
+                    <div class="table-responsive" style="overflow: visible;">
+                        <table class="table table-vcenter table-hover table-nowrap card-table terms-table" style="table-layout: fixed;">
+                            <thead>
+                                <tr><th style="width: 26%;">Term</th><th style="width: 30%;">Dates</th><th style="width: 18%;">Status</th><th style="width: 14%;">Sections</th><th style="width: 112px;"></th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var term in year.Terms)
+                                {
+                                    <tr data-term="@term.Id">
+                                        <td>@term.Name</td>
+                                        <td class="text-secondary">@AcademicDisplay.DateRange(term.StartsOn, term.EndsOn)</td>
+                                        <td>
+                                            @if (term.Status == TermStatus.Archived) { <span class="badge bg-secondary-lt">Archived</span> }
+                                            else { <span class="badge bg-primary-lt">Active</span> }
+                                        </td>
+                                        <td class="text-secondary">@term.SectionCount</td>
+                                        <td>
+                                            <div class="d-flex gap-1">
+                                                <button type="button" class="btn btn-sm btn-ghost-primary" data-action="edit-term" @onclick="() => OnEditTerm.InvokeAsync(term.Id)">Edit</button>
+                                                <AppDropdown Label="More actions for this term" ToggleClass="btn-sm btn-ghost-secondary btn-icon" MenuEnd="true">
+                                                    <ToggleContent><Icon Name="dots-vertical" /></ToggleContent>
+                                                    <ChildContent>
+                                                        <AppDropdownItem OnClick="() => OnToggleTerm.InvokeAsync(term.Id)" data-action="toggle-term">@(term.Status == TermStatus.Active ? "Archive" : "Make active again")</AppDropdownItem>
+                                                        <div class="dropdown-divider"></div>
+                                                        <AppDropdownItem OnClick="() => OnDeleteTerm.InvokeAsync(term.Id)" data-action="delete-term" class="text-danger">Delete term…</AppDropdownItem>
+                                                    </ChildContent>
+                                                </AppDropdown>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<SchoolYearView> Years { get; set; } = [];
+    [Parameter] public EventCallback<long> OnNewTerm { get; set; }
+    [Parameter] public EventCallback<long> OnEditYear { get; set; }
+    [Parameter] public EventCallback<long> OnDeleteYear { get; set; }
+    [Parameter] public EventCallback<long> OnEditTerm { get; set; }
+    [Parameter] public EventCallback<long> OnToggleTerm { get; set; }
+    [Parameter] public EventCallback<long> OnDeleteTerm { get; set; }
+}

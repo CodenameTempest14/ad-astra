@@ -16,6 +16,7 @@
     <PackageReference Include="Serilog.Extensions.Logging" />
     <PackageReference Include="Serilog.Sinks.File" />
     <PackageReference Include="Serilog.Formatting.Compact" />
+    <PackageReference Include="ClosedXML" />   <!-- D-039: class-list .xlsx reader (P04-F02) -->
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\AdAstra.Application\AdAstra.Application.csproj" />

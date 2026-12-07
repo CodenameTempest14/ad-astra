@@ -6,6 +6,8 @@ public sealed record AppPaths(string DataFolder)
     public string LogFolder => Path.Combine(DataFolder, "logs");
     public string SettingsFile => Path.Combine(DataFolder, "settings.json");
     public string DatabaseFile => Path.Combine(DataFolder, "adastra.db");
+    /// <summary>Backups (P04-06) and the safety copies a restore makes (P04-07).</summary>
+    public string BackupFolder => Path.Combine(DataFolder, "backups");
     /// <summary>Where each code run gets its own temporary folder (P03-02, <c>RunWorkspace</c>).</summary>
     public string RunsFolder => Path.Combine(DataFolder, "runs");
 

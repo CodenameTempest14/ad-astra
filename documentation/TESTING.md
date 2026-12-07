@@ -18,7 +18,7 @@ Run the npm commands from `tests/ui-visual`.
 
 - Test-first for anything with a correct answer; watch the test fail for the right reason first (a test that also passes on the old code proves nothing).
 - A green test is not a fix: look at the running app.
-- UI-GATE: an element passes only when `pass` reports no Mismatch against its approved target in `design/targets/` (allowed difference 0.5 % of pixels, D-032). A pass compares pixels only; behaviour needs its own test.
+- UI-GATE: an element passes only when `pass` reports no Mismatch against its approved target in `design/targets/` (allowed difference 0.5 % of pixels over the page AND at most 40 differing pixels in any 32×32 tile, D-032, D-043). A pass compares pixels only; behaviour needs its own test.
 - Never run `pass` after a failed build; chain the commands.
 - At most one unverified change at a time (TST-7).
 

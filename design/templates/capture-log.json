@@ -876,7 +876,7 @@
     "httpStatus": 200,
     "title": "Login error state (wireframe)",
     "status": "OK",
-    "capturedAt": "2026-12-01T02:59:18.527Z"
+    "capturedAt": "2026-12-03T10:58:37.178Z"
   },
   {
     "id": "shared-login",
@@ -887,7 +887,7 @@
     "httpStatus": 200,
     "title": "Login signing-in state (wireframe)",
     "status": "OK",
-    "capturedAt": "2026-12-01T02:59:21.209Z"
+    "capturedAt": "2026-12-03T10:58:39.861Z"
   },
   {
     "id": "teacher-assessment-list",
@@ -932,5 +932,104 @@
     "title": "Shell status bar (wireframe)",
     "status": "OK",
     "capturedAt": "2026-12-01T07:42:42.587Z"
+  },
+  {
+    "id": "login-form-panel",
+    "candidate": "ad-astra-wireframe",
+    "state": "default",
+    "url": "design/templates/wireframes/login-form-panel.html",
+    "file": "design/templates/sections/login-form-panel/candidates/ad-astra-wireframe/default__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Login form panel (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-03T11:00:17.092Z"
+  },
+  {
+    "id": "account-filter-bar",
+    "candidate": "ad-astra-wireframe",
+    "state": "default",
+    "url": "design/templates/wireframes/account-filter-bar.html",
+    "file": "design/templates/sections/account-filter-bar/candidates/ad-astra-wireframe/default__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Account filter bar (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-03T11:00:21.462Z"
+  },
+  {
+    "id": "account-list-table",
+    "candidate": "ad-astra-wireframe",
+    "state": "default",
+    "url": "design/templates/wireframes/account-list-table.html",
+    "file": "design/templates/sections/account-list-table/candidates/ad-astra-wireframe/default__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Account list table (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-03T11:00:56.819Z"
+  },
+  {
+    "id": "account-create-edit-dialog",
+    "candidate": "ad-astra-wireframe",
+    "state": "default",
+    "url": "design/templates/wireframes/account-create-edit-dialog.html",
+    "file": "design/templates/components/account-create-edit-dialog/candidates/ad-astra-wireframe/default__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Account create/edit dialog (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-03T10:58:01.113Z"
+  },
+  {
+    "id": "password-reset-dialog",
+    "candidate": "ad-astra-wireframe",
+    "state": "default",
+    "url": "design/templates/wireframes/password-reset-dialog.html",
+    "file": "design/templates/components/password-reset-dialog/candidates/ad-astra-wireframe/default__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Password reset dialog (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-03T10:58:05.432Z"
+  },
+  {
+    "id": "change-password-dialog",
+    "candidate": "ad-astra-wireframe",
+    "state": "default",
+    "url": "design/templates/wireframes/change-password-dialog.html",
+    "file": "design/templates/components/change-password-dialog/candidates/ad-astra-wireframe/default__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Change password dialog (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-03T10:58:09.736Z"
+  },
+  {
+    "id": "confirm-destructive-dialog",
+    "candidate": "ad-astra-wireframe",
+    "state": "default",
+    "url": "design/templates/wireframes/confirm-destructive-dialog.html",
+    "file": "design/templates/components/confirm-destructive-dialog/candidates/ad-astra-wireframe/default__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Confirm destructive dialog (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-03T10:58:14.042Z"
+  },
+  {
+    "id": "shared-login",
+    "candidate": "ad-astra-wireframe",
+    "state": "locked",
+    "url": "design/templates/wireframes/state-login-locked.html",
+    "file": "design/templates/pages/shared-login/candidates/ad-astra-wireframe/locked__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Login locked state (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-03T10:58:42.563Z"
+  },
+  {
+    "id": "shared-login",
+    "candidate": "ad-astra-wireframe",
+    "state": "first-run",
+    "url": "design/templates/wireframes/state-login-first-run.html",
+    "file": "design/templates/pages/shared-login/candidates/ad-astra-wireframe/first-run__dark__1366x768.png",
+    "httpStatus": 200,
+    "title": "Login first-run state (wireframe)",
+    "status": "OK",
+    "capturedAt": "2026-12-03T10:58:45.284Z"
   }
 ]

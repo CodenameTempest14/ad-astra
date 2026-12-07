@@ -1,0 +1,50 @@
+@* Template `shared-login` (Tabler sign-in page: logo above a card-md; no social buttons, no "forgot password" link, no "remember me":
+   accounts are local and a teacher resets a lost password). A presentational component: the page (Login.razor) owns the
+   LoginViewModel and passes its state in. States: default; error (Message, the one D-042 message); locked (Message + the
+   "ask your teacher" hint, shown after repeated failures; the screen never says "locked" or "no such user").
+   The password goes only into the input's value (PasswordField) and is cleared by the view-model after every attempt. *@
+@using Microsoft.AspNetCore.Components.Web
+<div class="page page-center" style="min-height: 100vh;">
+    <div class="container container-tight py-4">
+        <div class="text-center mb-4">
+            <img src="_content/AdAstra.UI/img/ad-astra-logo.svg" width="64" height="64" alt="Ad Astra">
+        </div>
+        <form class="card card-md" @onsubmit="OnSubmit" novalidate>
+            <div class="card-body">
+                <h2 class="h2 text-center mb-4">Sign in to Ad Astra</h2>
+                @if (Message is not null)
+                {
+                    <div class="alert alert-danger" role="alert">
+                        <Icon Name="alert-circle" Class="alert-icon" />
+                        <div>
+                            <div class="alert-title">@Message</div>
+                            @if (ShowAskTeacherHint)
+                            {
+                                <div class="text-secondary">Still can't sign in? Ask your teacher to check your account.</div>
+                            }
+                        </div>
+                    </div>
+                }
+                <TextInput Id="login-username" Label="Username" Placeholder="Your username" Value="@Username" ValueChanged="UsernameChanged"
+                           autocomplete="username" autocapitalize="none" spellcheck="false" />
+                <PasswordField Id="login-password" Label="Password" Placeholder="Your password" Value="@Password" ValueChanged="PasswordChanged"
+                               Autocomplete="current-password" />
+                <div class="form-footer">
+                    <AppButton Type="submit" Loading="Busy" class="w-100">Sign in</AppButton>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@code {
+    [Parameter] public string? Username { get; set; }
+    [Parameter] public EventCallback<string?> UsernameChanged { get; set; }
+    [Parameter] public string? Password { get; set; }
+    [Parameter] public EventCallback<string?> PasswordChanged { get; set; }
+    /// <summary>The message above the form (error or missing field); null = none.</summary>
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public bool ShowAskTeacherHint { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnSubmit { get; set; }
+}

@@ -1,0 +1,58 @@
+@* Template `admin-academic-structure` (Tabler table pattern): the Sections tab. Fixed column widths and wrapping cells so six columns fit the 1078 px content area of a 1366 px window (the accounts list had the same problem). One row per section: its name, subject, term (school year · term;
+   "Archived" says the section is read-only), its teachers and how many students. "People" opens the teachers-and-students dialog (assign a teacher,
+   enrol a student); Rename and Delete are in the "More actions" menu. *@
+@using AdAstra.Application.Academic
+@using AdAstra.Domain
+<div id="sections-panel">
+    @if (Sections.Count == 0)
+    {
+        <AppEmptyState Icon="school" Title="No sections yet" Subtitle="Choose New section to add the first one. It needs a term and a subject." />
+    }
+    else
+    {
+        <div class="table-responsive" style="overflow: visible;">
+            <table class="table table-vcenter table-hover card-table table-sections" id="sections-table" style="table-layout: fixed;">
+                <thead>
+                    <tr><th style="width: 12%;">Section</th><th style="width: 25%;">Subject</th><th style="width: 24%;">Term</th><th style="width: 19%;">Teachers</th><th style="width: 8%;">Students</th><th style="width: 112px;"></th></tr>
+                </thead>
+                <tbody>
+                    @foreach (var section in Sections)
+                    {
+                        <tr data-section="@section.Id">
+                            <td>@section.Name</td>
+                            <td><span class="text-secondary">@section.SubjectCode</span> @section.SubjectName</td>
+                            <td>
+                                <div class="d-flex flex-wrap align-items-center gap-2">
+                                    <span class="text-secondary">@section.SchoolYearName · @section.TermName</span>
+                                    @if (section.TermStatus == TermStatus.Archived) { <span class="badge bg-secondary-lt">Archived</span> }
+                                </div>
+                            </td>
+                            <td class="@(section.Teachers.Count == 0 ? "text-secondary" : null)">@AcademicDisplay.Teachers(section.Teachers)</td>
+                            <td class="text-secondary">@section.StudentCount</td>
+                            <td>
+                                <div class="d-flex gap-1">
+                                    <button type="button" class="btn btn-sm btn-ghost-primary" data-action="people" @onclick="() => OnPeople.InvokeAsync(section.Id)">People</button>
+                                    <AppDropdown Label="More actions for this section" ToggleClass="btn-sm btn-ghost-secondary btn-icon" MenuEnd="true">
+                                        <ToggleContent><Icon Name="dots-vertical" /></ToggleContent>
+                                        <ChildContent>
+                                            <AppDropdownItem OnClick="() => OnRename.InvokeAsync(section.Id)" data-action="rename-section">Rename</AppDropdownItem>
+                                            <div class="dropdown-divider"></div>
+                                            <AppDropdownItem OnClick="() => OnDelete.InvokeAsync(section.Id)" data-action="delete-section" class="text-danger">Delete section…</AppDropdownItem>
+                                        </ChildContent>
+                                    </AppDropdown>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter] public IReadOnlyList<SectionView> Sections { get; set; } = [];
+    [Parameter] public EventCallback<long> OnPeople { get; set; }
+    [Parameter] public EventCallback<long> OnRename { get; set; }
+    [Parameter] public EventCallback<long> OnDelete { get; set; }
+}

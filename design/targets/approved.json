@@ -92,5 +92,50 @@
     "approvedBy": "agent (approval delegated by the owner for session s12; owner reviews at session end)",
     "date": "2026-12-02",
     "note": "Looked at astra-dark and high-contrast-light images against the Tabler error-page template (not-found and server-error images). Bare centred page, no shell: alert icon, title (what), why, 'What to do', then the log-folder path (state default = start-up problem) or a 'Take me home' button (state not-found). The Tabler illustrations are not used (an icon instead). Not covered: the server-error illustration variant, narrow windows, other error kinds."
+  },
+  "password-field": {
+    "approvedBy": "agent (approval delegated by the owner for session s44; owner reviews at session end)",
+    "date": "2026-12-04",
+    "note": "Looked at the astra-dark and high-contrast-light images against the Tabler password-strength template. Input + show/hide button, 4-segment strength bar (weak/fair/good/strong) built from PasswordPolicy, rules hint, invalid and disabled states. No Tabler JS (D-029), no password generator, no caps-lock warning."
+  },
+  "avatar": {
+    "approvedBy": "agent (approval delegated by the owner for session s44; owner reviews at session end)",
+    "date": "2026-12-04",
+    "note": "Looked at the astra-light and high-contrast-dark images against the Tabler avatars template. Initials, user icon, circle/square, seven sizes, tinted colours, status dot. No photos (Ad Astra stores none), no avatar lists, no upload, no brand badges."
+  },
+  "shared-login": {
+    "approvedBy": "agent (approval delegated by the owner for session s45; owner reviews at session end)",
+    "date": "2026-12-04",
+    "note": "s46 added states first-run and first-run-error (agent approval delegated by the owner for session s46; owner reviews at session end): looked at first-run astra-dark and astra-light and first-run-error astra-light against the approved first-run template image (display name, username, password with strength bar and rule checklist, confirm password, one button); compacted (48 px logo, one-line intro, rules in two columns) so the default state fits 1366x768 without scrolling. Looked at the astra-dark (locked) and astra-light (default) images against the Tabler sign-in template (default, error, locked wireframes). App icon above a card-md, title, one D-042 message (error) plus the 'ask your teacher' hint (locked), username, password with show/hide, full-width Sign in. No social buttons, no forgot-password link, no remember-me, no sign-up link (accounts are local; a teacher resets passwords)."
+  },
+  "teacher-account-management": {
+    "approvedBy": "agent (approval delegated by the owner for session s48; owner reviews at session end)",
+    "date": "2026-12-04",
+    "note": "Drawn from the Approved wireframes account-filter-bar, account-list-table, account-create-edit-dialog, password-reset-dialog (both steps) inside the shared-toolchain-status shell frame as an administrator (Accounts row active). 7 states: default, filtered, create (with a refusal), edit, reset, temporary-password, deactivate. Changes from the wireframes are in the README next to the targets. s51: role and status badges re-coloured for contrast (Administrator primary, Teacher/Student/Active secondary, Locked danger; owner said yes) and the Backup and restore sidebar row added; re-captured, Playwright No Mismatch 28/28; the owner reviews."
+  },
+  "change-password-dialog": {
+    "approvedBy": "agent (approval delegated by the owner for session s49; owner reviews at session end)",
+    "date": "2026-12-04",
+    "note": "Drawn from the Approved wireframe change-password-dialog, variant 'Required at first sign-in (cannot be closed)', over the accounts page frame (blurred). 3 states: default (empty, Save disabled), typing ('orbit', 5 so far, rules unmet), mismatch (all rules met, confirmation differs). Looked at typing astra-dark and mismatch astra-light. Changes from the wireframe are in the README next to the targets."
+  },
+  "teacher-backup-restore": {
+    "approvedBy": "agent (approval delegated by the owner for session s50; owner reviews at session end)",
+    "date": "2026-12-04",
+    "note": "Looked at astra-dark default and astra-light restore-typed against the Approved Tabler settings-page template (cards: back up now, backup history, restore with typed-word confirm). 7 states: default, empty, backed-up, failed, restore, restore-typed, restore-refused. No left settings nav (one page only, revisit with P04-UI-07)."
+  },
+  "admin-academic-structure": {
+    "approvedBy": "agent (approval delegated by the owner for session s53; owner reviews at session end)",
+    "date": "2026-12-04",
+    "note": "10 states x 4 themes drawn from the approved Tabler tabs + table pattern (admin-academic-structure) with Ad Astra content; images looked at by the agent: default, sections, people, year-form. Fixed in the components while looking: column widths aligned across school years, sections table fits 1078 px, people dialog shorter so the modal does not scroll. s56: the Sections tab header got a secondary 'Import class list' button (the way into admin-class-import); states sections, section-form, people and people-readonly patched at that one spot and re-captured; re-approved by the agent (approval delegated by the owner for session s56; owner reviews at session end)."
+  },
+  "admin-class-import": {
+    "approvedBy": "agent (approval delegated by the owner for session s56; owner reviews at session end)",
+    "date": "2026-12-04",
+    "note": "4 states x 4 themes (default, file-problem, preview, done) drawn from the approved Tabler wizard (centred card: title + text, hr-text divider naming the step, form; under the card a progress bar and the step's buttons) inside the administrator shell, with Ad Astra content. Differences from the template: no illustration and no logo above the card (the shell has both), the card is wider (col-lg-8, about 720 px) so the preview table fits, the preview and password lists scroll inside a 15 rem box. Images looked at by the agent: default and preview astra-dark, preview high-contrast-light, done astra-light, file-problem high-contrast-dark and astra-dark. Fixed while looking: the chosen section was not shown (options now carry selected), names wrapped (number and name cells no-wrap), the made-up rows put an error row inside the visible part."
+  },
+  "admin-system-settings": {
+    "approvedBy": "agent (approval delegated by the owner for session s57; owner reviews at session end)",
+    "date": "2026-12-04",
+    "note": "4 states x 4 themes (default, edited, saved, errors) drawn from the approved Tabler settings layout (a list of setting groups on the left, a card per group on the right) inside the administrator shell, Settings row active. Differences from the template: only two groups (School, Passwords) because logo, retention and assessment defaults are not built yet (owner choice s57); the list links jump to the cards (no 'active' row); one Save / Discard pair for the whole form instead of a button per card; no avatar block. Fixed widths (12 rem list, 48 rem column, 8 rem number box). Images looked at by the agent: default astra-dark, errors astra-light and astra-dark, saved high-contrast-dark. Fixed while looking: the logo path in the first drawing, the error text wrapping inside an 8 rem box (width now on the input only)."
   }
 }

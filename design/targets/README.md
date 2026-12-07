@@ -17,7 +17,7 @@ How it is used (from `tests/ui-visual`):
 2. `npm run capture-targets -- <id>` renders it in all four themes at 1366×768. Any network request is blocked and reported.
 3. The owner looks at the images next to the template and records the approval in `approved.json`.
 4. Build the screen. Its specimen route is `/visual/<id>/<state>` (visual-test mode only) and it carries `data-pass-ready` when drawn.
-5. `npm run pass -- <id>` starts the real app, captures each state and theme, compares with the target (at most 0.5 % of pixels differ) and writes `design/captures/phase-02/<date>_<session>/<id>/PASS_REPORT.md`. Exit code 1 means a Mismatch, which blocks the next element (UI-GATE).
+5. `npm run pass -- <id>` starts the real app, captures each state and theme, compares with the target (at most 0.5 % of pixels differ over the page, and at most 40 differ inside any 32x32 tile: a small element drawn wrong is a Mismatch, D-043) and writes `design/captures/phase-02/<date>_<session>/<id>/PASS_REPORT.md`. Exit code 1 means a Mismatch, which blocks the next element (UI-GATE).
 
 Rules: images are regenerated, never edited by hand. A changed target needs a new approval. A `Mismatch` is fixed in the app, not by loosening the limit.
 

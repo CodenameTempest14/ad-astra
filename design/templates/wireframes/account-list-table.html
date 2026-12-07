@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Account list table (wireframe)</title>
+<!-- Uses the app's own bundled CSS (Tabler 1.7.1, Inter, generated theme), so the wireframe renders offline and like the app. -->
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/components.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--tblr-body-bg); color: var(--tblr-body-color); font-family: var(--tblr-font-sans-serif); }
+  /* 1070 px = the content area at 1366 px wide (Tabler vertical sidebar 15rem). */
+  #frame { width: 1070px; padding-bottom: 40px; }
+  .row-menu { position: relative; }
+  td .d-flex.gap-1 > .btn:first-child { min-width: 64px; }
+  .row-menu .dropdown-menu { right: 0; left: auto; top: 100%; }
+</style>
+</head>
+<body><div id="frame">
+<!-- From the approved data-table (Ad Astra target: card table, sort buttons, pagination footer) and the Tabler users page
+     (avatar, name, role badge). Changed: a list, not cards (classes of 40+); initials avatars (no photos of students);
+     an account can hold Teacher + Administrator (D-007); "Locked" is shown here to teachers who can unlock (D-042).
+     Status badges carry a word (and Locked an icon), never colour alone. Cells never wrap.
+     No select-all column: no bulk action is approved. Row actions: one inline action (Edit; Unlock when locked) and a menu with the rest (Tabler users list pattern).
+     The menu of Sample Student 03 is drawn open to show its items. -->
+<div class="card">
+ <div class="table-responsive" style="overflow: visible;">
+  <table class="table table-vcenter table-hover table-nowrap card-table">
+   <thead>
+    <tr>
+     <th><button type="button" class="table-sort asc">Name</button></th>
+     <th><button type="button" class="table-sort">Username</button></th>
+     <th>Roles</th>
+     <th><button type="button" class="table-sort">Section</button></th>
+     <th><button type="button" class="table-sort">Status</button></th>
+     <th><button type="button" class="table-sort">Last sign-in</button></th>
+     <th class="w-1"></th>
+    </tr>
+   </thead>
+   <tbody>
+    <tr>
+     <td><div class="d-flex align-items-center gap-2"><span class="avatar avatar-sm">SA</span>Sample Administrator</div></td>
+     <td class="text-secondary">admin.sample</td>
+     <td><span class="badge bg-purple-lt">Administrator</span> <span class="badge bg-blue-lt">Teacher</span></td>
+     <td class="text-secondary">—</td>
+     <td><span class="badge bg-success-lt">Active</span></td>
+     <td class="text-secondary">Today, 07:58</td>
+     <td><div class="d-flex gap-1"><button type="button" class="btn btn-sm btn-ghost-primary">Edit</button><button type="button" class="btn btn-sm btn-ghost-secondary btn-icon" aria-label="More actions"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg></button></div></td>
+    </tr>
+    <tr>
+     <td><div class="d-flex align-items-center gap-2"><span class="avatar avatar-sm">ST</span>Sample Teacher</div></td>
+     <td class="text-secondary">teacher.sample</td>
+     <td><span class="badge bg-blue-lt">Teacher</span></td>
+     <td class="text-secondary">BSCS 1-A, 1-B</td>
+     <td><span class="badge bg-success-lt">Active</span></td>
+     <td class="text-secondary">Today, 08:02</td>
+     <td><div class="d-flex gap-1"><button type="button" class="btn btn-sm btn-ghost-primary">Edit</button><button type="button" class="btn btn-sm btn-ghost-secondary btn-icon" aria-label="More actions"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg></button></div></td>
+    </tr>
+    <tr>
+     <td><div class="d-flex align-items-center gap-2"><span class="avatar avatar-sm">S1</span>Sample Student 01</div></td>
+     <td class="text-secondary">2026-00001</td>
+     <td><span class="badge bg-secondary-lt">Student</span></td>
+     <td class="text-secondary">BSCS 1-A</td>
+     <td><span class="badge bg-success-lt">Active</span></td>
+     <td class="text-secondary">Yesterday, 13:10</td>
+     <td><div class="d-flex gap-1"><button type="button" class="btn btn-sm btn-ghost-primary">Edit</button><button type="button" class="btn btn-sm btn-ghost-secondary btn-icon" aria-label="More actions"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg></button></div></td>
+    </tr>
+    <tr>
+     <td><div class="d-flex align-items-center gap-2"><span class="avatar avatar-sm">S2</span>Sample Student 02</div></td>
+     <td class="text-secondary">2026-00002</td>
+     <td><span class="badge bg-secondary-lt">Student</span></td>
+     <td class="text-secondary">BSCS 1-A</td>
+     <td><span class="badge bg-warning-lt"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-sm" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 13a2 2 0 0 1 2 -2h10a2 2 0 0 1 2 2v6a2 2 0 0 1 -2 2h-10a2 2 0 0 1 -2 -2v-6z"/><path d="M8 11v-4a4 4 0 1 1 8 0v4"/></svg> Locked</span></td>
+     <td class="text-secondary">Yesterday, 13:12</td>
+     <td><div class="d-flex gap-1"><button type="button" class="btn btn-sm btn-ghost-warning">Unlock</button><button type="button" class="btn btn-sm btn-ghost-secondary btn-icon" aria-label="More actions"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg></button></div></td>
+    </tr>
+    <tr>
+     <td><div class="d-flex align-items-center gap-2"><span class="avatar avatar-sm">S3</span>Sample Student 03</div></td>
+     <td class="text-secondary">2026-00003</td>
+     <td><span class="badge bg-secondary-lt">Student</span></td>
+     <td class="text-secondary">BSCS 1-B</td>
+     <td><span class="badge bg-info-lt">Must change password</span></td>
+     <td class="text-secondary">Never</td>
+     <td><div class="d-flex gap-1"><button type="button" class="btn btn-sm btn-ghost-primary">Edit</button><div class="row-menu"><button type="button" class="btn btn-sm btn-ghost-secondary btn-icon active" aria-label="More actions" aria-expanded="true"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg></button>
+      <div class="dropdown-menu show">
+       <a class="dropdown-item" href="#">Reset password</a>
+       <div class="dropdown-divider"></div>
+       <a class="dropdown-item text-danger" href="#">Deactivate…</a>
+      </div></div></div></td>
+    </tr>
+    <tr>
+     <td><div class="d-flex align-items-center gap-2"><span class="avatar avatar-sm">S4</span><span class="text-secondary">Sample Student 04</span></div></td>
+     <td class="text-secondary">2026-00004</td>
+     <td><span class="badge bg-secondary-lt">Student</span></td>
+     <td class="text-secondary">BSCS 1-B</td>
+     <td><span class="badge bg-secondary-lt">Deactivated</span></td>
+     <td class="text-secondary">12 Nov, 10:40</td>
+     <td><div class="d-flex gap-1"><button type="button" class="btn btn-sm btn-ghost-primary">Edit</button><button type="button" class="btn btn-sm btn-ghost-secondary btn-icon" aria-label="More actions"><svg xmlns="http://www.w3.org/2000/svg" class="icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/><path d="M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"/></svg></button></div></td>
+    </tr>
+   </tbody>
+  </table>
+ </div>
+ <div class="card-footer d-flex align-items-center">
+  <p class="m-0 text-secondary">Showing 1 to 6 of 132 accounts</p>
+  <ul class="pagination m-0 ms-auto">
+   <li class="page-item disabled"><a class="page-link" href="#" tabindex="-1" aria-disabled="true"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6l-6 6l6 6"/></svg>prev</a></li>
+   <li class="page-item active"><a class="page-link" href="#">1</a></li>
+   <li class="page-item"><a class="page-link" href="#">2</a></li>
+   <li class="page-item"><a class="page-link" href="#">3</a></li>
+   <li class="page-item"><a class="page-link" href="#">next<svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6l-6 6"/></svg></a></li>
+  </ul>
+ </div>
+</div>
+</div></body></html>

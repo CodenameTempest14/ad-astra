@@ -1,0 +1,22 @@
+{
+  "verdict": "Mismatch",
+  "template": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\targets\\admin-academic-structure\\term-form__astra-dark__1366x768.png",
+  "actual": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-04_s57\\admin-academic-structure\\term-form__astra-dark__1366x768.png",
+  "sameSize": true,
+  "templateSize": "1366x768",
+  "actualSize": "1366x768",
+  "totalPixels": 1049088,
+  "mismatchPixels": 288,
+  "mismatchPct": 0.0275,
+  "worstTilePixels": 130,
+  "worstTileAt": {
+    "x": 640,
+    "y": 448
+  },
+  "tile": 32,
+  "maxTilePx": 40,
+  "reason": "130 px differ inside one 32x32 tile at (640, 448); at most 40 are allowed (a small element is drawn differently)",
+  "threshold": 0.1,
+  "maxMismatchPct": 0.5,
+  "outDir": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-04_s57\\admin-academic-structure\\compare\\term-form__astra-dark"
+}

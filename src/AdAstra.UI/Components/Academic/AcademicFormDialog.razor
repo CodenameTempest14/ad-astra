@@ -1,0 +1,108 @@
+@* Template `academic-form-dialog` (Ad Astra wireframe from the approved modal-dialog + form-controls): ONE dialog for the four things with a form:
+   school year (name, dates), term (school year, name, dates), subject (code, name) and section (term, subject, name; renaming only asks the
+   name). Dates use the browser's date field (yyyy-MM-dd). A refusal shows inside the dialog in plain words and the dialog stays open. *@
+@using AdAstra.Application.Academic
+@using Microsoft.AspNetCore.Components.Web
+<AppModal Open="Open" Title="@Title" OnClose="OnClose">
+    <ChildContent>
+        <form id="academic-form" @onsubmit="OnSubmit" novalidate>
+            @if (Error is not null)
+            {
+                <div class="alert alert-danger" role="alert" id="academic-form-error">
+                    <Icon Name="alert-circle" Class="alert-icon" />
+                    <div><div class="alert-title">@Error</div></div>
+                </div>
+            }
+            @if (Kind == AcademicDialog.Term && !IsEdit)
+            {
+                <SelectInput Id="academic-year" Label="School year" Required="true" Value="@YearId" ValueChanged="YearIdChanged">
+                    <option value="" selected="@(string.IsNullOrEmpty(YearId))">Choose a school year…</option>
+                    @foreach (var c in Years) { <option value="@c.Value" selected="@(c.Value == YearId)">@c.Text</option> }
+                </SelectInput>
+            }
+            @if (Kind == AcademicDialog.Section && !IsEdit)
+            {
+                <SelectInput Id="academic-term" Label="Term" Required="true" Value="@TermId" ValueChanged="TermIdChanged">
+                    <option value="" selected="@(string.IsNullOrEmpty(TermId))">Choose a term…</option>
+                    @foreach (var c in Terms) { <option value="@c.Value" selected="@(c.Value == TermId)">@c.Text</option> }
+                </SelectInput>
+                <div class="form-hint mb-3" style="margin-top: -0.5rem;">Only active terms are listed: an archived term is read-only.</div>
+                <SelectInput Id="academic-subject" Label="Subject" Required="true" Value="@SubjectId" ValueChanged="SubjectIdChanged">
+                    <option value="" selected="@(string.IsNullOrEmpty(SubjectId))">Choose a subject…</option>
+                    @foreach (var c in Subjects) { <option value="@c.Value" selected="@(c.Value == SubjectId)">@c.Text</option> }
+                </SelectInput>
+            }
+            @if (Kind == AcademicDialog.Subject)
+            {
+                <TextInput Id="academic-code" Label="Code" Required="true" Placeholder="For example CS101" Value="@Code" ValueChanged="CodeChanged"
+                           autocomplete="off" spellcheck="false" />
+            }
+            <TextInput Id="academic-name" Label="@NameLabel" Required="true" Placeholder="@NamePlaceholder" Value="@Name" ValueChanged="NameChanged" autocomplete="off" />
+            @if (Kind is AcademicDialog.SchoolYear or AcademicDialog.Term)
+            {
+                <div class="row">
+                    <div class="col-6"><TextInput Id="academic-starts" Type="date" Label="Starts" Required="true" Value="@Starts" ValueChanged="StartsChanged" /></div>
+                    <div class="col-6"><TextInput Id="academic-ends" Type="date" Label="Ends" Required="true" Value="@Ends" ValueChanged="EndsChanged" /></div>
+                </div>
+                @if (Kind == AcademicDialog.Term)
+                {
+                    <div class="form-hint">A term's dates must fall inside its school year.</div>
+                }
+            }
+        </form>
+    </ChildContent>
+    <Footer>
+        <button type="button" class="btn me-auto" id="academic-form-cancel" @onclick="OnClose">Cancel</button>
+        <AppButton Type="submit" form="academic-form" id="academic-form-submit" Loading="Busy">@(IsEdit ? "Save changes" : "Add")</AppButton>
+    </Footer>
+</AppModal>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public AcademicDialog Kind { get; set; }
+    [Parameter] public bool IsEdit { get; set; }
+    [Parameter] public string? Name { get; set; }
+    [Parameter] public EventCallback<string?> NameChanged { get; set; }
+    [Parameter] public string? Code { get; set; }
+    [Parameter] public EventCallback<string?> CodeChanged { get; set; }
+    [Parameter] public string? Starts { get; set; }
+    [Parameter] public EventCallback<string?> StartsChanged { get; set; }
+    [Parameter] public string? Ends { get; set; }
+    [Parameter] public EventCallback<string?> EndsChanged { get; set; }
+    [Parameter] public string? YearId { get; set; }
+    [Parameter] public EventCallback<string?> YearIdChanged { get; set; }
+    [Parameter] public string? TermId { get; set; }
+    [Parameter] public EventCallback<string?> TermIdChanged { get; set; }
+    [Parameter] public string? SubjectId { get; set; }
+    [Parameter] public EventCallback<string?> SubjectIdChanged { get; set; }
+    [Parameter] public IReadOnlyList<AcademicChoice> Years { get; set; } = [];
+    [Parameter] public IReadOnlyList<AcademicChoice> Terms { get; set; } = [];
+    [Parameter] public IReadOnlyList<AcademicChoice> Subjects { get; set; } = [];
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnSubmit { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private string Title => Kind switch
+    {
+        AcademicDialog.SchoolYear => IsEdit ? "Edit school year" : "New school year",
+        AcademicDialog.Term => IsEdit ? "Edit term" : "New term",
+        AcademicDialog.Subject => IsEdit ? "Edit subject" : "New subject",
+        _ => IsEdit ? "Rename section" : "New section",
+    };
+
+    private string NameLabel => Kind == AcademicDialog.Subject ? "Name" : Kind switch
+    {
+        AcademicDialog.SchoolYear => "School year name",
+        AcademicDialog.Term => "Term name",
+        _ => "Section name",
+    };
+
+    private string NamePlaceholder => Kind switch
+    {
+        AcademicDialog.SchoolYear => "For example 2026-2027",
+        AcademicDialog.Term => "For example 1st Semester",
+        AcademicDialog.Subject => "For example Introduction to Programming",
+        _ => "For example BSCS 1-A",
+    };
+}

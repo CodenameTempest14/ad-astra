@@ -68,6 +68,68 @@ else
             case ("shared-error-page", "not-found"):
                 <SharedErrorPageDefault NotFound="@(State == "not-found")" />
                 break;
+            case ("password-field", "default"):
+                <PasswordFieldDefault />
+                break;
+            case ("avatar", "default"):
+                <AvatarDefault />
+                break;
+            case ("shared-login", "default"):
+            case ("shared-login", "error"):
+            case ("shared-login", "locked"):
+                <SharedLoginDefault State="@State" />
+                break;
+            case ("shared-login", "first-run"):
+            case ("shared-login", "first-run-error"):
+                <SharedLoginFirstRun State="@State" />
+                break;
+            case ("teacher-account-management", "default"):
+            case ("teacher-account-management", "filtered"):
+            case ("teacher-account-management", "create"):
+            case ("teacher-account-management", "edit"):
+            case ("teacher-account-management", "reset"):
+            case ("teacher-account-management", "temporary-password"):
+            case ("teacher-account-management", "deactivate"):
+                <TeacherAccountManagementDefault State="@State" />
+                break;
+            case ("teacher-backup-restore", "default"):
+            case ("teacher-backup-restore", "empty"):
+            case ("teacher-backup-restore", "backed-up"):
+            case ("teacher-backup-restore", "failed"):
+            case ("teacher-backup-restore", "restore"):
+            case ("teacher-backup-restore", "restore-typed"):
+            case ("teacher-backup-restore", "restore-refused"):
+                <TeacherBackupRestoreDefault State="@State" />
+                break;
+            case ("admin-academic-structure", "default"):
+            case ("admin-academic-structure", "empty"):
+            case ("admin-academic-structure", "subjects"):
+            case ("admin-academic-structure", "sections"):
+            case ("admin-academic-structure", "year-form"):
+            case ("admin-academic-structure", "term-form"):
+            case ("admin-academic-structure", "section-form"):
+            case ("admin-academic-structure", "people"):
+            case ("admin-academic-structure", "people-readonly"):
+            case ("admin-academic-structure", "delete-refused"):
+                <AdminAcademicStructureDefault State="@State" />
+                break;
+            case ("admin-class-import", "default"):
+            case ("admin-class-import", "file-problem"):
+            case ("admin-class-import", "preview"):
+            case ("admin-class-import", "done"):
+                <AdminClassImportDefault State="@State" />
+                break;
+            case ("admin-system-settings", "default"):
+            case ("admin-system-settings", "edited"):
+            case ("admin-system-settings", "saved"):
+            case ("admin-system-settings", "errors"):
+                <AdminSystemSettingsDefault State="@State" />
+                break;
+            case ("change-password-dialog", "default"):
+            case ("change-password-dialog", "typing"):
+            case ("change-password-dialog", "mismatch"):
+                <ChangePasswordDialogDefault State="@State" />
+                break;
             default:
                 <p id="unknown-specimen">No specimen for @Id / @State.</p>
                 break;

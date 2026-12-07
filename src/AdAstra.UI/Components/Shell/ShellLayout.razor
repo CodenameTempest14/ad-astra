@@ -1,18 +1,30 @@
 @inherits LayoutComponentBase
 @implements IDisposable
 @inject NavigationManager Navigation
-@* The layout of every signed-in page: AppShell around the page (@Body). It only works out which sidebar row the
-   current route belongs to (NavCatalog.Find) and re-works it whenever the route changes. *@
-<AppShell Current="_current">@Body</AppShell>
+@inject ICurrentSession Session
+@inject ChangePasswordViewModel PasswordModel
+@* The layout of every signed-in page: AppShell around the page (@Body). It works out which sidebar row the
+   current route belongs to, and shows the signed-in person in the sidebar (Sign out ends the session) (NavCatalog.Find) and re-works it whenever the route changes. *@
+<AppShell Current="_current" Role="Role" UserName="@(Session.User?.DisplayName ?? "Not signed in")" UserRole="@(Session.User is { } user ? RoleRules.Label(user.Roles) : "")"
+          OnSignOut="SignOut">@Body</AppShell>
+@* P04-UI-03: a person who signed in with an administrator's temporary password cannot use any page until they choose their own
+   (dialog `change-password-dialog`, cannot be closed). The screen only decides what is SHOWN; the service layer is the authority. *@
+<ChangePasswordDialog Open="@(Session.User is { MustChangePassword: true })" NewPassword="@PasswordModel.NewPassword" NewPasswordChanged="v => PasswordModel.NewPassword = v ?? string.Empty"
+                      Confirmation="@PasswordModel.Confirmation" ConfirmationChanged="v => PasswordModel.Confirmation = v ?? string.Empty"
+                      Rules="PasswordModel.Rules" MinimumLength="PasswordModel.MinimumLength" CanSave="PasswordModel.CanSave" Message="@PasswordModel.Message" Busy="PasswordModel.Busy"
+                      OnSubmit="SavePasswordAsync" OnSignOut="SignOut" />
 
 @code {
-    private static readonly IReadOnlyList<NavEntry> Rows = NavCatalog.For(ShellRole.Teacher);
+    private ShellRole Role => Session.User is { } user ? NavCatalog.RoleFor(user.Roles) : ShellRole.Teacher;
+    private IReadOnlyList<NavEntry> Rows => NavCatalog.For(Role);
     private NavEntry? _current;
 
-    protected override void OnInitialized()
+    protected override async Task OnInitializedAsync()
     {
         Navigation.LocationChanged += OnLocationChanged;
+        Session.Changed += OnSessionChanged;
         UpdateCurrent();
+        await PasswordModel.LoadAsync();
     }
 
     private void OnLocationChanged(object? sender, LocationChangedEventArgs e)
@@ -21,7 +33,32 @@
         StateHasChanged();
     }
 
+    // A new sign-in re-reads the school's minimum length: an administrator may have changed it since this layout was made.
+    private void OnSessionChanged() => _ = InvokeAsync(async () =>
+    {
+        UpdateCurrent();
+        if (Session.User is { MustChangePassword: true }) await PasswordModel.LoadAsync();
+        StateHasChanged();
+    });
+
+    /// <summary>Sign out: forget the person, then go to the sign-in page (SessionGate would send them there anyway).</summary>
+    private void SignOut()
+    {
+        Session.SignOut();
+        Navigation.NavigateTo("/login");
+    }
+
+    private async Task SavePasswordAsync()
+    {
+        if (!PasswordModel.CanSave) return;   // Enter in a field must not bypass the disabled button
+        await PasswordModel.SaveAsync();      // on success the session changes and OnSessionChanged closes the dialog
+    }
+
     private void UpdateCurrent() => _current = NavCatalog.FindPage(Rows, Navigation.ToBaseRelativePath(Navigation.Uri));
 
-    public void Dispose() => Navigation.LocationChanged -= OnLocationChanged;
+    public void Dispose()
+    {
+        Navigation.LocationChanged -= OnLocationChanged;
+        Session.Changed -= OnSessionChanged;
+    }
 }

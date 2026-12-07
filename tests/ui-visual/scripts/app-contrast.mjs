@@ -13,6 +13,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { scanContrast } from './contrast-scan.mjs';
+import { seedAccount, signInIfAsked } from './lib/app-account.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const exe = path.join(root, 'src', 'AdAstra.Desktop', 'bin', 'Debug', 'net10.0-windows10.0.17763.0', 'AdAstra.exe');
@@ -23,6 +24,7 @@ const TOGGLE = 'header.navbar button[aria-label="Theme"]';
 if (!fs.existsSync(exe)) { console.error(`Build first: ${exe} not found`); process.exit(2); }
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'adastra-wv2-'));
 const dataFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'adastra-data-'));
+seedAccount(root, dataFolder);   // the start-up gate opens /login; sign in with a seeded placeholder account
 const env = { ...process.env, ADASTRA_DATA_FOLDER: dataFolder, WEBVIEW2_USER_DATA_FOLDER: profile };
 delete env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
 const app = spawn(exe, ['--visual-test'], { env, stdio: 'ignore' });   // the app itself opens the debug port in visual-test mode
@@ -34,7 +36,7 @@ try {
   browser = await chromium.connectOverCDP(`http://127.0.0.1:${PORT}`);
   let page;
   for (let i = 0; i < 40 && !page; i++) {
-    for (const p of browser.contexts().flatMap((c) => c.pages())) if (await p.$('.page-header .page-title').catch(() => null)) page = p;
+    for (const p of browser.contexts().flatMap((c) => c.pages())) if (await p.$('.page-header .page-title').catch(() => null) || await signInIfAsked(p).catch(() => false)) page = p;
     if (!page) await sleep(500);
   }
   if (!page) throw new Error('the shell never rendered');
@@ -57,6 +59,24 @@ try {
     { name: 'Clarifications', route: '/clarifications', ready: '.page-header .page-title' },
     { name: 'Toolchains', route: '/toolchains', ready: '#toolchains-check' },
     { name: 'Not found', route: '/no-such-page', ready: '.empty-title' },
+    // The sign-in and first-run screens are not reachable while signed in (the start-up gate), so their specimens are scanned (P04-UI-02/02b).
+    { name: 'Sign in (error + hint)', route: '/visual/shared-login/locked', ready: '[data-pass-ready]' },
+    { name: 'First run (all rules ticked)', route: '/visual/shared-login/first-run', ready: '[data-pass-ready]' },
+    { name: 'First run (message)', route: '/visual/shared-login/first-run-error', ready: '[data-pass-ready]' },
+    // Backup and restore (P04-UI-04): the history card, and the destructive dialog with a refusal inside it.
+    { name: 'Backup and restore (history)', route: '/visual/teacher-backup-restore/default', ready: '[data-pass-ready]' },
+    { name: 'Backup and restore (restore dialog + refusal)', route: '/visual/teacher-backup-restore/restore-refused', ready: '[data-pass-ready]' },
+    // Accounts list (P04-UI-03): role and status badges (s51: found failing in s50, now scanned).
+    { name: 'Accounts (list with every badge)', route: '/visual/teacher-account-management/default', ready: '[data-pass-ready]' },
+    { name: 'Academic structure (terms with Active and Archived badges)', route: '/visual/admin-academic-structure/default', ready: '[data-pass-ready]' },
+    { name: 'Academic structure (sections, Archived term badge)', route: '/visual/admin-academic-structure/sections', ready: '[data-pass-ready]' },
+    { name: 'Academic structure (people dialog, read-only, Deactivated badge)', route: '/visual/admin-academic-structure/people-readonly', ready: '[data-pass-ready]' },
+    { name: 'Academic structure (form dialog with a refusal)', route: '/visual/admin-academic-structure/year-form', ready: '[data-pass-ready]' },
+    { name: 'Class-list import (file refused)', route: '/visual/admin-class-import/file-problem', ready: '[data-pass-ready]' },
+    { name: 'Class-list import (preview: badges, error rows in red)', route: '/visual/admin-class-import/preview', ready: '[data-pass-ready]' },
+    { name: 'Class-list import (done: success note, passwords)', route: '/visual/admin-class-import/done', ready: '[data-pass-ready]' },
+    { name: 'System settings (saved values, success note)', route: '/visual/admin-system-settings/saved', ready: '[data-pass-ready]' },
+    { name: 'System settings (errors beside the fields)', route: '/visual/admin-system-settings/errors', ready: '[data-pass-ready]' },
     { name: 'Components', route: '/dev/components', ready: '#dev-toast-error' },
     { name: 'Components + toasts', route: '/dev/components', ready: '#dev-toast-error',
       before: async () => { for (const id of ['error', 'success', 'info']) await page.click(`#dev-toast-${id}`); await page.waitForSelector('.toast-container .toast'); await sleep(300); },

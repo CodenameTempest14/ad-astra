@@ -14,7 +14,7 @@
 Centered single card, logo above, email/password, remember-me, primary full-width button.
 
 ## What Ad Astra changes
-Ad Astra icon and navy/cyan tokens; username instead of email; no social sign-in; no sign-up link (accounts are created by a teacher). States drawn as authored wireframes (P01-15): error, signing-in.
+Ad Astra icon and navy/cyan tokens; username instead of email; no social sign-in; no sign-up link (accounts are created by a teacher). States drawn as authored wireframes (P01-15): error, signing-in. Added P4 (s38, P04-OPEN-07): locked (the same generic message + "ask your teacher" hint, D-042) and first-run (create the administrator account, D-038; D-041 rule list).
 
 Ad Astra branding (plan §1.1) always overrides template colours and logos.
 
@@ -26,8 +26,12 @@ Ad Astra branding (plan §1.1) always overrides template colours and logos.
 - **ad-astra-wireframe** — Ad Astra authored wireframe (built from Tabler 1.4.0 components) (MIT, https://github.com/tabler/tabler)
   - `error` — design/templates/wireframes/state-login-error.html (element `#frame`) — capture: OK
   - `signing-in` — design/templates/wireframes/state-login-signing-in.html (element `#frame`) — capture: OK
+  - `locked` — design/templates/wireframes/state-login-locked.html (element `#frame`) — capture: OK
+  - `first-run` — design/templates/wireframes/state-login-first-run.html (element `#frame`) — capture: OK
 
 ## Approved images
 - [approved/default__dark__1366x768.png](approved/default__dark__1366x768.png)
 - [approved/error__dark__1366x768.png](approved/error__dark__1366x768.png)
+- [approved/first-run__dark__1366x768.png](approved/first-run__dark__1366x768.png)
+- [approved/locked__dark__1366x768.png](approved/locked__dark__1366x768.png)
 - [approved/signing-in__dark__1366x768.png](approved/signing-in__dark__1366x768.png)

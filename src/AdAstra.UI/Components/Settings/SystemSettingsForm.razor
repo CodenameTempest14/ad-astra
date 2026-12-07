@@ -1,0 +1,59 @@
+@* Template `admin-system-settings` (Tabler settings layout): a list of the setting groups on the left, a card per group on the right, one Save
+   for the whole form. Shows only what it is given and raises events; the rules live in SystemSettingsViewModel (tested) and the service decides
+   what is allowed. Fixed widths (12 rem list, 48 rem column, 8 rem number box), never percentages, so text never sits at a fractional pixel (s56). *@
+@using AdAstra.Application.SystemSettings
+<div class="col-12" id="settings-form" data-changed="@(Changed ? "true" : "false")">
+    <div class="d-flex align-items-start gap-4">
+        <div class="card flex-shrink-0" style="width: 12rem">
+            <div class="card-body">
+                <div class="subheader mb-2">Settings</div>
+                <div class="list-group list-group-transparent">
+                    <a class="list-group-item list-group-item-action" href="#settings-school">School</a>
+                    <a class="list-group-item list-group-item-action" href="#settings-passwords">Passwords</a>
+                </div>
+            </div>
+        </div>
+        <form class="flex-fill" style="max-width: 48rem" @onsubmit="OnSave" @onsubmit:preventDefault="true" novalidate>
+            @if (Message is not null)
+            {
+                <div id="settings-message"><AppAlert Variant="success" Title="@Message" /></div>
+            }
+            <div class="card mb-3" id="settings-school">
+                <div class="card-header"><h3 class="card-title">School</h3></div>
+                <div class="card-body">
+                    <TextInput Id="settings-school-name" Label="School name" Value="@SchoolName" ValueChanged="SchoolNameChanged" Placeholder="For example, Sample High School"
+                               Invalid="@(NameError is not null)" Feedback="@NameError" Hint="Printed on reports and exports. Leave it empty if you do not want a name there." maxlength="200" />
+                </div>
+            </div>
+            <div class="card mb-3" id="settings-passwords">
+                <div class="card-header"><h3 class="card-title">Passwords</h3></div>
+                <div class="card-body">
+                    <TextInput Id="settings-minimum-length" Label="Shortest password" Value="@MinimumLength" ValueChanged="MinimumLengthChanged" inputmode="numeric"
+                               style="width: 8rem" Invalid="@(LengthError is not null)" Feedback="@LengthError" />
+                    <div class="form-hint">@PasswordHint</div>
+                </div>
+            </div>
+            <div class="d-flex justify-content-end gap-2">
+                <AppButton Variant="secondary" Disabled="@(!Changed || Busy)" id="settings-discard" OnClick="OnDiscard">Discard changes</AppButton>
+                <AppButton Type="submit" Disabled="@(!Changed)" Loading="Busy" id="settings-save">Save settings</AppButton>
+            </div>
+        </form>
+    </div>
+</div>
+
+@code {
+    // One string, not "from @Bounds": separate text nodes are shaped differently by Playwright's Chromium and WebView2 (s56 lesson).
+    private const string PasswordHint = "Characters, from 8 to 64. Every new password also needs an uppercase letter, a lowercase letter, a digit and a special character. Passwords people already have keep working; the new length applies when someone next sets one.";
+
+    [Parameter] public string? SchoolName { get; set; }
+    [Parameter] public EventCallback<string?> SchoolNameChanged { get; set; }
+    [Parameter] public string? MinimumLength { get; set; }
+    [Parameter] public EventCallback<string?> MinimumLengthChanged { get; set; }
+    [Parameter] public string? NameError { get; set; }
+    [Parameter] public string? LengthError { get; set; }
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public bool Changed { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnSave { get; set; }
+    [Parameter] public EventCallback OnDiscard { get; set; }
+}

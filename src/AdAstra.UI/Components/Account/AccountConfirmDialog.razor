@@ -1,0 +1,67 @@
+@* Dialogs for the three yes/no account actions (Ad Astra wireframe `password-reset-dialog` step 1 and the approved modal-dialog):
+   reset a password, deactivate, reactivate. Each names the person first. Deactivate is a danger button; the others are primary.
+   A refusal shows inside the dialog and the dialog stays open. *@
+@using AdAstra.Domain
+@using Microsoft.AspNetCore.Components.Web
+<AppModal Open="Open && Target is not null" Title="@TitleText" OnClose="OnClose">
+    <ChildContent>
+        @if (Target is { } person)
+        {
+            @if (Error is not null)
+            {
+                <div class="alert alert-danger" role="alert" id="account-confirm-error">
+                    <Icon Name="alert-circle" Class="alert-icon" />
+                    <div><div class="alert-title">@Error</div></div>
+                </div>
+            }
+            <div class="d-flex align-items-center gap-2 mb-3">
+                <AppAvatar Name="@person.DisplayName" Size="sm" />
+                <div><div>@person.DisplayName</div><div class="text-secondary small">@person.Username</div></div>
+            </div>
+            @switch (Kind)
+            {
+                case AccountDialog.ConfirmReset:
+                    <p class="mb-2">Ad Astra makes a new temporary password. The old password stops working at once.</p>
+                    <ul class="mb-0 text-secondary">
+                        <li>The person must choose a new password at the next sign-in.</li>
+                        <li>If the account is locked, this also unlocks it.</li>
+                    </ul>
+                    break;
+                case AccountDialog.ConfirmDeactivate:
+                    <p class="mb-0">A deactivated account cannot sign in. Its records are kept, and you can reactivate it later.</p>
+                    break;
+                default:
+                    <p class="mb-0">The account will be able to sign in again with its current password.</p>
+                    break;
+            }
+        }
+    </ChildContent>
+    <Footer>
+        <button type="button" class="btn me-auto" id="account-confirm-cancel" @onclick="OnClose">Cancel</button>
+        <AppButton Variant="@(Kind == AccountDialog.ConfirmDeactivate ? "danger" : "primary")" id="account-confirm-submit" Loading="Busy" OnClick="OnConfirm">@ConfirmText</AppButton>
+    </Footer>
+</AppModal>
+
+@code {
+    [Parameter] public bool Open { get; set; }
+    [Parameter] public AccountDialog Kind { get; set; }
+    [Parameter] public AccountSummary? Target { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private string TitleText => Kind switch
+    {
+        AccountDialog.ConfirmReset => "Reset password?",
+        AccountDialog.ConfirmDeactivate => "Deactivate this account?",
+        _ => "Reactivate this account?",
+    };
+
+    private string ConfirmText => Kind switch
+    {
+        AccountDialog.ConfirmReset => "Reset password",
+        AccountDialog.ConfirmDeactivate => "Deactivate",
+        _ => "Reactivate",
+    };
+}

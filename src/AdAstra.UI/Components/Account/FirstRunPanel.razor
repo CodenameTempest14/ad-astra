@@ -1,0 +1,74 @@
+@* State `first-run` of template `shared-login` (D-038): "Create the administrator account", shown when the database holds no account.
+   Same page frame as the sign-in (logo above a card-md), fields from `form-controls` and `password-field` (strength bar), and the
+   password rules as a checklist that ticks while the person types. A presentational component: the page (FirstRun.razor) owns the
+   FirstRunViewModel and passes its state in. The rules come from PasswordPolicy (D-041), so this list and the service cannot disagree. *@
+@using AdAstra.Application.Accounts
+@using Microsoft.AspNetCore.Components.Web
+<div class="page page-center" style="min-height: 100vh;">
+    <div class="container container-tight py-4">
+        <div class="text-center mb-3">
+            <img src="_content/AdAstra.UI/img/ad-astra-logo.svg" width="48" height="48" alt="Ad Astra">
+        </div>
+        <form class="card card-md" @onsubmit="OnSubmit" novalidate>
+            <div class="card-body">
+                <h2 class="h2 text-center mb-2">Create the administrator account</h2>
+                <p class="text-secondary text-center mb-4">No accounts exist yet. Create the first one.</p>
+                @if (Message is not null)
+                {
+                    <div class="alert alert-danger" role="alert">
+                        <Icon Name="alert-circle" Class="alert-icon" />
+                        <div><div class="alert-title">@Message</div></div>
+                    </div>
+                }
+                <TextInput Id="first-run-display-name" Label="Display name" Required="true" Placeholder="Your name, as people should see it" Value="@DisplayName"
+                           ValueChanged="DisplayNameChanged" autocomplete="name" />
+                <TextInput Id="first-run-username" Label="Username" Required="true" Placeholder="For example ada.admin" Value="@Username"
+                           ValueChanged="UsernameChanged" autocomplete="username" autocapitalize="none" spellcheck="false" />
+                <PasswordField Id="first-run-password" Label="Password" Required="true" Placeholder="Choose a password" Value="@Password" ValueChanged="PasswordChanged"
+                               ShowStrength="true" Autocomplete="new-password" />
+                <ul class="list-unstyled small mb-3 mt-n2" style="columns: 2;" aria-label="Password rules">
+                    @foreach (var rule in Rules)
+                    {
+                        var met = !_problems.Contains(rule.Problem);
+                        <li class="@(met ? "text-success" : "text-secondary")" data-rule="@rule.Problem" data-met="@(met ? "true" : "false")">
+                            @if (met) { <Icon Name="check" Class="me-1" /> } else { <span class="d-inline-block me-1" style="width: 1.25rem;"></span> }@rule.Text
+                        </li>
+                    }
+                </ul>
+                <PasswordField Id="first-run-confirm" Label="Confirm password" Required="true" Placeholder="Type the password again" Value="@ConfirmPassword"
+                               ValueChanged="ConfirmPasswordChanged" Autocomplete="new-password" />
+                <div class="form-footer">
+                    <AppButton Type="submit" Loading="Busy" class="w-100">Create account and sign in</AppButton>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+@code {
+    private static readonly (PasswordProblem Problem, string Text)[] Rules =
+    [
+        (PasswordProblem.TooShort, $"At least {PasswordPolicy.LowestMinimumLength} characters"),
+        (PasswordProblem.NoUppercase, "An uppercase letter"),
+        (PasswordProblem.NoLowercase, "A lowercase letter"),
+        (PasswordProblem.NoDigit, "A digit"),
+        (PasswordProblem.NoSpecialCharacter, "A special character"),
+    ];
+
+    private IReadOnlyList<PasswordProblem> _problems = [];
+
+    [Parameter] public string? DisplayName { get; set; }
+    [Parameter] public EventCallback<string?> DisplayNameChanged { get; set; }
+    [Parameter] public string? Username { get; set; }
+    [Parameter] public EventCallback<string?> UsernameChanged { get; set; }
+    [Parameter] public string? Password { get; set; }
+    [Parameter] public EventCallback<string?> PasswordChanged { get; set; }
+    [Parameter] public string? ConfirmPassword { get; set; }
+    [Parameter] public EventCallback<string?> ConfirmPasswordChanged { get; set; }
+    /// <summary>The message above the form (error or missing field); null = none.</summary>
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnSubmit { get; set; }
+
+    protected override void OnParametersSet() => _problems = PasswordPolicy.Check(Password, PasswordPolicy.LowestMinimumLength);
+}

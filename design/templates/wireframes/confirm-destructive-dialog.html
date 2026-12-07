@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Confirm destructive dialog (wireframe)</title>
+<!-- Uses the app's own bundled CSS (Tabler 1.7.1, Inter, generated theme), so the wireframe renders offline and like the app. -->
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/components.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--tblr-body-bg); color: var(--tblr-body-color); font-family: var(--tblr-font-sans-serif); }
+  #frame { width: 1000px; display: flex; gap: 24px; align-items: flex-start; }
+  .caption { color: var(--tblr-secondary-color); font-size: 12px; margin: 0 0 6px; }
+  .modal-dialog { max-width: 440px; }
+</style>
+</head>
+<body><div id="frame">
+<!-- Tabler's small "danger" modal (status bar on top, warning icon, centred text, Cancel + red action), from the approved
+     modal-dialog. One shared dialog for every action that cannot be undone. Heavy actions (restore a backup) add a
+     type-to-confirm field: the red button stays disabled until the word matches. Light ones (deactivate) do not.
+     Focus starts on Cancel, never on the destructive button. -->
+<div>
+ <div class="caption">Heavy: restore a backup (type to confirm)</div>
+ <div class="modal modal-blur d-block position-static" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="d1-title" aria-describedby="d1-body">
+  <div class="modal-dialog modal-sm m-0" role="document">
+   <div class="modal-content">
+    <div class="modal-status bg-danger"></div>
+    <div class="modal-body text-center py-4">
+     <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"/><path d="M12 16h.01"/></svg>
+     <h3 id="d1-title">Restore this backup?</h3>
+     <div id="d1-body" class="text-secondary">Everything saved after <strong>2 Dec 2026, 18:00</strong> is replaced by the backup. Ad Astra first saves a copy of the current data, then restarts.</div>
+     <div class="text-start mt-3">
+      <label class="form-label" for="d1-word">Type <strong>RESTORE</strong> to confirm</label>
+      <input id="d1-word" class="form-control" value="RESTO">
+     </div>
+    </div>
+    <div class="modal-footer">
+     <div class="w-100">
+      <div class="row">
+       <div class="col"><button type="button" class="btn w-100">Cancel</button></div>
+       <div class="col"><button type="button" class="btn btn-danger w-100" disabled>Restore</button></div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+<div>
+ <div class="caption">Light: deactivate an account</div>
+ <div class="modal modal-blur d-block position-static" tabindex="-1" role="alertdialog" aria-modal="true" aria-labelledby="d2-title" aria-describedby="d2-body">
+  <div class="modal-dialog modal-sm m-0" role="document">
+   <div class="modal-content">
+    <div class="modal-status bg-danger"></div>
+    <div class="modal-body text-center py-4">
+     <svg xmlns="http://www.w3.org/2000/svg" class="icon mb-2 text-danger icon-lg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0z"/><path d="M12 16h.01"/></svg>
+     <h3 id="d2-title">Deactivate Sample Student 04?</h3>
+     <div id="d2-body" class="text-secondary">They can no longer sign in. Their submissions and grades are kept, and you can reactivate the account later.</div>
+    </div>
+    <div class="modal-footer">
+     <div class="w-100">
+      <div class="row">
+       <div class="col"><button type="button" class="btn w-100">Cancel</button></div>
+       <div class="col"><button type="button" class="btn btn-danger w-100">Deactivate</button></div>
+      </div>
+     </div>
+    </div>
+   </div>
+  </div>
+ </div>
+</div>
+</div></body></html>

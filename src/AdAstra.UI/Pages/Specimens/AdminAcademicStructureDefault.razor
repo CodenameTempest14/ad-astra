@@ -1,0 +1,131 @@
+@* Specimen for the `admin-academic-structure` targets (design/targets/admin-academic-structure/<state>.html): the whole shell as an administrator
+   ("Academic structure" row active) with the real components and fixed, made-up data, so the pass is the same on every PC. States: default (Terms tab),
+   empty (no school years), subjects, sections, year-form (a refusal inside the dialog), term-form, section-form, people, people-readonly (archived
+   term), delete-refused. The real page is Pages/AcademicStructure.razor, which feeds the same components from AcademicStructureViewModel. *@
+@using AdAstra.Application.Academic
+@using AdAstra.Application.Accounts
+@using AdAstra.Domain
+<AppShell Role="ShellRole.Administrator" UserName="Sample Administrator" UserRole="Administrator"
+          Current="@NavCatalog.Find(NavCatalog.For(ShellRole.Administrator), "academic")">
+    <PageHeader Pretitle="Administration" Title="Academic structure">
+        @if (Tab == AcademicTab.Terms)
+        {
+            <div class="btn-list">
+                <AppButton Variant="secondary" Disabled="@(State == "empty")"><Icon Name="plus" /> New term</AppButton>
+                <AppButton><Icon Name="plus" /> New school year</AppButton>
+            </div>
+        }
+        else if (Tab == AcademicTab.Subjects)
+        {
+            <AppButton><Icon Name="plus" /> New subject</AppButton>
+        }
+        else
+        {
+            <div class="btn-list">
+                <a class="btn btn-secondary" href="import"><Icon Name="upload" /> Import class list</a>
+                <AppButton><Icon Name="plus" /> New section</AppButton>
+            </div>
+        }
+    </PageHeader>
+    <PageBody>
+        <div class="col-12">
+            <div class="card">
+                <div class="card-header">
+                    <AcademicTabs Current="Tab" TermCount="@(State == "empty" ? 0 : Years.Sum(y => y.Terms.Count))" SubjectCount="@(State == "empty" ? 0 : Subjects.Count)"
+                                  SectionCount="@(State == "empty" ? 0 : Sections.Count)" />
+                </div>
+                @if (Tab == AcademicTab.Terms)
+                {
+                    <TermsPanel Years="@(State == "empty" ? [] : Years)" />
+                }
+                else if (Tab == AcademicTab.Subjects)
+                {
+                    <SubjectsPanel Subjects="Subjects" />
+                }
+                else
+                {
+                    <SectionsPanel Sections="Sections" />
+                }
+            </div>
+        </div>
+    </PageBody>
+    <AcademicFormDialog Open='State is "year-form" or "term-form" or "section-form"' Kind="FormKind" Years="YearChoices" Terms="TermChoices" Subjects="SubjectChoices"
+                        Name='@(State == "year-form" ? "2027-2028" : "")' Starts='@(State == "year-form" ? "2028-05-31" : "")' Ends='@(State == "year-form" ? "2027-08-01" : "")'
+                        YearId='@(State == "term-form" ? Years[0].Id.ToString() : "")'
+                        Error='@(State == "year-form" ? AcademicStructureViewModel.Describe(AcademicError.InvalidDates) : null)' />
+    <AcademicPeopleDialog Open='State is "people" or "people-readonly"' Section="PeopleSection" ReadOnly='State == "people-readonly"' Roster="Roster"
+                          TeacherChoices="TeacherChoices" StudentChoices="StudentChoices" />
+    <AcademicDeleteDialog Open='State == "delete-refused"' Kind="Term" ItemName="1st Semester"
+                          Detail="Only a term with no sections can be deleted. To keep its history, archive it instead."
+                          Error="@AcademicStructureViewModel.Describe(AcademicError.NotEmpty, AcademicItem.Term)" />
+</AppShell>
+
+@code {
+    [Parameter] public string State { get; set; } = "default";
+
+    private AcademicTab Tab => State switch
+    {
+        "subjects" => AcademicTab.Subjects,
+        "sections" or "section-form" or "people" or "people-readonly" => AcademicTab.Sections,
+        _ => AcademicTab.Terms,
+    };
+
+    private AcademicDialog FormKind => State switch
+    {
+        "term-form" => AcademicDialog.Term,
+        "section-form" => AcademicDialog.Section,
+        _ => AcademicDialog.SchoolYear,
+    };
+
+    private static PersonView Person(long id, string name, UserStatus status = UserStatus.Active) => new(id, name.ToLowerInvariant().Replace(' ', '.'), name, status);
+
+    private static readonly PersonView TeacherOne = Person(11, "Sample Teacher One");
+    private static readonly PersonView TeacherTwo = Person(12, "Sample Teacher Two");
+
+    private static readonly IReadOnlyList<SchoolYearView> Years =
+    [
+        new(2, "2026-2027", new(2026, 8, 1), new(2027, 5, 31),
+        [
+            new(21, 2, "1st Semester", new(2026, 8, 1), new(2026, 12, 20), TermStatus.Active, 3),
+            new(22, 2, "2nd Semester", new(2027, 1, 5), new(2027, 5, 31), TermStatus.Active, 0),
+        ]),
+        new(1, "2025-2026", new(2025, 8, 1), new(2026, 5, 31),
+        [
+            new(11, 1, "1st Semester", new(2025, 8, 1), new(2025, 12, 20), TermStatus.Archived, 1),
+            new(12, 1, "2nd Semester", new(2026, 1, 5), new(2026, 5, 31), TermStatus.Archived, 0),
+        ]),
+    ];
+
+    private static readonly IReadOnlyList<SubjectView> Subjects =
+    [
+        new(1, "CS101", "Introduction to Programming", 3),
+        new(2, "CS102", "Data Structures", 1),
+    ];
+
+    private static readonly IReadOnlyList<SectionView> Sections =
+    [
+        new(1, 21, "1st Semester", "2026-2027", TermStatus.Active, 1, "CS101", "Introduction to Programming", "BSCS 1-A", [TeacherOne], 5),
+        new(2, 21, "1st Semester", "2026-2027", TermStatus.Active, 1, "CS101", "Introduction to Programming", "BSCS 1-B", [TeacherOne, TeacherTwo], 4),
+        new(3, 21, "1st Semester", "2026-2027", TermStatus.Active, 2, "CS102", "Data Structures", "BSIT 1-A", [], 0),
+        new(4, 11, "1st Semester", "2025-2026", TermStatus.Archived, 1, "CS101", "Introduction to Programming", "BSCS 2-A", [TeacherTwo], 3),
+    ];
+
+    private SectionView PeopleSection => State == "people-readonly" ? Sections[3] : Sections[0];
+
+    private IReadOnlyList<PersonView> Roster => State == "people-readonly"
+        ? [Person(31, "Sample Student F"), Person(32, "Sample Student G"), Person(33, "Sample Student H", UserStatus.Deactivated)]
+        : [Person(21, "Sample Student A"), Person(22, "Sample Student B"), Person(23, "Sample Student C"), Person(24, "Sample Student D"), Person(25, "Sample Student E")];
+
+    private static AccountSummary Account(long id, string name, Role role) =>
+        new(id, name.ToLowerInvariant().Replace(' ', '.'), name, new HashSet<Role> { role }, UserStatus.Active, false, false, null);
+
+    private static readonly IReadOnlyList<AccountSummary> TeacherChoices = [Account(12, "Sample Teacher Two", Role.Teacher), Account(13, "Sample Teacher Three", Role.Teacher)];
+
+    private static readonly IReadOnlyList<AccountSummary> StudentChoices = [Account(26, "Sample Student J", Role.Student), Account(27, "Sample Student K", Role.Student)];
+
+    private static IReadOnlyList<AcademicChoice> YearChoices => Years.Select(y => new AcademicChoice(y.Id.ToString(), y.Name)).ToList();
+
+    private static IReadOnlyList<AcademicChoice> TermChoices => Years.SelectMany(y => y.Terms.Where(t => t.Status == TermStatus.Active).Select(t => new AcademicChoice(t.Id.ToString(), $"{y.Name} · {t.Name}"))).ToList();
+
+    private static IReadOnlyList<AcademicChoice> SubjectChoices => Subjects.Select(s => new AcademicChoice(s.Id.ToString(), $"{s.Code} · {s.Name}")).ToList();
+}

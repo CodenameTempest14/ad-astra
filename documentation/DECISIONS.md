@@ -197,3 +197,43 @@ a reversed decision gets a new entry that references the old one.
 - **Why:** s31 stress test, 100 students × 5 runs on 16 cores: 140–145 of 500 correct runs ended TimedOut because the 5 s wall-clock run limit included JVM/.NET start-up on an overloaded PC (SECURITY.md G8). s32 with the line: 0 of 500 in two runs, wall time unchanged (76–77 s vs 73 s without; the control run without the line gave 110).
 - **Rejected for now:** (b) CPU-time limit instead of wall-clock (more work, changes G8; may still be considered in P08); (c) retry a TimedOut run (hides the symptom, doubles the load).
 - **Limits:** measured on one 16-core PC only; a teacher PC with fewer cores is untested. A student now waits longer for a result under load (median 14 s in the run) instead of losing marks.
+
+## D-037 — Password hashing: PBKDF2-HMAC-SHA256, built into .NET — 2026-12-03
+- **Decided by:** owner (s37, Phase 4 plan, choice 1 of 4, the recommended option).
+- **Decision:** PBKDF2-HMAC-SHA256, 600,000 iterations, 16-byte random salt per password, 32-byte hash, via `Rfc2898DeriveBytes.Pbkdf2`; compared with `CryptographicOperations.FixedTimeEquals`. Stored as `PBKDF2-SHA256$<iterations>$<salt>$<hash>` so the settings travel with the hash; a hash with weaker settings is redone at the user's next sign-in.
+- **Why:** OWASP Password Storage Cheat Sheet (re-read s37): "600,000 iterations" for PBKDF2-HMAC-SHA256; upgrade "when the user next authenticates". No third-party package to trust.
+- **Rejected:** Argon2id (OWASP's first choice, but needs a third-party NuGet package).
+- **Implementation (s39, P04-02):** `Pbkdf2PasswordHasher`. Two details settled while building it: the password is normalised to **NFKC** before hashing (NIST SP 800-63B; must never change once hashes exist), and a stored value asking for more than **10,000,000** iterations counts as damaged (a planted row can't freeze sign-in). Checked against the RFC 7914 §11 vectors; one verify at 600,000 iterations took 63 ms on the development PC.
+
+## D-038 — First administrator: a first-run state of the login page — 2026-12-03
+- **Decided by:** owner (s37, choice 2 of 4, recommended option).
+- **Decision:** when the database holds no accounts, the login page shows "Create the administrator account" (built from `shared-login` + `form-controls`). No account ships with a known password. P9's `shared-first-run-setup` wizard wraps this step later.
+- **Rejected:** building the P9 wizard now (more pages, wider scope); a default `admin` account with a forced change (known default password).
+
+## D-039 — Class-list import: ClosedXML for .xlsx, own parser for CSV — 2026-12-03
+- **Decided by:** owner (s37, choice 3 of 4, recommended option).
+- **Decision:** F-ADM-03 reads .xlsx with ClosedXML (MIT, offline) and CSV with a small tested parser of our own. ClosedXML is reused for the .xlsx exports (D-019).
+- **Rejected:** CSV only in Phase 4; ExcelDataReader (read-only, a second package needed for exports).
+
+## D-040 — F-TCH-02 "My classes": service in Phase 4, screen in Phase 5 — 2026-12-03
+- **Decided by:** owner (s37, choice 4 of 4, recommended option).
+- **Decision:** the service (a teacher's classes and rosters, read from the academic structure) is built and tested in Phase 4; its screen comes with `teacher-dashboard` (approved template) in Phase 5. P04-F06 is ticked with that note.
+- **Rejected:** capturing a new "my classes" template now.
+
+## D-041 — Password policy: at least 8 characters with upper, lower, number and special character — 2026-12-03
+- **Decided by:** owner (s37 close, answer to Opening Report question 1).
+- **Decision:** a new or changed password needs **at least 8 characters** and **at least one uppercase letter, one lowercase letter, one digit and one special character**. The minimum length is a System Setting (F-ADM-12) that can't go below 8. The check sits in the service (P04-03), not only in the form, and the form shows which rules are still unmet.
+- **Why:** the owner's choice for a classroom where students sign in on lab PCs under a teacher's eye.
+- **Known difference from the source (recorded, not re-opened):** NIST SP 800-63B rev 4 asks for 15 characters for password-only sign-in and says composition rules SHALL NOT be imposed (Opening Report, OPEN-04). SECURITY.md records this difference at P04-CLOSE-04.
+- **Supersedes:** plan choice 5's "minimum 8, no composition rules".
+
+## D-042 — Sign-in failures always show one generic message; teachers see and clear locks — 2026-12-03
+- **Decided by:** owner (s37 close, answer to Opening Report question 2, option a).
+- **Decision:** a wrong username, wrong password, deactivated account or locked account all get the **same** message on the login page (OWASP Authentication Cheat Sheet), plus a hint to ask the teacher after repeated failures. The account list (P04-UI-03) shows "Locked" to teachers/administrators, who can unlock. The `shared-login` "locked" state is therefore drawn as the generic error with that hint.
+- **Rejected:** telling the student "locked" (reveals that the username exists).
+
+## D-043 — UI-GATE also has a local limit: 40 differing pixels per 32×32 tile — 2026-12-04
+- **Decided by:** owner (s44, "Yes" to the proposal in the s44 Close Report).
+- **Decision:** `compare.mjs` keeps the page-wide limit (0.5 %) and adds a second one: the image is cut into 32×32 tiles and a tile with more than 40 differing pixels (about 4 %) is a Mismatch. `maxTilePx` and `tile` are options; `Infinity` switches the local limit off (tests only). An Acceptable deviation (`deviations.json`) still covers a Mismatch up to its pixel cap.
+- **Why:** square avatars drawn round moved 652 px = 0.06 % of the page and the pass said Match. With the tile limit the same break is a Mismatch (118 px in one tile). All 19 existing elements still pass (their worst case is 28 px on the whole page).
+- **Rejected:** lowering the page-wide limit (would fail the next large page for noise), a limit per element (more settings to forget). Known blind spot that remains: a difference below the per-pixel colour tolerance (e.g. astra-dark square avatar fill vs the card colour, 0 px) is invisible to every pixel check.

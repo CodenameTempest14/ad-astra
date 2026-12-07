@@ -1,3 +1,4 @@
+@using Microsoft.JSInterop
 @* Template `modal-dialog` (Tabler / Bootstrap modal). Our own show/hide: no Bootstrap JS (D-029). When Open is false nothing is
    rendered. Static = laid out in the page flow without the backdrop; used only by the UI-GATE specimen. Escape (the dialog takes focus when it opens) and the
    close button call OnClose; the owner of the modal decides what closing means. *@
@@ -9,7 +10,10 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="@TitleId">@Title</h5>
-                    <button type="button" class="btn-close" aria-label="Close" @onclick="OnClose"></button>
+                    @if (Closable)
+                    {
+                        <button type="button" class="btn-close" aria-label="Close" @onclick="OnClose"></button>
+                    }
                 </div>
                 <div class="modal-body">@ChildContent</div>
                 @if (Footer is not null)
@@ -30,24 +34,46 @@
 
     [Parameter] public bool Open { get; set; }
     [Parameter] public bool Static { get; set; }
+    /// <summary>False = a dialog the person cannot dismiss (no close button, Escape does nothing): the forced password change. They leave only through a button in the footer.</summary>
+    [Parameter] public bool Closable { get; set; } = true;
     [Parameter, EditorRequired] public string Title { get; set; } = "";
     [Parameter] public EventCallback OnClose { get; set; }
     [Parameter] public RenderFragment? Footer { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }
 
+    [Inject] private Microsoft.JSInterop.IJSRuntime Js { get; set; } = default!;
+
     private ElementReference _dialog;
     private bool _focused;
 
     // Escape only reaches the dialog when something inside it has focus, so focus it each time it opens (s11: app-smoke
-    // showed Escape did nothing before). This is not a full focus trap: Tab can still leave the dialog.
+    // showed Escape did nothing before). Since s47 it is a full focus trap: adAstra.trapFocus (index.html) wraps Tab and
+    // Shift+Tab inside the dialog, and closing gives focus back to what had it. The static specimen has no trap (it is
+    // only drawn for the UI-GATE). Hosts without the helper (the specimen pages of other tools) just skip it.
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
-        if (Open && !_focused) { _focused = true; await _dialog.FocusAsync(); }
-        else if (!Open) _focused = false;
+        if (Open && !_focused)
+        {
+            _focused = true;
+            if (!Static) await TryJs("adAstra.trapFocus", _dialog);
+            await _dialog.FocusAsync();
+        }
+        else if (!Open && _focused)
+        {
+            _focused = false;
+            if (!Static) await TryJs("adAstra.releaseFocus");
+        }
+    }
+
+    private async Task TryJs(string identifier, params object?[] args)
+    {
+        try { await Js.InvokeVoidAsync(identifier, args); }
+        catch (Microsoft.JSInterop.JSException) { }              // helper missing in this host: no trap, nothing else breaks
+        catch (InvalidOperationException) { } // no JS runtime during prerender / unit tests
     }
 
     private async Task OnKey(KeyboardEventArgs e)
     {
-        if (e.Key == "Escape") await OnClose.InvokeAsync();
+        if (e.Key == "Escape" && Closable) await OnClose.InvokeAsync();
     }
 }

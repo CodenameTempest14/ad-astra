@@ -60,6 +60,30 @@ public partial class App : System.Windows.Application
         services.AddSingleton<AdAstra.Execution.Toolchains.IExecutableLocator, AdAstra.Execution.Toolchains.PathExecutableLocator>();
         services.AddSingleton<AdAstra.Execution.Toolchains.IProcessRunner, AdAstra.Execution.Toolchains.SystemProcessRunner>();
         services.AddSingleton<AdAstra.Application.Toolchains.IToolchainService, AdAstra.Execution.Toolchains.ToolchainService>();   // template `shared-toolchain-status`
+        services.AddSingleton<AdAstra.Application.Data.IAppDbContextFactory>(new AppDbContextFactory(paths.DatabaseFile));   // P04-05: one short-lived context per service operation
+        services.AddSingleton<AdAstra.Application.Accounts.IPasswordHasher, AdAstra.Infrastructure.Security.Pbkdf2PasswordHasher>();   // P04-02, D-037 (stateless)
+        services.AddSingleton<AdAstra.Application.Accounts.ICurrentSession, AdAstra.Application.Accounts.CurrentSession>();   // P04-04 (the signed-in actor)
+        services.AddSingleton<AdAstra.Application.Accounts.Guard>();                                                         // P04-04 (permission check + Refused audit row)
+        services.AddSingleton<AdAstra.Application.Accounts.AccountAdministrationService>();                                  // P04-03a/04 (roles, deactivate)
+        services.AddSingleton<AdAstra.Application.Academic.AcademicStructureService>();   // P04-F03, F-ADM-04 (stateless; one context per call)
+        services.AddSingleton<AdAstra.Application.Import.IClassListFileReader, AdAstra.Infrastructure.Import.ClassListFileReader>();   // P04-F02, D-039 (.csv / .xlsx, stateless)
+        services.AddSingleton<AdAstra.Application.Import.ClassListImportService>();   // P04-F02, F-ADM-03 (stateless; one context per call)
+        services.AddSingleton<AdAstra.Application.Accounts.AuthenticationService>();   // P04-03 (stateless; one context per call)
+        services.AddTransient<AdAstra.Application.Accounts.LoginViewModel>();           // P04-UI-02 (one per visit to /login)
+        services.AddTransient<AdAstra.Application.Accounts.FirstRunViewModel>();        // P04-UI-02b (one per visit to /first-run)
+        services.AddTransient<AdAstra.Application.Accounts.ChangePasswordViewModel>();     // P04-UI-03 (one per shell layout; the typed passwords never outlive it)
+        services.AddTransient<AdAstra.Application.Accounts.AccountManagementViewModel>();   // P04-UI-03 (one per visit to /accounts; a temporary password never outlives the visit)
+        services.AddTransient<AdAstra.Application.Backup.BackupRestoreViewModel>();   // P04-UI-04 (one per visit to /backup)
+        services.AddTransient<AdAstra.Application.Academic.AcademicStructureViewModel>();   // P04-UI-05 (one per visit to /academic)
+        services.AddSingleton<AdAstra.Application.SystemSettings.SystemSettingsService>();   // P04-F05, F-ADM-12 (stateless; one context per call)
+        services.AddTransient<AdAstra.Application.SystemSettings.SystemSettingsViewModel>();   // P04-UI-07 (one per visit to /settings)
+        services.AddTransient<AdAstra.Application.Import.ClassImportViewModel>();   // P04-UI-06 (one per visit to /import; the one-time passwords never outlive the visit)
+        services.AddSingleton<AdAstra.Application.IDatabaseInitializer>(sp => new DatabaseInitializer(paths.DatabaseFile, sp.GetRequiredService<ILogger<DatabaseInitializer>>()));   // P04-07 (restore re-runs the start-up path)
+        services.AddSingleton<AdAstra.Application.Backup.IBackupService>(sp => new SqliteBackupService(                       // P04-06/07 backup + restore
+            paths.DatabaseFile, paths.BackupFolder,
+            sp.GetRequiredService<AdAstra.Application.Accounts.Guard>(), sp.GetRequiredService<AdAstra.Application.Data.IAppDbContextFactory>(),
+            sp.GetRequiredService<AdAstra.Application.Accounts.ICurrentSession>(), sp.GetRequiredService<AdAstra.Application.IDatabaseInitializer>(),
+            sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<ILogger<SqliteBackupService>>()));
         services.AddAdAstraLogging(paths.LogFolder);
         services.AddWpfBlazorWebView();                 // what the BlazorWebView control needs to run
         Services = services.BuildServiceProvider();
