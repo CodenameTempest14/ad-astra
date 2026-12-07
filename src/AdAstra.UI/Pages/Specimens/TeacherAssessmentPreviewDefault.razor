@@ -1,0 +1,57 @@
+@* Specimen for the `teacher-assessment-preview` targets (design/targets/teacher-assessment-preview/<state>.html): the whole shell as a
+   teacher ("Assessments" row active) with the real AssessmentPreviewView and fixed, made-up data, so the pass is the same on every
+   PC. The statements go through the real StatementRenderer. States: default (question 1 of 3, Python, two visible tests and two
+   hidden ones), last (question 3 of 3, Java, one visible test with a long input, no hidden tests: Next is off), empty (an
+   assessment with no questions). The real page is Pages/AssessmentPreview.razor, which feeds the same component from
+   AssessmentPreviewViewModel. *@
+@using AdAstra.Application.Assessments
+@using AdAstra.Domain
+<AppShell Role="ShellRole.Teacher" UserName="Sample Teacher" UserRole="Teacher"
+          Current="@NavCatalog.Find(NavCatalog.For(ShellRole.Teacher), "assessments")">
+    <PageBody>
+        <div class="col-12">
+            <AssessmentPreviewView Preview="Preview" Question="Question" QuestionLabel="@Label"
+                                   CanGoPrevious="@(State == "last")" CanGoNext="@(State == "default")" />
+        </div>
+    </PageBody>
+</AppShell>
+
+@code {
+    [Parameter] public string State { get; set; } = "default";
+
+    private const string Instructions = "Read each problem carefully. Use Run to try your code on the visible tests before you submit.";
+
+    private static readonly PreviewQuestion Sum = new(1, 10m, "Sum of two numbers", "python",
+        StatementRenderer.ToHtml("Read two integers **a** and **b**, one per line. Print their sum.\n\nBoth numbers are between `-1000` and `1000`."),
+        "import sys\n\ndef main():\n    a = int(sys.stdin.readline())\n    b = int(sys.stdin.readline())\n    # TODO: print the sum\n\nmain()\n",
+        new StudentTestView(
+        [
+            new StudentTestCase(1, "3\n4\n", "7\n", "Ignores trailing whitespace"),
+            new StudentTestCase(2, "-5\n5\n", "0\n", "Ignores trailing whitespace"),
+        ], 2));
+
+    private static readonly PreviewQuestion Vowels = new(3, 12.5m, "Count the vowels in a sentence", "java",
+        StatementRenderer.ToHtml("Read one line of text and print how many vowels it has (**a, e, i, o, u**, upper or lower case).\n\n- Spaces and digits are not vowels.\n- The line may be empty."),
+        "import java.util.Scanner;\n\npublic class Main {\n    public static void main(String[] args) {\n        Scanner in = new Scanner(System.in);\n        String line = in.hasNextLine() ? in.nextLine() : \"\";\n        // TODO: count the vowels\n    }\n}\n",
+        new StudentTestView(
+        [
+            new StudentTestCase(1, "The quick brown fox jumps over the lazy dog\n", "11\n", "Exact match"),
+        ], 0));
+
+    private AssessmentPreview Preview => new(7, "Loops and conditionals quiz", Instructions, AssessmentMode.Exam, AssessmentStatus.Draft,
+        3, 10m, FeedbackRelease.AfterClose, State == "empty" ? 0m : 37.5m, State == "empty" ? [] : [Sum, Sum with { Position = 2 }, Vowels]);
+
+    private PreviewQuestion? Question => State switch
+    {
+        "empty" => null,
+        "last" => Vowels,
+        _ => Sum,
+    };
+
+    private string Label => State switch
+    {
+        "empty" => "",
+        "last" => AssessmentPreviewText.QuestionOf(3, 3),
+        _ => AssessmentPreviewText.QuestionOf(1, 3),
+    };
+}

@@ -807,3 +807,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; `dotnet test` 1602/1602; words and view-model tests red first; 11 mutations red (10 code, 1 real window) after the runner was fixed (its first run reported false kills: `dotnet test` started outside the repo); pass No Mismatch 32/32; app-smoke OK (one Tabs flake in 3 runs); app-contrast 184 / 0.
 - **Decisions:** 13 in the Close Report (awaiting the owner).
 - **Next steps:** P05-UI-06 `teacher-assessment-preview` or P05-UI-07 `teacher-question-bank`, or service-only P05-F06/F09/F10; Opus 5.5 for a page.
+
+## 2026-12-07 — P05 s76 (auto-pilot, owner only, Opus 5.5)
+
+- **Status:** Completed (P05-UI-06 + P05-20; P5 23/40)
+- **Changes made:** the assessment preview on `/assessments/{id}/preview` (`AssessmentPreview.razor`, `AssessmentPreviewViewModel`, `AssessmentPreviewText`, `Components/Assessments/AssessmentPreviewView`), reached by a new Preview button in the editor's header; specimen and UI-GATE target `teacher-assessment-preview` (3 states, agent-approved); `teacher-assessment-editor` target re-dumped for the button; app-smoke (5 checks) and app-contrast (3 states) extended. No service change. Close Report: [s76](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s76_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1635/1635; words and view-model tests red first; 11 mutations red (9 code, 2 real window); pass No Mismatch 12/12 (preview) and 24/24 (editor, re-passed); app-smoke OK; app-contrast 196 / 0.
+- **Decisions:** 12 in the Close Report (awaiting the owner).
+- **Next steps:** P05-UI-07 `teacher-question-bank`, or service-only P05-F06/F09/F10, or the P05-21/22 evidence check; Opus 5.5 for a page.

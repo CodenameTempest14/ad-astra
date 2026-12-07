@@ -30,3 +30,4 @@ Approved by the agent under auto-pilot (s74); the owner reviews (see `approved.j
 - The publish dialog's "Go to question N" waits for the question editor (P05-UI-05).
 - Fixed rem widths (37 rem form, 28 rem questions; table-layout fixed), every sentence one string (s56/s57 lessons).
 - Times are shown in the PC's time zone; the specimen uses UTC so the pass is the same on every PC.
+- **s76:** the page header gained **Preview** (P05-UI-06; off while there are unsaved changes, absent before the first save). `default`, `rules`, `publish` and `published` were re-dumped from the specimen, looked at and re-captured; `new` and `invalid` are unchanged. Pass No Mismatch 24/24.

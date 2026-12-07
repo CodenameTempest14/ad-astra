@@ -17,6 +17,7 @@ without a browser).
   title, instructions, mode; Submission rules: submissions allowed, penalty, feedback release) and the questions card (list with points
   boxes and remove, "Add from your bank" in the footer; read-only once published). A tab with a message carries an alert icon. Fixed rem
   widths (37 + 28 rem). Used by `Pages/AssessmentEditor.razor` (real data) and the `teacher-assessment-editor` specimen (fixed data).
-- `AssessmentEditorActions.razor` — the editor's page-header actions: Back, Discard changes, Save draft, Publish… (Back only once published).
+- `AssessmentEditorActions.razor` — the editor's page-header actions: Back, Discard changes, Save draft, Preview, Publish… (Back and Preview once published). Preview (s76) is off while there are unsaved changes: the preview shows what is saved.
+- `AssessmentPreviewView.razor` — the preview's body (P05-UI-06): the preview banner with Exit preview, a top bar (title, instructions on one line, mode, "Question N of M", Previous / Next), then three fixed-width cards (20 / 27 / 18 rem): the statement (the service's safe HTML), the starter code in a read-only Monaco with Run and Submit off, and the tests (visible tests with their samples and rule, hidden tests only as a count). An assessment with no questions shows an empty state. Used by `Pages/AssessmentPreview.razor` (real data) and the `teacher-assessment-preview` specimen (fixed data).
 - `PublishAssessmentDialog.razor` — "Publish assessment?" or "Cannot publish yet": one line per check (check or cross, words carry it),
   the frozen-copy note, and the service's own refusal in a danger alert while the dialog stays open.

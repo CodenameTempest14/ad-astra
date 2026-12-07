@@ -13,7 +13,7 @@
     @if (Model.Loaded && !Model.AccessDenied && !Model.NotFound)
     {
         <AssessmentEditorActions IsNew="Model.IsNew" ReadOnly="Model.IsReadOnly" Changed="Model.IsChanged" Busy="Model.Busy"
-                                 OnSave="SaveAsync" OnDiscard="Model.Discard" OnPublish="Model.OpenPublish" />
+                                 OnSave="SaveAsync" OnDiscard="Model.Discard" OnPublish="Model.OpenPublish" OnPreview="Preview" />
     }
 </PageHeader>
 <PageBody>
@@ -74,6 +74,12 @@
     {
         var wasNew = Model.IsNew;
         if (await Model.SaveAsync() && wasNew) Navigation.NavigateTo($"assessments/{Model.Id}", replace: true);
+    }
+
+    // P05-UI-06: the preview reads what is saved; the button is off while there are unsaved changes.
+    private void Preview()
+    {
+        if (Model.Id is { } id && !Model.IsChanged) Navigation.NavigateTo($"assessments/{id}/preview");
     }
 
     private async Task AddAsync() => await Model.AddQuestionAsync();

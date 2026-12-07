@@ -333,6 +333,89 @@ try {
     await page.waitForSelector('[data-dashboard="figures"]', { timeout: 8000 }).catch(() => {});
   }
 
+  // P05-UI-06 / P05-20: create, save, reopen, edit and PREVIEW an assessment in the real window. The smoke question (above) gets a
+  // hidden test through the screen; a draft is made with it; Preview is off while there are unsaved changes; the preview shows the
+  // saved question (statement card, starter code in a read-only Monaco, the visible test's sample, the hidden test only as a count:
+  // its text appears nowhere on the page), and Exit preview reopens the editor.
+  {
+    const db = new DatabaseSync(path.join(dataFolder, 'adastra.db'));
+    const waitTitle = (want) => page.waitForFunction((w) => document.querySelector('.page-header .page-title')?.textContent.trim() === w, want, { timeout: 6000 }).then(() => true).catch(() => false);
+
+    await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Question bank"))');
+    await page.waitForSelector('#bank-list [data-question-id]', { timeout: 8000 }).catch(() => {});
+    await page.click('#bank-list [data-question-id]');
+    await waitTitle('Edit question');
+    await page.click('#question-form [data-tab="tests"]');
+    await page.click('#question-add-test');
+    await page.waitForSelector('#test-input', { timeout: 4000 });
+    await page.fill('#test-input', 'SMOKE-HIDDEN-IN');
+    await page.fill('#test-expected', 'SMOKE-HIDDEN-OUT');
+    await page.click('#test-visibility button:has-text("Hidden")');
+    await page.click('#test-save');
+    await page.waitForFunction(() => document.querySelectorAll('#question-test-table [data-test-row]').length === 2, null, { timeout: 6000 }).catch(() => {});
+    const hiddenStored = db.prepare('SELECT COUNT(*) AS n FROM TestCases WHERE IsHidden = 1').get().n;
+
+    await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Assessments"))');
+    await page.waitForSelector('#assessments-new-empty, #assessments-new', { timeout: 8000 });
+    await page.click('#assessments-new-empty, #assessments-new >> nth=0');
+    await waitTitle('New assessment');
+    const noPreviewWhenNew = (await page.locator('#editor-preview').count()) === 0;
+    await page.fill('#editor-title', 'Smoke preview');
+    await page.click('#editor-save');
+    const created = await waitTitle('Edit assessment');
+    await page.waitForSelector('#editor-add-question', { timeout: 6000 });
+    await page.selectOption('#editor-add-question', { index: 1 });
+    await page.click('#editor-add-submit');
+    const added = await page.waitForSelector('#editor-question-table tbody tr', { timeout: 6000 }).then(() => true).catch(() => false);
+    check('Editor (P05-20): a saved draft gets a bank question and offers Preview (none before the first save)',
+      noPreviewWhenNew && created && added && hiddenStored === 1 && !(await page.isDisabled('#editor-preview')),
+      `no preview when new ${noPreviewWhenNew}, created ${created}, question added ${added}, hidden tests stored ${hiddenStored}`);
+
+    await page.fill('#editor-title', 'Smoke preview edited');
+    const offWhenChanged = await page.waitForFunction(() => document.querySelector('#editor-preview')?.disabled === true, null, { timeout: 4000 }).then(() => true).catch(() => false);
+    const hint = await page.getAttribute('#editor-preview', 'title');
+    await page.click('#editor-save');
+    // Wait for THIS save's own words: the success alert of the first save is still on screen until Blazor re-renders.
+    await page.waitForFunction(() => document.querySelector('#editor-message .alert-heading')?.textContent.trim() === 'Changes saved.', null, { timeout: 6000 }).catch(() => {});
+    const savedTitle = db.prepare('SELECT Title FROM Assessments').get()?.Title;
+    const onAgain = await page.waitForFunction(() => document.querySelector('#editor-preview')?.disabled === false, null, { timeout: 4000 }).then(() => true).catch(() => false);
+    check('Editor (P05-20): Preview is off with unsaved changes (and says why), and on again once the edit is saved',
+      offWhenChanged && hint === 'Save your changes first: the preview shows what is saved.' && savedTitle === 'Smoke preview edited' && onAgain,
+      `off ${offWhenChanged}, hint "${hint}", stored title "${savedTitle}", on again ${onAgain}`);
+
+    await page.click('#editor-preview');
+    const shown = await page.waitForSelector('#assessment-preview #preview-code-editor .view-lines', { timeout: 20000 }).then(() => true).catch(() => false);
+    const banner = await text('#preview-banner .me-auto');
+    const codeNow = () => page.evaluate(() => document.querySelector('#preview-code-editor .view-lines')?.innerText.replace(/ /g, ' ').trim() ?? null);
+    const code = await codeNow();
+    // Read-only by behaviour: typing into the preview's editor must change nothing.
+    await page.click('#preview-code-editor .view-lines');
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type('zz', { delay: 20 });
+    const afterTyping = await codeNow();
+    const parts = [await text('#preview-title'), await text('#preview-position'), await text('#preview-question-title'), await text('#preview-language'),
+      await text('.preview-visible-test .preview-sample'), await text('#preview-hidden .me-auto')].join(' | ');
+    check('Preview (P05-UI-06): opens from the editor and shows the saved question as a student sees it, Monaco read-only',
+      shown && /\/assessments\/\d+\/preview$/.test(page.url())
+        && banner === 'Preview: this is what a student sees. Run and Submit are off, and nothing here is saved or scored.'
+        && parts === 'Smoke preview edited | Question 1 of 1 | Smoke question | Python | 1 2\n→ 3 | 1 hidden test'
+        && code === 'x = 1' && afterTyping === 'x = 1',
+      `shown ${shown}, address ${page.url()}, parts ${JSON.stringify(parts)}, code "${code}", after typing "${afterTyping}"`);
+
+    const html = await page.content();
+    check('Preview (P05-UI-06): the hidden test\'s input and output appear nowhere on the page; Run, Submit, Previous and Next are off',
+      !html.includes('SMOKE-HIDDEN') && await page.isDisabled('#preview-run') && await page.isDisabled('#preview-submit')
+        && await page.isDisabled('#preview-previous') && await page.isDisabled('#preview-next'),
+      `hidden text on page ${html.includes('SMOKE-HIDDEN')}`);
+
+    await page.click('#preview-exit');
+    const back = await waitTitle('Edit assessment') && await page.waitForFunction(() => document.querySelector('#editor-title')?.value === 'Smoke preview edited', null, { timeout: 6000 }).then(() => true).catch(() => false);
+    check('Preview: Exit preview reopens the editor with the saved assessment', back && /\/assessments\/\d+$/.test(page.url()), `back ${back}, address ${page.url()}`);
+    db.close();
+    await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Dashboard"))');
+    await page.waitForSelector('[data-dashboard="figures"]', { timeout: 8000 }).catch(() => {});
+  }
+
   // Routing (page -> .NET -> page): click each other sidebar row; the active row, breadcrumb and page title must follow the
   // route, with exactly one active row at a time. Blazor re-renders after the round trip, so wait for the title, never read at once.
   const rows = await page.$$eval('.navbar-vertical .nav-link', (els) => els.map((e) => e.querySelector('.nav-link-title').textContent.trim()));

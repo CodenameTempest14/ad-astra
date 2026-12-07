@@ -1,0 +1,51 @@
+@page "/assessments/{Id:long}/preview"
+@using AdAstra.Application.Assessments
+@inject AssessmentPreviewViewModel Model
+@* Screen `teacher-assessment-preview` (P05-UI-06, F-TCH-14: the assessment as a student would see it). The rules live in
+   AssessmentService.PreviewAsync (permission, owner only, the one student filter: hidden tests only as a count, no reference
+   solution) and AssessmentPreviewViewModel (one question at a time, not found / not allowed); this file only binds them. The
+   preview shows what is SAVED and changes nothing. Reached from the editor's Preview button; Exit preview goes back to the editor.
+   A fresh view model per visit (registered transient). No page header: the template puts the preview banner first. *@
+<PageTitle>Preview - Ad Astra</PageTitle>
+<PageBody>
+    @if (!Model.Loaded)
+    {
+        <div class="col-12"><div class="d-flex align-items-center gap-2 text-secondary"><AppSpinner Small Label="Loading…" /> Loading…</div></div>
+    }
+    else if (Model.AccessDenied)
+    {
+        <div class="col-12"><AppAlert Variant="danger" Title="@(Model.Message ?? "")" /></div>
+    }
+    else if (Model.NotFound || Model.Preview is null)
+    {
+        <div class="col-12">
+            <AppCard>
+                <AppEmptyState Icon="file-code" Title="@AssessmentEditorText.NotFoundTitle" Subtitle="@AssessmentEditorText.NotFoundSubtitle">
+                    <a class="btn" id="preview-notfound-back" href="assessments">Back to assessments</a>
+                </AppEmptyState>
+            </AppCard>
+        </div>
+    }
+    else
+    {
+        <div class="col-12">
+            <AssessmentPreviewView Preview="Model.Preview" Question="Model.Current" QuestionLabel="@Model.QuestionLabel"
+                                   CanGoPrevious="Model.CanGoPrevious" CanGoNext="Model.CanGoNext"
+                                   OnPrevious="Model.Previous" OnNext="Model.Next" />
+        </div>
+    }
+</PageBody>
+
+@code {
+    [Parameter] public long Id { get; set; }
+
+    private bool started;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // Read on the first visit and when the address names another assessment; a re-render with the same id keeps the question on screen.
+        if (started && Id == Model.Id) return;
+        started = true;
+        await Model.LoadAsync(Id);
+    }
+}
