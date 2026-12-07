@@ -683,3 +683,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** two mutations first failed to build (warnings are errors) and looked as if they survived; redone. A load test fails in full runs, passes alone: pre-existing, cause not found.
 - **Decisions:** 8 in the Close Report (own permission; same refusal for unknown and foreign sections; archived terms listed; administrator sees only own sections; reads not audited; read models reused; creation split off; tick as service only).
 - **Next steps:** P04-F04 leftovers, then P04-20…23; Opus 5.5.
+
+### 2026-12-07 — Phase 04 — s59 — P04-F04 scheduled backup, BackupRecords decision, backup-folder ACL
+- **Changes made:** `BackupSchedule` + `ScheduledBackupRunner` (Application/Backup), `IBackupService.CreateScheduledBackupAsync` (`-scheduled` files, audit without an actor, one lock with restore), started in `App.xaml.cs` (not in visual-test mode); no `BackupRecords` table (DATABASE.md); SECURITY.md §9 backup-folder ACL; `app-backup` +2 checks; `app-smoke` sidebar check fixed (stale since s57); P04-F04 ticked.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-07_s59_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `ScheduledBackupTests` compile-red, 10/10 red against a stub, then green; `BackupFolderAccessTests` 2 (with canary); 8/8 mutations red; `dotnet test` 1032/1032; `app-backup` 24/24 and `app-smoke` OK in the real window; real exe started in normal and visual-test mode.
+- **Problems and diagnosis:** `app-smoke` failed on "sidebar routing": 9 rows and the Settings page title "System settings" since s57; script updated. CA1416 on the ACL test: class marked Windows-only.
+- **Decisions:** 12 in the Close Report (no BackupRecords; manual counts; 24 h after the last, not a set time; first start backs up; no permission check on the scheduled call; `-scheduled` suffix; 1 h retry; off in visual-test mode; ACL tested not set; retention not built; smoke mapping; tick).
+- **Next steps:** P04-20…23, then P04-CLOSE; Sonnet 5.5.

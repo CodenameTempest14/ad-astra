@@ -1,6 +1,7 @@
 # SECURITY — running student code
 
 > P03-15 (isolation evaluation) and P03-16 (limitations documented and tested), written s29, 2026-12-03.
+> §9 (who can read the backup files, P04-F04) added s59, 2026-12-07.
 > Decision behind it: **D-014** (practical lab protection). Plan: MASTER-PLAN §10.
 > Rule for this file: every "enforced" line names the test that proves it; every "not enforced" line says whether
 > a test shows it, or only the code / a cited source. Nothing here is claimed from memory.
@@ -156,3 +157,45 @@ Two read-only passes, then each finding checked by hand (and measured where it c
   `connect`, `spawn-many`, `wmi-spawn`, `use-handle`). It is never shipped.
 - Re-check this file at: the Phase 3 close (P03-17 `/security-review`), any change to `UntrustedProcessRunner` or
   `JobObject`, P06 (the host), P08 (hardening), and P09 (installer: the runner account, if chosen).
+
+## 9. Backup files: who can read them (P04-F04, s59, 2026-12-07)
+
+**What a backup holds:** a full copy of the database, so every account's PBKDF2 password hash (D-037, never the
+password), every record, and the audit trail. A restore also leaves a `-before-restore` copy of the same kind. Backups
+are **not encrypted**. They have exactly the same protection as the live database next to them.
+
+**Where:** `%LOCALAPPDATA%\AdAstra\backups\` (`AppPaths.BackupFolder`). Manual backups are `adastra-<UTC stamp>.db`, the daily
+ones `-scheduled.db`, and safety copies `-before-restore.db`. Ad Astra **sets no ACL of its own**: the folder is created
+with `Directory.CreateDirectory` and inherits its rights from `%LOCALAPPDATA%`.
+
+**Checked on the development PC (s59, `icacls`):** `%LOCALAPPDATA%` and `%LOCALAPPDATA%\AdAstra` grant
+`NT AUTHORITY\SYSTEM`, `BUILTIN\Administrators` and the signed-in Windows user Full control, all inherited
+(`(I)(OI)(CI)(F)`). No other entries exist: **Everyone, Users and Authenticated Users get nothing**. The `backups` folder
+did not exist yet on that PC (the installed build predated s59), so its rights were checked by the test below in the
+same parent folder.
+
+**Enforced by a test:** `BackupFolderAccessTests`
+- **The check:** it makes a real backup under `%LOCALAPPDATA%\AdAstra-acl-test-…` (the same parent folder the app uses;
+  removed afterwards). It then fails if Everyone, BUILTIN\Users or Authenticated Users may read the folder or the file, and
+  it asserts the current user does have access.
+- **The canary:** it grants Users read on purpose and shows the check flags it.
+
+| Who | Can read the backups? |
+|---|---|
+| The Windows user who runs Ad Astra (on the teacher PC: the teacher) | Yes (needed) |
+| Another standard Windows user on the same PC (for example a student who signs in to the teacher PC) | **No** (test above) |
+| A Windows administrator of the PC, and SYSTEM | Yes. They own the machine; not defended (§3, D-014) |
+| **A student's program run by Ad Astra on the teacher PC** (Submit, the host) | **Yes**: it runs as the teacher's account (§2, gap G2). Same exposure as the live database; closed only by §6/§7's choice before P6 |
+| Anyone who copies the file to a USB stick (as the teacher) | Yes: the file is not encrypted |
+
+**Not enforced / open:**
+- No check at start-up that the folder's rights are still private: an administrator who widens them by hand is not warned.
+- `ADASTRA_DATA_FOLDER` (tests only) moves all data, backups included, to a folder whose rights Ad Astra does not check
+  (Known issues, revisit in P8).
+- When P6 moves the host to its own low-privilege account (D-035), the data folder moves with it. This section and
+  the test must then be redone for that account's folder.
+- No retention yet: old backups are never deleted, so old password hashes stay on disk (DATABASE.md §4).
+- Encrypting backups is not planned; it would need a key the teacher must keep, and it is not in FEATURES.md.
+
+Re-run: `dotnet test --project tests/AdAstra.IntegrationTests -- --filter-class "*BackupFolderAccessTests"` and
+`icacls "%LOCALAPPDATA%\AdAstra"`.

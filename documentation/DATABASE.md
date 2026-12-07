@@ -28,7 +28,6 @@ erDiagram
     Subjects ||--o{ Sections : "is taught as"
     Sections ||--o{ SectionTeachers : "has"
     Sections ||--o{ Enrolments : "has"
-    Users ||--o{ BackupRecords : "made (nullable)"
 
     Users {
         long Id PK
@@ -95,15 +94,6 @@ erDiagram
         string Key PK "SchoolName, MinPasswordLength, LockoutThreshold, BackupTime, ..."
         string Value "typed by the service that owns the key"
     }
-    BackupRecords {
-        long Id PK
-        datetime CreatedUtc
-        long CreatedByUserId FK "null = scheduled"
-        string FileName
-        long SizeBytes
-        string Kind "Manual | Scheduled | BeforeRestore"
-        string IntegrityResult "ok | the first integrity_check message"
-    }
     SchemaInfo {
         string Key PK "exists since Initial"
         string Value
@@ -113,7 +103,7 @@ erDiagram
     }
 ```
 
-**Built so far (s39, migration `Accounts`):** `Users`, `UserRoles`, `AuditEvents`, `SystemSettings`. The academic-structure tables come with F-ADM-04 and `BackupRecords` with F-ADM-10, each in its own migration. `NOCASE` folds only the ASCII letters A–Z: `ÑINO` and `ñino` count as different usernames. That is acceptable for usernames and student numbers, which use ASCII, and the account service refuses any other username character (owner, s39: only A–Z/a–z, digits and `.` `_` `-`).
+**Built so far (s39, migration `Accounts`):** `Users`, `UserRoles`, `AuditEvents`, `SystemSettings`. The academic-structure tables came with F-ADM-04 in their own migration. **No `BackupRecords` table (decided s59, P04-F04):** the backup folder is the history. A table inside the database would be rolled back by every restore and would then disagree with the files that are really there (backups made after the restored one would vanish from it while their files stay); files copied in or deleted by hand would also be missed. The file name carries what the table would have held: the UTC time, the kind (`adastra-<stamp>.db` manual, `-scheduled` daily, `-before-restore` safety copy), and the size comes from the file. Who made a backup is in `AuditEvents` (`BackupCreated`, no actor = scheduled). Each copy is checked with `integrity_check` before it gets its name, so a listed file passed the check when it was made. `NOCASE` folds only the ASCII letters A–Z: `ÑINO` and `ñino` count as different usernames. That is acceptable for usernames and student numbers, which use ASCII, and the account service refuses any other username character (owner, s39: only A–Z/a–z, digits and `.` `_` `-`).
 
 Rules the database itself enforces: the primary and unique keys above; foreign keys (no cascade delete from `Users`, which are deactivated instead); `CHECK` constraints on the `Status`, `Role`, `Kind` and `Outcome` values. Rules only the services can enforce (because they span rows): a user's role combination is Student alone, Teacher, or Teacher + Administrator (D-007); the last active administrator can't be deactivated or lose the role; only Students are enrolled, and only Teachers are assigned to sections.
 
@@ -170,7 +160,7 @@ Each walk names the rows written and the rule that protects them. **(P4)** = bui
 3. **Admin resets a password (P4, P04-23 trace).** `Guard.Require(actor, ManageAccounts)` → new hash, `MustChangePassword = true`, `FailedSignIns = 0`, `LockedUntilUtc = null`, plus `AuditEvents(PasswordReset, target = user id)` in one `SaveChanges`. The new password appears only in the dialog, never in a row or a log.
 4. **Import a class list (P4, F-ADM-03).** Read the file (CSV parser / ClosedXML) → a **preview** with an error per row; nothing is saved. On confirm, one transaction creates the missing `Users` (Student) and the `Enrolments` for the chosen section, plus one `AuditEvents(Imported, n rows)`. Any failure rolls everything back.
    *Decided s54 (owner):* **columns** = student number (becomes the username) + name, or last name + first name (other columns ignored; the header row is found in the first 10 rows; the section is chosen on screen, not in the file). **Rows:** an empty number or name, a number that is not a valid username, a repeat of an earlier row (letter case ignored), or an existing account that is not an active Student (teacher, administrator, deactivated) is an **error row**: shown in red, **skipped**, never touched. An existing active Student is only enrolled (no new account, no password change, name not overwritten); already enrolled = no change. **Confirm** re-reads the same rows against the database inside the one transaction (the preview may be minutes old), skips error rows, creates the new `Users` (Student, `MustChangePassword`, temporary password hashed like every other), enrols new and existing students, and writes **one** `AuditEvents(Imported, target Section, "n created, m enrolled, k skipped")`. The temporary passwords are returned **once** to the screen for a one-time list (print on request) and are never stored, audited or logged. A closed (archived) term refuses the import. Limits: 2000 data rows, 5 MB; `.xlsx` and `.csv` only (`.xls` is refused with "save it as .xlsx or .csv").
-5. **Backup and restore (P4, F-ADM-10).** Backup: `BackupDatabase` → `integrity_check` on the copy → `BackupRecords` row. Restore: check the file (integrity, `SchemaInfo`, not newer than this app) → `BackupRecords(BeforeRestore)` of the current database → release all connections → swap the file → migrate → sign out. The restored file's own `BackupRecords` replace the current ones; the safety copy stays on disk and is re-listed from the folder.
+5. **Backup and restore (P4, F-ADM-10).** Backup: `BackupDatabase` to a `.partial` file → `integrity_check` on the copy → renamed to `adastra-<UTC stamp>.db` → `AuditEvents(BackupCreated)`. **Daily (s59):** while the app is open a backup is made a day after the last one (manual or scheduled; a safety copy does not count), named `-scheduled`, audited without an actor; if the last one is a day old or more (or there is none) it runs at start; a failure is retried after an hour. One lock keeps a backup and a restore apart. Restore: check the file (integrity, migration history, not newer than this app) → safety copy `-before-restore` of the current database → release all connections → swap the file → migrate → sign out → `AuditEvents(BackupRestored)` in the restored database. The history is the folder (no `BackupRecords` table, see above).
 6. **Create a question (P5).** Teacher → `Questions` + `TestCases`. The reference-solution check (F-TCH-05) runs the engine; nothing is saved as "ready" until every test passes.
 7. **Publish an assessment (P5).** Draft → Published, with `AssessmentSections` rows (window, time limit). Open decision: freeze question copies here (see 2.2).
 8. **Start an attempt (P7).** Student in an enrolled section, inside the window → `AssessmentAttempts` with `StartedUtc` and `DeadlineUtc` (+ accommodation) stored at once. The timer reads these, not a UI countdown (§10).
@@ -182,4 +172,4 @@ Each walk names the rows written and the rule that protects them. **(P4)** = bui
 - **Users:** deactivated, never deleted (their attempts and audit rows keep pointing at them).
 - **Terms:** archived; deleting a term (D-016) is an administrator action that needs a verified recent backup or an explicit skip (F-ADM-17, later). It removes that term's sections, enrolments and (later) attempts in one transaction.
 - **Audit events:** kept; the retention rule comes with F-ADM-12/13.
-- **Backups:** files in `DataFolder\backups\`; how many to keep is a System Setting (default: keep the last 14 scheduled backups and every manual one).
+- **Backups:** files in `DataFolder\backups\`; how many to keep is a System Setting (default: keep the last 14 scheduled backups and every manual one). **Not built yet (s59):** deleting old backups is proposed for the owner; until then nothing is deleted automatically, so the daily backup adds one file a day (one copy of the database, 136 KB for a fresh one).

@@ -85,6 +85,7 @@ public partial class App : System.Windows.Application
             sp.GetRequiredService<AdAstra.Application.Accounts.Guard>(), sp.GetRequiredService<AdAstra.Application.Data.IAppDbContextFactory>(),
             sp.GetRequiredService<AdAstra.Application.Accounts.ICurrentSession>(), sp.GetRequiredService<AdAstra.Application.IDatabaseInitializer>(),
             sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<ILogger<SqliteBackupService>>()));
+        services.AddSingleton<AdAstra.Application.Backup.ScheduledBackupRunner>();   // P04-F04: daily backup while open, a missed one at start (disposed with the container at exit)
         services.AddAdAstraLogging(paths.LogFolder);
         services.AddWpfBlazorWebView();                 // what the BlazorWebView control needs to run
         Services = services.BuildServiceProvider();
@@ -102,6 +103,11 @@ public partial class App : System.Windows.Application
             // the app, so the person reads what / why / what to do in the app's own look. Nothing is deleted or repaired.
             log.LogError("Start-up problem: {What} {Why}", database.Problem!.What, database.Problem.Why);
             Services.GetRequiredService<StartupState>().Problem = new StartupProblem(database.Problem, paths.LogFolder);
+        }
+        else if (!visualTest.Enabled)
+        {
+            // P04-F04: only on a database that opened, and never in visual-test mode (frozen clock; the passes need a fixed list).
+            Services.GetRequiredService<AdAstra.Application.Backup.ScheduledBackupRunner>().Start();
         }
 
         new MainWindow(Services).Show();

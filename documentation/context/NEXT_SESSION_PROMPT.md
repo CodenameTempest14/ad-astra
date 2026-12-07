@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P04 · Accounts and Persistence · 31/43 done · 0 blocked · templates 79/79 · unverified 0]
+[P04 · Accounts and Persistence · 32/43 done · 0 blocked · templates 79/79 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -23,25 +23,39 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
-| P4 Accounts and Persistence | 31 / 43 | ███████░░░ | 72% |
+| P4 Accounts and Persistence | 32 / 43 | ███████░░░ | 74% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 192 / 399 | █████░░░░░ | **48%** |
+| **Whole project** | 193 / 399 | █████░░░░░ | **48%** |
 
 ### Recommended model for this session
-**Opus 5.5** (the scheduled daily backup of P04-F04 is time- and failure-sensitive logic with a restart rule; Sonnet 5.5 is enough for the SECURITY.md write-up and the acceptance lines). **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
+**Sonnet 5.5** (P04-20…22 collect and add tests over services that already exist; no new time-sensitive logic). **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
 
 ### Next concrete step
-**s58 done: P04-F06 ticked** (service only, D-040): `MyClassesService` (`GetMyClassesAsync`, `GetRosterAsync`), new permission `ViewOwnClasses` (Teacher role), 2 acceptance + 6 service + 1 role-table tests, 8 mutations red; [s58 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s58_CLOSE.md). **P04-F06b (a teacher creates a class) is RULED out by the owner (2026-12-07): only the administrator creates classes.**
-Next: the **P04-F04 leftovers** (scheduled daily backup, a missed one runs at next start; backup-folder ACL write-up in SECURITY.md; decide whether a `BackupRecords` table is needed), then the acceptance lines **P04-20…23**, then P04-CLOSE.
+**s59 done: P04-F04 ticked.** The daily scheduled backup is `BackupSchedule` + `ScheduledBackupRunner`, with `CreateScheduledBackupAsync` writing `-scheduled` files. A missed backup runs at start, a failure is retried after 1 h, and it never runs in visual-test mode. There is no `BackupRecords` table (the folder is the history, DATABASE.md). The backup-folder ACL was checked (`icacls` + `BackupFolderAccessTests`) and written up in SECURITY.md §9. Evidence: 1032/1032 tests, 8 mutations red, `app-backup` 24/24, `app-smoke` OK (its sidebar check was stale since s57, fixed). [s59 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s59_CLOSE.md).
+Next: the acceptance lines **P04-20** (survive restart), **P04-21** (unauthorised operations refused), **P04-22** (integrity tests), then **P04-23** (the owner traces an account operation from UI to database: needs the owner), then P04-CLOSE.
+Lessons (s59): a check script that compares a sidebar row to its page title breaks when the title differs (Settings → "System settings"): run `app-smoke` after every new sidebar row. `FakeTimeProvider` fires a timer inside `Advance`; a run that is due at once is started with `Task.Run` so the window is not held up, and tests await `LastRun`.
 Lessons (s57): a sentence with an inserted value (`from @Bounds. Every…`) is several text nodes and failed the pass again: build the whole sentence as one string. A new sidebar row means patching and re-passing every page that shows the sidebar (five pages, 27 targets this time: insert after the Backup `</li>`; the pretty-printed targets and the class-import one differ). Taking target HTML from the rendered specimen (dump the DOM of `/visual/<id>/<state>`, write input values in, fix the `_content/` logo path) is quick, but looks at the template are then the only independent check. A real-window script must wait for Blazor's re-render before it reads a field. A mutation helper must prove the restore: `/tmp/mut.sh` pattern (backup, `cmp`, `touch`).
 Lessons (s56): give a page FIXED widths (rem / px), never percentage columns (`col-lg-8`, `col-4`) or auto table layout: text at a fractional x is drawn differently by Playwright's Chromium and WebView2 (every state was a Mismatch); render a sentence as ONE string, not `@A @B` (separate text nodes shape differently); never rely on the native file input's look (`::file-selector-button` keeps the old theme after a switch); `InputFile.OpenReadStream(max)` throws when the file's declared size is over `max`, so pass the file's own size and let the reader enforce the limit. Lesson (s51, again s53): when a sidebar row is added, re-pass every earlier administrator page (`teacher-account-management`, `teacher-backup-restore`, `change-password-dialog`, `admin-academic-structure`); `change-password-dialog` had been stale since s50. Patch target HTML at the exact spot (`rindex` from the title), never with a greedy regex.
 Carry: P05/P07 register **one shared** `ConcurrencyLimitedExecutor` (D-036) and run toolchain detection at start-up when the executor is wired in (s21). Every new migration gets the `AccountsMigrationTests` treatment (previous-era database with rows; no `DROP TABLE`/`ef_temp_` in the script). The P06 host must stop serving before a restore. UI carry-overs (s10–s12): the error page's database title carries the full file path; every `ErrorPage` `Fix` starts in lower case; `Icon.razor` lists only the icons used so far. The first-run page keeps "at least 8 characters" on purpose (a first run always has an empty database; settled in s57). `/dev/components` and `/dev/editor` are open without a session: close them in the shipped build (P8/P9). UI-GATE targets for the P4 elements are drawn when each screen is built. Lessons: never run `pass` after a failed build (chain commands, `set -o pipefail`); in smoke checks wait for elements; never run `dotnet test` while the stress tool runs; `capture-templates -- shared-login` re-downloads the live Tabler/shadcn candidates: restore them with `git checkout`; a schema mutation check must edit the generated migration, not the model; after restoring a mutated file touch it and rebuild; **a mutation helper must back up to a quoted path without spaces (e.g. `/tmp`), check the backup is not empty, and prove the restore with `cmp`**; since the gate, every real-window script needs a seeded account and a sign-in (`scripts/lib/app-account.mjs`); `AppButton` merges a caller's `class`. `check-readmes` lists the git-ignored `TestResults` after a test run (delete it) and the `.qodo/*` folders (not ours).
 
 ### Waiting on the owner
+- **s59 decisions (agent, auto-pilot) for the owner's review:** 12 in the [s59 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s59_CLOSE.md):
+  - no `BackupRecords` table;
+  - a manual backup counts as the day's backup;
+  - "daily" means 24 h after the last backup, not a set time;
+  - the first start backs up even an empty database;
+  - the scheduled backup has no permission check (audited without an actor);
+  - `-scheduled` suffix, shown as "Backup";
+  - retry after 1 h;
+  - not run in visual-test mode;
+  - the ACL is tested, not set;
+  - **retention (delete old backups) not built and needs a yes or no**;
+  - `app-smoke` maps Settings to "System settings";
+  - P04-F04 ticked.
 - **s58 decisions (agent, auto-pilot) for the owner's review:** 8 in the [s58 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s58_CLOSE.md): own permission `ViewOwnClasses`; same refusal for a foreign and a non-existent section; archived terms listed; an administrator sees only the sections they teach; reads not audited; read models reused; teacher-creates-a-class split off as P04-F06b; tick as service only. **Ruled by the owner 2026-12-07: only the administrator creates classes (teacher-creates-a-class is not built).**
 - **s55 and s57 decisions: confirmed by the owner (2026-12-07).** s56 decisions (below) were not mentioned and stay open.
 - **s57 decisions (agent, auto-pilot) for the owner's review:** 11 in the [s57 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-04_s57_CLOSE.md): scope (the owner's choice); length range 8–64; a stored value below 8 reads as 8; school name optional, 100 characters, not displayed yet; `PublicAsync` is the one unguarded read; audit names keys, none when unchanged; no forced password change; Settings row and gear icon; jump links, one Save/Discard; targets taken from the rendered specimen; the agent-approved target and the ticks.
@@ -52,7 +66,7 @@ Carry: P05/P07 register **one shared** `ConcurrencyLimitedExecutor` (D-036) and 
 - **s52 decisions (agent, auto-pilot) for the owner's review:** 9 in the [s52 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-04_s52_CLOSE.md): a used term is archived, not deleted (term delete with contents stays D-016/F-ADM-17); deleting a section cascades its teacher/enrolment rows (audited with counts); archived term read-only; term dates inside the school year; repeat enrol/assign is a no-op; deactivated people keep their rows; reading needs `ManageAcademicStructure`; uniqueness ignores case; field sizes.
 - **s51 decisions confirmed by the owner (s51):** keep the calmer badge colours; "confirm decisions" covered everything. The re-captured targets `design/targets/teacher-account-management/*` remain agent-approved.
 - **Confirmed by the owner in s51:** the reviews of s46–s50 (all their decisions as the agent chose them, including P04-F01 ticked). Earlier: s37, s38, s41–s45.
-- **Push:** pushed to origin/`codenametempest14` up to `d939f5c` (s58, owner asked, 2026-12-07). Only this note's own commit may be local. Ask before the next push.
+- **Push:** origin/`codenametempest14` is at `2f23321` (s58, owner asked, 2026-12-07). The s59 commit is local. Ask before the next push.
 - Phase 3 reviews (s09–s36) were closed by the Phase 3 sign-off (s36). Still open from earlier phases:
   - **Look at the real window once:** icon, title, taskbar (P02-02 and P02-20). Run `src/AdAstra.Desktop/bin/Debug/net10.0-windows10.0.17763.0/AdAstra.exe` (after `dotnet build AdAstra.slnx`); it now opens the first-run screen on an empty database.
   - Decide whether to re-open the caveats inside ticked items (see Known issues).

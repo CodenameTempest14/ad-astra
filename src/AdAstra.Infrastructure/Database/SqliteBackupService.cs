@@ -24,8 +24,9 @@ namespace AdAstra.Infrastructure.Database;
 /// <item>The normal start-up path runs (migrations, WAL), the session is signed out and an audit row is written INTO the
 /// restored database (the old audit trail comes back with it; the row says who restored and from which file).</item>
 /// </list>
-/// Known limits: a scheduled backup and the "backup folder access rights" check (SECURITY.md) arrive with P04-F04 and
-/// P04-UI-04; the history shown to the user is the list of files in the folder (no <c>BackupRecords</c> table yet).
+/// The daily backup (P04-F04, <see cref="ScheduledBackupRunner"/>) uses the same copy with a <c>-scheduled</c> name; one lock
+/// keeps backups and restores apart. The history is the list of files in the folder (no <c>BackupRecords</c> table: s59,
+/// DATABASE.md). The backup folder's access rights are written up in SECURITY.md.
 /// </summary>
 public sealed class SqliteBackupService(
     string databaseFile,
@@ -41,6 +42,9 @@ public sealed class SqliteBackupService(
     private const string RestoreAction = "BackupRestored";
     private const string FilePattern = "adastra-*.db";
 
+    /// <summary>One backup or restore at a time: the daily backup runs on its own timer and must not meet a restore's swap.</summary>
+    private readonly SemaphoreSlim _busy = new(1, 1);
+
     private DateTime Now => clock.GetUtcNow().UtcDateTime;
 
     // ---- backup ------------------------------------------------------------------------------------
@@ -48,22 +52,33 @@ public sealed class SqliteBackupService(
     public async Task<BackupResult> CreateBackupAsync(Actor? actor)
     {
         await guard.RequireAsync(actor, Permission.ManageBackups, "CreateBackup");
+        return await BackUpAsync(actor, suffix: "", detailPrefix: "");
+    }
 
+    public Task<BackupResult> CreateScheduledBackupAsync() => BackUpAsync(actor: null, suffix: "-scheduled", detailPrefix: "scheduled: ");
+
+    private async Task<BackupResult> BackUpAsync(Actor? actor, string suffix, string detailPrefix)
+    {
+        await _busy.WaitAsync();
         try
         {
-            var path = Copy(databaseFile, NewBackupPath(suffix: ""));
-            await AuditAsync(factory, actor, BackupAction, AuditOutcome.Succeeded, Path.GetFileName(path));
+            var path = Copy(databaseFile, NewBackupPath(suffix));
+            await AuditAsync(factory, actor, BackupAction, AuditOutcome.Succeeded, detailPrefix + Path.GetFileName(path));
             log.LogInformation("Backup written: {BackupFile}", path);
             return new BackupResult(path, null);
         }
         catch (Exception ex)
         {
             log.LogError(ex, "Backup failed");
-            await AuditAsync(factory, actor, BackupAction, AuditOutcome.Failed, "backup failed");
+            await AuditAsync(factory, actor, BackupAction, AuditOutcome.Failed, detailPrefix + "backup failed");
             return new BackupResult(null, new UserFacingProblem(
                 "The backup could not be made.",
                 Why(ex),
                 "Check that the drive has free space and that this Windows user may write to the backup folder, then try again."));
+        }
+        finally
+        {
+            _busy.Release();
         }
     }
 
@@ -81,7 +96,19 @@ public sealed class SqliteBackupService(
     public async Task<RestoreResult> RestoreAsync(Actor? actor, string backupFile)
     {
         await guard.RequireAsync(actor, Permission.ManageBackups, "RestoreBackup");
+        await _busy.WaitAsync();   // never swap the file while a (scheduled) backup copies it
+        try
+        {
+            return await RestoreLockedAsync(actor, backupFile);
+        }
+        finally
+        {
+            _busy.Release();
+        }
+    }
 
+    private async Task<RestoreResult> RestoreLockedAsync(Actor? actor, string backupFile)
+    {
         var staging = databaseFile + ".restoring";
         try
         {

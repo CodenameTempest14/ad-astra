@@ -43,6 +43,8 @@ public sealed class BackupRestoreViewModelTests
             return new BackupResult(path, null);
         }
 
+        public Task<BackupResult> CreateScheduledBackupAsync() => throw new NotSupportedException("the screen never asks for a scheduled backup");
+
         public IReadOnlyList<BackupFile> ListBackups()
         {
             ListCalls++;

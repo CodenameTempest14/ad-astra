@@ -30,6 +30,13 @@ public interface IBackupService
     /// <summary>Copies the live database to <c>backups\adastra-&lt;UTC stamp&gt;.db</c> and checks the copy.</summary>
     Task<BackupResult> CreateBackupAsync(Actor? actor);
 
+    /// <summary>
+    /// The daily backup the app makes by itself (P04-F04, <see cref="ScheduledBackupRunner"/>): same copy and check as
+    /// <see cref="CreateBackupAsync"/>, file name ends in <c>-scheduled</c>, audit row without a user. No permission is
+    /// checked because no person asks for it; it only ever adds a file.
+    /// </summary>
+    Task<BackupResult> CreateScheduledBackupAsync();
+
     /// <summary>Backups in the folder, newest first.</summary>
     IReadOnlyList<BackupFile> ListBackups();
 
