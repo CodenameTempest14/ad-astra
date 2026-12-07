@@ -813,5 +813,5 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Status:** Completed (P05-UI-06 + P05-20; P5 23/40)
 - **Changes made:** the assessment preview on `/assessments/{id}/preview` (`AssessmentPreview.razor`, `AssessmentPreviewViewModel`, `AssessmentPreviewText`, `Components/Assessments/AssessmentPreviewView`), reached by a new Preview button in the editor's header; specimen and UI-GATE target `teacher-assessment-preview` (3 states, agent-approved); `teacher-assessment-editor` target re-dumped for the button; app-smoke (5 checks) and app-contrast (3 states) extended. No service change. Close Report: [s76](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s76_CLOSE.md).
 - **Build/tests run:** build 0 warnings; `dotnet test` 1635/1635; words and view-model tests red first; 11 mutations red (9 code, 2 real window); pass No Mismatch 12/12 (preview) and 24/24 (editor, re-passed); app-smoke OK; app-contrast 196 / 0.
-- **Decisions:** 12 in the Close Report (awaiting the owner).
+- **Decisions:** 12 in the Close Report; confirmed by the owner after the close, together with every earlier open review (s52, s53, s55, s57, s68–s75). `9a3171e` pushed (owner's yes).
 - **Next steps:** P05-UI-07 `teacher-question-bank`, or service-only P05-F06/F09/F10, or the P05-21/22 evidence check; Opus 5.5 for a page.
