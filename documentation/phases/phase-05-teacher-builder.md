@@ -5,11 +5,11 @@
 **Plan reference:** MASTER-PLAN.md §9.3, §9.4, §13 Phase 5.
 
 ## Opening
-- [ ] P05-OPEN-01 Phase 4 signed off; tag exists
-- [ ] P05-OPEN-02 Phase Opening Report written
-- [ ] P05-OPEN-03 Phase brief written
-- [ ] P05-OPEN-04 Best-practice sources re-checked
-- [ ] P05-OPEN-05 Repo-derived state table in the Opening Report
+- [x] P05-OPEN-01 Phase 4 signed off; tag exists — `git tag -l phase-04-complete`; `git branch -r --contains f16c926` → origin/main (s63)
+- [x] P05-OPEN-02 Phase Opening Report written — phase-reports/phase-05-teacher-builder/PHASE_OPENING.md (s63)
+- [x] P05-OPEN-03 Phase brief written — documentation/context/phase-05-brief.md (s63)
+- [x] P05-OPEN-04 Best-practice sources re-checked — Markdown safety and judge comparison checked on the web 2026-12-07; recorded in the Opening Report (s63); sanitizer library still to verify at P05-02
+- [x] P05-OPEN-05 Repo-derived state table in the Opening Report — state table in the Opening Report (s63)
 - [ ] P05-OPEN-06 Missing templates captured or wireframed and Approved. (question-list-sidebar, test-case-table, comparison-policy-panel, assessment-settings-panel are already Approved in Phase 1, see design/TEMPLATE_REGISTRY.md.) Still needed, deferred by P01-CLOSE-01: `assessment-details-form`, `problem-statement-editor`, `starter-code-editor`, `publish-assessment-dialog` (built from form-controls, Monaco, modal-dialog). `teacher-assessment-preview` is covered by P05-UI-06.
 
 ## Work items (test-first)
@@ -27,6 +27,7 @@
 - [ ] P05-UI-04 `teacher-assessment-editor` (incl. validation errors) — Playwright pass no Mismatch
 - [ ] P05-UI-05 `teacher-question-editor` (statement, starter code, test cases, scoring tabs) — Playwright pass no Mismatch
 - [ ] P05-UI-06 `teacher-assessment-preview` — template Approved first, then Playwright pass no Mismatch
+- [ ] P05-UI-07 `teacher-question-bank` (F-TCH-03: personal and shared, tags, difficulty, language, clone) — template Approved; added s63 by owner decision; Playwright pass no Mismatch
 
 ## Acceptance
 - [ ] P05-20 Teacher can create, save, reopen, edit and preview an assessment
