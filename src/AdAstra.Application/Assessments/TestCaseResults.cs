@@ -1,0 +1,87 @@
+using AdAstra.Application.Execution;
+using AdAstra.Domain;
+
+namespace AdAstra.Application.Assessments;
+
+/// <summary>The fields a teacher fills in for one test case (F-TCH-07, D-012). Tolerances count only for <see cref="ComparisonKind.NumericTolerance"/>.</summary>
+public sealed record TestCaseInput(
+    string Input,
+    string ExpectedOutput,
+    bool IsHidden,
+    ComparisonKind Comparison,
+    double AbsoluteTolerance,
+    double RelativeTolerance,
+    decimal Weight);
+
+public enum TestCaseField { Input, ExpectedOutput, Comparison, Tolerance, Weight }
+
+public sealed record TestCaseProblem(TestCaseField Field, string Message);
+
+public enum TestCaseError
+{
+    /// <summary>A field is not acceptable; <see cref="TestCaseResult.Problems"/> says which.</summary>
+    Invalid,
+
+    /// <summary>No such question or test, or it is another teacher's (the answer is the same, so ids don't leak).</summary>
+    NotFound,
+
+    /// <summary>The question already holds <see cref="TestCaseRules.MaxPerQuestion"/> tests.</summary>
+    TooMany,
+}
+
+public sealed record TestCaseResult(TestCaseError? Error, long? Id, IReadOnlyList<TestCaseProblem> Problems)
+{
+    public static TestCaseResult Ok(long id) => new(null, id, []);
+
+    public static TestCaseResult Refused(TestCaseError error) => new(error, null, []);
+
+    public static TestCaseResult Invalid(IReadOnlyList<TestCaseProblem> problems) => new(TestCaseError.Invalid, null, problems);
+
+    public bool Succeeded => Error is null;
+}
+
+/// <summary>A test as the teacher's editor shows it. A reader who does not own the question is only given the visible ones.</summary>
+public sealed record TestCaseView(
+    long Id,
+    int Position,
+    string Input,
+    string ExpectedOutput,
+    bool IsHidden,
+    ComparisonKind Comparison,
+    double AbsoluteTolerance,
+    double RelativeTolerance,
+    decimal Weight,
+    string ComparisonDescription);
+
+/// <summary>A visible test as a student may see it. There is no hidden flag: a hidden test has no shape here at all.</summary>
+public sealed record StudentTestCase(int Position, string Input, string ExpectedOutput, string ComparisonDescription);
+
+/// <summary>
+/// What a student may be shown of a question's tests: the visible ones in full and only the NUMBER of hidden ones.
+/// The one place that decides this is <see cref="TestCaseVisibility.ForStudent"/>; the preview (P05-05) and the student path (P07) use it.
+/// </summary>
+public sealed record StudentTestView(IReadOnlyList<StudentTestCase> Visible, int HiddenCount);
+
+/// <summary>The limits a test case must keep (s67 decision 3).</summary>
+public static class TestCaseRules
+{
+    public const int MaxTextLength = 100_000;
+    public const int MaxPerQuestion = 200;
+    public const decimal MaxWeight = 1000m;
+}
+
+/// <summary>
+/// The single filter between stored tests and a student: visible tests copied field by field into a type with no hidden flag,
+/// hidden tests reduced to a count. Pure, so every caller (the teacher's preview, P05-05, and the student path, P07) gets the same answer.
+/// </summary>
+public static class TestCaseVisibility
+{
+    public static StudentTestView ForStudent(IEnumerable<TestCase> tests)
+    {
+        var all = tests.OrderBy(t => t.Position).ToList();
+        var visible = all.Where(t => !t.IsHidden)
+            .Select(t => new StudentTestCase(t.Position, t.Input, t.ExpectedOutput, TestCaseService.PolicyOf(t).Describe()))
+            .ToList();
+        return new StudentTestView(visible, all.Count(t => t.IsHidden));
+    }
+}

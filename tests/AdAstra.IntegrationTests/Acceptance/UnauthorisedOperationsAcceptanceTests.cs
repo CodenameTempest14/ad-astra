@@ -27,7 +27,7 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
 
     private readonly PhaseFourBed _bed = new();
     private Actor _admin = null!, _teacher = null!, _student = null!;
-    private long _otherStudent, _year, _term, _subject, _section, _question;
+    private long _otherStudent, _year, _term, _subject, _section, _question, _testCase;
     private string _backupFile = null!;
 
     /// <summary>Who may call a method. Everyone else is refused.</summary>
@@ -92,6 +92,13 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
         ["QuestionService.CloneAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Questions.CloneAsync(a, t._question)),
         ["QuestionService.DeleteAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Questions.DeleteAsync(a, t._question)),
 
+        // ---- the test cases of a question (same two permissions)
+        ["TestCaseService.ListAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.TestCases.ListAsync(a, t._question)),
+        ["TestCaseService.StudentViewAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.TestCases.StudentViewAsync(a, t._question)),
+        ["TestCaseService.AddAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.TestCases.AddAsync(a, t._question, SampleTest())),
+        ["TestCaseService.UpdateAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.TestCases.UpdateAsync(a, t._testCase, SampleTest())),
+        ["TestCaseService.DeleteAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.TestCases.DeleteAsync(a, t._testCase)),
+
         // ---- own password (ChangeOwnPassword; every role has it, nobody signed in does not)
         ["AuthenticationService.ChangePasswordAsync"] = new(Allowed.AnyoneSignedIn, (t, a) => t._bed.Auth.ChangePasswordAsync(a, StudentPassword, NewPassword)),
         ["AuthenticationService.ChooseNewPasswordAsync"] = new(Allowed.AnyoneSignedIn, (t, a) => t._bed.Auth.ChooseNewPasswordAsync(a, NewPassword)),
@@ -112,6 +119,9 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
         ["SqliteBackupService.ListBackups"] = "file names and sizes in the backup folder; the screen asking for it is administrator-only (s60 finding)",
     };
 
+    private static AdAstra.Application.Assessments.TestCaseInput SampleTest() =>
+        new("1 2", "3", false, AdAstra.Application.Execution.ComparisonKind.IgnoreTrailingWhitespace, 0, 0, 1m);
+
     private static AdAstra.Application.Assessments.QuestionInput SampleQuestion(string title) =>
         new(title, "Print the sum.", "", "python", QuestionDifficulty.Easy, "", false, AdAstra.Application.Execution.ScoringMode.PartialCredit, "");
 
@@ -130,6 +140,7 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
         Assert.True((await _bed.Academic.EnrolAsync(_admin, _section, _student.UserId)).Succeeded);
 
         _question = (await _bed.Questions.CreateAsync(_teacher, SampleQuestion("Sum"))).Id!.Value;
+        _testCase = (await _bed.TestCases.AddAsync(_teacher, _question, SampleTest())).Id!.Value;
 
         var backup = await _bed.Backup.CreateBackupAsync(_admin);
         Assert.True(backup.Succeeded, backup.Problem?.What);

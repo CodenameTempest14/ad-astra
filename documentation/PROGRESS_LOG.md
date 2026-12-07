@@ -742,3 +742,9 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; `dotnet test` 1258/1258; seven mutations turned tests red and were restored with `cmp`.
 - **Decisions:** 10 in the Close Report.
 - **Next steps:** P05-03 test cases (visible/hidden enforced in the service); Sonnet 5.5.
+
+## 2026-12-07 — P05 s67 (auto-pilot, owner only)
+- **Changes made:** `TestCaseService` (list/add/edit/delete/student view), `TestCaseVisibility.ForStudent` (hidden tests never reach a student view), 5 rows in the P04-21 refusal table. Close Report: [s67](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s67_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1285/1285; nine mutations turned tests red and were restored with `cmp`.
+- **Decisions:** 9 in the Close Report (awaiting the owner).
+- **Next steps:** P05-04 draft → published with the frozen copy; Opus 5.5.
