@@ -1,0 +1,18 @@
+    0 Warning(s)
+    0 Error(s)
+
+Time Elapsed 00:00:02.81
+Running tests from D:\System Documents\Documents\Codes\projects\ad-astra\tests\AdAstra.UnitTests\bin\Debug\net10.0\AdAstra.UnitTests.dll (net10.0|x64)
+Running tests from D:\System Documents\Documents\Codes\projects\ad-astra\tests\AdAstra.IntegrationTests\bin\Debug\net10.0\AdAstra.IntegrationTests.dll (net10.0|x64)
+D:\System Documents\Documents\Codes\projects\ad-astra\tests\AdAstra.UnitTests\bin\Debug\net10.0\AdAstra.UnitTests.dll (net10.0|x64) passed (22s 798ms)
+D:\System Documents\Documents\Codes\projects\ad-astra\tests\AdAstra.IntegrationTests\bin\Debug\net10.0\AdAstra.IntegrationTests.dll (net10.0|x64) passed (59s 826ms)
+
+Test run summary: Passed!
+  D:\System Documents\Documents\Codes\projects\ad-astra\tests\AdAstra.IntegrationTests\bin\Debug\net10.0\AdAstra.IntegrationTests.dll (net10.0|x64) passed (59s 826ms)
+  D:\System Documents\Documents\Codes\projects\ad-astra\tests\AdAstra.UnitTests\bin\Debug\net10.0\AdAstra.UnitTests.dll (net10.0|x64) passed (22s 798ms)
+
+  total: 1194
+  failed: 0
+  succeeded: 1194
+  skipped: 0
+  duration: 1m 00s 377ms

@@ -675,3 +675,40 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** a sentence with an inserted value was two text nodes (55 px Mismatch in one tile), fixed with one string; broken logo path and narrow error box in the first drawing; a script timing fault in `app-settings`; the first view model mutation survived until two cases were added.
 - **Decisions:** 11 in the Close Report (scope chosen by the owner; range 8–64; below-8 reads as 8; name optional and not shown yet; `PublicAsync`; audit keys; approvals and ticks).
 - **Next steps:** P04-F06 (service only); then P04-F04 leftovers; Sonnet 5.5.
+
+### 2026-12-07 — Phase 04 — s58 — P04-F06 my classes and rosters (service)
+- **Changes made:** `MyClassesService` (Application/Academic), new permission `ViewOwnClasses` for the Teacher role, DI registration, test bed helpers; P04-F06 ticked (service only, D-040); new unticked P04-F06b (teacher creates a class "if allowed"). s55 and s57 decisions confirmed by the owner.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-07_s58_CLOSE.md).
+- **Build/tests run:** build 0 warnings; acceptance tests compile-red, red against a stub, green; `dotnet test` 1018/1020 (the 2 failures are the pre-existing `UntrustedProcessRunnerLoadTests` timing test, also failing on a clean checkout of `10edfe6`); 8/8 mutations red.
+- **Problems and diagnosis:** two mutations first failed to build (warnings are errors) and looked as if they survived; redone. A load test fails in full runs, passes alone: pre-existing, cause not found.
+- **Decisions:** 8 in the Close Report (own permission; same refusal for unknown and foreign sections; archived terms listed; administrator sees only own sections; reads not audited; read models reused; creation split off; tick as service only).
+- **Next steps:** P04-F04 leftovers, then P04-20…23; Opus 5.5.
+
+### 2026-12-07 — Phase 04 — s59 — P04-F04 scheduled backup, BackupRecords decision, backup-folder ACL
+- **Changes made:** `BackupSchedule` + `ScheduledBackupRunner` (Application/Backup), `IBackupService.CreateScheduledBackupAsync` (`-scheduled` files, audit without an actor, one lock with restore), started in `App.xaml.cs` (not in visual-test mode); no `BackupRecords` table (DATABASE.md); SECURITY.md §9 backup-folder ACL; `app-backup` +2 checks; `app-smoke` sidebar check fixed (stale since s57); P04-F04 ticked.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-07_s59_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `ScheduledBackupTests` compile-red, 10/10 red against a stub, then green; `BackupFolderAccessTests` 2 (with canary); 8/8 mutations red; `dotnet test` 1032/1032; `app-backup` 24/24 and `app-smoke` OK in the real window; real exe started in normal and visual-test mode.
+- **Problems and diagnosis:** `app-smoke` failed on "sidebar routing": 9 rows and the Settings page title "System settings" since s57; script updated. CA1416 on the ACL test: class marked Windows-only.
+- **Decisions:** 12 in the Close Report (no BackupRecords; manual counts; 24 h after the last, not a set time; first start backs up; no permission check on the scheduled call; `-scheduled` suffix; 1 h retry; off in visual-test mode; ACL tested not set; retention not built; smoke mapping; tick).
+- **Next steps:** P04-20…23, then P04-CLOSE; Sonnet 5.5.
+- **Addendum (same session, after the owner's review):** the owner confirmed all 12 decisions and asked for retention as "the most optimized alternative". Built `BackupRetention`: restic-style grandfather-father-son with 7 daily, 4 weekly and 12 monthly backups (at most 23 files). Only old `-scheduled` files are deleted, right after a scheduled backup succeeded, with a `BackupsPruned` audit row. Tests were written first (6 unit + 2 integration); 8 mutations red; `dotnet test` 1040/1040; `app-backup` OK. Pushed to `codenametempest14` with the owner's yes.
+
+### 2026-12-07 — Phase 04 — s60 — P04-21, P04-20, P04-22 acceptance; Guard checks the account as it is now
+- **Changes made:** new `tests/AdAstra.IntegrationTests/Acceptance/` (`PhaseFourBed`, `UnauthorisedOperationsAcceptanceTests`, `RestartSurvivalAcceptanceTests`, `DatabaseIntegrityAcceptanceTests`); `Guard` re-reads the account's status and roles on every check (deactivated or demoted sessions lose their rights, made-up roles are refused, an unknown id is audited without an actor); 2 older tests now expect the Guard refusal; SECURITY.md §10; DATABASE.md §2.1; P04-20/21/22 ticked.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-07_s60_CLOSE.md).
+- **Build/tests run:** build 0 warnings; 5 stale-session tests red before the Guard fix; 12 mutations (11 red, the `-wal` one survived); `dotnet test` 1194/1194; `app-accounts`, `app-smoke`, `app-gate` OK in the real window.
+- **Problems and diagnosis:** the Guard trusted the roles held at sign-in (found while reading for P04-21); a forged actor id crashed the refusal's audit write on the foreign key. Two expected values in my integrity test were wrong (index sort order, enrolment count) and were fixed in the test.
+- **Decisions:** 9 in the Close Report (Guard re-check; no actor for unknown ids; Guard refusal for deactivated password change; `ListBackups` unguarded pending the owner; table + reflection; Acceptance folder; test-only triggers; untested `-wal` delete; ticks).
+- **Next steps:** P04-23 with the owner, then P04-CLOSE; Sonnet 5.5.
+
+### 2026-12-07 — Phase 04 — s61 — P04-23, CLOSE-01, CLOSE-03, CLOSE-04; focus ring fix
+- **Changes made:** owner-walked UI-to-database trace (scratch data folder); focus ring of show/hide password fields on the whole group (`components.css`), check `app-focus-ring`; regression of 26 elements; `DEBUGGING.md` section 8.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-07_s61_CLOSE.md).
+- **Build/tests run:** `dotnet test` 1194/1194; 26/26 elements No Mismatch; app-focus-ring, app-login, app-smoke OK; security review nothing; code review 5 findings (1 false, 4 nits recorded).
+- **Decisions:** triage of the code review; focus-ring rule shared; see the Close Report.
+- **Next steps:** Phase Closing Report (CLOSE-02, 05), owner review, CLOSE-06 by pull request; Sonnet 5.5.
+
+## 2026-12-07 — P04 s62: owner sign-off of Phase 4
+
+- **Status:** Phase 4 signed off by the owner; merge into `main` and the tag `phase-04-complete` pending.
+- **Changes made:** documentation only (sign-off, s56/s58/s60 decisions confirmed). Close Report: [s62](phase-reports/phase-04-accounts/sessions/2026-12-07_s62_CLOSE.md).

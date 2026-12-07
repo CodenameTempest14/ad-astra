@@ -1,6 +1,7 @@
 # SECURITY — running student code
 
 > P03-15 (isolation evaluation) and P03-16 (limitations documented and tested), written s29, 2026-12-03.
+> §9 (who can read the backup files, P04-F04) added s59, 2026-12-07.
 > Decision behind it: **D-014** (practical lab protection). Plan: MASTER-PLAN §10.
 > Rule for this file: every "enforced" line names the test that proves it; every "not enforced" line says whether
 > a test shows it, or only the code / a cited source. Nothing here is claimed from memory.
@@ -156,3 +157,86 @@ Two read-only passes, then each finding checked by hand (and measured where it c
   `connect`, `spawn-many`, `wmi-spawn`, `use-handle`). It is never shipped.
 - Re-check this file at: the Phase 3 close (P03-17 `/security-review`), any change to `UntrustedProcessRunner` or
   `JobObject`, P06 (the host), P08 (hardening), and P09 (installer: the runner account, if chosen).
+
+## 9. Backup files: who can read them (P04-F04, s59, 2026-12-07)
+
+**What a backup holds:** a full copy of the database, so every account's PBKDF2 password hash (D-037, never the
+password), every record, and the audit trail. A restore also leaves a `-before-restore` copy of the same kind. Backups
+are **not encrypted**. They have exactly the same protection as the live database next to them.
+
+**Where:** `%LOCALAPPDATA%\AdAstra\backups\` (`AppPaths.BackupFolder`). Manual backups are `adastra-<UTC stamp>.db`, the daily
+ones `-scheduled.db`, and safety copies `-before-restore.db`. Ad Astra **sets no ACL of its own**: the folder is created
+with `Directory.CreateDirectory` and inherits its rights from `%LOCALAPPDATA%`.
+
+**Checked on the development PC (s59, `icacls`):** `%LOCALAPPDATA%` and `%LOCALAPPDATA%\AdAstra` grant
+`NT AUTHORITY\SYSTEM`, `BUILTIN\Administrators` and the signed-in Windows user Full control, all inherited
+(`(I)(OI)(CI)(F)`). No other entries exist: **Everyone, Users and Authenticated Users get nothing**. The `backups` folder
+did not exist yet on that PC (the installed build predated s59), so its rights were checked by the test below in the
+same parent folder.
+
+**Enforced by a test:** `BackupFolderAccessTests`
+- **The check:** it makes a real backup under `%LOCALAPPDATA%\AdAstra-acl-test-…` (the same parent folder the app uses;
+  removed afterwards). It then fails if Everyone, BUILTIN\Users or Authenticated Users may read the folder or the file, and
+  it asserts the current user does have access.
+- **The canary:** it grants Users read on purpose and shows the check flags it.
+
+| Who | Can read the backups? |
+|---|---|
+| The Windows user who runs Ad Astra (on the teacher PC: the teacher) | Yes (needed) |
+| Another standard Windows user on the same PC (for example a student who signs in to the teacher PC) | **No** (test above) |
+| A Windows administrator of the PC, and SYSTEM | Yes. They own the machine; not defended (§3, D-014) |
+| **A student's program run by Ad Astra on the teacher PC** (Submit, the host) | **Yes**: it runs as the teacher's account (§2, gap G2). Same exposure as the live database; closed only by §6/§7's choice before P6 |
+| Anyone who copies the file to a USB stick (as the teacher) | Yes: the file is not encrypted |
+
+**Not enforced / open:**
+- No check at start-up that the folder's rights are still private: an administrator who widens them by hand is not warned.
+- `ADASTRA_DATA_FOLDER` (tests only) moves all data, backups included, to a folder whose rights Ad Astra does not check
+  (Known issues, revisit in P8).
+- When P6 moves the host to its own low-privilege account (D-035), the data folder moves with it. This section and
+  the test must then be redone for that account's folder.
+- Retention (s59) deletes old *scheduled* backups (at most 23 kept, about a year), but manual backups and safety copies stay forever, and so do the old password hashes in them. `File.Delete` does not wipe the disk blocks (DATABASE.md §4).
+- Encrypting backups is not planned; it would need a key the teacher must keep, and it is not in FEATURES.md.
+
+Re-run: `dotnet test --project tests/AdAstra.IntegrationTests -- --filter-class "*BackupFolderAccessTests"` and
+`icacls "%LOCALAPPDATA%\AdAstra"`.
+
+## 10. Who may do what: the services decide (P04-21, s60, 2026-12-07)
+
+**Rule (CLAUDE.md):** hiding a button is not security. Every Phase 4 operation is a service method that takes the
+`Actor` and starts with `Guard.RequireAsync(actor, permission, action)`. The role → permission table is
+`RoleRules` in `Application/Accounts/Authorization.cs` (Student: own password; Teacher: + own classes; Administrator:
++ accounts, academic structure, import, settings, backups, audit log).
+
+**The Guard checks the account as it is now (s60).** Before s60 it trusted the roles the actor carried since sign-in.
+Since s60 it reads the account on every check, and refuses when:
+- nobody is signed in;
+- the account id does not exist (the audit row then names nobody, because the column is a foreign key);
+- the account is not active (deactivated while signed in);
+- none of the account's *current* roles grants the permission (demoted while signed in, or an actor made up in code).
+
+Each refusal writes one `Refused` audit row saying which of these it was and the permission needed, then throws
+`NotAuthorizedException`. Every screen catches it and shows a refusal. Cost: one small read per guarded call.
+
+**Enforced by a test:** `UnauthorisedOperationsAcceptanceTests` (`tests/AdAstra.IntegrationTests/Acceptance/`).
+- **Every guarded method (36, 7 services)** is called by nobody, a Student and a Teacher, whenever that caller lacks the
+  permission (98 calls). Each must be refused, leave exactly one `Refused` row, and leave every other table (read with
+  plain SQL) and the backup folder unchanged.
+- **The control:** the same 36 calls by a caller who has the permission are not refused.
+- **Reflection keeps the list complete.** The test fails on a new public method that takes an `Actor` but is not in the
+  table. It also fails on a new public method of these services that takes no actor and is not on the named list below.
+- **The stale session:** deactivated, demoted, forged roles, an unknown id.
+
+**Public methods without an actor, on purpose:**
+
+| Method | Why |
+|---|---|
+| `NeedsFirstAdministratorAsync`, `CreateFirstAdministratorAsync` | first run, only while there are no accounts (D-038) |
+| `SignInAsync` | signing in is how a person becomes an actor |
+| `SystemSettingsService.PublicAsync`, `PasswordMinimumLengthAsync` | school name and password length, needed before sign-in (s57) |
+| `SqliteBackupService.CreateScheduledBackupAsync` | the daily backup; only adds a file (s59) |
+| `SqliteBackupService.ListBackups` | file names, dates and sizes. **Not guarded** (s60 finding); only the administrator's backup screen asks for it. Guarding it would change `IBackupService` (left for the owner to decide) |
+
+**Not covered:** the P6 host will build an `Actor` per network request; the same Guard then applies, but the
+request's identity (how a lab PC proves who it is) is P6 work.
+
+Re-run: `dotnet test --project tests/AdAstra.IntegrationTests -- --filter-class "*UnauthorisedOperationsAcceptanceTests"`.

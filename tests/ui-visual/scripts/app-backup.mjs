@@ -1,5 +1,5 @@
 // P04-UI-04: the backup & restore screen in the REAL window. Seeds a throwaway data folder with one administrator (tools/seed-account),
-// starts AdAstra.exe, signs in like a person and drives the whole journey: the sidebar row, the empty list, Back up now (a real file appears),
+// starts AdAstra.exe, signs in like a person and drives the whole journey: the scheduled backup made at the first start (P04-F04, s59), the sidebar row, the empty list, Back up now (a real file appears),
 // a change made AFTER the backup (a new account), a damaged file refused (the live data is untouched), the typed-word confirmation (locked
 // until RESTORE is typed; Cancel and Escape do nothing), the real restore (signed out, the new account is gone, the old administrator still
 // signs in, a "Safety copy" row appeared). This also proves the DI registration of BackupRestoreViewModel (the container is not validated at build time).
@@ -61,10 +61,20 @@ try {
   // ---- sidebar row and the empty list ----
   const rowLink = page.locator('.navbar-vertical a.nav-link', { hasText: 'Backup and restore' });
   check('the Administrator sees the Backup and restore row in the sidebar', (await rowLink.count()) === 1, (await page.locator('.navbar-vertical .nav-link-title').allInnerTexts()).join(', '));
+  // P04-F04 (s59): a database that was never backed up gets its scheduled backup at start, off the start-up thread.
+  for (let i = 0; i < 40 && !filesOnDisk().some((f) => f.endsWith('-scheduled.db')); i++) await sleep(250);
+  const scheduled = filesOnDisk();
+  check('the first start made one scheduled backup by itself (never backed up = due now)', scheduled.length === 1 && /^adastra-\d{8}T\d{6}Z-scheduled\.db$/.test(scheduled[0] ?? ''), scheduled.join(', '));
   await rowLink.click();
   await page.waitForSelector('#backup-create', { timeout: 10000 });
   check('/backup opens (DI resolved the view model) and the sidebar row is highlighted',
     (await page.locator('.navbar-vertical .nav-item.active .nav-link-title').innerText()) === 'Backup and restore' && (await page.locator('.page-title').innerText()) === 'Backup and restore');
+  const scheduledRow = (await page.locator('#backups-table tbody tr').allInnerTexts()).map((t) => t.replace(/\s+/g, ' '));
+  check('the scheduled backup is listed like any backup (kind "Backup")', scheduledRow.length === 1 && scheduledRow[0].includes(scheduled[0]) && scheduledRow[0].includes('Backup') && !scheduledRow[0].includes('Safety copy'), scheduledRow.join(' | '));
+  // The rest of the journey counts files from an empty folder, as before s59: remove the scheduled one and reopen the page.
+  fs.rmSync(path.join(backupFolder, scheduled[0]));
+  await openFromSidebar('Accounts', '#accounts-new');
+  await openFromSidebar('Backup and restore', '#backup-create');
   check('a fresh database has no backups: the empty state says so', (await page.locator('#backups-table').count()) === 0 && (await page.locator('.empty-title').innerText()) === 'No backups yet');
   check('the page does not scroll sideways at the window size', await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1));
 

@@ -20,6 +20,9 @@ public enum Permission
     ManageAcademicStructure,
     ImportClassLists,
     ViewAuditLog,
+
+    /// <summary>See the sections you are assigned to and the students in them (F-TCH-02). Teachers have it; an Administrator is always also a Teacher (D-007).</summary>
+    ViewOwnClasses,
 }
 
 /// <summary>The role combinations an account may hold (D-007) and the permission each role grants.</summary>
@@ -37,7 +40,7 @@ public static class RoleRules
     private static readonly IReadOnlySet<Permission> StudentPermissions = new HashSet<Permission> { Permission.ChangeOwnPassword };
 
     // Teacher permissions for assessments, classes and marking arrive with the phases that build them.
-    private static readonly IReadOnlySet<Permission> TeacherPermissions = new HashSet<Permission> { Permission.ChangeOwnPassword };
+    private static readonly IReadOnlySet<Permission> TeacherPermissions = new HashSet<Permission> { Permission.ChangeOwnPassword, Permission.ViewOwnClasses };
 
     private static readonly IReadOnlySet<Permission> AdministratorPermissions = new HashSet<Permission>
     {
@@ -133,21 +136,47 @@ public sealed class CurrentSession : ICurrentSession
 /// The check every service method starts with: <c>await guard.RequireAsync(actor, Permission.X, "Action")</c>.
 /// A refusal writes one <c>Refused</c> audit row (actor, action, the missing permission; nothing secret) and throws
 /// <see cref="NotAuthorizedException"/>. It is a service, not a static method, because the audit row needs the database.
+/// The permission is decided by the account as it is NOW in the database (active, and its current roles), not by the
+/// roles the actor carried since sign-in (s60, P04-21): someone deactivated or demoted while signed in loses the rights
+/// at their next action, and an actor made up in code cannot claim roles its account does not have.
 /// </summary>
 public sealed class Guard(IAppDbContextFactory factory, TimeProvider clock)
 {
     public async Task RequireAsync(Actor? actor, Permission permission, string action)
     {
-        if (actor is not null && actor.Can(permission)) return;
-
         using var db = factory.Create();
+        string reason;
+        long? auditActor = null;
+        if (actor is null)
+        {
+            reason = "nobody signed in";
+        }
+        else
+        {
+            var account = await db.Users.AsNoTracking()
+                .Where(u => u.Id == actor.UserId)
+                .Select(u => new { u.Status, Roles = u.Roles.Select(r => r.Role).ToList() })
+                .SingleOrDefaultAsync();
+            if (account is null)
+            {
+                reason = $"no account {actor.UserId}";   // cannot be stored as the actor: the column is a foreign key to Users
+            }
+            else
+            {
+                auditActor = actor.UserId;
+                if (account.Status != UserStatus.Active) reason = "account not active";
+                else if (account.Roles.Any(role => RoleRules.Grants(role, permission))) return;
+                else reason = "role does not grant it";
+            }
+        }
+
         db.AuditEvents.Add(new AuditEvent
         {
             OccurredUtc = clock.GetUtcNow().UtcDateTime,
-            ActorUserId = actor?.UserId,
+            ActorUserId = auditActor,
             Action = action,
             Outcome = AuditOutcome.Refused,
-            Details = actor is null ? $"nobody signed in; needs {permission}" : $"needs {permission}",
+            Details = $"{reason}; needs {permission}",
         });
         await db.SaveChangesAsync();
         throw new NotAuthorizedException(permission);

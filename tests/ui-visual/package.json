@@ -15,6 +15,7 @@
     "app-smoke": "node scripts/app-smoke.mjs",
     "app-contrast": "node scripts/app-contrast.mjs",
     "app-login": "node scripts/app-login.mjs",
+    "app-focus-ring": "node scripts/app-focus-ring.mjs",
     "app-gate": "node scripts/app-gate.mjs",
     "app-accounts": "node scripts/app-accounts.mjs",
     "app-backup": "node scripts/app-backup.mjs",
