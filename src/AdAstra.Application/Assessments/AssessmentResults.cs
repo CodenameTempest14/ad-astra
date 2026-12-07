@@ -15,10 +15,28 @@ public sealed record AssessmentInput(
     FeedbackRelease FeedbackRelease);
 
 /// <summary>Which field (or part) a message belongs to, so the screen can put it in the right place.</summary>
-public enum AssessmentField { Title, Instructions, Mode, MaxSubmissions, Penalty, FeedbackRelease, Points, Questions }
+public enum AssessmentField { Title, Instructions, Mode, MaxSubmissions, Penalty, FeedbackRelease, Points, Questions, Schedule, Window, TimeLimit }
 
-/// <summary>One message, written for the teacher. <see cref="QuestionId"/> names the bank question a publish problem is about.</summary>
-public sealed record AssessmentProblem(AssessmentField Field, string Message, long? QuestionId = null);
+/// <summary>One message, written for the teacher. <see cref="QuestionId"/> names the bank question a publish problem is about;
+/// <see cref="SectionId"/> the class a schedule problem is about (F-TCH-09).</summary>
+public sealed record AssessmentProblem(AssessmentField Field, string Message, long? QuestionId = null, long? SectionId = null);
+
+/// <summary>
+/// F-TCH-09: one class an assessment is given to. Every time is optional: no <see cref="OpensUtc"/> = open at once, no
+/// <see cref="ClosesUtc"/> = never closes, no <see cref="TimeLimitMinutes"/> = untimed. Times are UTC; the screen converts.
+/// </summary>
+public sealed record ScheduleEntry(long SectionId, DateTime? OpensUtc, DateTime? ClosesUtc, int? TimeLimitMinutes);
+
+/// <summary>A scheduled class as the editor shows it: the entry plus the names that make the class recognisable.</summary>
+public sealed record ScheduleView(
+    long SectionId,
+    string SubjectCode,
+    string SectionName,
+    string TermName,
+    TermStatus TermStatus,
+    DateTime? OpensUtc,
+    DateTime? ClosesUtc,
+    int? TimeLimitMinutes);
 
 public enum AssessmentError
 {
@@ -36,6 +54,9 @@ public enum AssessmentError
 
     /// <summary>The assessment already holds <see cref="AssessmentRules.MaxQuestions"/> questions.</summary>
     TooMany,
+
+    /// <summary>The assessment is closed: its schedule no longer changes (a published one's still may, F-TCH-09).</summary>
+    Closed,
 }
 
 /// <summary>How a change ended. A refusal changes nothing and writes no audit row.</summary>
@@ -101,4 +122,7 @@ public static class AssessmentRules
     public const int MaxQuestions = 100;
     public const int MaxSubmissionsLimit = 100;
     public const decimal MaxPoints = 1000m;
+
+    /// <summary>The longest time limit: one day (F-TCH-09, s79 decision).</summary>
+    public const int MaxTimeLimitMinutes = 1440;
 }

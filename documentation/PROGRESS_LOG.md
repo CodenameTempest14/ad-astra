@@ -831,3 +831,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; `dotnet test` 1691/1691; tests red against a stub first (24/26); 17 mutations red (5 existing code, 12 new); no Playwright (no page changed).
 - **Decisions:** 8 in the Close Report (awaiting the owner): penalty reading, mode forcing, F09/F10 as rules only.
 - **Next steps:** owner answers; F07 scheduling (Opus 5.5).
+
+## 2026-12-08 — P05 s79 (auto-pilot, owner only, Opus 5.5)
+
+- **Status:** Completed for the service half of P05-F07 (not ticked; P5 28/40)
+- **Changes made:** `AssessmentService.GetScheduleAsync` / `SetScheduleAsync` (classes, window, time limit; F-TCH-09), `ScheduleEntry` / `ScheduleView`, `AssessmentError.Closed`; `DeleteSectionAsync` refuses a scheduled section (NotEmpty) with its own wording; DATABASE.md and Assessments README. No UI change. Close Report: [s79](phase-reports/phase-05-teacher-builder/sessions/2026-12-08_s79_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1713/1713; schedule tests red against a stub first (13/15); 16 mutations red; no Playwright (no page changed).
+- **Decisions:** 9 in the Close Report (awaiting the owner): published schedules editable, replace-the-list, archived classes kept, 1–1440 min, publish needs no class.
+- **Next steps:** owner answers; editor half of F07 + `teacher-assessment-editor` re-pass (Opus 5.5).

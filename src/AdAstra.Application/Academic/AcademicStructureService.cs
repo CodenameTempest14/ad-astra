@@ -292,6 +292,8 @@ public sealed class AcademicStructureService(IAppDbContextFactory factory, Guard
         using var db = factory.Create();
         var (section, refusal) = await WritableSectionAsync(db, id);
         if (section is null) return refusal!;
+        // An assessment given to this class keeps it (the FK is RESTRICT, F-TCH-09): refuse here instead of failing at the database.
+        if (await db.AssessmentSections.AnyAsync(w => w.SectionId == id)) return AcademicResult.Refused(AcademicError.NotEmpty);
 
         var students = await db.Enrolments.CountAsync(e => e.SectionId == id);
         var teachers = await db.SectionTeachers.CountAsync(t => t.SectionId == id);

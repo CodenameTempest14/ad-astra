@@ -17,7 +17,7 @@ public enum AcademicError
     /// <summary>The school year, term, subject, section, enrolment or assignment does not exist.</summary>
     NotFound,
 
-    /// <summary>The item is still used (a year with terms, a term with sections, a subject with sections).</summary>
+    /// <summary>The item is still used (a year with terms, a term with sections, a subject with sections, a section an assessment is given to).</summary>
     NotEmpty,
 
     /// <summary>A term's dates would fall outside its school year.</summary>

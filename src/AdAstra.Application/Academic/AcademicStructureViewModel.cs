@@ -495,6 +495,7 @@ public sealed class AcademicStructureViewModel(AcademicStructureService academic
             AcademicItem.SchoolYear => "This school year still has terms. Delete its terms first.",
             AcademicItem.Term => "This term still has sections. Delete its sections first, or archive the term instead.",
             AcademicItem.Subject => "This subject is used by sections. Delete those sections first.",
+            AcademicItem.Section => "An assessment is given to this section, so it can't be deleted. Its teacher can take the assessment off this class first.",
             _ => "It is still in use, so it can't be deleted.",
         },
         AcademicError.TermOutsideSchoolYear => "The term's dates must fall inside its school year.",

@@ -31,4 +31,12 @@ public sealed class AcademicDisplayTests
         Assert.Equal("Sample One", AcademicDisplay.Teachers([one]));
         Assert.Equal("Sample One, Sample Two", AcademicDisplay.Teachers([one, two]));
     }
+
+    [Fact]
+    public void A_section_that_an_assessment_is_given_to_says_why_it_cannot_be_deleted()
+    {
+        // s79 (F-TCH-09): the only thing that keeps a section is an assessment scheduled to it.
+        Assert.Equal("An assessment is given to this section, so it can't be deleted. Its teacher can take the assessment off this class first.",
+            AcademicStructureViewModel.Describe(AcademicError.NotEmpty, AcademicItem.Section));
+    }
 }
