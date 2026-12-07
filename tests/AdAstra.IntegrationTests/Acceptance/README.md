@@ -8,3 +8,6 @@ Phase acceptance lines proven end to end over the real services and a real SQLit
 - `UnauthorisedOperationsAcceptanceTests.cs`: **P04-21**. Every guarded service method is refused for callers who lack
   the permission, audited and without side effects. Reflection keeps the table complete. A signed-in session is checked
   against the account as it is now (SECURITY.md §10).
+- `RestartSurvivalAcceptanceTests.cs`: **P04-20**. Everything P4 stores is written through the services, the app is
+  "restarted", and every row, audit entry, read and password must be the same and still work. A restore survives a
+  restart.
