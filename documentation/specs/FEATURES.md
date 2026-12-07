@@ -67,7 +67,7 @@ system itself.
 | ID | Feature | Tier | Owner approval |
 |---|---|---|---|
 | F-TCH-01 | Teacher dashboard: my classes, upcoming/running assessments, submissions needing review | V1 | ✅ Approved 2026-10-29 (owner, P00-07d) |
-| F-TCH-02 | My classes & rosters (read from admin's structure; a teacher may also create a class if allowed) | V1 | ✅ Approved 2026-10-29 (owner, P00-07d) |
+| F-TCH-02 | My classes & rosters (read from admin's structure; ~~a teacher may also create a class if allowed~~ **ruled out by the owner 2026-12-07: only the administrator creates classes**) | V1 | ✅ Approved 2026-10-29 (owner, P00-07d); creation half ruled out 2026-12-07 |
 | F-TCH-03 | **Question bank:** personal + shared; tags, difficulty, language; clone/duplicate a question | V1 | ✅ Approved 2026-10-29 (owner, P00-07d) |
 | F-TCH-04 | **Coding questions (stdin/stdout)** with statement (markdown), starter code, visible/hidden tests, points | V1 | ✅ Approved 2026-10-29 (owner, P00-07d) |
 | F-TCH-05 | **Reference solution check:** the teacher's own solution must pass every test before publishing (catches broken test cases) | V1 | ✅ Approved 2026-10-29 (owner, P00-07d) |
