@@ -153,7 +153,7 @@ erDiagram
 | Questions | P5 | statement (markdown), starter code, language, owner, shared flag | F-TCH-03 question bank |
 | TestCases | P5 | input, expected output, **hidden** flag, comparison policy (`OutputComparer`), weight (D-012) | hidden rows never leave the host (D-008, §9.4) |
 | Assessments | P5 | title, instructions, mode (Practice / Assignment / Exam), status (Draft / Published / Closed), owner | F-TCH-08 |
-| AssessmentQuestions | P5 | order and points of a question inside an assessment | **decided D-044, schema built s65:** publish freezes a copy: `Frozen*` columns on `AssessmentQuestions` and the tests in `AssessmentTestCases` (filled by P05-04); a bank question used by an assessment cannot be deleted (RESTRICT) |
+| AssessmentQuestions | P5 | order and points of a question inside an assessment | **decided D-044, schema built s65:** publish freezes a copy: `Frozen*` columns on `AssessmentQuestions` and the tests in `AssessmentTestCases` (filled by P05-04, s68: one transaction, Draft re-checked inside it); a bank question used by an assessment cannot be deleted (RESTRICT). **Decimal columns** (`PenaltyPercent`, `Points`, `Weight`) are stored as TEXT by EF Core, so their CHECKs compare `CAST(… AS REAL)` (s68 finding: a plain `<= 100` compared text and refused 5 %) |
 | AssessmentSections | P5 | which classes get it, open/close window, time limit (F-TCH-09) | |
 | Accommodations | P5 | per-student extra time or own window (F-TCH-10) | |
 | AssessmentAttempts | P7 | student, assessment, `StartedUtc`, `DeadlineUtc` (persisted, §10 reliability), status, final score | one active attempt per student and assessment (unique) |

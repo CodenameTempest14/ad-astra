@@ -107,4 +107,48 @@ public sealed class AssessmentsMigrationTests : IDisposable
         Assert.Equal("1", Scalar(DbFile, "SELECT COUNT(*) FROM pragma_table_info('AssessmentQuestions') WHERE name = 'FrozenStatement'"));
         Assert.Equal("1", Scalar(DbFile, "SELECT COUNT(*) FROM sqlite_master WHERE type='table' AND name = 'AssessmentTestCases'"));
     }
+
+    /// <summary>
+    /// s68 finding: EF Core stores a <c>decimal</c> as TEXT ("25.0"), so a CHECK written as <c>"PenaltyPercent" &lt;= 100</c>
+    /// compared text with text: 5 % and 25 % were refused and a weight of 0 was let in. The CHECKs now compare numbers.
+    /// The values below are written exactly as EF writes them.
+    /// </summary>
+    [Theory]
+    [InlineData("Assessments", "PenaltyPercent", "0.0", true)]
+    [InlineData("Assessments", "PenaltyPercent", "5.0", true)]
+    [InlineData("Assessments", "PenaltyPercent", "25.5", true)]
+    [InlineData("Assessments", "PenaltyPercent", "100.0", true)]
+    [InlineData("Assessments", "PenaltyPercent", "100.5", false)]
+    [InlineData("Assessments", "PenaltyPercent", "-1.0", false)]
+    [InlineData("AssessmentQuestions", "Points", "0.0", false)]
+    [InlineData("AssessmentQuestions", "Points", "0.5", true)]
+    [InlineData("AssessmentQuestions", "Points", "250.0", true)]
+    [InlineData("TestCases", "Weight", "0.0", false)]
+    [InlineData("TestCases", "Weight", "7.5", true)]
+    [InlineData("AssessmentTestCases", "Weight", "0.0", false)]
+    [InlineData("AssessmentTestCases", "Weight", "7.5", true)]
+    public void A_decimal_CHECK_compares_numbers_not_text(string table, string column, string stored, bool accepted)
+    {
+        CreateAcademicEraDatabaseWithRows();
+        Assert.True(new DatabaseInitializer(DbFile, NullLogger<DatabaseInitializer>.Instance).Initialize().Success);
+        const string seed =
+            "INSERT INTO Questions (OwnerUserId, Title, Statement, StarterCode, Language, Difficulty, Tags, IsShared, ScoringMode, ReferenceSolution, IsReady, CreatedUtc, UpdatedUtc) " +
+            "VALUES (1, 'Sum', '', '', 'python', 'Easy', '', 0, 'PartialCredit', '', 0, '2026-12-07 08:00:00', '2026-12-07 08:00:00');" +
+            "INSERT INTO Assessments (OwnerUserId, Title, Instructions, Mode, Status, PenaltyPercent, FeedbackRelease, CreatedUtc, UpdatedUtc) " +
+            "VALUES (1, 'Quiz', '', 'Exam', 'Draft', '0.0', 'Immediately', '2026-12-07 08:00:00', '2026-12-07 08:00:00');" +
+            "INSERT INTO AssessmentQuestions (AssessmentId, QuestionId, Position, Points) VALUES (1, 1, 1, '1.0');";
+        Scalar(DbFile, seed);
+
+        var write = table switch
+        {
+            "Assessments" or "AssessmentQuestions" => $"UPDATE \"{table}\" SET \"{column}\" = '{stored}'",
+            "TestCases" => $"INSERT INTO TestCases (QuestionId, Position, Input, ExpectedOutput, IsHidden, ComparisonKind, AbsoluteTolerance, RelativeTolerance, Weight) VALUES (1, 1, '', '', 0, 'Exact', 0, 0, '{stored}')",
+            _ => $"INSERT INTO AssessmentTestCases (AssessmentQuestionId, Position, Input, ExpectedOutput, IsHidden, ComparisonKind, AbsoluteTolerance, RelativeTolerance, Weight) VALUES (1, 1, '', '', 0, 'Exact', 0, 0, '{stored}')",
+        };
+
+        var error = Record.Exception(() => Scalar(DbFile, write));
+
+        if (accepted) Assert.Null(error);
+        else Assert.Contains("CHECK constraint failed", Assert.IsType<SqliteException>(error).Message);
+    }
 }

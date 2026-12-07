@@ -748,3 +748,10 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; `dotnet test` 1285/1285; nine mutations turned tests red and were restored with `cmp`.
 - **Decisions:** 9 in the Close Report (awaiting the owner).
 - **Next steps:** P05-04 draft → published with the frozen copy; Opus 5.5.
+
+## 2026-12-07 — P05 s68 (auto-pilot, owner only)
+- **Goal:** P05-04 — draft → published with the frozen copy (D-044).
+- **Changes made:** `AssessmentService` (list/read/create/edit/delete a draft, add/remove own questions with points, publish in one transaction that freezes questions and tests); `TestCaseVisibility.ForStudent` for frozen tests (same private filter); 9 rows in the P04-21 refusal table. **s65 bug fixed:** decimal CHECKs compared text (5 % penalty refused, weight 0 let in) → `CAST(… AS REAL)`, corrected inside the unreleased Assessments migration. Close Report: [s68](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s68_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1342/1342 (one earlier full run hit the known load-test flake); new tests seen red first; ten mutations turned tests red and were restored with a byte compare.
+- **Decisions:** 13 in the Close Report (awaiting the owner).
+- **Next steps:** reference-solution check + expected-output generator (F-TCH-05/06; nothing sets "ready" yet, so nothing can be published in the app); Opus 5.5.

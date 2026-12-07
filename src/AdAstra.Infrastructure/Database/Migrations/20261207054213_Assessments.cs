@@ -35,7 +35,7 @@ namespace AdAstra.Infrastructure.Database.Migrations
                     table.CheckConstraint("CK_Assessments_FeedbackRelease", "\"FeedbackRelease\" IN ('Immediately', 'AfterClose', 'Never')");
                     table.CheckConstraint("CK_Assessments_MaxSubmissions", "\"MaxSubmissions\" IS NULL OR \"MaxSubmissions\" >= 1");
                     table.CheckConstraint("CK_Assessments_Mode", "\"Mode\" IN ('Practice', 'Assignment', 'Exam')");
-                    table.CheckConstraint("CK_Assessments_Penalty", "\"PenaltyPercent\" >= 0 AND \"PenaltyPercent\" <= 100");
+                    table.CheckConstraint("CK_Assessments_Penalty", "CAST(\"PenaltyPercent\" AS REAL) >= 0 AND CAST(\"PenaltyPercent\" AS REAL) <= 100");
                     table.CheckConstraint("CK_Assessments_Status", "\"Status\" IN ('Draft', 'Published', 'Closed')");
                     table.ForeignKey(
                         name: "FK_Assessments_Users_OwnerUserId",
@@ -157,7 +157,7 @@ namespace AdAstra.Infrastructure.Database.Migrations
                 constraints: table =>
                 {
                     table.PrimaryKey("PK_AssessmentQuestions", x => x.Id);
-                    table.CheckConstraint("CK_AssessmentQuestions_Points", "\"Points\" > 0");
+                    table.CheckConstraint("CK_AssessmentQuestions_Points", "CAST(\"Points\" AS REAL) > 0");
                     table.ForeignKey(
                         name: "FK_AssessmentQuestions_Assessments_AssessmentId",
                         column: x => x.AssessmentId,
@@ -192,7 +192,7 @@ namespace AdAstra.Infrastructure.Database.Migrations
                 {
                     table.PrimaryKey("PK_TestCases", x => x.Id);
                     table.CheckConstraint("CK_TestCases_ComparisonKind", "\"ComparisonKind\" IN ('Exact', 'IgnoreTrailingWhitespace', 'NumericTolerance')");
-                    table.CheckConstraint("CK_TestCases_Weight", "\"Weight\" > 0");
+                    table.CheckConstraint("CK_TestCases_Weight", "CAST(\"Weight\" AS REAL) > 0");
                     table.ForeignKey(
                         name: "FK_TestCases_Questions_QuestionId",
                         column: x => x.QuestionId,
@@ -221,7 +221,7 @@ namespace AdAstra.Infrastructure.Database.Migrations
                 {
                     table.PrimaryKey("PK_AssessmentTestCases", x => x.Id);
                     table.CheckConstraint("CK_AssessmentTestCases_ComparisonKind", "\"ComparisonKind\" IN ('Exact', 'IgnoreTrailingWhitespace', 'NumericTolerance')");
-                    table.CheckConstraint("CK_AssessmentTestCases_Weight", "\"Weight\" > 0");
+                    table.CheckConstraint("CK_AssessmentTestCases_Weight", "CAST(\"Weight\" AS REAL) > 0");
                     table.ForeignKey(
                         name: "FK_AssessmentTestCases_AssessmentQuestions_AssessmentQuestionId",
                         column: x => x.AssessmentQuestionId,

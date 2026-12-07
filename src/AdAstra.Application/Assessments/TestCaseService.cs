@@ -168,10 +168,12 @@ public sealed class TestCaseService(IAppDbContextFactory factory, Guard guard, T
         t.Weight = input.Weight;
     }
 
-    internal static ComparisonPolicy PolicyOf(TestCase t)
+    internal static ComparisonPolicy PolicyOf(TestCase t) => PolicyOf(t.ComparisonKind, t.AbsoluteTolerance, t.RelativeTolerance);
+
+    internal static ComparisonPolicy PolicyOf(string comparisonKind, double absoluteTolerance, double relativeTolerance)
     {
-        var kind = Enum.Parse<ComparisonKind>(t.ComparisonKind);
-        return kind == ComparisonKind.NumericTolerance ? ComparisonPolicy.NumericTolerance(t.AbsoluteTolerance, t.RelativeTolerance) : new ComparisonPolicy(kind);
+        var kind = Enum.Parse<ComparisonKind>(comparisonKind);
+        return kind == ComparisonKind.NumericTolerance ? ComparisonPolicy.NumericTolerance(absoluteTolerance, relativeTolerance) : new ComparisonPolicy(kind);
     }
 
     private static TestCaseView ToView(TestCase t) => new(t.Id, t.Position, t.Input, t.ExpectedOutput, t.IsHidden,

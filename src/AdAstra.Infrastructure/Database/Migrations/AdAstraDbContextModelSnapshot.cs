@@ -136,7 +136,7 @@ namespace AdAstra.Infrastructure.Database.Migrations
 
                             t.HasCheckConstraint("CK_Assessments_Mode", "\"Mode\" IN ('Practice', 'Assignment', 'Exam')");
 
-                            t.HasCheckConstraint("CK_Assessments_Penalty", "\"PenaltyPercent\" >= 0 AND \"PenaltyPercent\" <= 100");
+                            t.HasCheckConstraint("CK_Assessments_Penalty", "CAST(\"PenaltyPercent\" AS REAL) >= 0 AND CAST(\"PenaltyPercent\" AS REAL) <= 100");
 
                             t.HasCheckConstraint("CK_Assessments_Status", "\"Status\" IN ('Draft', 'Published', 'Closed')");
                         });
@@ -190,7 +190,7 @@ namespace AdAstra.Infrastructure.Database.Migrations
 
                     b.ToTable("AssessmentQuestions", null, t =>
                         {
-                            t.HasCheckConstraint("CK_AssessmentQuestions_Points", "\"Points\" > 0");
+                            t.HasCheckConstraint("CK_AssessmentQuestions_Points", "CAST(\"Points\" AS REAL) > 0");
                         });
                 });
 
@@ -269,7 +269,7 @@ namespace AdAstra.Infrastructure.Database.Migrations
                         {
                             t.HasCheckConstraint("CK_AssessmentTestCases_ComparisonKind", "\"ComparisonKind\" IN ('Exact', 'IgnoreTrailingWhitespace', 'NumericTolerance')");
 
-                            t.HasCheckConstraint("CK_AssessmentTestCases_Weight", "\"Weight\" > 0");
+                            t.HasCheckConstraint("CK_AssessmentTestCases_Weight", "CAST(\"Weight\" AS REAL) > 0");
                         });
                 });
 
@@ -619,7 +619,7 @@ namespace AdAstra.Infrastructure.Database.Migrations
                         {
                             t.HasCheckConstraint("CK_TestCases_ComparisonKind", "\"ComparisonKind\" IN ('Exact', 'IgnoreTrailingWhitespace', 'NumericTolerance')");
 
-                            t.HasCheckConstraint("CK_TestCases_Weight", "\"Weight\" > 0");
+                            t.HasCheckConstraint("CK_TestCases_Weight", "CAST(\"Weight\" AS REAL) > 0");
                         });
                 });
 

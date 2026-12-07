@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P05 · Teacher Assessment Builder · 9/40 done · 0 blocked · templates 84/84 · unverified 0]
+[P05 · Teacher Assessment Builder · 10/40 done · 0 blocked · templates 84/84 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -24,21 +24,22 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
 | P4 Accounts and Persistence | 42 / 42 | ██████████ | 100% |
-| P5 Teacher Assessment Builder | 9 / 40 | ██░░░░░░░░ | 23% |
+| P5 Teacher Assessment Builder | 10 / 40 | ███░░░░░░░ | 25% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 42 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 212 / 401 | █████░░░░░ | **53%** |
+| **Whole project** | 213 / 401 | █████░░░░░ | **53%** |
 
 ### Recommended model for this session
-**Opus 5.5** for P05-04 (draft → published with the frozen copy: the one place D-044 can be broken silently; needs a careful transaction). **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
+**Opus 5.5** for the reference-solution check (F-TCH-05/06): it wires the execution engine into the app for the first time (one shared executor, toolchain detection at start-up, student-code safety rules). **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
 
 ### Next concrete step
-**s67 done:** P05-03 ticked (9/40). `TestCaseService` (list/add/edit/delete/student view) and `TestCaseVisibility.ForStudent` (visible tests in a type with no hidden flag, hidden ones as a count); `dotnet test` 1285/1285; nine mutations seen red. Nine decisions, all confirmed by the owner, in the [s67 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s67_CLOSE.md) (note 1: a student view tells the NUMBER of hidden tests). No screen uses the service yet.
+**s68 done:** P05-04 ticked (10/40). `AssessmentService` (list, read, create, edit, delete a draft, add/remove own bank questions with points, publish). Publish checks every question is ready and has tests, then in ONE transaction freezes each question and its tests and sets Published (D-044); after that every change answers NotDraft and the assessment reads only its frozen copy. `TestCaseVisibility.ForStudent` takes frozen tests through the same filter. `dotnet test` 1342/1342; ten mutations seen red. **s65 bug fixed:** decimal CHECKs compared text (a 5 % penalty was refused by the database, a weight of 0 let in): now `CAST(… AS REAL)`, corrected inside the unreleased Assessments migration. 13 decisions for the owner in the [s68 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s68_CLOSE.md). No screen uses the service yet.
 
-**Next: P05-04** — draft → published (step 5 of `PHASE_PLAN.md`): an assessment service (create/edit draft, add questions), publish freezes each question and its tests into `AssessmentQuestions` / `AssessmentTestCases` (D-044). `TestCaseVisibility` takes `TestCase` rows: the frozen rows need an overload or a shared shape.
+**Next: reference-solution check + expected-output generator** (step 5 of `PHASE_PLAN.md`, P05-F04/F05, F-TCH-05/06): run the reference solution against every test through the **one shared** `ConcurrencyLimitedExecutor` (D-036) and set "ready". **Nothing sets "ready" yet, so nothing can be published in the real app.** Alternative if the owner prefers: P05-05 preview.
 
+Lesson (s68): EF Core stores `decimal` as TEXT; a CHECK on a decimal column must `CAST(… AS REAL)` or SQLite compares text ("5.0" <= 100 is false). A mutation must not use `if (false)` / `if (true)`: unreachable-code warnings are errors, so the build fails and nothing is tested.
 Lessons (s60):
 - An acceptance test that passes on the first run needs a mutation that turns it red, or it proves nothing.
 - A mutation in a helper the test setup also uses breaks every test. Make it narrow, so only the target test goes red.
@@ -50,6 +51,7 @@ Lessons (s56): give a page FIXED widths (rem / px), never percentage columns (`c
 Carry: P05/P07 register **one shared** `ConcurrencyLimitedExecutor` (D-036) and run toolchain detection at start-up when the executor is wired in (s21). Every new migration gets the `AccountsMigrationTests` treatment (previous-era database with rows; no `DROP TABLE`/`ef_temp_` in the script). The P06 host must stop serving before a restore. UI carry-overs (s10–s12): the error page's database title carries the full file path; every `ErrorPage` `Fix` starts in lower case; `Icon.razor` lists only the icons used so far. The first-run page keeps "at least 8 characters" on purpose (a first run always has an empty database; settled in s57). `/dev/components` and `/dev/editor` are open without a session: close them in the shipped build (P8/P9). UI-GATE targets for the P4 elements are drawn when each screen is built. Lessons: never run `pass` after a failed build (chain commands, `set -o pipefail`); in smoke checks wait for elements; never run `dotnet test` while the stress tool runs; `capture-templates -- shared-login` re-downloads the live Tabler/shadcn candidates: restore them with `git checkout`; a schema mutation check must edit the generated migration, not the model; after restoring a mutated file touch it and rebuild; **a mutation helper must back up to a quoted path without spaces (e.g. `/tmp`), check the backup is not empty, and prove the restore with `cmp`**; since the gate, every real-window script needs a seeded account and a sign-in (`scripts/lib/app-account.mjs`); `AppButton` merges a caller's `class`. `check-readmes` lists the git-ignored `TestResults` after a test run (delete it) and the `.qodo/*` folders (not ours).
 
 ### Waiting on the owner
+- **s68 decisions 1–13 (agent, auto-pilot) for the owner's review:** in the [s68 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s68_CLOSE.md): CHECK fix made inside the s65 migration (Shem's dev database may keep the old CHECKs: delete it if he ran this branch); own questions only (clone a shared one first); assessments private to the owner; publish needs ready + tests (nothing sets ready yet); one transaction; nothing changes after publish, no unpublish, Closed later; draft live / published frozen; limits incl. penalty refused with 1 submission; positions with gaps; audit titles and counts; one filter for bank and frozen tests; F06/F09/F10 not ticked; service only.
 - **s67 decisions 1–9: all confirmed by the owner (2026-12-07).** Listed in the [s67 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s67_CLOSE.md): one student filter and the hidden *count* shown; non-owner sees visible tests only; limits (100,000 chars, 200 tests, weight ≤ 1,000); tolerance stored 0 unless numeric; any test change clears "ready"; positions (max+1, gaps kept, no re-order method); audit without content; rule description returned; service only.
 - **s66 decisions 1–10: all confirmed by the owner (2026-12-07).** Listed in the [s66 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s66_CLOSE.md): private foreign question = "not found"; read/write permissions; clone copies solution and tests; "ready" cleared on language/solution change; size limits; tag tidy-up; audit = title only; delete refused while used; Markdig 1.6.0 rules; service only.
 - **s65 decisions 1–8: all confirmed by the owner (2026-12-07)** (seven tables incl. `AssessmentTestCases`, frozen-copy columns, D-044 penalty fields, extra question fields and `FeedbackRelease` values, text columns fenced by CHECKs, delete rules, uniqueness, optional windows with sanity CHECKs). Listed in the [s65 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s65_CLOSE.md).
@@ -63,7 +65,7 @@ Carry: P05/P07 register **one shared** `ConcurrencyLimitedExecutor` (D-036) and 
   - test-only triggers;
   - the untested `-wal` delete;
   - the ticks.
-- **Push:** everything up to `d66d1c9` (the s66 commit) is on `origin/codenametempest14`; the s67 commit `c84b92d` is pushed too (owner's yes); only the notes commit confirming s67 decisions may be unpushed: ask before pushing. The tag `phase-04-complete` is on `origin`.
+- **Push:** everything up to `d66d1c9` (the s66 commit) is on `origin/codenametempest14`; the s67 commit `c84b92d` is pushed too (owner's yes); the notes commit confirming s67 decisions (`06ab162`) is pushed; **the s68 commit is not pushed: ask before pushing.** The tag `phase-04-complete` is on `origin`.
 - **s59 decisions 1–15: all confirmed by the owner (2026-12-07).** Decisions 1–12 were confirmed first; retention was then built as "the most optimized alternative" (restic-style 7/4/12), and its decisions 13–15 (counts are constants, periods are UTC, deleted files are not wiped) were confirmed after. Listed in the [s59 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s59_CLOSE.md).
 - **s58 decisions: confirmed by the owner (2026-12-07).** Were: 8 in the [s58 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s58_CLOSE.md): own permission `ViewOwnClasses`; same refusal for a foreign and a non-existent section; archived terms listed; an administrator sees only the sections they teach; reads not audited; read models reused; teacher-creates-a-class split off as P04-F06b; tick as service only. **Ruled by the owner 2026-12-07: only the administrator creates classes (teacher-creates-a-class is not built).**
 - **s55 and s57 decisions: confirmed by the owner (2026-12-07).** (s56 was confirmed in s62.)

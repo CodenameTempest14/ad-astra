@@ -27,7 +27,7 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
 
     private readonly PhaseFourBed _bed = new();
     private Actor _admin = null!, _teacher = null!, _student = null!;
-    private long _otherStudent, _year, _term, _subject, _section, _question, _testCase;
+    private long _otherStudent, _year, _term, _subject, _section, _question, _testCase, _assessment, _assessmentQuestion;
     private string _backupFile = null!;
 
     /// <summary>Who may call a method. Everyone else is refused.</summary>
@@ -99,6 +99,17 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
         ["TestCaseService.UpdateAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.TestCases.UpdateAsync(a, t._testCase, SampleTest())),
         ["TestCaseService.DeleteAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.TestCases.DeleteAsync(a, t._testCase)),
 
+        // ---- assessments (ManageAssessments to read and edit, PublishAssessment to publish; both are Teacher permissions)
+        ["AssessmentService.ListAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.ListAsync(a)),
+        ["AssessmentService.GetAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.GetAsync(a, t._assessment)),
+        ["AssessmentService.CreateAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.CreateAsync(a, SampleAssessment("Another"))),
+        ["AssessmentService.UpdateAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.UpdateAsync(a, t._assessment, SampleAssessment("Renamed"))),
+        ["AssessmentService.DeleteAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.DeleteAsync(a, t._assessment)),
+        ["AssessmentService.AddQuestionAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.AddQuestionAsync(a, t._assessment, t._question, 2m)),
+        ["AssessmentService.SetPointsAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.SetPointsAsync(a, t._assessmentQuestion, 3m)),
+        ["AssessmentService.RemoveQuestionAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.RemoveQuestionAsync(a, t._assessmentQuestion)),
+        ["AssessmentService.PublishAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.PublishAsync(a, t._assessment)),
+
         // ---- own password (ChangeOwnPassword; every role has it, nobody signed in does not)
         ["AuthenticationService.ChangePasswordAsync"] = new(Allowed.AnyoneSignedIn, (t, a) => t._bed.Auth.ChangePasswordAsync(a, StudentPassword, NewPassword)),
         ["AuthenticationService.ChooseNewPasswordAsync"] = new(Allowed.AnyoneSignedIn, (t, a) => t._bed.Auth.ChooseNewPasswordAsync(a, NewPassword)),
@@ -122,6 +133,9 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
     private static AdAstra.Application.Assessments.TestCaseInput SampleTest() =>
         new("1 2", "3", false, AdAstra.Application.Execution.ComparisonKind.IgnoreTrailingWhitespace, 0, 0, 1m);
 
+    private static AdAstra.Application.Assessments.AssessmentInput SampleAssessment(string title) =>
+        new(title, "Answer every question.", AssessmentMode.Exam, 3, 10m, FeedbackRelease.AfterClose);
+
     private static AdAstra.Application.Assessments.QuestionInput SampleQuestion(string title) =>
         new(title, "Print the sum.", "", "python", QuestionDifficulty.Easy, "", false, AdAstra.Application.Execution.ScoringMode.PartialCredit, "");
 
@@ -141,6 +155,9 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
 
         _question = (await _bed.Questions.CreateAsync(_teacher, SampleQuestion("Sum"))).Id!.Value;
         _testCase = (await _bed.TestCases.AddAsync(_teacher, _question, SampleTest())).Id!.Value;
+        _assessment = (await _bed.Assessments.CreateAsync(_teacher, SampleAssessment("Quiz 1"))).Id!.Value;
+        var otherQuestion = (await _bed.Questions.CreateAsync(_teacher, SampleQuestion("Product"))).Id!.Value;
+        _assessmentQuestion = (await _bed.Assessments.AddQuestionAsync(_teacher, _assessment, otherQuestion, 1m)).Id!.Value;
 
         var backup = await _bed.Backup.CreateBackupAsync(_admin);
         Assert.True(backup.Succeeded, backup.Problem?.What);

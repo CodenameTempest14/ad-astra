@@ -149,7 +149,9 @@ public sealed class AdAstraDbContext(DbContextOptions<AdAstraDbContext> options)
         // columns fenced by CHECKs built from its enums. A bank question used by an assessment cannot be deleted
         // (RESTRICT); things that only exist inside their parent go with it (CASCADE): a question's tests, an
         // assessment's items, frozen tests, class windows and accommodations. Keys to Users and Sections are RESTRICT.
-        const string weightPositive = "\"Weight\" > 0";
+        // EF Core stores a decimal as TEXT ("25.0"): a CHECK must CAST it, or SQLite compares text with text (s68 finding:
+        // "5.0" <= 100 was false and "0.0" > 0 was true). Corrected inside the unreleased Assessments migration.
+        const string weightPositive = "CAST(\"Weight\" AS REAL) > 0";
         modelBuilder.Entity<Question>(e =>
         {
             e.ToTable("Questions", t =>
@@ -183,7 +185,7 @@ public sealed class AdAstraDbContext(DbContextOptions<AdAstraDbContext> options)
                 t.HasCheckConstraint("CK_Assessments_Mode", OneOf<AssessmentMode>("Mode"));
                 t.HasCheckConstraint("CK_Assessments_Status", OneOf<AssessmentStatus>("Status"));
                 t.HasCheckConstraint("CK_Assessments_FeedbackRelease", OneOf<FeedbackRelease>("FeedbackRelease"));
-                t.HasCheckConstraint("CK_Assessments_Penalty", "\"PenaltyPercent\" >= 0 AND \"PenaltyPercent\" <= 100");
+                t.HasCheckConstraint("CK_Assessments_Penalty", "CAST(\"PenaltyPercent\" AS REAL) >= 0 AND CAST(\"PenaltyPercent\" AS REAL) <= 100");
                 t.HasCheckConstraint("CK_Assessments_MaxSubmissions", "\"MaxSubmissions\" IS NULL OR \"MaxSubmissions\" >= 1");
             });
             e.Property(x => x.Title).HasMaxLength(200);
@@ -195,7 +197,7 @@ public sealed class AdAstraDbContext(DbContextOptions<AdAstraDbContext> options)
         });
         modelBuilder.Entity<AssessmentQuestion>(e =>
         {
-            e.ToTable("AssessmentQuestions", t => t.HasCheckConstraint("CK_AssessmentQuestions_Points", "\"Points\" > 0"));
+            e.ToTable("AssessmentQuestions", t => t.HasCheckConstraint("CK_AssessmentQuestions_Points", "CAST(\"Points\" AS REAL) > 0"));
             e.Property(x => x.FrozenTitle).HasMaxLength(200);
             e.Property(x => x.FrozenLanguage).HasMaxLength(20);
             e.Property(x => x.FrozenScoringMode).HasMaxLength(20);
