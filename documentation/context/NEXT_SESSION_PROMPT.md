@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P04 · Accounts and Persistence · 35/43 done · 0 blocked · templates 79/79 · unverified 0]
+[P04 · Accounts and Persistence · 39/43 done · 0 blocked · templates 79/79 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -23,27 +23,24 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
-| P4 Accounts and Persistence | 35 / 43 | ████████░░ | 81% |
+| P4 Accounts and Persistence | 39 / 43 | █████████░ | 91% |
 | P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 196 / 399 | █████░░░░░ | **49%** |
+| **Whole project** | 200 / 399 | █████░░░░░ | **50%** |
 
 ### Recommended model for this session
-**Sonnet 5.5** (P04-23 is a guided walkthrough with the owner, then P04-CLOSE-01 regression runs; no new logic). **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
+**Sonnet 5.5** (the Phase Closing Report and a review; no new logic). **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
 
 ### Next concrete step
-**s60 done: P04-21, P04-20, P04-22 ticked** (acceptance tests in `tests/AdAstra.IntegrationTests/Acceptance/` over `PhaseFourBed`).
-- **P04-21:** all 36 guarded methods are refused for every caller lacking the permission (98 calls), audited, with no side effects. A control checks the allowed callers, and reflection keeps the table complete.
-- **Fixed on the way:** `Guard` now checks the account as it is NOW: active, with its current roles (SECURITY.md §10). Before, a deactivated or demoted signed-in person kept their rights, and a made-up actor could claim any role.
-- **P04-20:** everything is written, the app is restarted, and every row, read, password, the lock and the theme are the same.
-- **P04-22:** `integrity_check` and `foreign_key_check` pass after a whole workload and on every backup; the rule catalogue is pinned; writes are all-or-nothing.
-- **Evidence:** 1194/1194 tests, 12 mutations (11 red, 1 survived as recorded), and `app-accounts`, `app-smoke`, `app-gate` OK.
-- [s60 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s60_CLOSE.md).
+**s61 done: P04-23, CLOSE-01, CLOSE-03, CLOSE-04 ticked** (39/43). [s61 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s61_CLOSE.md).
+- The owner walked a password reset from the screen to the `Users` and `AuditEvents` rows (scratch data folder).
+- Focus ring of show/hide password fields fixed (found by the owner); check `npm run app-focus-ring`.
+- Regression: 26/26 elements, no Mismatch. Reviews: nothing from the security review; code review nits recorded.
 
-**Next: P04-23.** The owner traces one account operation from the UI to the database, with the agent guiding: e.g. reset password on `/accounts` → `AccountManagementViewModel` → `AccountAdministrationService` → `Guard` → the `Users` row and its `AuditEvents` row in a SQLite viewer. Then P04-CLOSE-01…06.
+**Next:** write the Phase Closing Report (CLOSE-05, template `documentation/phase-reports/_templates/PHASE_CLOSING.md`, with the `dotnet test` output for CLOSE-02: 1194/1194 at s61) and the phase review for the owner. CLOSE-06 (sign-off, merge and tag `phase-04-complete`) only by pull request, asking first. Never start P05 on your own.
 Lessons (s60):
 - An acceptance test that passes on the first run needs a mutation that turns it red, or it proves nothing.
 - A mutation in a helper the test setup also uses breaks every test. Make it narrow, so only the target test goes red.

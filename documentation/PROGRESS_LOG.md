@@ -700,3 +700,10 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** the Guard trusted the roles held at sign-in (found while reading for P04-21); a forged actor id crashed the refusal's audit write on the foreign key. Two expected values in my integrity test were wrong (index sort order, enrolment count) and were fixed in the test.
 - **Decisions:** 9 in the Close Report (Guard re-check; no actor for unknown ids; Guard refusal for deactivated password change; `ListBackups` unguarded pending the owner; table + reflection; Acceptance folder; test-only triggers; untested `-wal` delete; ticks).
 - **Next steps:** P04-23 with the owner, then P04-CLOSE; Sonnet 5.5.
+
+### 2026-12-07 — Phase 04 — s61 — P04-23, CLOSE-01, CLOSE-03, CLOSE-04; focus ring fix
+- **Changes made:** owner-walked UI-to-database trace (scratch data folder); focus ring of show/hide password fields on the whole group (`components.css`), check `app-focus-ring`; regression of 26 elements; `DEBUGGING.md` section 8.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-07_s61_CLOSE.md).
+- **Build/tests run:** `dotnet test` 1194/1194; 26/26 elements No Mismatch; app-focus-ring, app-login, app-smoke OK; security review nothing; code review 5 findings (1 false, 4 nits recorded).
+- **Decisions:** triage of the code review; focus-ring rule shared; see the Close Report.
+- **Next steps:** Phase Closing Report (CLOSE-02, 05), owner review, CLOSE-06 by pull request; Sonnet 5.5.

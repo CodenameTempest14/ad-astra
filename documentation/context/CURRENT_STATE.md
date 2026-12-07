@@ -2,7 +2,7 @@
 
 > Overwritten at every session close. The first file read in every session (CLAUDE.md).
 
-**Current phase:** P04 — Accounts and Persistence, **IN PROGRESS** (35/43, P04-F06b ruled out; opened s37 2026-12-03; plan approved: [PHASE_PLAN.md](../phase-reports/phase-04-accounts/PHASE_PLAN.md), [Opening Report](../phase-reports/phase-04-accounts/PHASE_OPENING.md), brief `phase-04-brief.md`). Phase 3 is complete (tag `phase-03-complete`, PR #7 merged as `8670884`); its history is in `documentation/phase-reports/phase-03-execution-engine/` and in git (this file before s37: `5fe5c85`).
+**Current phase:** P04 — Accounts and Persistence, **IN PROGRESS** (39/43, P04-F06b ruled out; opened s37 2026-12-03; plan approved: [PHASE_PLAN.md](../phase-reports/phase-04-accounts/PHASE_PLAN.md), [Opening Report](../phase-reports/phase-04-accounts/PHASE_OPENING.md), brief `phase-04-brief.md`). Phase 3 is complete (tag `phase-03-complete`, PR #7 merged as `8670884`); its history is in `documentation/phase-reports/phase-03-execution-engine/` and in git (this file before s37: `5fe5c85`).
 **Last session:** 2026-12-07 s60 — [close report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s60_CLOSE.md) · previous: s59 — [close report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s59_CLOSE.md)
 **Branches:** owner works on `codenametempest14`, Shem Dumpor on `shem-dumpor`. `main` = `8670884` (Phase 3 merge). See `git log -1`.
 **Status line:** run `node tools/phase-report.mjs` · progress table: `node tools/phase-report.mjs --md`
@@ -10,18 +10,15 @@
 **Working mode (CLAUDE.md, owner 2026-12-01):** HARD RULE 5 asks auto-pilot vs step-by-step every session (s37–s46: auto-pilot; s47: step-by-step; s48–s49 auto-pilot, s50–s60 auto-pilot). Pushes, merges to `main`, new features and scope changes always need a yes.
 
 ## Recommended model for the next session (MDL-1)
-**Sonnet 5.5** (P04-23 is a guided walkthrough with the owner, then P04-CLOSE-01 regression runs; no new logic). **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
+**Sonnet 5.5** (the Phase Closing Report and a review; no new logic). **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
 
 ## Next concrete step
-**s60 done: P04-21, P04-20, P04-22 ticked** (acceptance tests in `tests/AdAstra.IntegrationTests/Acceptance/` over `PhaseFourBed`).
-- **P04-21:** all 36 guarded methods are refused for every caller lacking the permission (98 calls), audited, with no side effects. A control checks the allowed callers, and reflection keeps the table complete.
-- **Fixed on the way:** `Guard` now checks the account as it is NOW: active, with its current roles (SECURITY.md §10). Before, a deactivated or demoted signed-in person kept their rights, and a made-up actor could claim any role.
-- **P04-20:** everything is written, the app is restarted, and every row, read, password, the lock and the theme are the same.
-- **P04-22:** `integrity_check` and `foreign_key_check` pass after a whole workload and on every backup; the rule catalogue is pinned; writes are all-or-nothing.
-- **Evidence:** 1194/1194 tests, 12 mutations (11 red, 1 survived as recorded), and `app-accounts`, `app-smoke`, `app-gate` OK.
-- [s60 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s60_CLOSE.md).
+**s61 done: P04-23, CLOSE-01, CLOSE-03, CLOSE-04 ticked** (39/43). [s61 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s61_CLOSE.md).
+- The owner walked a password reset from the screen to the `Users` and `AuditEvents` rows (scratch data folder).
+- Focus ring of show/hide password fields fixed (found by the owner); check `npm run app-focus-ring`.
+- Regression: 26/26 elements, no Mismatch. Reviews: nothing from the security review; code review nits recorded.
 
-**Next: P04-23.** The owner traces one account operation from the UI to the database, with the agent guiding: e.g. reset password on `/accounts` → `AccountManagementViewModel` → `AccountAdministrationService` → `Guard` → the `Users` row and its `AuditEvents` row in a SQLite viewer. Then P04-CLOSE-01…06.
+**Next:** write the Phase Closing Report (CLOSE-05, template `documentation/phase-reports/_templates/PHASE_CLOSING.md`, with the `dotnet test` output for CLOSE-02: 1194/1194 at s61) and the phase review for the owner. CLOSE-06 (sign-off, merge and tag `phase-04-complete`) only by pull request, asking first. Never start P05 on your own.
 Lessons (s60):
 - An acceptance test that passes on the first run needs a mutation that turns it red, or it proves nothing.
 - A mutation in a helper the test setup also uses breaks every test. Make it narrow, so only the target test goes red.
