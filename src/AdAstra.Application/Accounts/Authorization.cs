@@ -20,6 +20,9 @@ public enum Permission
     ManageAcademicStructure,
     ImportClassLists,
     ViewAuditLog,
+
+    /// <summary>See the sections you are assigned to and the students in them (F-TCH-02). Teachers have it; an Administrator is always also a Teacher (D-007).</summary>
+    ViewOwnClasses,
 }
 
 /// <summary>The role combinations an account may hold (D-007) and the permission each role grants.</summary>
@@ -37,7 +40,7 @@ public static class RoleRules
     private static readonly IReadOnlySet<Permission> StudentPermissions = new HashSet<Permission> { Permission.ChangeOwnPassword };
 
     // Teacher permissions for assessments, classes and marking arrive with the phases that build them.
-    private static readonly IReadOnlySet<Permission> TeacherPermissions = new HashSet<Permission> { Permission.ChangeOwnPassword };
+    private static readonly IReadOnlySet<Permission> TeacherPermissions = new HashSet<Permission> { Permission.ChangeOwnPassword, Permission.ViewOwnClasses };
 
     private static readonly IReadOnlySet<Permission> AdministratorPermissions = new HashSet<Permission>
     {

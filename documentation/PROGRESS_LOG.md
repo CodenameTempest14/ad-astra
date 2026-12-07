@@ -675,3 +675,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems and diagnosis:** a sentence with an inserted value was two text nodes (55 px Mismatch in one tile), fixed with one string; broken logo path and narrow error box in the first drawing; a script timing fault in `app-settings`; the first view model mutation survived until two cases were added.
 - **Decisions:** 11 in the Close Report (scope chosen by the owner; range 8–64; below-8 reads as 8; name optional and not shown yet; `PublicAsync`; audit keys; approvals and ticks).
 - **Next steps:** P04-F06 (service only); then P04-F04 leftovers; Sonnet 5.5.
+
+### 2026-12-07 — Phase 04 — s58 — P04-F06 my classes and rosters (service)
+- **Changes made:** `MyClassesService` (Application/Academic), new permission `ViewOwnClasses` for the Teacher role, DI registration, test bed helpers; P04-F06 ticked (service only, D-040); new unticked P04-F06b (teacher creates a class "if allowed"). s55 and s57 decisions confirmed by the owner.
+- **Files affected:** see [session close report](phase-reports/phase-04-accounts/sessions/2026-12-07_s58_CLOSE.md).
+- **Build/tests run:** build 0 warnings; acceptance tests compile-red, red against a stub, green; `dotnet test` 1018/1020 (the 2 failures are the pre-existing `UntrustedProcessRunnerLoadTests` timing test, also failing on a clean checkout of `10edfe6`); 8/8 mutations red.
+- **Problems and diagnosis:** two mutations first failed to build (warnings are errors) and looked as if they survived; redone. A load test fails in full runs, passes alone: pre-existing, cause not found.
+- **Decisions:** 8 in the Close Report (own permission; same refusal for unknown and foreign sections; archived terms listed; administrator sees only own sections; reads not audited; read models reused; creation split off; tick as service only).
+- **Next steps:** P04-F04 leftovers, then P04-20…23; Opus 5.5.

@@ -61,6 +61,15 @@ public class RolePermissionTests
     }
 
     [Fact]
+    public void Only_teachers_may_view_their_own_classes()
+    {
+        Assert.False(ActorWith(Role.Student).Can(Permission.ViewOwnClasses));
+        Assert.True(ActorWith(Role.Teacher).Can(Permission.ViewOwnClasses));
+        Assert.True(ActorWith(Role.Teacher, Role.Administrator).Can(Permission.ViewOwnClasses));
+        Assert.False(ActorWith().Can(Permission.ViewOwnClasses));
+    }
+
+    [Fact]
     public void An_actor_with_no_roles_can_do_nothing() =>
         Assert.All(Enum.GetValues<Permission>(), p => Assert.False(ActorWith().Can(p)));
 

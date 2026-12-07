@@ -23,6 +23,7 @@ public sealed class AcademicTestBed : IDisposable
     public IAppDbContextFactory Factory { get; }
     public FakeTimeProvider Clock { get; } = new(T0);
     public AcademicStructureService Service { get; }
+    public MyClassesService MyClasses { get; }
 
     public AcademicTestBed()
     {
@@ -30,6 +31,7 @@ public sealed class AcademicTestBed : IDisposable
         Assert.True(init.Success, init.Problem?.What);
         Factory = new AppDbContextFactory(DbFile);
         Service = new AcademicStructureService(Factory, new Guard(Factory, Clock), Clock);
+        MyClasses = new MyClassesService(Factory, new Guard(Factory, Clock), Clock);
     }
 
     /// <summary>A second service on the same file, as after an app restart (nothing kept in memory).</summary>
@@ -37,6 +39,13 @@ public sealed class AcademicTestBed : IDisposable
     {
         var factory = new AppDbContextFactory(DbFile);
         return new AcademicStructureService(factory, new Guard(factory, Clock), Clock);
+    }
+
+    /// <summary>A second my-classes service on the same file, as after an app restart.</summary>
+    public MyClassesService FreshMyClasses()
+    {
+        var factory = new AppDbContextFactory(DbFile);
+        return new MyClassesService(factory, new Guard(factory, Clock), Clock);
     }
 
     public void Dispose()
