@@ -13,7 +13,7 @@
 - [x] P05-OPEN-06 Missing templates captured or wireframed and Approved. (question-list-sidebar, test-case-table, comparison-policy-panel, assessment-settings-panel are already Approved in Phase 1, see design/TEMPLATE_REGISTRY.md.) Still needed, deferred by P01-CLOSE-01: `assessment-details-form`, `problem-statement-editor`, `starter-code-editor`, `publish-assessment-dialog` (built from form-controls, Monaco, modal-dialog). `teacher-assessment-preview` is covered by P05-UI-06. — evidence (s64): five authored wireframes (`design/templates/wireframes/`), captured OK 5/5, each image looked at; approved by the agent under auto-pilot (`approvedBy` in the manifest; owner reviews at session end); `npm run registry` → 84 elements. `teacher-assessment-preview` template is Approved; its Playwright pass stays P05-UI-06.
 
 ## Work items (test-first)
-- [ ] P05-01 Assessment + Question + TestCase entities and migrations
+- [x] P05-01 Assessment + Question + TestCase entities and migrations — evidence (s65): migration `20261207054213_Assessments` adds 7 tables (Questions, TestCases, Assessments, AssessmentQuestions, AssessmentTestCases, AssessmentSections, Accommodations); 4 permissions (Teacher role); `AssessmentsMigrationTests` (previous-era database with rows kept, no DROP/rebuild in the script) and `AssessmentPermissionTests`; seen red first; mutations turned the permission test and the script-scan test red; `dotnet test` 1205/1205, build 0 warnings
 - [ ] P05-02 Create/edit/save/reopen services with validation messages
 - [ ] P05-03 Visible/hidden test-case configuration enforced in services
 - [ ] P05-04 Draft → published states

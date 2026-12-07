@@ -728,3 +728,10 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** `capture-templates` 5/5 OK, `registry` 84 elements; no code changed, so no build or tests.
 - **Decisions:** 8 in the Close Report (wireframe method, field scope, Markdown editor, reference-solution tab, two-state publish dialog, preview reuse, levels, agent approval).
 - **Next steps:** P05-01 (permissions, entities, migration); Opus 5.5.
+
+## 2026-12-07 — P05 s65 (auto-pilot, owner only)
+- **Goal:** P05-01 — permissions, entities, migration.
+- **Changes made:** four Teacher permissions (`ManageQuestions`, `ManageAssessments`, `PublishAssessment`, `ViewQuestionBank`); `Domain/Assessments.cs` (7 entities); mapping with CHECKs and delete rules in `AdAstraDbContext`; migration `Assessments`; `IAppDbContext` gets the 7 sets; P04 schema-pin test lists updated. Close Report: [s65](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s65_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1205/1205; two mutations turned the new tests red and were restored with `cmp`.
+- **Decisions:** 8 in the Close Report.
+- **Next steps:** P05-02 question service (acceptance test first); Sonnet 5.5 is fine now the schema is settled.

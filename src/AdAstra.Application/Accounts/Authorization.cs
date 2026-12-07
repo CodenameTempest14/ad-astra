@@ -23,6 +23,18 @@ public enum Permission
 
     /// <summary>See the sections you are assigned to and the students in them (F-TCH-02). Teachers have it; an Administrator is always also a Teacher (D-007).</summary>
     ViewOwnClasses,
+
+    /// <summary>Create, edit and delete your own questions and their test cases (P05, F-TCH-04).</summary>
+    ManageQuestions,
+
+    /// <summary>Create, edit, schedule and delete your own assessments (P05, F-TCH-08).</summary>
+    ManageAssessments,
+
+    /// <summary>Move your own assessment from Draft to Published (P05-04). Separate from editing so the step can be audited and, later, restricted.</summary>
+    PublishAssessment,
+
+    /// <summary>Browse your own questions and the ones other teachers shared (F-TCH-03).</summary>
+    ViewQuestionBank,
 }
 
 /// <summary>The role combinations an account may hold (D-007) and the permission each role grants.</summary>
@@ -39,8 +51,16 @@ public static class RoleRules
 
     private static readonly IReadOnlySet<Permission> StudentPermissions = new HashSet<Permission> { Permission.ChangeOwnPassword };
 
-    // Teacher permissions for assessments, classes and marking arrive with the phases that build them.
-    private static readonly IReadOnlySet<Permission> TeacherPermissions = new HashSet<Permission> { Permission.ChangeOwnPassword, Permission.ViewOwnClasses };
+    // Marking permissions arrive with the phase that builds them.
+    private static readonly IReadOnlySet<Permission> TeacherPermissions = new HashSet<Permission>
+    {
+        Permission.ChangeOwnPassword,
+        Permission.ViewOwnClasses,
+        Permission.ManageQuestions,
+        Permission.ManageAssessments,
+        Permission.PublishAssessment,
+        Permission.ViewQuestionBank,
+    };
 
     private static readonly IReadOnlySet<Permission> AdministratorPermissions = new HashSet<Permission>
     {

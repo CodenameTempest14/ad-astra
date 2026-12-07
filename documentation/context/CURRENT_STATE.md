@@ -2,20 +2,20 @@
 
 > Overwritten at every session close. The first file read in every session (CLAUDE.md).
 
-**Current phase:** P05 — Teacher Assessment Builder, **IN PROGRESS** (6/40; opened s63 2026-12-07; plan approved: [PHASE_PLAN.md](../phase-reports/phase-05-teacher-builder/PHASE_PLAN.md), [Opening Report](../phase-reports/phase-05-teacher-builder/PHASE_OPENING.md), [brief](phase-05-brief.md)). Phase 4 is closed (42/42, tag `phase-04-complete`, PR #9 in `main` as `f16c926`).
-**Last session:** 2026-12-07 s64 — [close report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s64_CLOSE.md) · previous: s63 — [close report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s63_CLOSE.md)
+**Current phase:** P05 — Teacher Assessment Builder, **IN PROGRESS** (7/40; opened s63 2026-12-07; plan approved: [PHASE_PLAN.md](../phase-reports/phase-05-teacher-builder/PHASE_PLAN.md), [Opening Report](../phase-reports/phase-05-teacher-builder/PHASE_OPENING.md), [brief](phase-05-brief.md)). Phase 4 is closed (42/42, tag `phase-04-complete`, PR #9 in `main` as `f16c926`).
+**Last session:** 2026-12-07 s65 — [close report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s65_CLOSE.md) · previous: s64 — [close report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s64_CLOSE.md)
 **Branches:** owner works on `codenametempest14`, Shem Dumpor on `shem-dumpor`. `main` = `f16c926` (Phase 4 merge). See `git log -1`.
 **Status line:** run `node tools/phase-report.mjs` · progress table: `node tools/phase-report.mjs --md`
 **Phase builder:** Phase 5 is built by the owner only (s63; Shem reviews).
-**Working mode (CLAUDE.md, owner 2026-12-01):** HARD RULE 5 asks auto-pilot vs step-by-step every session (s63: step-by-step; s64: auto-pilot). Pushes, merges to `main`, new features and scope changes always need the owner's yes.
+**Working mode (CLAUDE.md, owner 2026-12-01):** HARD RULE 5 asks auto-pilot vs step-by-step every session (s63: step-by-step; s64, s65: auto-pilot). Pushes, merges to `main`, new features and scope changes always need the owner's yes.
 
 ## Recommended model for the next session (MDL-1)
-**Opus 5.5** for P05-01 (entities, permissions, migration: costly to get wrong); switch to Sonnet 5.5 once the schema is settled and the work is screens. **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
+**Sonnet 5.5** for P05-02 (the schema is settled; services follow existing patterns). Switch to Opus 5.5 for the publish/freeze slice (P05-04). **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
 
 ## Next concrete step
-**s64 done:** P05-OPEN-06 ticked (6/40). Five authored wireframes drawn, captured and **agent-approved under auto-pilot** (owner reviews: images listed in `design/TEMPLATE_REGISTRY.md`; 8 decisions in the [s64 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s64_CLOSE.md)). Registry 84/84. No code changed.
+**s65 done:** P05-01 ticked (7/40). Four Teacher permissions, seven new tables (migration `Assessments`), migration test with a previous-era database, mutations seen red; `dotnet test` 1205/1205. No service reads or writes the tables yet. Eight decisions for the owner in the [s65 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s65_CLOSE.md) (confirm the `FeedbackRelease` values in particular).
 
-**Next: P05-01** — permissions (`ManageQuestions`, `ManageAssessments`, `PublishAssessment`, `ViewQuestionBank`), entities and migration with a previous-era-database-with-rows test (the `AccountsMigrationTests` pattern); acceptance test first. Follow the 12 steps in `PHASE_PLAN.md`. The Markdown/sanitizer library is still to verify at P05-02 (test: a `<script>` in a statement is not rendered). The five new wireframes are drawn in the dark theme only; look at them in the other themes when each screen is built.
+**Next: P05-02** — question service: create/edit/save/reopen with validation messages and bank rules (F-TCH-03/04); acceptance test first, every method starts with `Guard.RequireAsync`. The Markdown/sanitizer library is still to verify (test: a `<script>` in a statement is not rendered). Steps 3–4 of `PHASE_PLAN.md`.
 
 Lessons (s60):
 - An acceptance test that passes on the first run needs a mutation that turns it red, or it proves nothing.
@@ -38,7 +38,7 @@ Carry: P05/P07 register **one shared** `ConcurrencyLimitedExecutor` (D-036) and 
   - test-only triggers;
   - the untested `-wal` delete;
   - the ticks.
-- **Push:** everything up to `21d9f82` (the s64 Close commit) is on `origin/codenametempest14` (pushed on the owner's yes). Only the push-notes fix commit after it may be unpushed: ask before pushing to `codenametempest14`. The tag `phase-04-complete` is on `origin`.
+- **Push:** everything up to `0c52988` is on `origin/codenametempest14`. The s65 commit is NOT pushed: ask before pushing to `codenametempest14`. The tag `phase-04-complete` is on `origin`.
 - **s59 decisions 1–15: all confirmed by the owner (2026-12-07).** Decisions 1–12 were confirmed first; retention was then built as "the most optimized alternative" (restic-style 7/4/12), and its decisions 13–15 (counts are constants, periods are UTC, deleted files are not wiped) were confirmed after. Listed in the [s59 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s59_CLOSE.md).
 - **s58 decisions: confirmed by the owner (2026-12-07).** Were: 8 in the [s58 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s58_CLOSE.md): own permission `ViewOwnClasses`; same refusal for a foreign and a non-existent section; archived terms listed; an administrator sees only the sections they teach; reads not audited; read models reused; teacher-creates-a-class split off as P04-F06b; tick as service only. **Ruled by the owner 2026-12-07: only the administrator creates classes (teacher-creates-a-class is not built).**
 - **s55 and s57 decisions: confirmed by the owner (2026-12-07).** (s56 was confirmed in s62.)

@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P05 · Teacher Assessment Builder · 6/40 done · 0 blocked · templates 84/84 · unverified 0]
+[P05 · Teacher Assessment Builder · 7/40 done · 0 blocked · templates 84/84 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -24,20 +24,20 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
 | P4 Accounts and Persistence | 42 / 42 | ██████████ | 100% |
-| P5 Teacher Assessment Builder | 6 / 40 | ██░░░░░░░░ | 15% |
+| P5 Teacher Assessment Builder | 7 / 40 | ██░░░░░░░░ | 18% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 42 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 209 / 401 | █████░░░░░ | **52%** |
+| **Whole project** | 210 / 401 | █████░░░░░ | **52%** |
 
 ### Recommended model for this session
-**Opus 5.5** for P05-01 (entities, permissions, migration: costly to get wrong); switch to Sonnet 5.5 once the schema is settled and the work is screens. **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
+**Sonnet 5.5** for P05-02 (the schema is settled; services follow existing patterns). Switch to Opus 5.5 for the publish/freeze slice (P05-04). **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
 
 ### Next concrete step
-**s64 done:** P05-OPEN-06 ticked (6/40). Five authored wireframes drawn, captured and **agent-approved under auto-pilot** (owner reviews: images listed in `design/TEMPLATE_REGISTRY.md`; 8 decisions in the [s64 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s64_CLOSE.md)). Registry 84/84. No code changed.
+**s65 done:** P05-01 ticked (7/40). Four Teacher permissions, seven new tables (migration `Assessments`), migration test with a previous-era database, mutations seen red; `dotnet test` 1205/1205. No service reads or writes the tables yet. Eight decisions for the owner in the [s65 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s65_CLOSE.md) (confirm the `FeedbackRelease` values in particular).
 
-**Next: P05-01** — permissions (`ManageQuestions`, `ManageAssessments`, `PublishAssessment`, `ViewQuestionBank`), entities and migration with a previous-era-database-with-rows test (the `AccountsMigrationTests` pattern); acceptance test first. Follow the 12 steps in `PHASE_PLAN.md`. The Markdown/sanitizer library is still to verify at P05-02 (test: a `<script>` in a statement is not rendered). The five new wireframes are drawn in the dark theme only; look at them in the other themes when each screen is built.
+**Next: P05-02** — question service: create/edit/save/reopen with validation messages and bank rules (F-TCH-03/04); acceptance test first, every method starts with `Guard.RequireAsync`. The Markdown/sanitizer library is still to verify (test: a `<script>` in a statement is not rendered). Steps 3–4 of `PHASE_PLAN.md`.
 
 Lessons (s60):
 - An acceptance test that passes on the first run needs a mutation that turns it red, or it proves nothing.
@@ -60,7 +60,7 @@ Carry: P05/P07 register **one shared** `ConcurrencyLimitedExecutor` (D-036) and 
   - test-only triggers;
   - the untested `-wal` delete;
   - the ticks.
-- **Push:** everything up to `21d9f82` (the s64 Close commit) is on `origin/codenametempest14` (pushed on the owner's yes). Only the push-notes fix commit after it may be unpushed: ask before pushing to `codenametempest14`. The tag `phase-04-complete` is on `origin`.
+- **Push:** everything up to `0c52988` is on `origin/codenametempest14`. The s65 commit is NOT pushed: ask before pushing to `codenametempest14`. The tag `phase-04-complete` is on `origin`.
 - **s59 decisions 1–15: all confirmed by the owner (2026-12-07).** Decisions 1–12 were confirmed first; retention was then built as "the most optimized alternative" (restic-style 7/4/12), and its decisions 13–15 (counts are constants, periods are UTC, deleted files are not wiped) were confirmed after. Listed in the [s59 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s59_CLOSE.md).
 - **s58 decisions: confirmed by the owner (2026-12-07).** Were: 8 in the [s58 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s58_CLOSE.md): own permission `ViewOwnClasses`; same refusal for a foreign and a non-existent section; archived terms listed; an administrator sees only the sections they teach; reads not audited; read models reused; teacher-creates-a-class split off as P04-F06b; tick as service only. **Ruled by the owner 2026-12-07: only the administrator creates classes (teacher-creates-a-class is not built).**
 - **s55 and s57 decisions: confirmed by the owner (2026-12-07).** (s56 was confirmed in s62.)
