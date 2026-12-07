@@ -6,7 +6,7 @@
 {
     <div class="@(Static ? "modal modal-blur d-block position-static" : "modal modal-blur d-block")" tabindex="-1" role="dialog"
          aria-modal="true" aria-labelledby="@TitleId" @onkeydown="OnKey" @ref="_dialog">
-        <div class="@(Static ? "modal-dialog modal-dialog-centered m-0" : "modal-dialog modal-dialog-centered")" role="document">
+        <div class="@((Static ? "modal-dialog modal-dialog-centered m-0" : "modal-dialog modal-dialog-centered") + (Size is null ? "" : " modal-" + Size))" role="document">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="@TitleId">@Title</h5>
@@ -37,6 +37,8 @@
     /// <summary>False = a dialog the person cannot dismiss (no close button, Escape does nothing): the forced password change. They leave only through a button in the footer.</summary>
     [Parameter] public bool Closable { get; set; } = true;
     [Parameter, EditorRequired] public string Title { get; set; } = "";
+    /// <summary>Optional Bootstrap size: "sm", "lg" or "xl" (modal-lg …). Null = the default width.</summary>
+    [Parameter] public string? Size { get; set; }
     [Parameter] public EventCallback OnClose { get; set; }
     [Parameter] public RenderFragment? Footer { get; set; }
     [Parameter] public RenderFragment? ChildContent { get; set; }

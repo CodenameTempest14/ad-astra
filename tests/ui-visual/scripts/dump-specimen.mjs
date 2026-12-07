@@ -78,6 +78,20 @@ try {
     }
     if (!shown) throw new Error(`/visual/${id}/${state} never showed ${ready}`);
     if (await page.$('#unknown-specimen')) throw new Error(`No specimen for ${id}/${state} (stale build?)`);
+    // s75 (P05-06): Monaco draws after the specimen; wait for every editor, then keep its styles (editor.main.css and the <style>
+    // elements Monaco adds to <head>) so the static target draws the same editor.
+    let monacoHead = '';
+    if (await page.$('.adastra-monaco')) {
+      await page.waitForFunction(() => [...document.querySelectorAll('.adastra-monaco')].every((e) => e.dataset.monacoReady && e.querySelector('.view-lines')),
+        null, { timeout: 20000 });
+      await sleep(1000);
+      monacoHead = await page.evaluate(() => [...document.head.querySelectorAll('link[rel=stylesheet], style')]
+        .filter((e) => (e.tagName === 'LINK' && e.href.includes('/lib/monaco/')) || (e.tagName === 'STYLE' && /monaco|mtk|codicon/.test(e.className + e.textContent)))
+        .map((e) => e.tagName === 'LINK'
+          ? `<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/${new URL(e.href).pathname.replace(/^\/(?:_content\/AdAstra\.UI\/)?/, '')}">`
+          : `<style>${e.textContent}</style>`)
+        .join('\n'));
+    }
 
     const shot = await cdp.send('Page.captureScreenshot', { format: 'png', clip: { x: 0, y: 0, width: VIEWPORT.width, height: VIEWPORT.height, scale: 1 } });
     const png = path.join(outDir, `${id}__${state}__astra-dark.png`);
@@ -105,7 +119,7 @@ try {
       return clone.innerHTML;
     }, ready);
 
-    const html = head(state) + body
+    const html = head(state).replace('</head>', monacoHead ? `${monacoHead}\n</head>` : '</head>') + body
       .replace(/<!--!-->/g, '')
       .replace(/<!--[\s\S]*?-->/g, '')
       .replace(/(src|href)="(?:_content\/AdAstra\.UI\/)?((?:css|img|lib|fonts)\/[^"]*)"/g, '$1="../../../src/AdAstra.UI/wwwroot/$2"')

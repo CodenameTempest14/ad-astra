@@ -799,3 +799,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; `dotnet test` 1539/1539 (one earlier full run had 1 flaky failure in the P3 load test, passed alone twice and in the next full run); words and view-model tests red first; 11 mutations red (10 code, 1 real window), restores `cmp`-proven; `npm run pass` No Mismatch 24/24; `app-smoke --visual-test` OK; `app-contrast` 152 combinations, 0 failures.
 - **Decisions:** 10 in the Close Report (awaiting the owner).
 - **Next steps:** P05-UI-05 `teacher-question-editor` (with P05-06 Monaco) or service-only P05-F06/F09/F10; Opus 5.5 for the page.
+
+## 2026-12-07 — P05 s75 (auto-pilot, owner only, Opus 5.5)
+
+- **Status:** Completed (P05-UI-05 + P05-06; P5 21/40)
+- **Changes made:** the question editor on `/question-bank/new` and `/question-bank/{id}` (`QuestionEditor.razor`, `QuestionEditorViewModel`, `QuestionEditorText`, `Components/Questions/QuestionEditorView`, `QuestionEditorActions`, `TestCaseDialog`); `MonacoEditor` two-way (P05-06: `OnEditorChanged`, `setValue`, `setLanguage`, `setReadOnly`, `disableLayerHinting`); `/question-bank` stand-in until UI-07; `AppModal.Size`; icons `pencil`, `player-play`, `wand`; specimen and UI-GATE target `teacher-question-editor` (8 states, agent-approved); `dump-specimen.mjs` / `pass.mjs` wait for Monaco; app-smoke (7 checks) and app-contrast (8 states) extended. Pushed at start (owner's yes): `46be9a3`. Close Report: [s75](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s75_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1602/1602; words and view-model tests red first; 11 mutations red (10 code, 1 real window) after the runner was fixed (its first run reported false kills: `dotnet test` started outside the repo); pass No Mismatch 32/32; app-smoke OK (one Tabs flake in 3 runs); app-contrast 184 / 0.
+- **Decisions:** 13 in the Close Report (awaiting the owner).
+- **Next steps:** P05-UI-06 `teacher-assessment-preview` or P05-UI-07 `teacher-question-bank`, or service-only P05-F06/F09/F10; Opus 5.5 for a page.

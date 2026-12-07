@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-07",
+  "session": "s75",
+  "result": "No Mismatch",
+  "rehearsal": false,
+  "report": "design/captures/phase-02/2026-12-07_s75/teacher-question-editor/PASS_REPORT.md",
+  "counts": {
+    "match": 32,
+    "acceptable": 0,
+    "mismatch": 0
+  }
+}

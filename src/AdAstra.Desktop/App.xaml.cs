@@ -87,6 +87,7 @@ public partial class App : System.Windows.Application
         services.AddTransient<AdAstra.Application.Dashboard.TeacherDashboardViewModel>();   // P05-UI-02 (one per visit to /, so the figures are read again)
         services.AddTransient<AdAstra.Application.Assessments.AssessmentListViewModel>();   // P05-UI-03 (one per visit to /assessments; filters and dialog start fresh)
         services.AddTransient<AdAstra.Application.Assessments.AssessmentEditorViewModel>();   // P05-UI-04 (one per visit to the editor; the form starts fresh)
+        services.AddTransient<AdAstra.Application.Assessments.QuestionEditorViewModel>();   // P05-UI-05 (one per visit to the question editor)
         services.AddSingleton<AdAstra.Application.Import.IClassListFileReader, AdAstra.Infrastructure.Import.ClassListFileReader>();   // P04-F02, D-039 (.csv / .xlsx, stateless)
         services.AddSingleton<AdAstra.Application.Import.ClassListImportService>();   // P04-F02, F-ADM-03 (stateless; one context per call)
         services.AddSingleton<AdAstra.Application.Accounts.AuthenticationService>();   // P04-03 (stateless; one context per call)

@@ -1,0 +1,106 @@
+@page "/question-bank/new"
+@page "/question-bank/{Id:long}"
+@using AdAstra.Application.Assessments
+@implements IDisposable
+@inject QuestionEditorViewModel Model
+@inject NavigationManager Navigation
+@* Screen `teacher-question-editor` (P05-UI-05: write a question, its starter code and reference solution in Monaco (P05-06), its tests,
+   and check the reference solution). The rules live in QuestionService, TestCaseService and ReferenceSolutionService (permission,
+   owner only, field rules, what a non-owner may read, what "ready" means), QuestionEditorViewModel (the form, messages per field and
+   tab, the test dialog, the check) and QuestionEditorText (the words); this file only binds them. A fresh view model per visit
+   (registered transient). After the first save the address becomes /question-bank/{id} (replacing /new in the history) and the same
+   page goes on without reading again. A check still running when the page closes is cancelled. *@
+<PageTitle>@(Model.IsNew ? "New question" : "Question") - Ad Astra</PageTitle>
+<PageHeader Pretitle="Question bank" Title="@(Model.IsNew ? "New question" : Model.IsReadOnly ? "Question" : "Edit question")">
+    @if (Model.Loaded && !Model.AccessDenied && !Model.NotFound)
+    {
+        <QuestionEditorActions IsNew="Model.IsNew" ReadOnly="Model.IsReadOnly" Changed="Model.IsChanged" Busy="Model.Busy"
+                               OnSave="SaveAsync" OnDiscard="Model.Discard" />
+    }
+</PageHeader>
+<PageBody>
+    @if (!Model.Loaded)
+    {
+        <div class="col-12"><div class="d-flex align-items-center gap-2 text-secondary"><AppSpinner Small Label="Loading…" /> Loading…</div></div>
+    }
+    else if (Model.AccessDenied)
+    {
+        <div class="col-12"><AppAlert Variant="danger" Title="@(Model.Message ?? "")" /></div>
+    }
+    else if (Model.NotFound)
+    {
+        <div class="col-12">
+            <AppCard>
+                <AppEmptyState Icon="file-code" Title="@QuestionEditorText.NotFoundTitle" Subtitle="@QuestionEditorText.NotFoundSubtitle">
+                    <a class="btn" id="question-notfound-back" href="question-bank">Back to question bank</a>
+                </AppEmptyState>
+            </AppCard>
+        </div>
+    }
+    else
+    {
+        <QuestionEditorView Tab="@Model.Tab" TabChanged="v => Model.Tab = v" IsNew="Model.IsNew" ReadOnly="Model.IsReadOnly" Changed="Model.IsChanged" Busy="Model.Busy"
+                            Message="@Model.Message" MessageIsError="Model.MessageIsError"
+                            SharedNotice="@(Model.IsReadOnly ? QuestionEditorText.SharedNotice(Model.OwnerName) : null)"
+                            Error="Model.Error" TabHasErrors="Model.TabHasErrors"
+                            Title="@Model.Title" TitleChanged="v => Model.Title = v ?? string.Empty"
+                            Tags="@Model.Tags" TagsChanged="v => Model.Tags = v ?? string.Empty"
+                            IsShared="Model.IsShared" IsSharedChanged="v => Model.IsShared = v"
+                            Difficulty="Model.Difficulty" DifficultyChanged="v => Model.Difficulty = v"
+                            ScoringMode="Model.ScoringMode" ScoringModeChanged="v => Model.ScoringMode = v"
+                            Statement="@Model.Statement" StatementChanged="v => Model.Statement = v" StatementHtml="@Model.StatementHtml"
+                            StatementView="@Model.StatementView" StatementViewChanged="v => Model.StatementView = v"
+                            Language="@Model.Language" LanguageChanged="v => Model.Language = v ?? QuestionEditorViewModel.DefaultLanguage"
+                            CodeView="@Model.CodeView" CodeViewChanged="v => Model.CodeView = v"
+                            StarterCode="@Model.StarterCode" StarterCodeChanged="v => Model.StarterCode = v"
+                            ReferenceSolution="@Model.ReferenceSolution" ReferenceSolutionChanged="v => Model.ReferenceSolution = v"
+                            Ready="Model.IsReady" TestRows="Model.Tests" CheckBlockedReason="@Model.CheckBlockedReason" CanCheck="Model.CanCheck"
+                            Checking="Model.Checking" CheckResult="Model.CheckResult"
+                            OnAddTest="Model.OpenNewTest" OnEditTest="Model.OpenEditTest" OnCheck="CheckAsync" OnGenerate="GenerateAsync" />
+    }
+</PageBody>
+
+<TestCaseDialog Open="Model.TestOpen" Position="Model.TestPosition" Busy="Model.Busy" Message="@Model.TestMessage" Error="Model.TestError"
+                Input="@Model.TestInput" InputChanged="v => Model.TestInput = v"
+                Expected="@Model.TestExpected" ExpectedChanged="v => Model.TestExpected = v"
+                Hidden="Model.TestHidden" HiddenChanged="v => Model.TestHidden = v"
+                Comparison="Model.TestComparison" ComparisonChanged="v => Model.TestComparison = v"
+                AbsoluteTolerance="Model.AbsoluteTolerance" AbsoluteToleranceChanged="v => Model.AbsoluteTolerance = v"
+                RelativeTolerance="Model.RelativeTolerance" RelativeToleranceChanged="v => Model.RelativeTolerance = v"
+                Weight="Model.TestWeight" WeightChanged="v => Model.TestWeight = v"
+                OnSave="SaveTestAsync" OnDelete="DeleteTestAsync" OnClose="Model.CloseTest" />
+
+@code {
+    [Parameter] public long? Id { get; set; }
+
+    private bool started;
+    private readonly CancellationTokenSource closing = new();
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // The first visit reads; a later change of address reads again, except the one the first save makes (/new -> /{id}).
+        if (started && Id == Model.Id) return;
+        started = true;
+        await Model.LoadAsync(Id);
+    }
+
+    private async Task SaveAsync()
+    {
+        var wasNew = Model.IsNew;
+        if (await Model.SaveAsync() && wasNew) Navigation.NavigateTo($"question-bank/{Model.Id}", replace: true);
+    }
+
+    private async Task SaveTestAsync() => await Model.SaveTestAsync();
+
+    private async Task DeleteTestAsync() => await Model.DeleteTestAsync();
+
+    private async Task CheckAsync() => await Model.CheckAsync(closing.Token);
+
+    private async Task GenerateAsync() => await Model.GenerateAsync(closing.Token);
+
+    public void Dispose()
+    {
+        closing.Cancel();
+        closing.Dispose();
+    }
+}

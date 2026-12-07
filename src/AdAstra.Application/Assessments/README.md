@@ -12,6 +12,7 @@ The teacher's assessment builder, service layer (Phase 5).
   service's list (title search, status) and runs the delete-a-draft dialog (refusals become notes); the words are one string each and use
   the invariant culture. `AssessmentSummary.Languages` (s73) gives each assessment's languages: live bank for a draft, frozen copy once published.
 - `AssessmentEditorViewModel.cs` / `AssessmentEditorText.cs` — the assessment editor screen (P05-UI-04): create, save, reopen, edit and
+- `QuestionEditorViewModel.cs` / `QuestionEditorText.cs` — the question editor screen (P05-UI-05): create, save, reopen, edit and discard a question; each refusal beside its field and the first tab with a message opens; another teacher's shared question read-only (the services leave out its reference solution and hidden tests); the test dialog (add, edit, delete, refusals beside their fields, typed question fields kept); the reference-solution check and the expected-output generator, off while there are unsaved changes (they run what is saved). The words are one string per sentence.
   publish. The view model holds the form (saved with Save draft; each refusal beside its field, and the first tab with a message opens),
   the question list (add from the teacher's own bank, points, remove: each its own service call at once, typed fields kept) and the publish
   dialog (the service's checks worked out on screen, plus unsaved changes; the service's own refusal shown in the dialog). Published =

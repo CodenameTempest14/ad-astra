@@ -143,6 +143,16 @@ else
             case ("teacher-assessment-editor", "published"):
                 <TeacherAssessmentEditorDefault State="@State" />
                 break;
+            case ("teacher-question-editor", "new"):
+            case ("teacher-question-editor", "default"):
+            case ("teacher-question-editor", "invalid"):
+            case ("teacher-question-editor", "statement"):
+            case ("teacher-question-editor", "preview"):
+            case ("teacher-question-editor", "code"):
+            case ("teacher-question-editor", "tests"):
+            case ("teacher-question-editor", "test-dialog"):
+                <TeacherQuestionEditorDefault State="@State" />
+                break;
             case ("change-password-dialog", "default"):
             case ("change-password-dialog", "typing"):
             case ("change-password-dialog", "mismatch"):

@@ -1,0 +1,68 @@
+@* Specimen for the `teacher-question-editor` targets (design/targets/teacher-question-editor/<state>.html): the whole shell as a
+   teacher ("Question bank" row active) with the real QuestionEditorActions, QuestionEditorView and TestCaseDialog and fixed,
+   made-up data, so the pass is the same on every PC. States: new (an empty new question), default (a saved question's Details),
+   invalid (a new question saved without a title: the message beside it, Details marked), statement (the Markdown being written),
+   preview (what students will see), code (the starter code in Monaco), tests (four tests, two hidden, after a check that failed
+   test 3), test-dialog (editing test 3, numeric tolerance). The real page is Pages/QuestionEditor.razor, which feeds the same
+   components from QuestionEditorViewModel. *@
+@using AdAstra.Application.Assessments
+@using AdAstra.Application.Execution
+@using AdAstra.Domain
+<AppShell Role="ShellRole.Teacher" UserName="Sample Teacher" UserRole="Teacher"
+          Current="@NavCatalog.Find(NavCatalog.For(ShellRole.Teacher), "question-bank")">
+    <PageHeader Pretitle="Question bank" Title="@(IsNew ? "New question" : "Edit question")">
+        <QuestionEditorActions IsNew="IsNew" Changed="@(State is "invalid" or "statement")" />
+    </PageHeader>
+    <PageBody>
+        <QuestionEditorView Tab="@Tab" IsNew="IsNew" Changed="@(State is "invalid" or "statement")"
+                            Message="@(State == "invalid" ? QuestionEditorText.FixErrors : null)" MessageIsError="true"
+                            Error="Error" TabHasErrors="@(t => State == "invalid" && t == QuestionEditorViewModel.DetailsTab)"
+                            Title="@(IsNew ? "" : "Sum of two numbers")" Tags="@(IsNew ? "" : "input, arithmetic")" IsShared="@(!IsNew)"
+                            Difficulty="@(IsNew ? QuestionDifficulty.Easy : QuestionDifficulty.Medium)"
+                            ScoringMode="@(IsNew ? ScoringMode.PartialCredit : ScoringMode.PartialCredit)"
+                            Statement="@(IsNew ? "" : Statement)" StatementHtml="@StatementRenderer.ToHtml(IsNew ? "" : Statement)"
+                            StatementView="@(State == "preview" ? QuestionEditorViewModel.PreviewView : QuestionEditorViewModel.WriteView)"
+                            Language="python" CodeView="@QuestionEditorViewModel.StarterView" StarterCode="@Starter" ReferenceSolution="@Solution"
+                            Ready="false" TestRows="@(IsNew ? [] : Tests)" CanCheck="true" CheckResult="@(State is "tests" or "test-dialog" ? Check : null)" />
+    </PageBody>
+    <TestCaseDialog Open="@(State == "test-dialog")" Position="3" Input="1000000 0.5" Expected="1000000.5" Hidden="true"
+                    Comparison="ComparisonKind.NumericTolerance" AbsoluteTolerance="0.001m" RelativeTolerance="0m" Weight="2m" />
+</AppShell>
+
+@code {
+    [Parameter] public string State { get; set; } = "default";
+
+    private bool IsNew => State is "new" or "invalid";
+
+    private string Tab => State switch
+    {
+        "statement" or "preview" => QuestionEditorViewModel.StatementTab,
+        "code" => QuestionEditorViewModel.CodeTab,
+        "tests" or "test-dialog" => QuestionEditorViewModel.TestsTab,
+        _ => QuestionEditorViewModel.DetailsTab,
+    };
+
+    private string? Error(QuestionField field) => State == "invalid" && field == QuestionField.Title ? "Give the question a title." : null;
+
+    private const string Statement = "# Sum of two numbers\n\nRead two numbers **a** and **b** from standard input, on one line, and print their sum.\n\n## Input\nTwo numbers separated by a space.\n\n## Output\nOne number: `a + b`.\n\n## Example\nFor the input `3 4` the program prints `7`.\n";
+
+    private const string Starter = "import sys\n\ndef main():\n    a, b = map(float, sys.stdin.readline().split())\n    # TODO: print the sum\n\nmain()\n";
+
+    private const string Solution = "import sys\n\na, b = map(float, sys.stdin.readline().split())\nprint(a + b)\n";
+
+    private static readonly IReadOnlyList<TestCaseView> Tests =
+    [
+        new(21, 1, "3 4", "7", false, ComparisonKind.IgnoreTrailingWhitespace, 0, 0, 1m, ""),
+        new(22, 2, "-5 5", "0", false, ComparisonKind.IgnoreTrailingWhitespace, 0, 0, 1m, ""),
+        new(23, 3, "1000000 0.5", "1000000.5", true, ComparisonKind.NumericTolerance, 0.001, 0, 2m, ""),
+        new(24, 4, "0 0\n", "0\n", true, ComparisonKind.Exact, 0, 0, 2m, ""),
+    ];
+
+    private static readonly ReferenceCheckResult Check = new(null, false, null,
+    [
+        new(1, false, TestVerdict.Passed, ExecutionOutcome.Success, "7\n", ""),
+        new(2, false, TestVerdict.Passed, ExecutionOutcome.Success, "0\n", ""),
+        new(3, true, TestVerdict.Failed, ExecutionOutcome.Success, "1000000.4\n", ""),
+        new(4, true, TestVerdict.Passed, ExecutionOutcome.Success, "0\n", ""),
+    ]);
+}

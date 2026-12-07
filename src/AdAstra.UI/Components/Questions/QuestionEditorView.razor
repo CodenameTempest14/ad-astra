@@ -1,0 +1,313 @@
+@* Template `teacher-question-editor` (P05-UI-05; Tabler form page: one card holding a form) with the `problem-statement-editor`,
+   `starter-code-editor`, `test-case-table` and `comparison-policy-panel` wireframes. One wide card with four tabs (AppTabs, s71):
+   Details, Statement (Write / Preview), Code (Starter code / Reference solution in Monaco, P05-06) and Test cases (the table, the
+   reference-solution check and the expected-output generator). Tabs keep every part inside the 1366x768 window the pass compares
+   (s74 lesson). The comparison panel sits in the test dialog (TestCaseDialog), because the service stores the comparison per test.
+   Fixed rem widths, never percentages, and every sentence one string (s56/s57 lessons). Shows what it is given and raises events:
+   the real page feeds it from QuestionEditorViewModel, the specimen from fixed made-up data. Words come from QuestionEditorText;
+   the SERVICES decide what is valid and what a reader may see. *@
+@using AdAstra.Application.Assessments
+@using AdAstra.Application.Execution
+@using AdAstra.Domain
+@using AdAstra.UI.Components.Editor
+@if (Message is not null)
+{
+    <div class="col-12" id="question-message"><AppAlert Variant="@(MessageIsError ? "danger" : "success")" Title="@Message" /></div>
+}
+@if (SharedNotice is not null)
+{
+    <div class="col-12" id="question-shared"><AppAlert Variant="info" Title="@SharedNotice" /></div>
+}
+<div class="col-12">
+    <div style="width: 66rem" id="question-editor" data-changed="@(Changed ? "true" : "false")" data-readonly="@(ReadOnly ? "true" : "false")">
+        <AppTabs Id="question-form" Label="Question" Items="Tabs" Active="@Tab" ActiveChanged="TabChanged">
+            <div class="d-flex align-items-center mb-3">
+                <h3 class="card-title mb-0">@TabTitle</h3>
+                <span class="badge ms-auto @(Ready && TestRows.Count > 0 ? "bg-success-lt" : "bg-secondary-lt")" id="question-readiness"
+                      title="@QuestionEditorText.CheckIntro">@QuestionEditorText.Readiness(Ready, TestRows.Count)</span>
+            </div>
+            @switch (Tab)
+            {
+                case QuestionEditorViewModel.StatementTab:
+                    <div id="question-statement">
+                        <div class="d-flex align-items-center mb-2">
+                            <SegmentedControl TValue="string" Id="question-statement-view" AriaLabel="Statement view" Options="StatementViews"
+                                              Value="@StatementView" ValueChanged="StatementViewChanged" Size="sm" />
+                            <span class="ms-auto text-secondary small" id="question-statement-count">@QuestionEditorText.Characters(Statement?.Length ?? 0, QuestionRules.MaxStatementLength)</span>
+                        </div>
+                        @if (StatementView == QuestionEditorViewModel.PreviewView)
+                        {
+                            <div class="border rounded p-3 overflow-auto markdown" style="height: 20rem" id="question-statement-preview">
+                                @if (string.IsNullOrWhiteSpace(Statement))
+                                {
+                                    <p class="text-secondary mb-0">@QuestionEditorText.EmptyPreview</p>
+                                }
+                                else
+                                {
+                                    @((MarkupString)StatementHtml)
+                                }
+                            </div>
+                            <div class="form-hint">@QuestionEditorText.StatementHint</div>
+                        }
+                        else
+                        {
+                            <label class="visually-hidden" for="question-statement-text">Problem statement (Markdown)</label>
+                            <textarea id="question-statement-text" class="@(Error(QuestionField.Statement) is null ? "form-control font-monospace" : "form-control font-monospace is-invalid")"
+                                      style="height: 20rem; resize: none;" disabled="@ReadOnly" spellcheck="false"
+                                      placeholder="# Sum of two numbers&#10;&#10;Read two integers and print their sum."
+                                      @oninput="e => StatementChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)">@Statement</textarea>
+                            @if (Error(QuestionField.Statement) is { } statementError)
+                            {
+                                <div class="invalid-feedback">@statementError</div>
+                            }
+                            <div class="form-hint">@QuestionEditorText.StatementHint</div>
+                        }
+                    </div>
+                    break;
+
+                case QuestionEditorViewModel.CodeTab:
+                    <div id="question-code">
+                        <div class="d-flex align-items-start gap-3 mb-2">
+                            <div style="width: 14rem">
+                                <SelectInput Id="question-language" Label="Language" Value="@Language" ValueChanged="LanguageChanged" Disabled="ReadOnly"
+                                             Invalid="@(Error(QuestionField.Language) is not null)" Feedback="@Error(QuestionField.Language)">
+                                    @foreach (var id in QuestionRules.Languages)
+                                    {
+                                        <option value="@id" selected="@(id == Language)">@AssessmentListText.Language(id)</option>
+                                    }
+                                </SelectInput>
+                            </div>
+                            <div class="mb-3">
+                                <div class="form-label">Code</div>
+                                <div class="d-flex align-items-center gap-2">
+                                    <SegmentedControl TValue="string" Id="question-code-view" AriaLabel="Which code" Options="CodeViews"
+                                                      Value="@CodeView" ValueChanged="CodeViewChanged" />
+                                    @if (!ReadOnly)
+                                    {
+                                        <span class="badge bg-secondary-lt" id="question-teacher-only">Teacher only</span>
+                                    }
+                                </div>
+                            </div>
+                        </div>
+                        @{ var solution = CodeView == QuestionEditorViewModel.SolutionView && !ReadOnly; }
+                        @{ var codeError = Error(solution ? QuestionField.ReferenceSolution : QuestionField.StarterCode); }
+                        <div class="@(codeError is null ? "border rounded" : "border border-danger rounded")" style="height: 17rem; overflow: hidden;">
+                            <MonacoEditor @key="@(solution ? "solution" : "starter")" Id="@(solution ? "question-solution-editor" : "question-starter-editor")"
+                                          AriaLabel="@(solution ? "Reference solution" : "Starter code")" Language="@Language"
+                                          Value="@(solution ? ReferenceSolution : StarterCode)" ValueChanged="@(solution ? ReferenceSolutionChanged : StarterCodeChanged)"
+                                          ReadOnly="ReadOnly" Style="height: 100%;" />
+                        </div>
+                        @if (codeError is not null)
+                        {
+                            <div class="text-danger small mt-1" id="question-code-error">@codeError</div>
+                        }
+                        <div class="form-hint">@(solution ? QuestionEditorText.SolutionHint : QuestionEditorText.StarterHint)</div>
+                    </div>
+                    break;
+
+                case QuestionEditorViewModel.TestsTab:
+                    <div id="question-tests">
+                        @if (IsNew)
+                        {
+                            <AppEmptyState Icon="file-code" Title="@QuestionEditorText.SaveFirstTitle" Subtitle="@QuestionEditorText.SaveFirstSubtitle" />
+                        }
+                        else
+                        {
+                            @if (!ReadOnly)
+                            {
+                                <div class="d-flex align-items-center gap-2 mb-3" id="question-test-actions">
+                                    <span class="text-secondary small" id="question-check-reason">@(CheckBlockedReason ?? QuestionEditorText.CheckIntro)</span>
+                                    <div class="btn-list ms-auto flex-nowrap">
+                                        <AppButton Variant="secondary" Disabled="@(!CanCheck || Busy)" id="question-generate" OnClick="OnGenerate"><Icon Name="wand" /> Fill expected outputs</AppButton>
+                                        <AppButton Variant="secondary" Disabled="@(!CanCheck || Busy)" Loading="Checking" id="question-check" OnClick="OnCheck"><Icon Name="player-play" /> Check solution</AppButton>
+                                        <AppButton Variant="primary" Disabled="Busy" id="question-add-test" OnClick="OnAddTest"><Icon Name="plus" /> Add test case</AppButton>
+                                    </div>
+                                </div>
+                            }
+                            @if (CheckResult is { } check)
+                            {
+                                <div class="mb-3" id="question-check-result" data-ready="@(check.IsReady ? "true" : "false")">
+                                    <AppAlert Variant="@(check.IsReady ? "success" : check.Completed && check.Runs.All(r => r.Verdict != TestVerdict.NotGraded) ? "danger" : "warning")" Title="@check.Summary">
+                                        @if (check.CompileOutput is { } compile)
+                                        {
+                                            <pre class="mb-0 mt-2 small" style="max-height: 6rem; overflow: auto;">@compile</pre>
+                                        }
+                                        else if (check.Runs.Any(r => r.Verdict != TestVerdict.Passed))
+                                        {
+                                            <ul class="mb-0 mt-1 ps-3 small">
+                                                @foreach (var run in check.Runs.Where(r => r.Verdict != TestVerdict.Passed).Take(3))
+                                                {
+                                                    <li data-failed-test="@run.Position">@QuestionEditorText.FailedRun(run)</li>
+                                                }
+                                            </ul>
+                                        }
+                                    </AppAlert>
+                                </div>
+                            }
+                            @if (TestRows.Count == 0)
+                            {
+                                <div class="border rounded">
+                                    <AppEmptyState Icon="file-code" Title="@QuestionEditorText.NoTestsTitle" Subtitle="@(ReadOnly ? null : QuestionEditorText.NoTestsSubtitle)" />
+                                </div>
+                            }
+                            else
+                            {
+                                <div class="border rounded overflow-hidden">
+                                    <table class="table table-vcenter mb-0" style="table-layout: fixed;" id="question-test-table">
+                                        <thead>
+                                            <tr>
+                                                <th style="width: 3rem;">#</th>
+                                                <th style="width: 14rem;">Input</th>
+                                                <th style="width: 14rem;">Expected output</th>
+                                                <th style="width: 12rem;">Compare</th>
+                                                <th class="text-end" style="width: 5rem;">Weight</th>
+                                                <th style="width: 6.5rem;">Visibility</th>
+                                                <th><span class="visually-hidden">Edit</span></th>
+                                            </tr>
+                                        </thead>
+                                        <tbody>
+                                            @foreach (var test in TestRows)
+                                            {
+                                                <tr data-test-row="@test.Id">
+                                                    <td class="text-secondary">@test.Position</td>
+                                                    <td><code class="d-inline-block text-truncate mw-100" title="@test.Input">@QuestionEditorText.Cell(test.Input)</code></td>
+                                                    <td><code class="d-inline-block text-truncate mw-100" title="@test.ExpectedOutput">@QuestionEditorText.Cell(test.ExpectedOutput)</code></td>
+                                                    <td class="text-secondary small text-truncate" title="@test.ComparisonDescription">@QuestionEditorText.Comparison(test.Comparison)</td>
+                                                    <td class="text-end">@QuestionEditorText.Weight(test.Weight)</td>
+                                                    <td><span class="badge @(test.IsHidden ? "bg-secondary-lt" : "bg-primary-lt")">@QuestionEditorText.Visibility(test.IsHidden)</span></td>
+                                                    <td class="text-end">
+                                                        @if (!ReadOnly)
+                                                        {
+                                                            <button type="button" class="btn btn-sm py-1" data-action="edit-test" aria-label="@($"Edit test {test.Position}")"
+                                                                    @onclick="() => OnEditTest.InvokeAsync(test.Id)"><Icon Name="pencil" /> Edit</button>
+                                                        }
+                                                    </td>
+                                                </tr>
+                                            }
+                                        </tbody>
+                                    </table>
+                                </div>
+                                <div class="d-flex align-items-center mt-2 small">
+                                    <span class="text-secondary" id="question-test-summary">@QuestionEditorText.TestSummary(TestRows)</span>
+                                    <span class="ms-auto" id="question-total-weight">@QuestionEditorText.TotalWeight(TestRows)</span>
+                                </div>
+                            }
+                        }
+                    </div>
+                    break;
+
+                default:
+                    <div id="question-details" class="d-flex gap-4">
+                        <div style="width: 31rem">
+                            <TextInput Id="question-title" Label="Title" Required="true" Value="@Title" ValueChanged="TitleChanged" Disabled="ReadOnly"
+                                       Placeholder="For example, Sum of two numbers" Invalid="@(Error(QuestionField.Title) is not null)"
+                                       Feedback="@Error(QuestionField.Title)" Hint="@QuestionEditorText.TitleHint" maxlength="200" />
+                            <TextInput Id="question-tags" Label="Tags" Value="@Tags" ValueChanged="TagsChanged" Disabled="ReadOnly"
+                                       Placeholder="loops, input" Invalid="@(Error(QuestionField.Tags) is not null)"
+                                       Feedback="@Error(QuestionField.Tags)" Hint="@QuestionEditorText.TagsHint" />
+                            <div class="mb-0">
+                                <CheckInput Kind="switch" Checked="IsShared" CheckedChanged="IsSharedChanged" Disabled="ReadOnly" id="question-shared-switch">@QuestionEditorText.SharedLabel</CheckInput>
+                                <div class="form-hint">@QuestionEditorText.SharedHint</div>
+                            </div>
+                        </div>
+                        <div style="width: 28rem">
+                            <SegmentedControl TValue="QuestionDifficulty" Id="question-difficulty" Label="Difficulty" Options="Difficulties"
+                                              Value="Difficulty" ValueChanged="DifficultyChanged" Disabled="ReadOnly" />
+                            <div class="mb-0">
+                                <SegmentedControl TValue="ScoringMode" Id="question-scoring" Label="Scoring" Options="ScoringModes" Value="ScoringMode"
+                                                  ValueChanged="ScoringModeChanged" Disabled="ReadOnly" Hint="@QuestionEditorText.ScoringHint(ScoringMode)" />
+                            </div>
+                        </div>
+                    </div>
+                    break;
+            }
+        </AppTabs>
+    </div>
+</div>
+
+@code {
+    private static readonly IReadOnlyList<SegmentOption<QuestionDifficulty>> Difficulties =
+        Enum.GetValues<QuestionDifficulty>().Select(d => new SegmentOption<QuestionDifficulty>(d, QuestionEditorText.Difficulty(d))).ToList();
+
+    private static readonly IReadOnlyList<SegmentOption<ScoringMode>> ScoringModes =
+        Enum.GetValues<ScoringMode>().Select(m => new SegmentOption<ScoringMode>(m, QuestionEditorText.Scoring(m))).ToList();
+
+    private static readonly IReadOnlyList<SegmentOption<string>> StatementViews =
+        [new(QuestionEditorViewModel.WriteView, "Write"), new(QuestionEditorViewModel.PreviewView, "Preview")];
+
+    [Parameter] public string Tab { get; set; } = QuestionEditorViewModel.DetailsTab;
+    [Parameter] public EventCallback<string> TabChanged { get; set; }
+    [Parameter] public bool IsNew { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public bool Changed { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public bool MessageIsError { get; set; }
+    [Parameter] public string? SharedNotice { get; set; }
+    /// <summary>The service's message for a field, or null.</summary>
+    [Parameter] public Func<QuestionField, string?> Error { get; set; } = _ => null;
+    /// <summary>True when a tab holds a field with a message (the tab is marked).</summary>
+    [Parameter] public Func<string, bool> TabHasErrors { get; set; } = _ => false;
+
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public EventCallback<string?> TitleChanged { get; set; }
+    [Parameter] public string? Tags { get; set; }
+    [Parameter] public EventCallback<string?> TagsChanged { get; set; }
+    [Parameter] public bool IsShared { get; set; }
+    [Parameter] public EventCallback<bool> IsSharedChanged { get; set; }
+    [Parameter] public QuestionDifficulty Difficulty { get; set; }
+    [Parameter] public EventCallback<QuestionDifficulty> DifficultyChanged { get; set; }
+    [Parameter] public ScoringMode ScoringMode { get; set; }
+    [Parameter] public EventCallback<ScoringMode> ScoringModeChanged { get; set; }
+
+    [Parameter] public string? Statement { get; set; }
+    [Parameter] public EventCallback<string> StatementChanged { get; set; }
+    /// <summary>The statement as students see it (StatementRenderer: raw HTML shown as text, safe links only).</summary>
+    [Parameter] public string StatementHtml { get; set; } = "";
+    [Parameter] public string StatementView { get; set; } = QuestionEditorViewModel.WriteView;
+    [Parameter] public EventCallback<string> StatementViewChanged { get; set; }
+
+    [Parameter] public string Language { get; set; } = QuestionEditorViewModel.DefaultLanguage;
+    [Parameter] public EventCallback<string?> LanguageChanged { get; set; }
+    [Parameter] public string CodeView { get; set; } = QuestionEditorViewModel.StarterView;
+    [Parameter] public EventCallback<string> CodeViewChanged { get; set; }
+    [Parameter] public string? StarterCode { get; set; }
+    [Parameter] public EventCallback<string> StarterCodeChanged { get; set; }
+    [Parameter] public string? ReferenceSolution { get; set; }
+    [Parameter] public EventCallback<string> ReferenceSolutionChanged { get; set; }
+
+    [Parameter] public bool Ready { get; set; }
+    [Parameter] public IReadOnlyList<TestCaseView> TestRows { get; set; } = [];
+    [Parameter] public string? CheckBlockedReason { get; set; }
+    [Parameter] public bool CanCheck { get; set; }
+    [Parameter] public bool Checking { get; set; }
+    [Parameter] public ReferenceCheckResult? CheckResult { get; set; }
+    [Parameter] public EventCallback OnAddTest { get; set; }
+    [Parameter] public EventCallback<long> OnEditTest { get; set; }
+    [Parameter] public EventCallback OnCheck { get; set; }
+    [Parameter] public EventCallback OnGenerate { get; set; }
+
+    // The reference solution is the owner's only: another teacher's question offers the starter code alone.
+    private IReadOnlyList<SegmentOption<string>> CodeViews => ReadOnly
+        ? [new(QuestionEditorViewModel.StarterView, "Starter code")]
+        : [new(QuestionEditorViewModel.StarterView, "Starter code"), new(QuestionEditorViewModel.SolutionView, "Reference solution")];
+
+    private string TabTitle => Tab switch
+    {
+        QuestionEditorViewModel.StatementTab => "Problem statement",
+        QuestionEditorViewModel.CodeTab => "Code",
+        QuestionEditorViewModel.TestsTab => "Test cases",
+        _ => "Question details",
+    };
+
+    // A tab with a message is marked with an alert icon (the icon and the message under the field carry it, not colour alone).
+    private IReadOnlyList<TabItem> Tabs =>
+    [
+        new(QuestionEditorViewModel.DetailsTab, "Details", Icon: Mark(QuestionEditorViewModel.DetailsTab)),
+        new(QuestionEditorViewModel.StatementTab, "Statement", Icon: Mark(QuestionEditorViewModel.StatementTab)),
+        new(QuestionEditorViewModel.CodeTab, "Code", Icon: Mark(QuestionEditorViewModel.CodeTab)),
+        new(QuestionEditorViewModel.TestsTab, "Test cases", Count: IsNew ? null : TestRows.Count),
+    ];
+
+    private string? Mark(string tab) => TabHasErrors(tab) ? "alert-circle" : null;
+}

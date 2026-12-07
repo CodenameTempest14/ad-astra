@@ -254,6 +254,85 @@ try {
     await page.waitForSelector('[data-dashboard="figures"]', { timeout: 8000 }).catch(() => {});
   }
 
+  // P05-UI-05 / P05-06: the question editor in the real window, reached from the question-bank stand-in. A question is refused, saved
+  // with code typed into Monaco (starter code and reference solution), Discard puts Monaco's saved text back, a test is added in the
+  // dialog, and the question is reopened from the bank. The throwaway database is only read, to see what the screen claims is there.
+  {
+    const db = new DatabaseSync(path.join(dataFolder, 'adastra.db'));
+    const waitTitle = (want) => page.waitForFunction((w) => document.querySelector('.page-header .page-title')?.textContent.trim() === w, want, { timeout: 6000 }).then(() => true).catch(() => false);
+    const monacoText = (id) => page.evaluate((sel) => document.querySelector(`${sel} .view-lines`)?.innerText.replace(/ /g, ' ').trim() ?? null, id);
+    const changed = (value) => page.waitForFunction((v) => document.querySelector('#question-editor')?.dataset.changed === v, value, { timeout: 4000 }).then(() => true).catch(() => false);
+    const typeInto = async (sel, chars) => {
+      await page.waitForSelector(`${sel} .monaco-editor .view-lines`, { timeout: 20000 });
+      await page.click(`${sel} .view-lines`);
+      await page.keyboard.press('Control+End');
+      await page.keyboard.type(chars, { delay: 20 });
+    };
+
+    await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Question bank"))');
+    const bank = await page.waitForSelector('#bank-new', { timeout: 8000 }).then(() => true).catch(() => false);
+    check('Question bank: the stand-in lists nothing for a new account and offers New question',
+      bank && (await text('.empty-title')) === 'No questions yet', `ready ${bank}, empty title "${await text('.empty-title')}"`);
+
+    await page.click('#bank-new');
+    const opened = await waitTitle('New question') && await page.waitForSelector('#question-title', { timeout: 4000 }).then(() => true).catch(() => false);
+    await page.click('#question-form [data-tab="tests"]');
+    const saveFirst = await page.waitForSelector('#question-tests .empty-title', { timeout: 4000 }).then((e) => e.textContent()).catch(() => null);
+    check('Question editor: New question opens an empty form; Test cases says "Save the question first"',
+      opened && saveFirst === 'Save the question first' && (await page.locator('#question-add-test').count()) === 0, `opened ${opened}, tests "${saveFirst}"`);
+
+    await page.click('#question-form [data-tab="details"]');
+    await page.waitForSelector('#question-title', { timeout: 4000 });
+    await page.click('#question-save');
+    const titleError = await page.waitForSelector('#question-details .invalid-feedback', { timeout: 6000 }).then((e) => e.textContent()).catch(() => null);
+    check('Question editor: Save with no title is refused beside the field and nothing is saved',
+      titleError === 'Give the question a title.' && (await text('#question-message .alert-heading')) === 'Nothing was saved. Fix the fields marked in red.'
+        && db.prepare('SELECT COUNT(*) AS n FROM Questions').get().n === 0, `message "${titleError}"`);
+
+    await page.fill('#question-title', 'Smoke question');
+    await page.click('#question-form [data-tab="code"]');
+    await typeInto('#question-starter-editor', 'x = 1');
+    await page.click('#question-code-view [data-value="solution"]');
+    await typeInto('#question-solution-editor', 'y = 2');
+    const typed = await changed('true');
+    await page.click('#question-save');
+    const created = await waitTitle('Edit question') && await page.waitForSelector('#question-message .alert-success', { timeout: 6000 }).then(() => true).catch(() => false);
+    const stored = db.prepare('SELECT Title, StarterCode, ReferenceSolution FROM Questions').all().map((r) => `${r.Title}/${r.StarterCode}/${r.ReferenceSolution}`).join(' | ');
+    check('Question editor (P05-06): code typed into Monaco is saved: starter code and reference solution reach the database',
+      typed && created && stored === 'Smoke question/x = 1/y = 2' && /\/question-bank\/\d+$/.test(page.url()), `stored "${stored}", address ${page.url()}`);
+
+    await typeInto('#question-solution-editor', ' + 3');
+    const dirty = await changed('true');
+    await page.click('#question-discard');
+    const clean = await changed('false');
+    const afterDiscard = await monacoText('#question-solution-editor');
+    check('Question editor (P05-06): Discard puts the saved code back into Monaco', dirty && clean && afterDiscard === 'y = 2', `dirty ${dirty}, clean ${clean}, editor "${afterDiscard}"`);
+
+    await page.click('#question-form [data-tab="tests"]');
+    await page.click('#question-add-test');
+    await page.waitForSelector('#test-input', { timeout: 4000 });
+    await page.fill('#test-input', '1 2');
+    await page.fill('#test-expected', '3');
+    await page.click('#test-save');
+    const added = await page.waitForSelector('#question-test-table [data-test-row]', { timeout: 6000 }).then(() => true).catch(() => false);
+    const tests = db.prepare('SELECT Input, ExpectedOutput, IsHidden FROM TestCases').all().map((r) => `${r.Input}/${r.ExpectedOutput}/${r.IsHidden}`).join(' | ');
+    check('Question editor: a test added in the dialog is listed and stored, and the dialog closes',
+      added && tests === '1 2/3/0' && (await page.locator('.modal.d-block').count()) === 0
+        && (await text('#question-message .alert-heading')) === 'Test 1 added. Run the check again before publishing.', `tests "${tests}"`);
+
+    await page.click('#question-back');
+    await page.waitForSelector('#bank-list [data-question-id]', { timeout: 8000 }).catch(() => {});
+    await page.click('#bank-list [data-question-id]');
+    const reopened = await waitTitle('Edit question') && await page.waitForFunction(() => document.querySelector('#question-title')?.value === 'Smoke question', null, { timeout: 6000 }).then(() => true).catch(() => false);
+    await page.click('#question-form [data-tab="code"]');
+    await page.waitForSelector('#question-starter-editor .view-lines', { timeout: 20000 }).catch(() => {});
+    const starter = await monacoText('#question-starter-editor');
+    check('Question editor: the bank reopens the question with its title, and Monaco shows its starter code', reopened && starter === 'x = 1', `reopened ${reopened}, starter "${starter}"`);
+    db.close();
+    await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Dashboard"))');
+    await page.waitForSelector('[data-dashboard="figures"]', { timeout: 8000 }).catch(() => {});
+  }
+
   // Routing (page -> .NET -> page): click each other sidebar row; the active row, breadcrumb and page title must follow the
   // route, with exactly one active row at a time. Blazor re-renders after the round trip, so wait for the title, never read at once.
   const rows = await page.$$eval('.navbar-vertical .nav-link', (els) => els.map((e) => e.querySelector('.nav-link-title').textContent.trim()));
