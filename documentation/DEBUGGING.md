@@ -1,4 +1,4 @@
-# Debugging — the execution engine (Phase 3)
+# Debugging — the execution engine (Phase 3) and the database (Phase 4)
 
 Written at the Phase 3 close (P03-CLOSE-04). Every entry says what you see, what it means, how to check, and what to do.
 The engine is not wired into the app yet (P05/P07), so today you reproduce these through the tests, the stress tool
@@ -69,3 +69,21 @@ the fallback transport (the one known case: a blocking read thread may stay behi
 ## 7. Tests for the engine
 `dotnet test --solution AdAstra.slnx` (382 tests at the Phase 3 close; the language matrices need gcc, g++, a JDK, Python and the .NET SDK on the PC).
 Fast subset: `--filter-trait "Category=Fast"`. Timing tests (`UntrustedProcessRunnerLoadTests`, the tree-kill tests) can fail on a slow or busy PC: look at start-up time first.
+
+## 8. The database will not open, or a migration failed (Phase 4)
+Written at the Phase 4 close (P04-CLOSE-04). The same start-up path (`DatabaseInitializer.Initialize`) runs at every start, after a restore, and in `--visual-test` mode.
+
+**What you see:** the error page "Ad Astra could not open its database (<full file path>)" with a *what / why / fix* text. The technical exception is in the newest file of `%LOCALAPPDATA%\AdAstra\logs` ("Database initialisation failed for ...").
+
+| The page says (why) | What it means | What to do |
+|---|---|---|
+| "not a valid Ad Astra database ... damaged" | SQLite code 26 or 11: the file is not a database or is corrupt. | Do not delete it. Restore the newest file from `<data folder>\backups` (copy it over `adastra.db` with the app closed; the Backup page cannot be reached while the database does not open), or move the file aside so a new empty one is made. |
+| "folder ... cannot be created or written to" / "Windows would not let Ad Astra open the file" / "read-only" / "disk is full" | A file or permission problem, not a data problem. | Fix the folder, permissions, read-only flag or free space, then start again. Nothing in the database changed. |
+| "Another program or another copy ... is using the database" | Locked or busy. | Close the other copy (tray, Task Manager) and start again. |
+| "An unexpected problem happened (<exception name>)" | Anything else, **including a migration that threw**. | Read the log entry for the real exception. The previous data is still in the file: EF applies each migration as one step and the history table (`__EFMigrationsHistory`) shows which were applied. Do not delete the file. |
+
+**Checks you can make (read-only, with the app closed):** open `adastra.db` in a SQLite viewer, or run `PRAGMA integrity_check;` (must say `ok`), `PRAGMA foreign_key_check;` (must return no rows) and `SELECT MigrationId FROM __EFMigrationsHistory;`. Compare the last id with the newest file in `src/AdAstra.Infrastructure/Database/Migrations`.
+
+**Restoring a backup:** the Backup page refuses a file that is damaged, is not an Ad Astra database, or was made by a **newer** app ("made by a newer version of Ad Astra than this one"). Update the app first, or pick an older backup. A restore always saves the live data first as `adastra-<stamp>-before-restore.db` in the backup folder; if the restored file then cannot be opened, the message names that safety copy. A daily `-scheduled` backup is made by the app itself (the newest 7 days, 4 weeks and 12 months are kept, `DATABASE.md`).
+
+**Rules for the next migration (so this section stays short):** test it on a database made by the previous migration that already holds rows (`AccountsMigrationTests`), and check the generated script has no `DROP TABLE` or `ef_temp_` copy of a table that holds data.

@@ -53,9 +53,9 @@
 - [ ] P04-F06b F-TCH-02 remaining half: a teacher creates a class "if allowed" — **RULED: not built (owner, 2026-12-07):** only the administrator creates classes (sections); a teacher only sees the sections an administrator assigns to them (P04-F06 as built). No setting or permission for teachers to create classes.
 
 ## Closing
-- [ ] P04-CLOSE-01 Full Playwright regression, no Mismatch; new baselines approved
+- [x] P04-CLOSE-01 Full Playwright regression, no Mismatch; new baselines approved — s61: all 26 elements with targets x every state x 4 themes through the real app (`npm run pass`, session s61-regress): 26/26 "No Mismatch"; only the already-explained deviations of admin-academic-structure (<=0.03 %). No new baselines needed (no template changed); reports in `design/captures/phase-02/2026-12-07_s61-regress/`.
 - [ ] P04-CLOSE-02 `dotnet test` output in Closing Report
 - [ ] P04-CLOSE-03 `/code-review` + `/security-review` on the phase diff
-- [ ] P04-CLOSE-04 Docs: DATABASE.md, SECURITY.md, DEBUGGING.md (migration failure)
+- [x] P04-CLOSE-04 Docs: DATABASE.md, SECURITY.md, DEBUGGING.md (migration failure) — s61: DATABASE.md (s59, s60 section 2.1), SECURITY.md (sections 9 and 10) were updated with the work; DEBUGGING.md section 8 (database will not open / migration failed) written now.
 - [ ] P04-CLOSE-05 Phase Closing Report + phase-report output + end-of-session question
 - [ ] P04-CLOSE-06 Owner sign-off; merge + tag `phase-04-complete`

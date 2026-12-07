@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-04",
-  "session": "s44-gate",
+  "date": "2026-12-07",
+  "session": "s61-regress",
   "result": "No Mismatch",
   "rehearsal": false,
-  "report": "design/captures/phase-02/2026-12-04_s44-gate/shared-error-page/PASS_REPORT.md",
+  "report": "design/captures/phase-02/2026-12-07_s61-regress/shared-error-page/PASS_REPORT.md",
   "counts": {
-    "match": 4,
+    "match": 8,
     "acceptable": 0,
     "mismatch": 0
   }

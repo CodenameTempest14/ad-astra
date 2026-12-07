@@ -1,0 +1,21 @@
+{
+  "verdict": "Match",
+  "template": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\targets\\shared-toolchain-status\\default__astra-dark__1366x768.png",
+  "actual": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-07_s61-regress\\shared-toolchain-status\\default__astra-dark__1366x768.png",
+  "sameSize": true,
+  "templateSize": "1366x768",
+  "actualSize": "1366x768",
+  "totalPixels": 1049088,
+  "mismatchPixels": 10,
+  "mismatchPct": 0.001,
+  "worstTilePixels": 8,
+  "worstTileAt": {
+    "x": 1248,
+    "y": 160
+  },
+  "tile": 32,
+  "maxTilePx": 40,
+  "threshold": 0.1,
+  "maxMismatchPct": 0.5,
+  "outDir": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-07_s61-regress\\shared-toolchain-status\\compare\\default__astra-dark"
+}

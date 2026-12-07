@@ -1,0 +1,21 @@
+{
+  "verdict": "Match",
+  "template": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\targets\\admin-academic-structure\\section-form__high-contrast-dark__1366x768.png",
+  "actual": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-07_s61-regress\\admin-academic-structure\\section-form__high-contrast-dark__1366x768.png",
+  "sameSize": true,
+  "templateSize": "1366x768",
+  "actualSize": "1366x768",
+  "totalPixels": 1049088,
+  "mismatchPixels": 16,
+  "mismatchPct": 0.0015,
+  "worstTilePixels": 4,
+  "worstTileAt": {
+    "x": 224,
+    "y": 0
+  },
+  "tile": 32,
+  "maxTilePx": 40,
+  "threshold": 0.1,
+  "maxMismatchPct": 0.5,
+  "outDir": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-07_s61-regress\\admin-academic-structure\\compare\\section-form__high-contrast-dark"
+}
