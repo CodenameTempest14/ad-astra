@@ -106,6 +106,7 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
         // ---- assessments (ManageAssessments to read and edit, PublishAssessment to publish; both are Teacher permissions)
         ["AssessmentService.ListAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.ListAsync(a)),
         ["AssessmentService.GetAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.GetAsync(a, t._assessment)),
+        ["AssessmentService.PreviewAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.PreviewAsync(a, t._assessment)),
         ["AssessmentService.CreateAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.CreateAsync(a, SampleAssessment("Another"))),
         ["AssessmentService.UpdateAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.UpdateAsync(a, t._assessment, SampleAssessment("Renamed"))),
         ["AssessmentService.DeleteAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.DeleteAsync(a, t._assessment)),

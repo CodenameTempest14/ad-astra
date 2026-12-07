@@ -762,3 +762,8 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; `dotnet test` 1366/1366; new tests seen red first; 14 mutations red (one survivor closed with a new test); real-Python service test; real app on a scratch folder logged all five toolchains.
 - **Decisions:** 12 in the Close Report (awaiting the owner).
 - **Next steps:** P05-05 student-view preview (service); Sonnet 5.5.
+
+## 2026-12-07 — P05 s70 (auto-pilot, owner only)
+
+- **Status:** Completed (P05-05 + P05-F11; P5 14/40)
+- **Changes made:** `AssessmentService.PreviewAsync` — the assessment as a student would see it (statement as safe HTML, starter code, visible tests in full, hidden tests as a count; no reference solution), through the one filter `TestCaseVisibility.ForStudent`; draft = live bank, published = frozen copy (D-044); owner only; 1 row in the P04-21 refusal table. `dotnet test` 1376/1376; 5 mutations red (2 survivors closed). Close Report: [s70](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s70_CLOSE.md).

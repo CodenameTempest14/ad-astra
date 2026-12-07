@@ -78,6 +78,41 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
             questions, questions.Sum(q => q.Points), a.CreatedUtc, a.UpdatedUtc, a.PublishedUtc);
     }
 
+    /// <summary>
+    /// F-TCH-14 / P05-05: the assessment as a student would see it. A draft reads the live bank questions, a published one
+    /// its frozen copy (D-044); either way the tests go through <see cref="TestCaseVisibility.ForStudent(IEnumerable{TestCase})"/>,
+    /// the one filter the student path uses, so a hidden test is only a count. Null when it doesn't exist or isn't the actor's.
+    /// </summary>
+    public async Task<AssessmentPreview?> PreviewAsync(Actor? actor, long id)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAssessments, "PreviewAssessment");
+
+        using var db = factory.Create();
+        var a = await db.Assessments.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.OwnerUserId == actor!.UserId);
+        if (a is null) return null;
+
+        var rows = await db.AssessmentQuestions.AsNoTracking().Where(q => q.AssessmentId == id).OrderBy(q => q.Position).ToListAsync();
+        var questions = new List<PreviewQuestion>(rows.Count);
+        if (a.Status == AssessmentStatus.Draft)
+        {
+            var bankIds = rows.Select(r => r.QuestionId).ToList();
+            var bank = await db.Questions.AsNoTracking().Where(q => bankIds.Contains(q.Id)).ToDictionaryAsync(q => q.Id);
+            var tests = (await db.TestCases.AsNoTracking().Where(t => bankIds.Contains(t.QuestionId)).ToListAsync()).ToLookup(t => t.QuestionId);
+            questions.AddRange(rows.Select(r => new PreviewQuestion(r.Position, r.Points, bank[r.QuestionId].Title, bank[r.QuestionId].Language,
+                StatementRenderer.ToHtml(bank[r.QuestionId].Statement), bank[r.QuestionId].StarterCode, TestCaseVisibility.ForStudent(tests[r.QuestionId]))));
+        }
+        else
+        {
+            var rowIds = rows.Select(r => r.Id).ToList();
+            var tests = (await db.AssessmentTestCases.AsNoTracking().Where(t => rowIds.Contains(t.AssessmentQuestionId)).ToListAsync()).ToLookup(t => t.AssessmentQuestionId);
+            questions.AddRange(rows.Select(r => new PreviewQuestion(r.Position, r.Points, r.FrozenTitle ?? "", r.FrozenLanguage ?? "",
+                StatementRenderer.ToHtml(r.FrozenStatement), r.FrozenStarterCode ?? "", TestCaseVisibility.ForStudent(tests[r.Id]))));
+        }
+
+        return new AssessmentPreview(a.Id, a.Title, a.Instructions, a.Mode, a.Status, a.MaxSubmissions, a.PenaltyPercent, a.FeedbackRelease,
+            questions.Sum(q => q.Points), questions);
+    }
+
     // ---- the draft -------------------------------------------------------------------------------------------
 
     public async Task<AssessmentResult> CreateAsync(Actor? actor, AssessmentInput input)
