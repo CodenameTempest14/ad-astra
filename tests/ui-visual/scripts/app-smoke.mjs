@@ -254,7 +254,7 @@ try {
     await page.waitForSelector('[data-dashboard="figures"]', { timeout: 8000 }).catch(() => {});
   }
 
-  // P05-UI-05 / P05-06: the question editor in the real window, reached from the question-bank stand-in. A question is refused, saved
+  // P05-UI-05 / P05-06: the question editor in the real window, reached from the question bank (P05-UI-07; the s75 stand-in is gone). A question is refused, saved
   // with code typed into Monaco (starter code and reference solution), Discard puts Monaco's saved text back, a test is added in the
   // dialog, and the question is reopened from the bank. The throwaway database is only read, to see what the screen claims is there.
   {
@@ -271,8 +271,9 @@ try {
 
     await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Question bank"))');
     const bank = await page.waitForSelector('#bank-new', { timeout: 8000 }).then(() => true).catch(() => false);
-    check('Question bank: the stand-in lists nothing for a new account and offers New question',
-      bank && (await text('.empty-title')) === 'No questions yet', `ready ${bank}, empty title "${await text('.empty-title')}"`);
+    check('Question bank (P05-UI-07): a new account sees the empty state with New question and no filter column',
+      bank && (await text('.empty-title')) === 'No questions yet' && (await page.locator('#bank-new-empty').count()) === 1
+        && (await page.locator('#bank-filters').count()) === 0, `ready ${bank}, empty title "${await text('.empty-title')}"`);
 
     await page.click('#bank-new');
     const opened = await waitTitle('New question') && await page.waitForSelector('#question-title', { timeout: 4000 }).then(() => true).catch(() => false);
@@ -321,8 +322,8 @@ try {
         && (await text('#question-message .alert-heading')) === 'Test 1 added. Run the check again before publishing.', `tests "${tests}"`);
 
     await page.click('#question-back');
-    await page.waitForSelector('#bank-list [data-question-id]', { timeout: 8000 }).catch(() => {});
-    await page.click('#bank-list [data-question-id]');
+    await page.waitForSelector('#bank-cards [data-question-id] [data-action="open"]', { timeout: 8000 }).catch(() => {});
+    await page.click('#bank-cards [data-question-id] [data-action="open"]');
     const reopened = await waitTitle('Edit question') && await page.waitForFunction(() => document.querySelector('#question-title')?.value === 'Smoke question', null, { timeout: 6000 }).then(() => true).catch(() => false);
     await page.click('#question-form [data-tab="code"]');
     await page.waitForSelector('#question-starter-editor .view-lines', { timeout: 20000 }).catch(() => {});
@@ -342,8 +343,8 @@ try {
     const waitTitle = (want) => page.waitForFunction((w) => document.querySelector('.page-header .page-title')?.textContent.trim() === w, want, { timeout: 6000 }).then(() => true).catch(() => false);
 
     await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Question bank"))');
-    await page.waitForSelector('#bank-list [data-question-id]', { timeout: 8000 }).catch(() => {});
-    await page.click('#bank-list [data-question-id]');
+    await page.waitForSelector('#bank-cards [data-question-id] [data-action="open"]', { timeout: 8000 }).catch(() => {});
+    await page.click('#bank-cards [data-question-id] [data-action="open"]');
     await waitTitle('Edit question');
     await page.click('#question-form [data-tab="tests"]');
     await page.click('#question-add-test');
@@ -411,6 +412,65 @@ try {
     await page.click('#preview-exit');
     const back = await waitTitle('Edit assessment') && await page.waitForFunction(() => document.querySelector('#editor-title')?.value === 'Smoke preview edited', null, { timeout: 6000 }).then(() => true).catch(() => false);
     check('Preview: Exit preview reopens the editor with the saved assessment', back && /\/assessments\/\d+$/.test(page.url()), `back ${back}, address ${page.url()}`);
+    db.close();
+    await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Dashboard"))');
+    await page.waitForSelector('[data-dashboard="figures"]', { timeout: 8000 }).catch(() => {});
+  }
+
+  // P05-UI-07 / F-TCH-03: the real question bank. The smoke question (above) is now used by the "Smoke preview" draft. Clone makes a
+  // private copy with its tests, listed first with a note; the search narrows and Clear filters brings everything back; Delete on the
+  // question an assessment uses is refused inside the dialog; Delete on the copy removes it. The throwaway database is only read.
+  {
+    const db = new DatabaseSync(path.join(dataFolder, 'adastra.db'));
+    const cards = () => page.$$eval('#bank-cards [data-question-id] .fw-medium', (els) => els.map((e) => e.textContent.trim()));
+    const cardsAre = (want) => page.waitForFunction((w) => [...document.querySelectorAll('#bank-cards [data-question-id] .fw-medium')].map((e) => e.textContent.trim()).join('|') === w, want, { timeout: 6000 }).then(() => true).catch(() => false);
+    const scopeCounts = () => page.$$eval('#bank-filters [data-scope] small', (els) => els.map((e) => e.textContent.trim()).join('/'));
+
+    await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Question bank"))');
+    const listed = await cardsAre('Smoke question');
+    const about = await text('#bank-cards [data-question-id] .small');
+    check('Question bank (P05-UI-07): the real page lists the smoke question as a card with its counts, language and difficulty',
+      listed && (await text('#bank-count')) === '1 question' && (await scopeCounts()) === '1/1/0' && about === 'Python · Easy',
+      `cards ${JSON.stringify(await cards())}, count "${await text('#bank-count')}", scopes ${await scopeCounts()}, about "${about}"`);
+
+    await page.click('#bank-cards [data-question-id] [data-action="clone"]');
+    const cloned = await cardsAre('Smoke question (copy)|Smoke question');
+    const note = await text('#bank-message .alert-heading');
+    const copy = db.prepare("SELECT Id, IsShared FROM Questions WHERE Title = 'Smoke question (copy)'").get();
+    const copyTests = copy ? db.prepare('SELECT COUNT(*) AS n FROM TestCases WHERE QuestionId = ?').get(copy.Id).n : -1;
+    check('Question bank: Clone makes a private copy with its tests, listed first, and a note names it',
+      cloned && note === 'Copy made: “Smoke question (copy)”. It is private until you share it.' && copy?.IsShared === 0 && copyTests === 2,
+      `cards ${JSON.stringify(await cards())}, note "${note}", copy ${JSON.stringify(copy)}, its tests ${copyTests}`);
+
+    await page.fill('#bank-search', 'COPY');
+    const narrowed = await cardsAre('Smoke question (copy)');
+    const narrowedCount = await text('#bank-count');
+    await page.click('#bank-clear');
+    const cleared = await cardsAre('Smoke question (copy)|Smoke question');
+    check('Question bank: the search narrows the cards ("1 of 2 questions") and Clear filters brings them back',
+      narrowed && narrowedCount === '1 of 2 questions' && cleared && (await page.inputValue('#bank-search')) === '' && (await page.locator('#bank-clear').count()) === 0,
+      `narrowed ${narrowed} "${narrowedCount}", cleared ${cleared}`);
+
+    await page.click('#bank-cards [data-question-id]:has(.fw-medium:text-is("Smoke question")) [data-action="delete"]');
+    await page.waitForSelector('#question-delete-submit', { timeout: 4000 });
+    await page.click('#question-delete-submit');
+    const inUse = await page.waitForSelector('#question-delete-error .alert-title', { timeout: 6000 }).then((e) => e.textContent()).catch(() => null);
+    const stillThere = db.prepare("SELECT COUNT(*) AS n FROM Questions WHERE Title = 'Smoke question'").get().n;
+    if (await page.locator('#question-delete-cancel').count()) await page.click('#question-delete-cancel');   // a broken screen may have closed it already: let the check below say so
+    const closed = await page.waitForFunction(() => !document.querySelector('.modal.d-block'), null, { timeout: 4000 }).then(() => true).catch(() => false);
+    check('Question bank: Delete on a question an assessment uses is refused inside the dialog and nothing is removed',
+      inUse === "An assessment uses this question, so it can't be deleted. Remove it from the assessment first, or clone it to make a changed copy."
+        && stillThere === 1 && closed, `dialog says "${inUse}", still stored ${stillThere}, closed ${closed}`);
+
+    await page.click('#bank-cards [data-question-id]:has(.fw-medium:text-is("Smoke question (copy)")) [data-action="delete"]');
+    await page.waitForSelector('#question-delete-submit', { timeout: 4000 });
+    await page.click('#question-delete-submit');
+    const removed = await cardsAre('Smoke question');
+    const deletedNote = await page.waitForFunction(() => document.querySelector('#bank-message .alert-heading')?.textContent.trim() === '“Smoke question (copy)” was deleted.', null, { timeout: 6000 }).then(() => true).catch(() => false);
+    const left = db.prepare('SELECT COUNT(*) AS n FROM Questions').get().n;
+    const copyTestsLeft = copy ? db.prepare('SELECT COUNT(*) AS n FROM TestCases WHERE QuestionId = ?').get(copy.Id).n : -1;
+    check('Question bank: Delete on the unused copy removes it and its tests, with a note',
+      removed && deletedNote && left === 1 && copyTestsLeft === 0, `removed ${removed}, note ${deletedNote}, questions left ${left}, copy tests left ${copyTestsLeft}`);
     db.close();
     await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Dashboard"))');
     await page.waitForSelector('[data-dashboard="figures"]', { timeout: 8000 }).catch(() => {});

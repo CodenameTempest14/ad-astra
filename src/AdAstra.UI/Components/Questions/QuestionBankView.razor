@@ -1,0 +1,107 @@
+@* Template `teacher-question-bank` (Tabler search-results; P05-UI-07): a page note, then the filter column and the card grid,
+   or an empty state. With no questions at all there is nothing to filter, so the column is not shown and the empty state
+   carries "New question"; with filters that hide every card it says so instead. 66 rem in all, like the question editor
+   (15 rem column + 1.5 rem gap + three 16 rem cards with 0.75 rem gaps). Shows what it is given: the real page feeds it from
+   QuestionBankViewModel, the specimen feeds it fixed made-up data. *@
+@using AdAstra.Application.Assessments
+@using Microsoft.AspNetCore.Components.Web
+@if (AccessDenied)
+{
+    <div class="col-12">
+        <AppAlert Variant="danger" Title="@Message" />
+    </div>
+}
+else
+{
+    @if (Message is not null)
+    {
+        <div class="col-12" id="bank-message">
+            <div style="width: 66rem;"><AppAlert Variant="@(MessageIsError ? "danger" : "success")" Title="@Message" /></div>
+        </div>
+    }
+    @if (!Loaded)
+    {
+        <div class="col-12">
+            <AppCard><div class="d-flex align-items-center gap-2 text-secondary"><AppSpinner Small Label="Loading questions…" /> Loading questions…</div></AppCard>
+        </div>
+    }
+    else if (Total == 0)
+    {
+        <div class="col-12">
+            <div style="width: 66rem;">
+                <AppCard>
+                    <AppEmptyState Icon="database" Title="@QuestionBankText.NoneTitle" Subtitle="@QuestionBankText.NoneSubtitle">
+                        <a class="btn btn-primary" id="bank-new-empty" href="question-bank/new"><Icon Name="plus" /> New question</a>
+                    </AppEmptyState>
+                </AppCard>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="col-12">
+            <div class="d-flex align-items-start" style="width: 66rem; gap: 1.5rem;">
+                <QuestionBankFilters Search="@Search" SearchChanged="OnSearch" Scope="Scope" ScopeChanged="OnScope" Count="Count"
+                                     Difficulty="@Difficulty" DifficultyChanged="OnDifficulty" Language="@Language" LanguageChanged="OnLanguage"
+                                     TagOptions="TagOptions" SelectedTags="SelectedTags" TagToggled="OnTag" />
+                <div style="width: 49.5rem; flex: none;">
+                    <div class="d-flex align-items-center mb-3" style="height: 2.25rem;">
+                        <span class="text-secondary" id="bank-count" role="status">@CountText</span>
+                        @if (HasFilters)
+                        {
+                            <button type="button" id="bank-clear" class="btn btn-link ms-auto" @onclick="OnClear">Clear filters</button>
+                        }
+                    </div>
+                    @if (Rows.Count == 0)
+                    {
+                        <AppCard>
+                            <AppEmptyState Icon="search" Title="@QuestionBankText.NoMatchTitle" Subtitle="@QuestionBankText.NoMatchSubtitle" />
+                        </AppCard>
+                    }
+                    else
+                    {
+                        <div class="d-flex flex-wrap" style="gap: 0.75rem;" id="bank-cards">
+                            @foreach (var row in Rows)
+                            {
+                                <QuestionBankCard @key="row.Id" Question="row" Busy="Busy" OnClone="OnClone" OnDelete="OnDelete" />
+                            }
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public bool AccessDenied { get; set; }
+    [Parameter] public bool Loaded { get; set; }
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public bool MessageIsError { get; set; }
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>How many questions the teacher may read before any scope or filter (0 = the "No questions yet" state).</summary>
+    [Parameter] public int Total { get; set; }
+
+    /// <summary>The cards after the scope and the filters.</summary>
+    [Parameter] public IReadOnlyList<QuestionSummary> Rows { get; set; } = [];
+
+    [Parameter] public string CountText { get; set; } = "";
+    [Parameter] public bool HasFilters { get; set; }
+    [Parameter] public QuestionScope Scope { get; set; }
+    [Parameter] public Func<QuestionScope, int> Count { get; set; } = _ => 0;
+    [Parameter] public string? Search { get; set; }
+    [Parameter] public string? Difficulty { get; set; }
+    [Parameter] public string? Language { get; set; }
+    [Parameter] public IReadOnlyList<string> TagOptions { get; set; } = [];
+    [Parameter] public IReadOnlySet<string> SelectedTags { get; set; } = new HashSet<string>();
+
+    [Parameter] public EventCallback<string> OnSearch { get; set; }
+    [Parameter] public EventCallback<QuestionScope> OnScope { get; set; }
+    [Parameter] public EventCallback<string> OnDifficulty { get; set; }
+    [Parameter] public EventCallback<string> OnLanguage { get; set; }
+    [Parameter] public EventCallback<string> OnTag { get; set; }
+    [Parameter] public EventCallback OnClear { get; set; }
+    [Parameter] public EventCallback<long> OnClone { get; set; }
+    [Parameter] public EventCallback<long> OnDelete { get; set; }
+}

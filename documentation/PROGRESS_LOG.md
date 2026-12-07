@@ -815,3 +815,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; `dotnet test` 1635/1635; words and view-model tests red first; 11 mutations red (9 code, 2 real window); pass No Mismatch 12/12 (preview) and 24/24 (editor, re-passed); app-smoke OK; app-contrast 196 / 0.
 - **Decisions:** 12 in the Close Report; confirmed by the owner after the close, together with every earlier open review (s52, s53, s55, s57, s68–s75). `9a3171e` pushed (owner's yes).
 - **Next steps:** P05-UI-07 `teacher-question-bank`, or service-only P05-F06/F09/F10, or the P05-21/22 evidence check; Opus 5.5 for a page.
+
+## 2026-12-08 — P05 s77 (auto-pilot, owner only, Opus 5.5)
+
+- **Status:** Completed (P05-UI-07; P5 24/40)
+- **Changes made:** the real question bank on `/question-bank` (`QuestionBank.razor`, `QuestionBankViewModel`, `QuestionBankText`, `Components/Questions/QuestionBankView`, `QuestionBankFilters`, `QuestionBankCard`, `DeleteQuestionDialog`), replacing the s75 stand-in; icon `copy`; specimen and UI-GATE target `teacher-question-bank` (4 states, agent-approved); astra-light success badge text darkened in `themes.json` (4.37:1 → 6.2:1), three earlier targets re-captured and re-passed; app-smoke (stand-in steps moved, 5 bank checks) and app-contrast (4 states) extended. No service change. Close Report: [s77](phase-reports/phase-05-teacher-builder/sessions/2026-12-08_s77_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1665/1665; words and view-model tests red first; 12 mutations red (11 code, 1 real window); pass No Mismatch 16/16 (bank) plus 12 + 4 + 4 (re-passed); app-smoke OK; app-contrast 212 / 0 (10 before the theme fix); theme-check 0.
+- **Decisions:** 10 in the Close Report (awaiting the owner).
+- **Next steps:** the P05-21/22 evidence check, then service-only P05-F06/F09/F10 or F07 scheduling; Sonnet 5.5 for service work, Opus 5.5 for F07.

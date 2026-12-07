@@ -1,0 +1,62 @@
+@* Specimen for the `teacher-question-bank` targets (design/targets/teacher-question-bank/<state>.html): the whole shell as a teacher
+   ("Question bank" row active) with the real QuestionBankView and DeleteQuestionDialog and fixed, made-up data, so the pass is the
+   same on every PC. States: default (seven questions, own and shared, every readiness), empty (a new teacher with nothing shared),
+   filtered ("My questions", Easy and the "loops" tag: two cards and Clear filters), delete (the delete dialog over the bank). The
+   real page is Pages/QuestionBank.razor, which feeds the same components from QuestionBankViewModel. *@
+@using AdAstra.Application.Assessments
+@using AdAstra.Domain
+<AppShell Role="ShellRole.Teacher" UserName="Sample Teacher" UserRole="Teacher"
+          Current="@NavCatalog.Find(NavCatalog.For(ShellRole.Teacher), "question-bank")">
+    <PageHeader Pretitle="Teaching" Title="Question bank">
+        <a class="btn btn-primary" href="question-bank/new"><Icon Name="plus" /> New question</a>
+    </PageHeader>
+    <PageBody>
+        <QuestionBankView Loaded="true" Total="@(State == "empty" ? 0 : All.Count)" Rows="Shown"
+                          CountText="@QuestionBankText.Count(Shown.Count, Filtered ? Count(QuestionScope.Mine) : All.Count)" HasFilters="Filtered"
+                          Scope="@(Filtered ? QuestionScope.Mine : QuestionScope.MineAndShared)" Count="Count"
+                          Difficulty="@(Filtered ? "Easy" : "")" TagOptions="Tags" SelectedTags="@(Filtered ? LoopsTicked : NoneTicked)" />
+    </PageBody>
+    <DeleteQuestionDialog Target="@(State == "delete" ? All[0] : null)" />
+</AppShell>
+
+@code {
+    [Parameter] public string State { get; set; } = "default";
+
+    private bool Filtered => State == "filtered";
+
+    private static readonly IReadOnlySet<string> NoneTicked = new HashSet<string>();
+    private static readonly IReadOnlySet<string> LoopsTicked = new HashSet<string>(StringComparer.OrdinalIgnoreCase) { "loops" };
+
+    private IReadOnlyList<QuestionSummary> Shown => State switch
+    {
+        "empty" => [],
+        "filtered" => All.Where(q => q.IsMine && q.Difficulty == QuestionDifficulty.Easy && q.Tags.Contains("loops")).ToList(),
+        _ => All,
+    };
+
+    private static int Count(QuestionScope scope) => scope switch
+    {
+        QuestionScope.Mine => All.Count(q => q.IsMine),
+        QuestionScope.Shared => All.Count(q => !q.IsMine),
+        _ => All.Count,
+    };
+
+    /// <summary>The tag choices the view model would offer for these questions: most used first, then by name.</summary>
+    private static readonly IReadOnlyList<string> Tags = ["loops", "arrays", "input", "math", "sorting", "strings", "functions", "recursion"];
+
+    private static QuestionSummary Q(long id, string title, string language, QuestionDifficulty difficulty, string[] tags, bool mine, bool shared,
+        string owner, bool ready, int tests, int day) =>
+        new(id, title, language, difficulty, tags, shared, mine, owner, ready, tests, new DateTime(2026, 12, day, 9, 0, 0, DateTimeKind.Utc));
+
+    /// <summary>Made-up questions, newest edit first (the service's order): own and shared, every language and readiness.</summary>
+    private static readonly IReadOnlyList<QuestionSummary> All =
+    [
+        Q(7, "Sum of two numbers", "python", QuestionDifficulty.Easy, ["loops", "input"], true, false, "Sample Teacher", true, 3, 8),
+        Q(6, "Reverse a string", "java", QuestionDifficulty.Easy, ["strings"], false, true, "Ana Reyes", true, 4, 7),
+        Q(5, "Largest in an array", "c", QuestionDifficulty.Medium, ["arrays", "loops", "input", "math", "sorting"], true, true, "Sample Teacher", false, 5, 6),
+        Q(4, "Count the vowels", "cpp", QuestionDifficulty.Easy, ["strings", "loops"], true, false, "Sample Teacher", false, 0, 5),
+        Q(3, "Factorial with recursion", "csharp", QuestionDifficulty.Hard, ["recursion", "math"], false, true, "Ben Cruz", true, 6, 4),
+        Q(2, "Multiplication table", "python", QuestionDifficulty.Easy, ["loops"], true, false, "Sample Teacher", true, 2, 3),
+        Q(1, "Bubble sort", "java", QuestionDifficulty.Medium, ["arrays", "sorting", "functions"], false, true, "Ana Reyes", false, 4, 2),
+    ];
+}

@@ -153,6 +153,12 @@ else
             case ("teacher-question-editor", "test-dialog"):
                 <TeacherQuestionEditorDefault State="@State" />
                 break;
+            case ("teacher-question-bank", "default"):
+            case ("teacher-question-bank", "empty"):
+            case ("teacher-question-bank", "filtered"):
+            case ("teacher-question-bank", "delete"):
+                <TeacherQuestionBankDefault State="@State" />
+                break;
             case ("teacher-assessment-preview", "default"):
             case ("teacher-assessment-preview", "last"):
             case ("teacher-assessment-preview", "empty"):
