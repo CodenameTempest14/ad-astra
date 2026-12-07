@@ -117,6 +117,12 @@ try {
           // only 0.39 %, so a stale build once "matched" (s09). No specimen is never a Match.
           if (await page.$('#unknown-specimen')) throw new Error(`The app has no specimen for ${id}/${state} (stale build? run dotnet build AdAstra.slnx)`);
           await page.evaluate(() => document.fonts.ready);
+          // s75 (P05-06): Monaco loads and draws after the specimen has rendered; wait until every editor on the page is ready.
+          if (await page.$('.adastra-monaco')) {
+            await page.waitForFunction(() => [...document.querySelectorAll('.adastra-monaco')].every((e) => e.dataset.monacoReady && e.querySelector('.view-lines')),
+              null, { timeout: 20000 });
+            await sleep(700);
+          }
           await sleep(300);
           // Capture by CDP viewport emulation, not by window size: at 125 % Windows scaling the window is not 1366x768 (spike finding).
           await cdp.send('Emulation.setDeviceMetricsOverride', { width: VIEWPORT.width, height: VIEWPORT.height, deviceScaleFactor: 1, mobile: false });

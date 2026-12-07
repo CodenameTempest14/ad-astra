@@ -32,6 +32,13 @@ public interface IAppDbContext : IDisposable
     DbSet<Section> Sections { get; }
     DbSet<SectionTeacher> SectionTeachers { get; }
     DbSet<Enrolment> Enrolments { get; }
+    DbSet<Question> Questions { get; }
+    DbSet<TestCase> TestCases { get; }
+    DbSet<Assessment> Assessments { get; }
+    DbSet<AssessmentQuestion> AssessmentQuestions { get; }
+    DbSet<AssessmentTestCase> AssessmentTestCases { get; }
+    DbSet<AssessmentSection> AssessmentSections { get; }
+    DbSet<Accommodation> Accommodations { get; }
 
     /// <summary>Saves every pending change in one transaction.</summary>
     int SaveChanges();

@@ -125,10 +125,52 @@ else
             case ("admin-system-settings", "errors"):
                 <AdminSystemSettingsDefault State="@State" />
                 break;
+            case ("teacher-dashboard", "default"):
+            case ("teacher-dashboard", "empty"):
+                <TeacherDashboardDefault State="@State" />
+                break;
+            case ("teacher-assessment-list", "default"):
+            case ("teacher-assessment-list", "empty"):
+            case ("teacher-assessment-list", "filtered"):
+            case ("teacher-assessment-list", "delete"):
+                <TeacherAssessmentListDefault State="@State" />
+                break;
+            case ("teacher-assessment-editor", "new"):
+            case ("teacher-assessment-editor", "default"):
+            case ("teacher-assessment-editor", "invalid"):
+            case ("teacher-assessment-editor", "rules"):
+            case ("teacher-assessment-editor", "publish"):
+            case ("teacher-assessment-editor", "published"):
+                <TeacherAssessmentEditorDefault State="@State" />
+                break;
+            case ("teacher-question-editor", "new"):
+            case ("teacher-question-editor", "default"):
+            case ("teacher-question-editor", "invalid"):
+            case ("teacher-question-editor", "statement"):
+            case ("teacher-question-editor", "preview"):
+            case ("teacher-question-editor", "code"):
+            case ("teacher-question-editor", "tests"):
+            case ("teacher-question-editor", "test-dialog"):
+                <TeacherQuestionEditorDefault State="@State" />
+                break;
+            case ("teacher-assessment-preview", "default"):
+            case ("teacher-assessment-preview", "last"):
+            case ("teacher-assessment-preview", "empty"):
+                <TeacherAssessmentPreviewDefault State="@State" />
+                break;
             case ("change-password-dialog", "default"):
             case ("change-password-dialog", "typing"):
             case ("change-password-dialog", "mismatch"):
                 <ChangePasswordDialogDefault State="@State" />
+                break;
+            case ("tabs", "default"):
+                <TabsDefault />
+                break;
+            case ("segmented-control", "default"):
+                <SegmentedControlDefault />
+                break;
+            case ("number-input", "default"):
+                <NumberInputDefault />
                 break;
             default:
                 <p id="unknown-specimen">No specimen for @Id / @State.</p>

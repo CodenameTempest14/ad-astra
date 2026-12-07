@@ -1,0 +1,70 @@
+@* Specimen for the `teacher-assessment-editor` targets (design/targets/teacher-assessment-editor/<state>.html): the whole shell as a
+   teacher ("Assessments" row active) with the real AssessmentEditorActions, AssessmentEditorView and PublishAssessmentDialog and fixed,
+   made-up data, so the pass is the same on every PC (times shown in UTC). States: new (an empty new assessment), default (a draft with
+   three questions, one not ready), invalid (a new assessment saved with a missing title and a penalty on one submission: Details shows
+   the title message, Submission rules is marked), rules (the draft's Submission rules tab with the penalty refused), publish (the
+   publish dialog over the draft, blocked by the question that is not ready), published (read-only, with its published note). The real
+   page is Pages/AssessmentEditor.razor, which feeds the same components from AssessmentEditorViewModel. *@
+@using AdAstra.Application.Assessments
+@using AdAstra.Domain
+<AppShell Role="ShellRole.Teacher" UserName="Sample Teacher" UserRole="Teacher"
+          Current="@NavCatalog.Find(NavCatalog.For(ShellRole.Teacher), "assessments")">
+    <PageHeader Pretitle="Teaching" Title="@(IsNew ? "New assessment" : Published ? "Assessment" : "Edit assessment")">
+        <AssessmentEditorActions IsNew="IsNew" ReadOnly="Published" Changed="@(State is "invalid" or "rules")" />
+    </PageHeader>
+    <PageBody>
+        <AssessmentEditorView Tab="@(State == "rules" ? AssessmentEditorViewModel.RulesTab : AssessmentEditorViewModel.DetailsTab)" IsNew="IsNew" ReadOnly="Published" Changed="@(State is "invalid" or "rules")"
+                              Status="@(Published ? AssessmentStatus.Published : AssessmentStatus.Draft)"
+                              Message="@(State is "invalid" or "rules" ? AssessmentEditorText.FixErrors : null)" MessageIsError="true"
+                              PublishedNotice="@(Published ? AssessmentEditorText.PublishedNotice(new DateTime(2026, 12, 7, 9, 40, 0, DateTimeKind.Utc), TimeZoneInfo.Utc) : null)"
+                              Error="Error"
+                              Title="@(IsNew && State != "invalid" ? "" : State == "invalid" ? "" : "Loops and conditionals quiz")"
+                              Instructions="@(IsNew ? "" : Instructions)"
+                              Mode="@(IsNew ? AssessmentMode.Assignment : AssessmentMode.Exam)"
+                              MaxSubmissions="@(State == "new" ? null : State is "invalid" or "rules" ? 1m : 3m)"
+                              PenaltyPercent="@(State == "new" ? 0m : State is "invalid" or "rules" ? 5m : 10m)"
+                              FeedbackRelease="@(IsNew ? FeedbackRelease.Immediately : FeedbackRelease.AfterClose)"
+                              Questions="Rows" TotalPoints="@Rows.Sum(q => q.Points)" Bank="@(Published ? [] : Bank)" AddPoints="10m" />
+    </PageBody>
+    <PublishAssessmentDialog Open="@(State == "publish")" AssessmentTitle="Loops and conditionals quiz" Checks="Checks" CanPublish="false" />
+</AppShell>
+
+@code {
+    [Parameter] public string State { get; set; } = "default";
+
+    private bool IsNew => State is "new" or "invalid";
+    private bool Published => State == "published";
+
+    private const string Instructions = "Read each problem carefully. Use Run to try your code on the visible tests before you submit.";
+
+    // invalid: a new assessment saved with no title and a penalty on one submission (Details opens first, Submission rules is marked);
+    // rules: the draft saved with only the penalty refused (its tab opens).
+    private string? Error(AssessmentField field) => (State, field) switch
+    {
+        ("invalid", AssessmentField.Title) => "Give the assessment a title.",
+        ("invalid" or "rules", AssessmentField.Penalty) => "A penalty needs more than one submission allowed; set it to 0 or allow more submissions.",
+        _ => null,
+    };
+
+    /// <summary>Three made-up questions; in a draft the second is not ready yet, once published every one was ready (publishing needs it).</summary>
+    private IReadOnlyList<AssessmentQuestionView> Rows => IsNew ? [] :
+    [
+        new(11, 101, 1, 10m, "Sum of two numbers", "python", true, 4, Published),
+        new(12, 102, 2, 15m, "Reverse a string", "cpp", Published, 3, Published),
+        new(13, 103, 3, 12.5m, "Count the vowels in a sentence", "java", true, 5, Published),
+    ];
+
+    private static readonly IReadOnlyList<QuestionSummary> Bank =
+    [
+        new(104, "Binary search", "csharp", QuestionDifficulty.Hard, [], false, true, "Sample Teacher", false, 0, new DateTime(2026, 12, 6, 8, 0, 0, DateTimeKind.Utc)),
+        new(105, "FizzBuzz", "c", QuestionDifficulty.Easy, [], false, true, "Sample Teacher", true, 3, new DateTime(2026, 12, 5, 8, 0, 0, DateTimeKind.Utc)),
+    ];
+
+    private static readonly IReadOnlyList<PublishCheck> Checks =
+    [
+        new(true, AssessmentEditorText.Ready(1, "Sum of two numbers")),
+        new(false, AssessmentEditorText.NotReady(2, "Reverse a string"), AssessmentEditorText.NotReadyDetail),
+        new(true, AssessmentEditorText.Ready(3, "Count the vowels in a sentence")),
+        new(true, AssessmentEditorText.Settings(AssessmentMode.Exam, 3, 10m, FeedbackRelease.AfterClose)),
+    ];
+}

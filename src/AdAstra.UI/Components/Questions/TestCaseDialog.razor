@@ -1,0 +1,122 @@
+@* The add / edit dialog of a test case (P05-UI-05), built from `modal-dialog` and the `comparison-policy-panel` wireframe: input and
+   expected output on the left; visibility, how the output is compared (one radio per rule, with what it ignores), the tolerances (only
+   for numeric tolerance) and the weight on the right. The service stores the comparison per test, so the panel lives here, not on the
+   question. A refusal stays in the dialog, beside its field. Delete sits in the dialog of an existing test (the dialog already says
+   which test, so there is no second question). Shows what it is given and raises events (QuestionEditorViewModel feeds it). *@
+@using AdAstra.Application.Assessments
+@using AdAstra.Application.Execution
+<AppModal Open="Open" Static="Static" Size="lg" Title="@QuestionEditorText.TestDialogTitle(Position)" OnClose="OnClose">
+    <ChildContent>
+        <div id="test-dialog" class="d-flex gap-4">
+            <div style="width: 20rem">
+                @if (Message is not null)
+                {
+                    <div class="text-danger small mb-2" id="test-dialog-message" role="alert">@Message</div>
+                }
+                <div class="mb-3">
+                    <label class="form-label" for="test-input">Input</label>
+                    <textarea id="test-input" class="@Field(TestCaseField.Input)" rows="3" spellcheck="false" style="resize: none;"
+                              @oninput="e => InputChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)">@Input</textarea>
+                    @Feedback(TestCaseField.Input)
+                    <div class="form-hint">@QuestionEditorText.InputHint</div>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="test-expected">Expected output</label>
+                    <textarea id="test-expected" class="@Field(TestCaseField.ExpectedOutput)" rows="3" spellcheck="false" style="resize: none;"
+                              @oninput="e => ExpectedChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)">@Expected</textarea>
+                    @Feedback(TestCaseField.ExpectedOutput)
+                    <div class="form-hint">@QuestionEditorText.ExpectedHint</div>
+                </div>
+                <div class="mb-0">
+                    <NumberInput Id="test-weight" Label="Weight" Value="Weight" ValueChanged="WeightChanged" Min="0.5m" Max="TestCaseRules.MaxWeight" Step="0.5m"
+                                 InputWidth="5rem" Invalid="@(Error(TestCaseField.Weight) is not null)" Feedback="@Error(TestCaseField.Weight)"
+                                 Hint="@QuestionEditorText.WeightHint" />
+                </div>
+            </div>
+            <div style="width: 21rem">
+                <SegmentedControl TValue="bool" Id="test-visibility" Label="Visibility" Options="Visibilities" Value="Hidden" ValueChanged="HiddenChanged"
+                                  Hint="@QuestionEditorText.HiddenHint" />
+                <div class="mb-2">
+                    <div class="form-label" id="test-comparison-label">How output is compared</div>
+                    <div role="radiogroup" aria-labelledby="test-comparison-label" id="test-comparison">
+                        @foreach (var kind in Enum.GetValues<ComparisonKind>())
+                        {
+                            <div class="mb-1">
+                                <CheckInput Kind="radio" Name="test-comparison" Checked="@(kind == Comparison)" CheckedChanged="on => Pick(on, kind)"
+                                            data-comparison="@kind.ToString()">@QuestionEditorText.Comparison(kind)</CheckInput>
+                                <div class="form-hint mt-n2 ms-4">@QuestionEditorText.ComparisonHint(kind)</div>
+                            </div>
+                        }
+                    </div>
+                    @Feedback(TestCaseField.Comparison)
+                </div>
+                @if (Comparison == ComparisonKind.NumericTolerance)
+                {
+                    <div class="d-flex gap-3" id="test-tolerances">
+                        <NumberInput Id="test-absolute" Label="Absolute" Value="AbsoluteTolerance" ValueChanged="AbsoluteToleranceChanged" Min="0" Step="0.001m"
+                                     InputWidth="5rem" Invalid="@(Error(TestCaseField.Tolerance) is not null)" />
+                        <NumberInput Id="test-relative" Label="Relative" Value="RelativeTolerance" ValueChanged="RelativeToleranceChanged" Min="0" Step="0.001m"
+                                     InputWidth="5rem" Invalid="@(Error(TestCaseField.Tolerance) is not null)" />
+                    </div>
+                    @Feedback(TestCaseField.Tolerance)
+                    <div class="form-hint mt-n2 mb-3">@QuestionEditorText.ToleranceHint</div>
+                }
+            </div>
+        </div>
+    </ChildContent>
+    <Footer>
+        @if (Position is not null)
+        {
+            <AppButton Variant="danger" Ghost="true" Disabled="Busy" class="me-auto" id="test-delete" OnClick="OnDelete"><Icon Name="trash" /> Delete test</AppButton>
+        }
+        <AppButton Variant="secondary" Disabled="Busy" id="test-cancel" OnClick="OnClose">Cancel</AppButton>
+        <AppButton Variant="primary" Loading="Busy" id="test-save" OnClick="OnSave">@(Position is null ? "Add test" : "Save test")</AppButton>
+    </Footer>
+</AppModal>
+
+@code {
+    private static readonly IReadOnlyList<SegmentOption<bool>> Visibilities =
+        [new(false, QuestionEditorText.Visibility(false)), new(true, QuestionEditorText.Visibility(true))];
+
+    [Parameter] public bool Open { get; set; }
+    /// <summary>Laid out in the page without the backdrop (UI-GATE specimen only).</summary>
+    [Parameter] public bool Static { get; set; }
+    /// <summary>The test's place ("Edit test 3"); null while adding a new one.</summary>
+    [Parameter] public int? Position { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public Func<TestCaseField, string?> Error { get; set; } = _ => null;
+
+    [Parameter] public string? Input { get; set; }
+    [Parameter] public EventCallback<string> InputChanged { get; set; }
+    [Parameter] public string? Expected { get; set; }
+    [Parameter] public EventCallback<string> ExpectedChanged { get; set; }
+    [Parameter] public bool Hidden { get; set; }
+    [Parameter] public EventCallback<bool> HiddenChanged { get; set; }
+    [Parameter] public ComparisonKind Comparison { get; set; }
+    [Parameter] public EventCallback<ComparisonKind> ComparisonChanged { get; set; }
+    [Parameter] public decimal? AbsoluteTolerance { get; set; }
+    [Parameter] public EventCallback<decimal?> AbsoluteToleranceChanged { get; set; }
+    [Parameter] public decimal? RelativeTolerance { get; set; }
+    [Parameter] public EventCallback<decimal?> RelativeToleranceChanged { get; set; }
+    [Parameter] public decimal? Weight { get; set; }
+    [Parameter] public EventCallback<decimal?> WeightChanged { get; set; }
+
+    [Parameter] public EventCallback OnSave { get; set; }
+    [Parameter] public EventCallback OnDelete { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private string Field(TestCaseField field) => Error(field) is null ? "form-control font-monospace" : "form-control font-monospace is-invalid";
+
+    private Task Pick(bool on, ComparisonKind kind) => on ? ComparisonChanged.InvokeAsync(kind) : Task.CompletedTask;
+
+    /// <summary>A field's message under it (Bootstrap shows .invalid-feedback only after an .is-invalid sibling, so it is forced visible).</summary>
+    private RenderFragment Feedback(TestCaseField field) => builder =>
+    {
+        if (Error(field) is not { } text) return;
+        builder.OpenElement(0, "div");
+        builder.AddAttribute(1, "class", "invalid-feedback d-block");
+        builder.AddContent(2, text);
+        builder.CloseElement();
+    };
+}

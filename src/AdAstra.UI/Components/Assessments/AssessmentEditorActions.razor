@@ -1,0 +1,33 @@
+@using AdAstra.Application.Assessments
+@* Page-header actions of `teacher-assessment-editor` (P05-UI-04). The template's save bar sits in the page header instead, so Save is
+   always in view without a sticky bar (a sticky bar is drawn differently in a full-page capture). A draft: Back, Discard changes,
+   Save draft, Preview and Publish… (Preview and Publish only once the draft exists). A published assessment: Back and Preview.
+   Preview (P05-UI-06) shows what is SAVED, so it is off while there are unsaved changes. The SERVICE still decides. *@
+<div class="btn-list" id="editor-actions">
+    <a class="btn btn-ghost-secondary" id="editor-back" href="assessments"><Icon Name="arrow-left" /> Back to assessments</a>
+    @if (!ReadOnly)
+    {
+        <AppButton Variant="secondary" Disabled="@(!Changed || Busy)" id="editor-discard" OnClick="OnDiscard">Discard changes</AppButton>
+        <AppButton Disabled="@(!Changed && !IsNew)" Loading="Busy" id="editor-save" OnClick="OnSave">Save draft</AppButton>
+        @if (!IsNew)
+        {
+            <AppButton Variant="secondary" Outline="true" Disabled="@(Changed || Busy)" id="editor-preview" title="@(Changed ? AssessmentPreviewText.SaveFirst : null)" OnClick="OnPreview"><Icon Name="eye" /> Preview</AppButton>
+            <AppButton Variant="primary" Outline="true" Disabled="Busy" id="editor-publish" OnClick="OnPublish"><Icon Name="send" /> Publish…</AppButton>
+        }
+    }
+    else
+    {
+        <AppButton Variant="secondary" Outline="true" id="editor-preview" OnClick="OnPreview"><Icon Name="eye" /> Preview</AppButton>
+    }
+</div>
+
+@code {
+    [Parameter] public bool IsNew { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public bool Changed { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnSave { get; set; }
+    [Parameter] public EventCallback OnDiscard { get; set; }
+    [Parameter] public EventCallback OnPublish { get; set; }
+    [Parameter] public EventCallback OnPreview { get; set; }
+}

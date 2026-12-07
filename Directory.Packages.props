@@ -24,6 +24,8 @@
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
     <!-- Import / export (D-039: MIT, offline; .xlsx class lists now, .xlsx exports later). Looked up on NuGet 2026-12-04 (s55). -->
     <PackageVersion Include="ClosedXML" Version="0.105.1" />
+    <!-- Question statements are Markdown shown to students (P05-02): BSD-2, offline. Looked up on NuGet 2026-12-07 (s66). -->
+    <PackageVersion Include="Markdig" Version="1.6.0" />
     <!-- Tests -->
     <PackageVersion Include="xunit.v3" Version="4.0.3" />
     <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="10.11.1" />

@@ -712,3 +712,106 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 
 - **Status:** Phase 4 signed off by the owner; merge into `main` and the tag `phase-04-complete` pending.
 - **Changes made:** documentation only (sign-off, s56/s58/s60 decisions confirmed). Close Report: [s62](phase-reports/phase-04-accounts/sessions/2026-12-07_s62_CLOSE.md).
+
+## 2026-12-07 — P05 s63: Phase 4 finished, Phase 5 opened
+
+- **Status:** P4 42/42 (P04-F05b ruled as moved); P5 plan approved, Opening done (OPEN-01..05), OPEN-06 (five templates) approved by the owner, to be drawn next.
+- **Changes made:** documentation only: checklists (P04, P05 F12 and UI-07, P08 F11), D-044, phase-05 brief, Opening Report, plan copy, Start and Close Reports. Close Report: [s63](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s63_CLOSE.md).
+- **Build/tests run:** none (no code changed).
+- **Decisions:** D-044 (freeze at publish; attempt limit with flat % penalty); question bank screen P05-UI-07.
+- **Next steps:** draw and approve the five templates (OPEN-06), then P05-01; Sonnet 5.5.
+
+## 2026-12-07 — P05 s64: five templates approved (P05-OPEN-06)
+
+- **Status:** OPEN-06 done; P5 6/40, templates 84/84.
+- **Changes made:** five authored wireframes (`assessment-details-form`, `problem-statement-editor`, `starter-code-editor`, `publish-assessment-dialog`, `teacher-assessment-preview`), manifest, captures, registry; agent-approved under auto-pilot. Close Report: [s64](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s64_CLOSE.md).
+- **Build/tests run:** `capture-templates` 5/5 OK, `registry` 84 elements; no code changed, so no build or tests.
+- **Decisions:** 8 in the Close Report (wireframe method, field scope, Markdown editor, reference-solution tab, two-state publish dialog, preview reuse, levels, agent approval).
+- **Next steps:** P05-01 (permissions, entities, migration); Opus 5.5.
+
+## 2026-12-07 — P05 s65 (auto-pilot, owner only)
+- **Goal:** P05-01 — permissions, entities, migration.
+- **Changes made:** four Teacher permissions (`ManageQuestions`, `ManageAssessments`, `PublishAssessment`, `ViewQuestionBank`); `Domain/Assessments.cs` (7 entities); mapping with CHECKs and delete rules in `AdAstraDbContext`; migration `Assessments`; `IAppDbContext` gets the 7 sets; P04 schema-pin test lists updated. Close Report: [s65](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s65_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1205/1205; two mutations turned the new tests red and were restored with `cmp`.
+- **Decisions:** 8 in the Close Report.
+- **Next steps:** P05-02 question service (acceptance test first); Sonnet 5.5 is fine now the schema is settled.
+
+## 2026-12-07 — P05 s66 (auto-pilot, owner only)
+- **Goal:** P05-02 — question service and Markdown sanitizer.
+- **Changes made:** `QuestionService` (create/edit/reopen/list/clone/delete, owner-only writes, shared read, validation per field); `StatementRenderer` on Markdig 1.6.0; 6 rows in the P04-21 refusal table. Close Report: [s66](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s66_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1258/1258; seven mutations turned tests red and were restored with `cmp`.
+- **Decisions:** 10 in the Close Report.
+- **Next steps:** P05-03 test cases (visible/hidden enforced in the service); Sonnet 5.5.
+
+## 2026-12-07 — P05 s67 (auto-pilot, owner only)
+- **Changes made:** `TestCaseService` (list/add/edit/delete/student view), `TestCaseVisibility.ForStudent` (hidden tests never reach a student view), 5 rows in the P04-21 refusal table. Close Report: [s67](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s67_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1285/1285; nine mutations turned tests red and were restored with `cmp`.
+- **Decisions:** 9 in the Close Report (awaiting the owner).
+- **Next steps:** P05-04 draft → published with the frozen copy; Opus 5.5.
+
+## 2026-12-07 — P05 s68 (auto-pilot, owner only)
+- **Goal:** P05-04 — draft → published with the frozen copy (D-044).
+- **Changes made:** `AssessmentService` (list/read/create/edit/delete a draft, add/remove own questions with points, publish in one transaction that freezes questions and tests); `TestCaseVisibility.ForStudent` for frozen tests (same private filter); 9 rows in the P04-21 refusal table. **s65 bug fixed:** decimal CHECKs compared text (5 % penalty refused, weight 0 let in) → `CAST(… AS REAL)`, corrected inside the unreleased Assessments migration. Close Report: [s68](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s68_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1342/1342 (one earlier full run hit the known load-test flake); new tests seen red first; ten mutations turned tests red and were restored with a byte compare.
+- **Decisions:** 13 in the Close Report (awaiting the owner).
+- **Next steps:** reference-solution check + expected-output generator (F-TCH-05/06; nothing sets "ready" yet, so nothing can be published in the app); Opus 5.5.
+
+## 2026-12-07 — P05 s69 (auto-pilot, owner only)
+- **Goal:** P05-F04/F05 — reference-solution check and expected-output generator (F-TCH-05/06), and the execution engine wired into the app.
+- **Changes made:** `ReferenceSolutionService` (check sets ready only when every test passes; generate fills expected outputs all or nothing; both save nothing if the question changed during the runs); one `LanguageExecutor` behind one `ConcurrencyLimitedExecutor` registered as `ICodeExecutor` (D-036); toolchain detection at start-up; 2 rows in the P04-21 refusal table. Close Report: [s69](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s69_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1366/1366; new tests seen red first; 14 mutations red (one survivor closed with a new test); real-Python service test; real app on a scratch folder logged all five toolchains.
+- **Decisions:** 12 in the Close Report (awaiting the owner).
+- **Next steps:** P05-05 student-view preview (service); Sonnet 5.5.
+
+## 2026-12-07 — P05 s70 (auto-pilot, owner only)
+
+- **Status:** Completed (P05-05 + P05-F11; P5 14/40)
+- **Changes made:** `AssessmentService.PreviewAsync` — the assessment as a student would see it (statement as safe HTML, starter code, visible tests in full, hidden tests as a count; no reference solution), through the one filter `TestCaseVisibility.ForStudent`; draft = live bank, published = frozen copy (D-044); owner only; 1 row in the P04-21 refusal table. `dotnet test` 1376/1376; 5 mutations red (2 survivors closed). Close Report: [s70](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s70_CLOSE.md).
+
+## 2026-12-07 — P05 s71 (auto-pilot, owner only, Opus 5.5)
+
+- **Status:** Completed (P05-UI-01; P5 15/40)
+- **Changes made:** `AppTabs` (+ `TabItem`), `SegmentedControl<TValue>` (+ `SegmentOption`), `NumberInput` with the rules in `NumberStepper` and the arrow keys in `RovingSelection` (no Tabler JS, D-029); three specimens and UI-GATE targets (agent-approved); a P05-UI-01 card on `/dev/components`; `themes.json` valid/invalid border now covers the number-input box. Close Report: [s71](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s71_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1440/1440; 54 rule tests red against stubs first; `npm run pass` No Mismatch 4/4 themes for `tabs`, `segmented-control`, `number-input`; `theme-check` 0 failures; `app-smoke --visual-test` OK with 13 new real-window checks; 6 mutations red, restores `cmp`-proven.
+- **Decisions:** 10 in the Close Report (awaiting the owner).
+- **Next steps:** P05-UI-02 `teacher-dashboard` or service-only P05-F06/F09/F10; Opus 5.5 for the page.
+
+## 2026-12-07 — P05 s72 (auto-pilot, owner only, Opus 5.5)
+
+- **Status:** Completed (P05-F01 + P05-UI-02; P5 17/40)
+- **Changes made:** `TeacherDashboardService` (F-TCH-01: own active-term classes, student total, draft/published counts, open and upcoming windows), `DashboardText`, `TeacherDashboardViewModel`; the real page `TeacherDashboard.razor` on `/` with `Components/Dashboard/TeacherDashboardView.razor`; specimen and UI-GATE target `teacher-dashboard` (2 states, agent-approved); refusal-table row; app-smoke and app-contrast extended. Close Report: [s72](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s72_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1466/1466; acceptance test and text tests red against stubs first; 14 mutations red, restores `cmp`-proven; `npm run pass` No Mismatch 8/8; `app-smoke --visual-test` OK with 3 new real-window checks; `app-contrast` 112 combinations, 0 failures.
+- **Decisions:** 9 in the Close Report (awaiting the owner).
+- **Next steps:** P05-UI-03 `teacher-assessment-list` or service-only P05-F06/F09/F10; Opus 5.5 for the page.
+
+## 2026-12-07 — P05 s73 (auto-pilot, owner only, Opus 5.5)
+
+- **Status:** Completed (P05-UI-03; P5 18/40)
+- **Changes made:** the real assessment list on `/assessments` (`Assessments.razor`, `AssessmentListViewModel`, `AssessmentListText`, `Components/Assessments/`: filter bar, table, delete-a-draft dialog); `AssessmentSummary.Languages` (draft = live bank, published = frozen copy); editor stand-in on `/assessments/new` and `/assessments/{id}` until P05-UI-04; specimen and UI-GATE target `teacher-assessment-list` (4 states, agent-approved) written by the new `tests/ui-visual/scripts/dump-specimen.mjs`; app-smoke and app-contrast extended. Close Report: [s73](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s73_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1501/1501; service, text and view-model tests red first; 11 mutations red (10 code, 1 real window), restores `cmp`-proven; `npm run pass` No Mismatch 16/16; `app-smoke --visual-test` OK with 4 new real-window checks (a real draft listed and deleted); `app-contrast` 128 combinations, 0 failures.
+- **Decisions:** 10 in the Close Report (awaiting the owner).
+- **Next steps:** P05-UI-04 `teacher-assessment-editor` or service-only P05-F06/F09/F10; Opus 5.5 for the page.
+
+## 2026-12-07 — P05 s74 (auto-pilot, owner only, Opus 5.5)
+
+- **Status:** Completed (P05-UI-04; P5 19/40)
+- **Changes made:** the real assessment editor on `/assessments/new` and `/assessments/{id}` (`AssessmentEditor.razor`, `AssessmentEditorViewModel`, `AssessmentEditorText`, `Components/Assessments/AssessmentEditorView`, `AssessmentEditorActions`, `PublishAssessmentDialog`); the stand-in page deleted; icons `x`, `trash`, `send`; specimen and UI-GATE target `teacher-assessment-editor` (6 states, agent-approved); app-smoke (7 real editor checks replace the stand-in check and the database insert) and app-contrast extended. Pushed at start (owner's yes): `cf1cd14`, `e658187`. Close Report: [s74](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s74_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1539/1539 (one earlier full run had 1 flaky failure in the P3 load test, passed alone twice and in the next full run); words and view-model tests red first; 11 mutations red (10 code, 1 real window), restores `cmp`-proven; `npm run pass` No Mismatch 24/24; `app-smoke --visual-test` OK; `app-contrast` 152 combinations, 0 failures.
+- **Decisions:** 10 in the Close Report (awaiting the owner).
+- **Next steps:** P05-UI-05 `teacher-question-editor` (with P05-06 Monaco) or service-only P05-F06/F09/F10; Opus 5.5 for the page.
+
+## 2026-12-07 — P05 s75 (auto-pilot, owner only, Opus 5.5)
+
+- **Status:** Completed (P05-UI-05 + P05-06; P5 21/40)
+- **Changes made:** the question editor on `/question-bank/new` and `/question-bank/{id}` (`QuestionEditor.razor`, `QuestionEditorViewModel`, `QuestionEditorText`, `Components/Questions/QuestionEditorView`, `QuestionEditorActions`, `TestCaseDialog`); `MonacoEditor` two-way (P05-06: `OnEditorChanged`, `setValue`, `setLanguage`, `setReadOnly`, `disableLayerHinting`); `/question-bank` stand-in until UI-07; `AppModal.Size`; icons `pencil`, `player-play`, `wand`; specimen and UI-GATE target `teacher-question-editor` (8 states, agent-approved); `dump-specimen.mjs` / `pass.mjs` wait for Monaco; app-smoke (7 checks) and app-contrast (8 states) extended. Pushed at start (owner's yes): `46be9a3`. Close Report: [s75](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s75_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1602/1602; words and view-model tests red first; 11 mutations red (10 code, 1 real window) after the runner was fixed (its first run reported false kills: `dotnet test` started outside the repo); pass No Mismatch 32/32; app-smoke OK (one Tabs flake in 3 runs); app-contrast 184 / 0.
+- **Decisions:** 13 in the Close Report (awaiting the owner).
+- **Next steps:** P05-UI-06 `teacher-assessment-preview` or P05-UI-07 `teacher-question-bank`, or service-only P05-F06/F09/F10; Opus 5.5 for a page.
+
+## 2026-12-07 — P05 s76 (auto-pilot, owner only, Opus 5.5)
+
+- **Status:** Completed (P05-UI-06 + P05-20; P5 23/40)
+- **Changes made:** the assessment preview on `/assessments/{id}/preview` (`AssessmentPreview.razor`, `AssessmentPreviewViewModel`, `AssessmentPreviewText`, `Components/Assessments/AssessmentPreviewView`), reached by a new Preview button in the editor's header; specimen and UI-GATE target `teacher-assessment-preview` (3 states, agent-approved); `teacher-assessment-editor` target re-dumped for the button; app-smoke (5 checks) and app-contrast (3 states) extended. No service change. Close Report: [s76](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s76_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1635/1635; words and view-model tests red first; 11 mutations red (9 code, 2 real window); pass No Mismatch 12/12 (preview) and 24/24 (editor, re-passed); app-smoke OK; app-contrast 196 / 0.
+- **Decisions:** 12 in the Close Report; confirmed by the owner after the close, together with every earlier open review (s52, s53, s55, s57, s68–s75). `9a3171e` pushed (owner's yes).
+- **Next steps:** P05-UI-07 `teacher-question-bank`, or service-only P05-F06/F09/F10, or the P05-21/22 evidence check; Opus 5.5 for a page.

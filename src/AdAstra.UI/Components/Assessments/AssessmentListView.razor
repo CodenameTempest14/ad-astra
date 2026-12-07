@@ -1,0 +1,79 @@
+@* Template `teacher-assessment-list` (Tabler datatable; `empty` from the authored wireframe; P05-UI-03): a page note, then the filter
+   bar and the table, or an empty state. With no assessments at all there is nothing to filter, so the bar is not shown and the
+   empty state carries the "New assessment" action (the wireframe's); with filters that hide every row it says so instead.
+   Shows what it is given: the real page feeds it from AssessmentListViewModel, the specimen feeds it fixed made-up data. *@
+@using AdAstra.Application.Assessments
+@if (AccessDenied)
+{
+    <div class="col-12">
+        <AppAlert Variant="danger" Title="@Message" />
+    </div>
+}
+else
+{
+    @if (Message is not null)
+    {
+        <div class="col-12" id="assessments-message">
+            <AppAlert Variant="@(MessageIsError ? "danger" : "success")" Title="@Message" />
+        </div>
+    }
+    @if (!Loaded)
+    {
+        <div class="col-12">
+            <AppCard><div class="d-flex align-items-center gap-2 text-secondary"><AppSpinner Small Label="Loading assessments…" /> Loading assessments…</div></AppCard>
+        </div>
+    }
+    else if (Total == 0)
+    {
+        <div class="col-12">
+            <AppCard>
+                <AppEmptyState Icon="file-code" Title="@AssessmentListText.NoneTitle" Subtitle="@AssessmentListText.NoneSubtitle">
+                    <a class="btn btn-primary" id="assessments-new-empty" href="assessments/new"><Icon Name="plus" /> New assessment</a>
+                </AppEmptyState>
+            </AppCard>
+        </div>
+    }
+    else
+    {
+        <div class="col-12">
+            <AssessmentFilterBar CountText="@CountText" HasFilters="HasFilters" Search="@Search" SearchChanged="OnSearch"
+                                 StatusValue="@StatusValue" StatusValueChanged="OnStatus" OnClear="OnClear" />
+        </div>
+        <div class="col-12">
+            @if (Rows.Count == 0)
+            {
+                <AppCard>
+                    <AppEmptyState Icon="search" Title="@AssessmentListText.NoMatchTitle" Subtitle="@AssessmentListText.NoMatchSubtitle" />
+                </AppCard>
+            }
+            else
+            {
+                <AssessmentListTable Rows="Rows" Zone="Zone" OnDelete="OnDelete" />
+            }
+        </div>
+    }
+}
+
+@code {
+    [Parameter] public bool AccessDenied { get; set; }
+    [Parameter] public bool Loaded { get; set; }
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public bool MessageIsError { get; set; }
+
+    /// <summary>How many assessments the teacher has before filtering (0 = the "No assessments yet" state).</summary>
+    [Parameter] public int Total { get; set; }
+
+    /// <summary>The rows after filtering.</summary>
+    [Parameter] public IReadOnlyList<AssessmentSummary> Rows { get; set; } = [];
+
+    [Parameter] public string CountText { get; set; } = "";
+    [Parameter] public bool HasFilters { get; set; }
+    [Parameter] public string? Search { get; set; }
+    [Parameter] public string? StatusValue { get; set; }
+    [Parameter] public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+    [Parameter] public EventCallback<string> OnSearch { get; set; }
+    [Parameter] public EventCallback<string> OnStatus { get; set; }
+    [Parameter] public EventCallback OnClear { get; set; }
+    [Parameter] public EventCallback<long> OnDelete { get; set; }
+}

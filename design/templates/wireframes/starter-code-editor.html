@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Starter code editor (wireframe)</title>
+<!-- Uses the app's own bundled CSS (Tabler 1.7.1, Inter, generated theme), so the wireframe renders offline and like the app. Placeholder text only. -->
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/components.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--tblr-body-bg); color: var(--tblr-body-color); font-family: var(--tblr-font-sans-serif); }
+  #frame { width: 760px; }
+  .caption { color: var(--tblr-secondary-color); font-size: 12px; margin: 0 0 6px; }
+  .code div { white-space: pre; } .code { font-family: var(--tblr-font-monospace); font-size: 13px; background: var(--tblr-bg-surface-secondary); border: 1px solid var(--tblr-border-color); border-radius: 4px; }
+  .code .ln { display: inline-block; width: 2.5rem; text-align: right; padding-right: .75rem; color: var(--tblr-secondary-color); user-select: none; }
+</style>
+</head>
+<body><div id="frame">
+<!-- Monaco (already bundled offline, MonacoEditor.razor). The wireframe shows the frame around it, not Monaco's own pixels.
+     Starter code is what students start with. The reference solution (F-TCH-05) is teacher-only and is never part of the student view. -->
+<div class="card">
+ <div class="card-header"><h3 class="card-title">Code</h3>
+  <div class="card-actions d-flex gap-2 align-items-center"><label class="form-label m-0" for="lang">Language</label><select id="lang" class="form-select form-select-sm" style="width:9rem"><option>Python</option><option>C</option><option>C++</option><option>Java</option><option>C#</option></select></div></div>
+ <div class="card-body">
+  <ul class="nav nav-pills mb-3" role="tablist"><li class="nav-item"><a class="nav-link active" role="tab" aria-selected="true">Starter code</a></li><li class="nav-item"><a class="nav-link" role="tab">Reference solution <span class="badge bg-warning-lt ms-1">Teacher only</span></a></li></ul>
+  <div class="code py-2" role="textbox" aria-label="Starter code (Python)" style="height:220px">
+ <div><span class="ln">1</span>import sys</div>
+ <div><span class="ln">2</span>&nbsp;</div>
+ <div><span class="ln">3</span>def main():</div>
+ <div><span class="ln">4</span>    a = int(sys.stdin.readline())</div>
+ <div><span class="ln">5</span>    b = int(sys.stdin.readline())</div>
+ <div><span class="ln">6</span>    # TODO: print the sum</div>
+ <div><span class="ln">7</span>&nbsp;</div>
+ <div><span class="ln">8</span>main()</div>
+  </div>
+  <div class="form-hint mt-2">Students start from this code. Changing the language here does not change code already written.</div>
+ </div>
+ <div class="card-footer d-flex"><button type="button" class="btn me-auto">Reset to blank</button><button type="button" class="btn btn-primary">Save code</button></div>
+</div>
+</div></body></html>

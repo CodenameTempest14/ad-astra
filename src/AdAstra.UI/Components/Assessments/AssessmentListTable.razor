@@ -1,0 +1,68 @@
+@* Table of `teacher-assessment-list` (P05-UI-03; Tabler datatable inside a card, Ad Astra columns from the template README):
+   title with the mode under it, languages, ONE status word in a light badge (never colour alone), questions, points, last edit,
+   then "Open" and, for a draft only, a "More actions" menu with Delete. Attempts waits for P07 (no submissions yet: no made-up
+   number). No sort buttons or paging: a teacher's own list is short and comes newest edit first. Fixed rem widths with
+   table-layout: fixed and the last column taking the rest (s56/s72 lessons). Words come from AssessmentListText; the SERVICE
+   still decides what may be deleted. *@
+@using AdAstra.Application.Assessments
+@using AdAstra.Domain
+<div class="card">
+    <div class="table-responsive" style="overflow: visible;">
+        <table class="table table-vcenter table-hover card-table" style="table-layout: fixed;" id="assessments-table">
+            <thead>
+                <tr>
+                    <th style="width: 16rem;">Title</th>
+                    <th style="width: 13rem;">Languages</th>
+                    <th style="width: 7.5rem;">Status</th>
+                    <th class="text-end" style="width: 6.5rem;">Questions</th>
+                    <th class="text-end" style="width: 5.5rem;">Points</th>
+                    <th style="width: 10rem;">Updated</th>
+                    <th><span class="visually-hidden">Actions</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var row in Rows)
+                {
+                    <tr data-assessment-id="@row.Id">
+                        <td>
+                            <div class="text-truncate" title="@row.Title">@row.Title</div>
+                            <div class="text-secondary small">@AssessmentListText.Mode(row.Mode)</div>
+                        </td>
+                        <td class="text-secondary"><div class="text-truncate" title="@AssessmentListText.Languages(row.Languages)">@AssessmentListText.Languages(row.Languages)</div></td>
+                        <td><span class="badge @(row.Status == AssessmentStatus.Published ? "bg-primary-lt" : "bg-secondary-lt")">@AssessmentListText.Status(row.Status)</span></td>
+                        <td class="text-end">@row.QuestionCount</td>
+                        <td class="text-end">@AssessmentListText.Points(row.TotalPoints)</td>
+                        <td class="text-secondary">@AssessmentListText.Updated(row.UpdatedUtc, Zone)</td>
+                        <td>
+                            <div class="d-flex justify-content-end gap-1">
+                                <a class="btn btn-sm btn-ghost-primary" href="@($"assessments/{row.Id}")" data-action="open">Open</a>
+                                @if (row.Status == AssessmentStatus.Draft)
+                                {
+                                    <AppDropdown Label="More actions" ToggleClass="btn-sm btn-ghost-secondary btn-icon" MenuEnd="true">
+                                        <ToggleContent><Icon Name="dots-vertical" /></ToggleContent>
+                                        <ChildContent>
+                                            <AppDropdownItem OnClick="() => OnDelete.InvokeAsync(row.Id)" data-action="delete" class="text-danger">Delete…</AppDropdownItem>
+                                        </ChildContent>
+                                    </AppDropdown>
+                                }
+                                else
+                                {
+                                    <span class="btn btn-sm btn-icon invisible" aria-hidden="true"><Icon Name="dots-vertical" /></span>
+                                }
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public IReadOnlyList<AssessmentSummary> Rows { get; set; } = [];
+
+    /// <summary>The time zone the last edit is shown in (the PC's own; the specimen uses UTC so the pass is the same everywhere).</summary>
+    [Parameter] public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+    [Parameter] public EventCallback<long> OnDelete { get; set; }
+}

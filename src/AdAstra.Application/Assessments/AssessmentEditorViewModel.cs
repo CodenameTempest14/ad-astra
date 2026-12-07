@@ -1,0 +1,381 @@
+using AdAstra.Application.Accounts;
+using AdAstra.Domain;
+
+namespace AdAstra.Application.Assessments;
+
+/// <summary>One line of the publish dialog: what was checked, whether it passed, and an optional line under it.</summary>
+public sealed record PublishCheck(bool Passed, string Text, string? Detail = null);
+
+/// <summary>
+/// P05-UI-04: the state of the assessment editor (<c>/assessments/new</c> and <c>/assessments/{id}</c>), kept out of the Razor file
+/// so it is tested without a browser. The SERVICES are the authority (permission, owner only, field rules, draft only, what
+/// publishing needs); this class holds the form, puts each refusal beside its field and offers nothing a published assessment
+/// can't do. Fields are saved with <see cref="SaveAsync"/>; adding, re-pointing and removing a question are their own service
+/// calls and happen at once. One instance per visit (registered transient).
+/// </summary>
+public sealed class AssessmentEditorViewModel(AssessmentService service, QuestionService questions, ICurrentSession session, TimeProvider clock)
+{
+    public const string NotAllowedMessage = "You are not allowed to edit assessments.";
+    public const decimal DefaultPoints = 10m;
+
+    private sealed record Fields(string Title, string Instructions, AssessmentMode Mode, decimal? MaxSubmissions, decimal? PenaltyPercent, FeedbackRelease FeedbackRelease);
+
+    private static readonly Fields NewFields = new("", "", AssessmentMode.Assignment, null, 0m, FeedbackRelease.Immediately);
+
+    private Fields saved = NewFields;
+    private readonly Dictionary<AssessmentField, string> errors = [];
+
+    /// <summary>Null until the draft is saved for the first time.</summary>
+    public long? Id { get; private set; }
+    public bool IsNew => Id is null;
+
+    /// <summary>True once <see cref="LoadAsync"/> has run (the page shows a spinner before).</summary>
+    public bool Loaded { get; private set; }
+
+    /// <summary>The service refused (a student, or nobody signed in): the page shows a notice instead of the form.</summary>
+    public bool AccessDenied { get; private set; }
+
+    /// <summary>No such assessment, or another teacher's (the service gives the same answer for both).</summary>
+    public bool NotFound { get; private set; }
+
+    public AssessmentStatus Status { get; private set; } = AssessmentStatus.Draft;
+
+    /// <summary>Published or closed: shown, never changed (D-044).</summary>
+    public bool IsReadOnly => Status != AssessmentStatus.Draft;
+
+    public DateTime? PublishedUtc { get; private set; }
+
+    // ---- the form --------------------------------------------------------------------------------------------
+
+    public string Title { get; set; } = NewFields.Title;
+    public string Instructions { get; set; } = NewFields.Instructions;
+    public AssessmentMode Mode { get; set; } = NewFields.Mode;
+
+    /// <summary>Empty = unlimited.</summary>
+    public decimal? MaxSubmissions { get; set; } = NewFields.MaxSubmissions;
+
+    /// <summary>Empty is read as 0.</summary>
+    public decimal? PenaltyPercent { get; set; } = NewFields.PenaltyPercent;
+
+    public FeedbackRelease FeedbackRelease { get; set; } = NewFields.FeedbackRelease;
+
+    private Fields Current => new(Title, Instructions, Mode, MaxSubmissions, PenaltyPercent, FeedbackRelease);
+
+    /// <summary>The form differs from what was last loaded or saved.</summary>
+    public bool IsChanged => Current != saved;
+
+    public bool Busy { get; private set; }
+
+    /// <summary>A page-level note ("Changes saved.", or why not). Null = none.</summary>
+    public string? Message { get; private set; }
+    public bool MessageIsError { get; private set; }
+
+    /// <summary>The PC's own time zone: times are stored in UTC and shown in local time.</summary>
+    public TimeZoneInfo Zone => clock.LocalTimeZone;
+
+    /// <summary>The service's message for a field after the last save, or null.</summary>
+    public string? Error(AssessmentField field) => errors.GetValueOrDefault(field);
+    public bool HasErrors => errors.Count > 0;
+
+    /// <summary>The form's tabs (the screen shows one at a time; see <see cref="Tab"/>).</summary>
+    public const string DetailsTab = "details";
+    public const string RulesTab = "rules";
+
+    /// <summary>The tab on screen. After a refused save it is the first tab with a message, so the teacher sees what to fix.</summary>
+    public string Tab { get; set; } = DetailsTab;
+
+    /// <summary>True when a field on the Submission rules tab has a message (the tab is marked).</summary>
+    public bool RulesHaveErrors => errors.Keys.Any(f => f is AssessmentField.MaxSubmissions or AssessmentField.Penalty or AssessmentField.FeedbackRelease);
+
+    private bool DetailsHaveErrors => errors.Keys.Any(f => f is AssessmentField.Title or AssessmentField.Instructions or AssessmentField.Mode);
+
+    // ---- the questions ---------------------------------------------------------------------------------------
+
+    public IReadOnlyList<AssessmentQuestionView> Questions { get; private set; } = [];
+    public decimal TotalPoints { get; private set; }
+
+    /// <summary>The teacher's OWN bank questions not yet in this draft (a shared question is cloned first, s68). Empty when read-only.</summary>
+    public IReadOnlyList<QuestionSummary> Bank { get; private set; } = [];
+
+    public long? AddQuestionId { get; set; }
+    public decimal? AddPoints { get; set; } = DefaultPoints;
+
+    /// <summary>Why the last question change was refused, shown in the questions card. Null = none.</summary>
+    public string? QuestionError { get; private set; }
+
+    public async Task LoadAsync(long? id)
+    {
+        Id = id;
+        AccessDenied = NotFound = false;
+        Message = null;
+        MessageIsError = false;
+        errors.Clear();
+        QuestionError = null;
+        PublishOpen = false;
+        PublishProblems = [];
+        try
+        {
+            if (id is null)
+            {
+                await service.ListAsync(session.Actor);   // the permission check: the service refuses a student here
+                Status = AssessmentStatus.Draft;
+                PublishedUtc = null;
+                Questions = [];
+                Bank = [];
+                TotalPoints = 0m;
+                SetFields(NewFields);
+            }
+            else if (!await RefreshAsync(resetFields: true))
+            {
+                NotFound = true;
+                SetFields(NewFields);
+                Questions = [];
+                Bank = [];
+            }
+        }
+        catch (NotAuthorizedException)
+        {
+            Deny();
+        }
+        Loaded = true;
+    }
+
+    /// <summary>Puts the form back to what was last loaded or saved.</summary>
+    public void Discard()
+    {
+        SetFields(saved);
+        errors.Clear();
+        Message = null;
+    }
+
+    /// <summary>Creates the draft (first save) or saves its fields. A refusal puts each message beside its field and saves nothing.</summary>
+    public async Task<bool> SaveAsync()
+    {
+        if (!CanEdit || Busy) return false;
+        Busy = true;
+        try
+        {
+            var input = new AssessmentInput(Title ?? "", Instructions ?? "", Mode, MaxSubmissions is { } m ? (int)m : null, PenaltyPercent ?? 0m, FeedbackRelease);
+            var creating = IsNew;
+            var result = creating ? await service.CreateAsync(session.Actor, input) : await service.UpdateAsync(session.Actor, Id!.Value, input);
+            errors.Clear();
+            if (result.Succeeded)
+            {
+                Id = result.Id;
+                await RefreshAsync(resetFields: true);
+                SetMessage(creating ? AssessmentEditorText.Created : AssessmentEditorText.Saved, isError: false);
+                return true;
+            }
+
+            if (result.Error == AssessmentError.Invalid)
+            {
+                foreach (var problem in result.Problems) errors.TryAdd(problem.Field, problem.Message);
+                Tab = DetailsHaveErrors ? DetailsTab : RulesHaveErrors ? RulesTab : Tab;
+                SetMessage(AssessmentEditorText.FixErrors, isError: true);
+            }
+            else
+            {
+                if (result.Error == AssessmentError.NotDraft) await RefreshAsync(resetFields: true);
+                SetMessage(AssessmentEditorText.Describe(result.Error!.Value), isError: true);
+            }
+            return false;
+        }
+        catch (NotAuthorizedException)
+        {
+            Deny();
+            return false;
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    public async Task<bool> AddQuestionAsync()
+    {
+        if (!CanEdit || IsNew) return false;
+        if (AddQuestionId is not { } questionId)
+        {
+            QuestionError = AssessmentEditorText.ChooseQuestion;
+            return false;
+        }
+        var ok = await ChangeQuestionsAsync(() => service.AddQuestionAsync(session.Actor, Id!.Value, questionId, AddPoints ?? 0m));
+        if (ok)
+        {
+            AddQuestionId = null;
+            AddPoints = DefaultPoints;
+        }
+        return ok;
+    }
+
+    /// <summary>An empty box is sent as 0, which the service refuses with its own message; the box then shows the stored points again.</summary>
+    public Task<bool> SetPointsAsync(long rowId, decimal? points) =>
+        CanEdit ? ChangeQuestionsAsync(() => service.SetPointsAsync(session.Actor, rowId, points ?? 0m)) : Task.FromResult(false);
+
+    public Task<bool> RemoveQuestionAsync(long rowId) =>
+        CanEdit ? ChangeQuestionsAsync(() => service.RemoveQuestionAsync(session.Actor, rowId)) : Task.FromResult(false);
+
+    // ---- publish ---------------------------------------------------------------------------------------------
+
+    public bool PublishOpen { get; private set; }
+
+    /// <summary>What the service refused at publish time (it may see more than this screen: another window, a test edit).</summary>
+    public IReadOnlyList<string> PublishProblems { get; private set; } = [];
+
+    /// <summary>The same checks the service makes before it publishes, worked out from what is on the screen, plus unsaved changes
+    /// (publishing uses what is saved). The service still decides.</summary>
+    public IReadOnlyList<PublishCheck> PublishChecks
+    {
+        get
+        {
+            var checks = new List<PublishCheck>();
+            if (IsChanged) checks.Add(new(false, AssessmentEditorText.UnsavedChanges, AssessmentEditorText.UnsavedDetail));
+            if (Questions.Count == 0)
+            {
+                checks.Add(new(false, AssessmentEditorText.NoQuestions));
+            }
+            else if (Questions.All(q => q.TestCount > 0 && q.IsReady))
+            {
+                checks.Add(new(true, AssessmentEditorText.AllReady(Questions.Count), AssessmentEditorText.AllReadyDetail));
+            }
+            else
+            {
+                for (var i = 0; i < Questions.Count; i++)
+                {
+                    var q = Questions[i];
+                    checks.Add(q.TestCount == 0 ? new(false, AssessmentEditorText.NoTests(i + 1, q.Title), AssessmentEditorText.NoTestsDetail)
+                        : !q.IsReady ? new(false, AssessmentEditorText.NotReady(i + 1, q.Title), AssessmentEditorText.NotReadyDetail)
+                        : new(true, AssessmentEditorText.Ready(i + 1, q.Title)));
+                }
+            }
+            checks.Add(new(true, AssessmentEditorText.Settings(saved.Mode, saved.MaxSubmissions is { } m ? (int)m : null, saved.PenaltyPercent ?? 0m, saved.FeedbackRelease)));
+            return checks;
+        }
+    }
+
+    public bool CanPublish => CanEdit && !IsNew && PublishChecks.All(c => c.Passed);
+
+    /// <summary>Opens the publish dialog for a saved draft; a new or published assessment opens nothing.</summary>
+    public void OpenPublish()
+    {
+        if (!CanEdit || IsNew) return;
+        PublishOpen = true;
+        PublishProblems = [];
+    }
+
+    public void ClosePublish()
+    {
+        PublishOpen = false;
+        PublishProblems = [];
+    }
+
+    /// <summary>Publishes. Success: the dialog closes and the page turns read-only. A refusal stays in the dialog with the service's words.</summary>
+    public async Task<bool> ConfirmPublishAsync()
+    {
+        if (!PublishOpen || !CanPublish || Busy) return false;
+        Busy = true;
+        try
+        {
+            var result = await service.PublishAsync(session.Actor, Id!.Value);
+            await RefreshAsync(resetFields: true);
+            if (result.Succeeded)
+            {
+                ClosePublish();
+                SetMessage(AssessmentEditorText.Published(Title), isError: false);
+                return true;
+            }
+            PublishProblems = result.Error == AssessmentError.Invalid
+                ? result.Problems.Select(p => p.Message).ToList()
+                : [AssessmentEditorText.Describe(result.Error!.Value)];
+            return false;
+        }
+        catch (NotAuthorizedException)
+        {
+            PublishProblems = [NotAllowedMessage];
+            return false;
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    // ---- helpers ---------------------------------------------------------------------------------------------
+
+    private bool CanEdit => Loaded && !AccessDenied && !NotFound && !IsReadOnly;
+
+    /// <summary>Reads the assessment (and, for a draft, the bank) again. False when the service says it doesn't exist for this teacher.</summary>
+    private async Task<bool> RefreshAsync(bool resetFields)
+    {
+        var view = await service.GetAsync(session.Actor, Id!.Value);
+        if (view is null) return false;
+
+        Status = view.Status;
+        PublishedUtc = view.PublishedUtc;
+        Questions = view.Questions;
+        TotalPoints = view.TotalPoints;
+        var loaded = new Fields(view.Title, view.Instructions, view.Mode, view.MaxSubmissions, view.PenaltyPercent, view.FeedbackRelease);
+        if (resetFields) SetFields(loaded);
+        saved = loaded;
+
+        if (view.Status == AssessmentStatus.Draft)
+        {
+            var used = view.Questions.Select(q => q.QuestionId).ToHashSet();
+            Bank = (await questions.ListAsync(session.Actor, new QuestionFilter(QuestionScope.Mine)))
+                .Where(q => q.IsMine && !used.Contains(q.Id)).OrderBy(q => q.Title, StringComparer.OrdinalIgnoreCase).ToList();
+        }
+        else
+        {
+            Bank = [];
+        }
+        return true;
+    }
+
+    private async Task<bool> ChangeQuestionsAsync(Func<Task<AssessmentResult>> change)
+    {
+        if (Busy) return false;
+        Busy = true;
+        try
+        {
+            var result = await change();
+            QuestionError = result.Succeeded ? null
+                : result.Error == AssessmentError.Invalid ? result.Problems.FirstOrDefault()?.Message ?? AssessmentEditorText.Describe(AssessmentError.Invalid)
+                : AssessmentEditorText.Describe(result.Error!.Value);
+            // The form keeps what the teacher typed; only the questions, points and bank are read again.
+            if (!await RefreshAsync(resetFields: false)) NotFound = true;
+            return result.Succeeded;
+        }
+        catch (NotAuthorizedException)
+        {
+            QuestionError = NotAllowedMessage;
+            return false;
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    private void SetFields(Fields f)
+    {
+        Title = f.Title;
+        Instructions = f.Instructions;
+        Mode = f.Mode;
+        MaxSubmissions = f.MaxSubmissions;
+        PenaltyPercent = f.PenaltyPercent;
+        FeedbackRelease = f.FeedbackRelease;
+        saved = f;
+    }
+
+    private void Deny()
+    {
+        AccessDenied = true;
+        SetMessage(NotAllowedMessage, isError: true);
+    }
+
+    private void SetMessage(string message, bool isError)
+    {
+        Message = message;
+        MessageIsError = isError;
+    }
+}

@@ -1,0 +1,48 @@
+@* Specimen for the `teacher-assessment-list` targets (design/targets/teacher-assessment-list/<state>.html): the whole shell as a teacher
+   ("Assessments" row active) with the real AssessmentListView and DeleteAssessmentDialog and fixed, made-up data, so the pass is the
+   same on every PC (times shown in UTC). States: default (six assessments in every status and mode), empty (a new teacher), filtered
+   (a search and a status filter that hide four rows), delete (the delete dialog over the list). The real page is
+   Pages/Assessments.razor, which feeds the same components from AssessmentListViewModel. *@
+@using AdAstra.Application.Assessments
+@using AdAstra.Domain
+<AppShell Role="ShellRole.Teacher" UserName="Sample Teacher" UserRole="Teacher"
+          Current="@NavCatalog.Find(NavCatalog.For(ShellRole.Teacher), "assessments")">
+    <PageHeader Pretitle="Teaching" Title="Assessments">
+        <a class="btn btn-primary" href="assessments/new"><Icon Name="plus" /> New assessment</a>
+    </PageHeader>
+    <PageBody>
+        <AssessmentListView Loaded="true" Total="@(State == "empty" ? 0 : All.Count)" Rows="Shown"
+                            CountText="@AssessmentListText.Count(Shown.Count, All.Count)" HasFilters="Filtered"
+                            Search="@(Filtered ? "quiz" : "")" StatusValue="@(Filtered ? "Draft" : "")" Zone="TimeZoneInfo.Utc" />
+    </PageBody>
+    <DeleteAssessmentDialog Target="@(State == "delete" ? All[0] : null)" />
+</AppShell>
+
+@code {
+    [Parameter] public string State { get; set; } = "default";
+
+    private bool Filtered => State == "filtered";
+
+    private IReadOnlyList<AssessmentSummary> Shown => State switch
+    {
+        "empty" => [],
+        "filtered" => All.Where(a => a.Status == AssessmentStatus.Draft && a.Title.Contains("quiz", StringComparison.OrdinalIgnoreCase)).ToList(),
+        _ => All,
+    };
+
+    private static AssessmentSummary Row(long id, string title, AssessmentMode mode, AssessmentStatus status, int questions, decimal points,
+        int day, int hour, int minute, params string[] languages) =>
+        new(id, title, mode, status, questions, points, new DateTime(2026, 12, day, hour, minute, 0, DateTimeKind.Utc),
+            status == AssessmentStatus.Draft ? null : new DateTime(2026, 12, day, hour, minute, 0, DateTimeKind.Utc), languages);
+
+    /// <summary>Made-up assessments, newest edit first (the service's order): every status, mode and a mix of languages.</summary>
+    private static readonly IReadOnlyList<AssessmentSummary> All =
+    [
+        Row(6, "Recursion quiz", AssessmentMode.Assignment, AssessmentStatus.Draft, 3, 30m, 7, 9, 40, "python"),
+        Row(5, "Loops lab", AssessmentMode.Exam, AssessmentStatus.Published, 4, 40m, 6, 16, 5, "c", "cpp"),
+        Row(4, "Arrays practice", AssessmentMode.Practice, AssessmentStatus.Published, 5, 12.5m, 5, 11, 20, "java", "python", "csharp"),
+        Row(3, "Strings quiz", AssessmentMode.Exam, AssessmentStatus.Draft, 0, 0m, 4, 8, 15),
+        Row(2, "Midterm exam", AssessmentMode.Exam, AssessmentStatus.Closed, 6, 100m, 2, 7, 0, "c", "cpp", "java", "python", "csharp"),
+        Row(1, "Variables warm-up", AssessmentMode.Practice, AssessmentStatus.Closed, 2, 10m, 1, 6, 30, "python"),
+    ];
+}

@@ -1,0 +1,221 @@
+@* Template `teacher-assessment-editor` (P05-UI-04; Tabler form layout: grouped cards in columns) with the `assessment-details-form` and
+   `assessment-settings-panel` wireframes: on the left one card with two tabs (AppTabs, s71), Details (title, instructions, mode) and
+   Submission rules (submissions allowed, penalty, feedback release), so the whole form fits in the window; on the right the questions card (the question list with points, and adding from
+   the teacher's own bank). Only what the service stores is shown: opening and closing times, classes and the time limit come with
+   scheduling (F07). Fixed rem widths, never percentages, and every sentence one string (s56/s57 lessons). Shows what it is given and
+   raises events: the real page feeds it from AssessmentEditorViewModel, the specimen from fixed made-up data. Words come from
+   AssessmentEditorText; the SERVICE decides what is valid. *@
+@using AdAstra.Application.Assessments
+@using AdAstra.Domain
+@if (Message is not null)
+{
+    <div class="col-12" id="editor-message"><AppAlert Variant="@(MessageIsError ? "danger" : "success")" Title="@Message" /></div>
+}
+@if (PublishedNotice is not null)
+{
+    <div class="col-12" id="editor-published"><AppAlert Variant="info" Title="@PublishedNotice" /></div>
+}
+<div class="col-12">
+    <div class="d-flex align-items-start gap-3" id="assessment-editor" data-changed="@(Changed ? "true" : "false")" data-readonly="@(ReadOnly ? "true" : "false")">
+        <div class="flex-shrink-0" style="width: 37rem">
+        <AppTabs Id="editor-form" Label="Assessment settings" Items="Tabs" Active="@Tab" ActiveChanged="TabChanged">
+            <div class="d-flex align-items-center mb-3">
+                <h3 class="card-title mb-0">@(Tab == AssessmentEditorViewModel.RulesTab ? "Submission rules" : "Assessment details")</h3>
+                <span class="badge ms-auto @(Status == AssessmentStatus.Published ? "bg-primary-lt" : "bg-secondary-lt")" id="editor-status">@AssessmentListText.Status(Status)</span>
+            </div>
+            @if (Tab == AssessmentEditorViewModel.RulesTab)
+            {
+                <div id="editor-rules">
+                    <NumberInput Id="editor-max-submissions" Label="Submissions allowed" Value="MaxSubmissions" ValueChanged="MaxSubmissionsChanged"
+                                 Min="1" Max="AssessmentRules.MaxSubmissionsLimit" Step="1" Disabled="ReadOnly"
+                                 Invalid="@(Error(AssessmentField.MaxSubmissions) is not null)" Feedback="@Error(AssessmentField.MaxSubmissions)"
+                                 Hint="@AssessmentEditorText.SubmissionsHint" />
+                    <NumberInput Id="editor-penalty" Label="Penalty per extra submission (%)" Value="PenaltyPercent" ValueChanged="PenaltyPercentChanged"
+                                 Min="0" Max="100" Step="0.5m" Disabled="ReadOnly"
+                                 Invalid="@(Error(AssessmentField.Penalty) is not null)" Feedback="@Error(AssessmentField.Penalty)"
+                                 Hint="@AssessmentEditorText.PenaltyHint" />
+                    <div class="mb-0">
+                        <SegmentedControl TValue="FeedbackRelease" Id="editor-feedback" Label="Feedback release" Options="Releases" Value="FeedbackRelease"
+                                          ValueChanged="FeedbackReleaseChanged" Disabled="ReadOnly" Hint="@AssessmentEditorText.FeedbackHint(FeedbackRelease)" />
+                    </div>
+                </div>
+            }
+            else
+            {
+                <div id="editor-details">
+                    <TextInput Id="editor-title" Label="Title" Required="true" Value="@Title" ValueChanged="TitleChanged" Disabled="ReadOnly"
+                               Placeholder="For example, Loops and conditionals quiz" Invalid="@(Error(AssessmentField.Title) is not null)"
+                               Feedback="@Error(AssessmentField.Title)" Hint="@AssessmentEditorText.TitleHint" maxlength="200" />
+                    <TextInput Id="editor-instructions" Label="Instructions" Rows="3" Value="@Instructions" ValueChanged="InstructionsChanged" Disabled="ReadOnly"
+                               Placeholder="What students should read before they start" Invalid="@(Error(AssessmentField.Instructions) is not null)"
+                               Feedback="@Error(AssessmentField.Instructions)" Hint="@AssessmentEditorText.InstructionsHint" />
+                    <div class="mb-0">
+                        <SegmentedControl TValue="AssessmentMode" Id="editor-mode" Label="Mode" Options="Modes" Value="Mode" ValueChanged="ModeChanged"
+                                          Disabled="ReadOnly" Hint="@AssessmentEditorText.ModeHint(Mode)" />
+                    </div>
+                </div>
+            }
+        </AppTabs>
+        </div>
+        <div class="card flex-shrink-0" style="width: 28rem" id="editor-questions">
+            <div class="card-header">
+                <h3 class="card-title">Questions</h3>
+                <div class="card-actions text-secondary small" id="editor-summary">@AssessmentEditorText.Summary(Questions.Count, TotalPoints)</div>
+            </div>
+            @if (IsNew)
+            {
+                <div class="card-body">
+                    <AppEmptyState Icon="file-code" Title="@AssessmentEditorText.SaveFirstTitle" Subtitle="@AssessmentEditorText.SaveFirstSubtitle" />
+                </div>
+            }
+            else
+            {
+                @if (Questions.Count == 0)
+                {
+                    <div class="card-body">
+                        <AppEmptyState Icon="file-code" Title="@AssessmentEditorText.NoQuestionsTitle" Subtitle="@(ReadOnly ? null : AssessmentEditorText.NoQuestionsSubtitle)" />
+                    </div>
+                }
+                else
+                {
+                    <table class="table table-vcenter card-table" style="table-layout: fixed;" id="editor-question-table">
+                        <thead>
+                            <tr>
+                                <th style="width: 2.5rem;">#</th>
+                                <th>Question</th>
+                                <th class="text-end" style="width: @(ReadOnly ? "5rem" : "9rem");">Points</th>
+                                @if (!ReadOnly)
+                                {
+                                    <th style="width: 3.25rem;"><span class="visually-hidden">Remove</span></th>
+                                }
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @for (var i = 0; i < Questions.Count; i++)
+                            {
+                                var row = Questions[i];
+                                var position = i + 1;
+                                <tr data-question-row="@row.Id">
+                                    <td class="text-secondary">@position</td>
+                                    <td>
+                                        <div class="text-truncate" title="@row.Title">@row.Title</div>
+                                        <div class="d-flex align-items-center gap-2">
+                                            <span class="text-secondary small">@AssessmentEditorText.QuestionLine(row)</span>
+                                            @if (!ReadOnly && (row.TestCount == 0 || !row.IsReady))
+                                            {
+                                                <span class="badge bg-secondary-lt" data-question-state="@(row.TestCount == 0 ? "no-tests" : "not-ready")">@(row.TestCount == 0 ? "No tests" : "Not ready")</span>
+                                            }
+                                        </div>
+                                    </td>
+                                    @if (ReadOnly)
+                                    {
+                                        <td class="text-end">@AssessmentListText.Points(row.Points)</td>
+                                    }
+                                    else
+                                    {
+                                        <td class="text-end">
+                                            <NumberInput Small="true" AriaLabel="@($"Points for question {position}")" Value="row.Points" Min="0.5m" Max="AssessmentRules.MaxPoints"
+                                                         Step="0.5m" ValueChanged="v => OnPoints.InvokeAsync((row.Id, v))" data-points-for="@row.Id" />
+                                        </td>
+                                        <td class="text-end">
+                                            <button type="button" class="btn btn-sm btn-ghost-danger btn-icon" aria-label="@($"Remove question {position}")"
+                                                    data-action="remove" @onclick="() => OnRemove.InvokeAsync(row.Id)"><Icon Name="trash" /></button>
+                                        </td>
+                                    }
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                }
+                @if (QuestionError is not null)
+                {
+                    <div class="card-body pt-0 pb-2"><div class="text-danger small" id="editor-question-error" role="alert">@QuestionError</div></div>
+                }
+                @if (!ReadOnly)
+                {
+                    <div class="card-footer" id="editor-add">
+                        @if (Bank.Count == 0)
+                        {
+                            <div class="text-secondary small">@AssessmentEditorText.EmptyBank</div>
+                        }
+                        else
+                        {
+                            <SelectInput Id="editor-add-question" Label="Add from your bank" Value="@AddQuestionId?.ToString()" ValueChanged="PickQuestion">
+                                <option value="" selected="@(AddQuestionId is null)">Choose a question…</option>
+                                @foreach (var q in Bank)
+                                {
+                                    <option value="@q.Id" selected="@(q.Id == AddQuestionId)">@AssessmentEditorText.QuestionOption(q)</option>
+                                }
+                            </SelectInput>
+                            <div class="d-flex align-items-center gap-2">
+                                <NumberInput Id="editor-add-points" AriaLabel="Points for the new question" Value="AddPoints" ValueChanged="AddPointsChanged"
+                                             Min="0.5m" Max="AssessmentRules.MaxPoints" Step="0.5m" />
+                                <span class="text-secondary">points</span>
+                                <button type="button" class="btn btn-primary ms-auto" id="editor-add-submit" @onclick="OnAdd"><Icon Name="plus" /> Add question</button>
+                            </div>
+                        }
+                    </div>
+                }
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    private static readonly IReadOnlyList<SegmentOption<AssessmentMode>> Modes =
+        Enum.GetValues<AssessmentMode>().Select(m => new SegmentOption<AssessmentMode>(m, AssessmentEditorText.Mode(m))).ToList();
+
+    private static readonly IReadOnlyList<SegmentOption<FeedbackRelease>> Releases =
+        Enum.GetValues<FeedbackRelease>().Select(r => new SegmentOption<FeedbackRelease>(r, AssessmentEditorText.Feedback(r))).ToList();
+
+    /// <summary>The tab on screen: AssessmentEditorViewModel.DetailsTab or RulesTab.</summary>
+    [Parameter] public string Tab { get; set; } = AssessmentEditorViewModel.DetailsTab;
+    [Parameter] public EventCallback<string> TabChanged { get; set; }
+    [Parameter] public bool IsNew { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public bool Changed { get; set; }
+    [Parameter] public AssessmentStatus Status { get; set; }
+    [Parameter] public string? Message { get; set; }
+    [Parameter] public bool MessageIsError { get; set; }
+    [Parameter] public string? PublishedNotice { get; set; }
+    /// <summary>The service's message for a field, or null.</summary>
+    [Parameter] public Func<AssessmentField, string?> Error { get; set; } = _ => null;
+
+    [Parameter] public string? Title { get; set; }
+    [Parameter] public EventCallback<string?> TitleChanged { get; set; }
+    [Parameter] public string? Instructions { get; set; }
+    [Parameter] public EventCallback<string?> InstructionsChanged { get; set; }
+    [Parameter] public AssessmentMode Mode { get; set; }
+    [Parameter] public EventCallback<AssessmentMode> ModeChanged { get; set; }
+    [Parameter] public decimal? MaxSubmissions { get; set; }
+    [Parameter] public EventCallback<decimal?> MaxSubmissionsChanged { get; set; }
+    [Parameter] public decimal? PenaltyPercent { get; set; }
+    [Parameter] public EventCallback<decimal?> PenaltyPercentChanged { get; set; }
+    [Parameter] public FeedbackRelease FeedbackRelease { get; set; }
+    [Parameter] public EventCallback<FeedbackRelease> FeedbackReleaseChanged { get; set; }
+
+    [Parameter] public IReadOnlyList<AssessmentQuestionView> Questions { get; set; } = [];
+    [Parameter] public decimal TotalPoints { get; set; }
+    [Parameter] public IReadOnlyList<QuestionSummary> Bank { get; set; } = [];
+    [Parameter] public long? AddQuestionId { get; set; }
+    [Parameter] public EventCallback<long?> AddQuestionIdChanged { get; set; }
+    [Parameter] public decimal? AddPoints { get; set; }
+    [Parameter] public EventCallback<decimal?> AddPointsChanged { get; set; }
+    [Parameter] public string? QuestionError { get; set; }
+    [Parameter] public EventCallback OnAdd { get; set; }
+    [Parameter] public EventCallback<(long RowId, decimal? Points)> OnPoints { get; set; }
+    [Parameter] public EventCallback<long> OnRemove { get; set; }
+
+    // A tab with a message is marked with an alert icon (the icon and the message under the field carry it, not colour alone).
+    private IReadOnlyList<TabItem> Tabs =>
+    [
+        new(AssessmentEditorViewModel.DetailsTab, "Details",
+            Icon: Marked(AssessmentField.Title, AssessmentField.Instructions, AssessmentField.Mode) ? "alert-circle" : null),
+        new(AssessmentEditorViewModel.RulesTab, "Submission rules",
+            Icon: Marked(AssessmentField.MaxSubmissions, AssessmentField.Penalty, AssessmentField.FeedbackRelease) ? "alert-circle" : null),
+    ];
+
+    private bool Marked(params AssessmentField[] fields) => fields.Any(f => Error(f) is not null);
+
+    private Task PickQuestion(string? value) => AddQuestionIdChanged.InvokeAsync(long.TryParse(value, out var id) ? id : null);
+}

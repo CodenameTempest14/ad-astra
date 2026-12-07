@@ -1,0 +1,92 @@
+@page "/assessments/new"
+@page "/assessments/{Id:long}"
+@using AdAstra.Application.Assessments
+@inject AssessmentEditorViewModel Model
+@inject NavigationManager Navigation
+@* Screen `teacher-assessment-editor` (P05-UI-04: create, save, reopen, edit and publish an assessment). The rules live in
+   AssessmentService (permission, owner only, field rules, draft only, what publishing needs), AssessmentEditorViewModel (the form,
+   messages per field, the question list, the publish dialog) and AssessmentEditorText (the words); this file only binds them. A fresh
+   view model per visit (registered transient). After the first save the address becomes /assessments/{id} (replacing /new in the
+   history), and the same page goes on without reading again. *@
+<PageTitle>@(Model.IsNew ? "New assessment" : "Assessment") - Ad Astra</PageTitle>
+<PageHeader Pretitle="Teaching" Title="@(Model.IsNew ? "New assessment" : Model.IsReadOnly ? "Assessment" : "Edit assessment")">
+    @if (Model.Loaded && !Model.AccessDenied && !Model.NotFound)
+    {
+        <AssessmentEditorActions IsNew="Model.IsNew" ReadOnly="Model.IsReadOnly" Changed="Model.IsChanged" Busy="Model.Busy"
+                                 OnSave="SaveAsync" OnDiscard="Model.Discard" OnPublish="Model.OpenPublish" OnPreview="Preview" />
+    }
+</PageHeader>
+<PageBody>
+    @if (!Model.Loaded)
+    {
+        <div class="col-12"><div class="d-flex align-items-center gap-2 text-secondary"><AppSpinner Small Label="Loading…" /> Loading…</div></div>
+    }
+    else if (Model.AccessDenied)
+    {
+        <div class="col-12"><AppAlert Variant="danger" Title="@(Model.Message ?? "")" /></div>
+    }
+    else if (Model.NotFound)
+    {
+        <div class="col-12">
+            <AppCard>
+                <AppEmptyState Icon="file-code" Title="@AssessmentEditorText.NotFoundTitle" Subtitle="@AssessmentEditorText.NotFoundSubtitle">
+                    <a class="btn" id="editor-notfound-back" href="assessments">Back to assessments</a>
+                </AppEmptyState>
+            </AppCard>
+        </div>
+    }
+    else
+    {
+        <AssessmentEditorView Tab="@Model.Tab" TabChanged="v => Model.Tab = v" IsNew="Model.IsNew" ReadOnly="Model.IsReadOnly" Changed="Model.IsChanged" Status="Model.Status"
+                              Message="@Model.Message" MessageIsError="Model.MessageIsError"
+                              PublishedNotice="@(Model.PublishedUtc is { } at ? AssessmentEditorText.PublishedNotice(at, Model.Zone) : null)"
+                              Error="Model.Error"
+                              Title="@Model.Title" TitleChanged="v => Model.Title = v ?? string.Empty"
+                              Instructions="@Model.Instructions" InstructionsChanged="v => Model.Instructions = v ?? string.Empty"
+                              Mode="Model.Mode" ModeChanged="v => Model.Mode = v"
+                              MaxSubmissions="Model.MaxSubmissions" MaxSubmissionsChanged="v => Model.MaxSubmissions = v"
+                              PenaltyPercent="Model.PenaltyPercent" PenaltyPercentChanged="v => Model.PenaltyPercent = v"
+                              FeedbackRelease="Model.FeedbackRelease" FeedbackReleaseChanged="v => Model.FeedbackRelease = v"
+                              Questions="Model.Questions" TotalPoints="Model.TotalPoints" Bank="Model.Bank"
+                              AddQuestionId="Model.AddQuestionId" AddQuestionIdChanged="v => Model.AddQuestionId = v"
+                              AddPoints="Model.AddPoints" AddPointsChanged="v => Model.AddPoints = v"
+                              QuestionError="@Model.QuestionError" OnAdd="AddAsync" OnPoints="PointsAsync" OnRemove="RemoveAsync" />
+    }
+</PageBody>
+
+<PublishAssessmentDialog Open="Model.PublishOpen" AssessmentTitle="@Model.Title" Checks="Model.PublishChecks" CanPublish="Model.CanPublish"
+                         Problems="Model.PublishProblems" Busy="Model.Busy" OnConfirm="PublishAsync" OnClose="Model.ClosePublish" />
+
+@code {
+    [Parameter] public long? Id { get; set; }
+
+    private bool started;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        // The first visit reads; a later change of address reads again, except the one the first save makes (/new -> /{id}).
+        if (started && Id == Model.Id) return;
+        started = true;
+        await Model.LoadAsync(Id);
+    }
+
+    private async Task SaveAsync()
+    {
+        var wasNew = Model.IsNew;
+        if (await Model.SaveAsync() && wasNew) Navigation.NavigateTo($"assessments/{Model.Id}", replace: true);
+    }
+
+    // P05-UI-06: the preview reads what is saved; the button is off while there are unsaved changes.
+    private void Preview()
+    {
+        if (Model.Id is { } id && !Model.IsChanged) Navigation.NavigateTo($"assessments/{id}/preview");
+    }
+
+    private async Task AddAsync() => await Model.AddQuestionAsync();
+
+    private async Task PointsAsync((long RowId, decimal? Points) change) => await Model.SetPointsAsync(change.RowId, change.Points);
+
+    private async Task RemoveAsync(long rowId) => await Model.RemoveQuestionAsync(rowId);
+
+    private async Task PublishAsync() => await Model.ConfirmPublishAsync();
+}

@@ -1,0 +1,90 @@
+@* Template `tabs` (Tabler card-header tabs, no Tabler JS: D-029). A card whose header holds the tabs and whose body is the one
+   tab panel; the caller shows the content of the Active tab inside it. Buttons with role="tab", only the chosen tab in the Tab
+   order, arrow keys / Home / End move and choose (RovingSelection, WAI-ARIA tabs with automatic activation). *@
+@using AdAstra.UI.Components.Icons
+@using Microsoft.AspNetCore.Components.Web
+<div class="@("card" + (Class is null ? "" : " " + Class))" id="@Id">
+    <div class="card-header">
+        <ul class="nav nav-tabs card-header-tabs" role="tablist" aria-label="@Label">
+            @for (var i = 0; i < Items.Count; i++)
+            {
+                var index = i;
+                var item = Items[i];
+                var chosen = item.Key == current;
+                <li class="nav-item" role="presentation">
+                    <button type="button" role="tab" id="@TabId(item.Key)" data-tab="@item.Key"
+                            class="@("nav-link" + (chosen ? " active" : "") + (item.Disabled ? " disabled" : ""))"
+                            aria-selected="@(chosen ? "true" : "false")" aria-controls="@PanelId" tabindex="@(chosen ? "0" : "-1")"
+                            disabled="@item.Disabled" @ref="buttons[index]"
+                            @onclick="() => ChooseAsync(index, false)" @onkeydown="e => OnKeyDownAsync(e, index)">
+                        @if (item.Icon is not null)
+                        {
+                            <Icon Name="@item.Icon" Class="me-2" />
+                        }
+                        @item.Title
+                        @if (item.Count is { } count)
+                        {
+                            <span class="badge bg-secondary-lt ms-2">@count</span>
+                        }
+                    </button>
+                </li>
+            }
+        </ul>
+    </div>
+    <div class="card-body" role="tabpanel" id="@PanelId" aria-labelledby="@(current is null ? null : TabId(current))" tabindex="0">
+        @ChildContent
+    </div>
+</div>
+
+@code {
+    private static int next;
+    private readonly string autoId = "tabs" + Interlocked.Increment(ref next);
+    private ElementReference[] buttons = [];
+    private string? current;
+    private int? focusIndex;
+
+    [Parameter, EditorRequired] public IReadOnlyList<TabItem> Items { get; set; } = [];
+    /// <summary>Key of the chosen tab. When null (or naming a missing or disabled tab), the first enabled tab is chosen.</summary>
+    [Parameter] public string? Active { get; set; }
+    [Parameter] public EventCallback<string> ActiveChanged { get; set; }
+    /// <summary>The accessible name of the tab list (screen readers), e.g. "Question parts".</summary>
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public string? Id { get; set; }
+    [Parameter] public string? Class { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+
+    private string Prefix => Id ?? autoId;
+    private string PanelId => Prefix + "-panel";
+    private string TabId(string key) => Prefix + "-tab-" + key;
+
+    protected override void OnParametersSet()
+    {
+        if (buttons.Length != Items.Count) buttons = new ElementReference[Items.Count];
+        current = Items.FirstOrDefault(t => t.Key == Active && !t.Disabled)?.Key ?? Items.FirstOrDefault(t => !t.Disabled)?.Key;
+    }
+
+    private async Task ChooseAsync(int index, bool focus)
+    {
+        var item = Items[index];
+        if (item.Disabled) return;
+        if (focus) focusIndex = index;
+        if (item.Key == current) return;
+        current = item.Key;
+        await ActiveChanged.InvokeAsync(item.Key);
+    }
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs e, int index)
+    {
+        if (RovingSelection.Move(Items.Select(t => t.Disabled).ToArray(), index, e.Key) is { } target && target != index)
+            await ChooseAsync(target, focus: true);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (focusIndex is { } i && i < buttons.Length)
+        {
+            focusIndex = null;
+            await buttons[i].FocusAsync();
+        }
+    }
+}

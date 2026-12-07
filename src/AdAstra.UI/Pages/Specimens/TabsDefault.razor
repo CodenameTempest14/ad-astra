@@ -1,0 +1,31 @@
+@* Specimen for the `tabs` target (design/targets/tabs/default.html): the tab sets the P05 screens use, built from AppTabs.
+   Fixed column widths (rem), never percentages (s56 lesson). *@
+<div style="padding: 32px; display: grid; grid-template-columns: repeat(2, 34rem); gap: 1rem; align-items: start;">
+    <AppTabs Id="tq" Label="Question parts" Items="questionTabs" Active="statement">
+        <h3 class="card-title">Statement</h3>
+        <p class="mb-0">Write what the program must do. Markdown is allowed; HTML is shown as plain text.</p>
+    </AppTabs>
+    <AppTabs Id="ta" Label="Assessment" Items="assessmentTabs" Active="questions">
+        <h3 class="card-title">Questions</h3>
+        <p class="mb-0">Three questions, 30 points in total.</p>
+    </AppTabs>
+    <AppTabs Id="td" Label="Draft assessment" Items="draftTabs" Active="details">
+        <h3 class="card-title">Details</h3>
+        <p class="mb-0">Results open after the assessment is published.</p>
+    </AppTabs>
+    <AppTabs Id="tt" Label="Test cases" Items="testTabs" Active="hidden">
+        <h3 class="card-title">Hidden tests</h3>
+        <p class="mb-0">Students see only how many there are, never their input or expected output.</p>
+    </AppTabs>
+</div>
+
+@code {
+    private readonly TabItem[] questionTabs =
+        [new("statement", "Statement"), new("starter", "Starter code"), new("tests", "Test cases", Count: 5), new("scoring", "Scoring")];
+    private readonly TabItem[] assessmentTabs =
+        [new("details", "Details", Icon: "settings"), new("questions", "Questions", Count: 3, Icon: "file-code"), new("preview", "Preview", Icon: "eye")];
+    private readonly TabItem[] draftTabs =
+        [new("details", "Details"), new("questions", "Questions", Count: 0), new("results", "Results", Disabled: true)];
+    private readonly TabItem[] testTabs =
+        [new("visible", "Visible tests", Count: 2), new("hidden", "Hidden tests", Count: 3)];
+}

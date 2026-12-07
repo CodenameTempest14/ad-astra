@@ -60,6 +60,18 @@ public partial class App : System.Windows.Application
         services.AddSingleton<AdAstra.Execution.Toolchains.IExecutableLocator, AdAstra.Execution.Toolchains.PathExecutableLocator>();
         services.AddSingleton<AdAstra.Execution.Toolchains.IProcessRunner, AdAstra.Execution.Toolchains.SystemProcessRunner>();
         services.AddSingleton<AdAstra.Application.Toolchains.IToolchainService, AdAstra.Execution.Toolchains.ToolchainService>();   // template `shared-toolchain-status`
+        // The execution engine (P03), wired into the app in s69 for the reference-solution check. ONE LanguageExecutor (its
+        // toolchain answer is detected once) behind ONE ConcurrencyLimitedExecutor: every caller on this PC shares the same
+        // line, so the limit means something (D-036). Nothing may build its own executor; ask for ICodeExecutor.
+        services.AddSingleton<AdAstra.Execution.Running.IUntrustedProcessRunner, AdAstra.Execution.Running.UntrustedProcessRunner>();
+        services.AddSingleton(sp => new AdAstra.Execution.Languages.LanguageExecutor(
+            sp.GetRequiredService<AdAstra.Application.Toolchains.IToolchainService>(),
+            sp.GetRequiredService<AdAstra.Execution.Running.IUntrustedProcessRunner>(),
+            [new AdAstra.Execution.Languages.CAdapter(), new AdAstra.Execution.Languages.CppAdapter(), new AdAstra.Execution.Languages.JavaAdapter(),
+             new AdAstra.Execution.Languages.PythonAdapter(), new AdAstra.Execution.Languages.CSharpAdapter()],
+            paths.RunsFolder));
+        services.AddSingleton<AdAstra.Application.Execution.ICodeExecutor>(sp => new AdAstra.Application.Execution.ConcurrencyLimitedExecutor(
+            sp.GetRequiredService<AdAstra.Execution.Languages.LanguageExecutor>(), AdAstra.Application.Execution.ConcurrencyLimitedExecutor.DefaultLimit));
         services.AddSingleton<AdAstra.Application.Data.IAppDbContextFactory>(new AppDbContextFactory(paths.DatabaseFile));   // P04-05: one short-lived context per service operation
         services.AddSingleton<AdAstra.Application.Accounts.IPasswordHasher, AdAstra.Infrastructure.Security.Pbkdf2PasswordHasher>();   // P04-02, D-037 (stateless)
         services.AddSingleton<AdAstra.Application.Accounts.ICurrentSession, AdAstra.Application.Accounts.CurrentSession>();   // P04-04 (the signed-in actor)
@@ -67,6 +79,16 @@ public partial class App : System.Windows.Application
         services.AddSingleton<AdAstra.Application.Accounts.AccountAdministrationService>();                                  // P04-03a/04 (roles, deactivate)
         services.AddSingleton<AdAstra.Application.Academic.AcademicStructureService>();   // P04-F03, F-ADM-04 (stateless; one context per call)
         services.AddSingleton<AdAstra.Application.Academic.MyClassesService>();   // P04-F06, F-TCH-02 (read-only; a teacher sees only their own sections)
+        services.AddSingleton<AdAstra.Application.Assessments.QuestionService>();   // P05-02, F-TCH-03/04 (stateless; one context per call)
+        services.AddSingleton<AdAstra.Application.Assessments.TestCaseService>();   // P05-03, F-TCH-07 (stateless; one context per call)
+        services.AddSingleton<AdAstra.Application.Assessments.AssessmentService>();   // P05-04, D-044 (stateless; one context per call)
+        services.AddSingleton<AdAstra.Application.Assessments.ReferenceSolutionService>();   // P05-F04/F05, F-TCH-05/06 (runs through the shared ICodeExecutor)
+        services.AddSingleton<AdAstra.Application.Dashboard.TeacherDashboardService>();   // P05-F01, F-TCH-01 (read-only; own classes and assessments only)
+        services.AddTransient<AdAstra.Application.Dashboard.TeacherDashboardViewModel>();   // P05-UI-02 (one per visit to /, so the figures are read again)
+        services.AddTransient<AdAstra.Application.Assessments.AssessmentListViewModel>();   // P05-UI-03 (one per visit to /assessments; filters and dialog start fresh)
+        services.AddTransient<AdAstra.Application.Assessments.AssessmentEditorViewModel>();   // P05-UI-04 (one per visit to the editor; the form starts fresh)
+        services.AddTransient<AdAstra.Application.Assessments.QuestionEditorViewModel>();   // P05-UI-05 (one per visit to the question editor)
+        services.AddTransient<AdAstra.Application.Assessments.AssessmentPreviewViewModel>();   // P05-UI-06 (one per visit to the preview)
         services.AddSingleton<AdAstra.Application.Import.IClassListFileReader, AdAstra.Infrastructure.Import.ClassListFileReader>();   // P04-F02, D-039 (.csv / .xlsx, stateless)
         services.AddSingleton<AdAstra.Application.Import.ClassListImportService>();   // P04-F02, F-ADM-03 (stateless; one context per call)
         services.AddSingleton<AdAstra.Application.Accounts.AuthenticationService>();   // P04-03 (stateless; one context per call)
@@ -109,8 +131,30 @@ public partial class App : System.Windows.Application
             // P04-F04: only on a database that opened, and never in visual-test mode (frozen clock; the passes need a fixed list).
             Services.GetRequiredService<AdAstra.Application.Backup.ScheduledBackupRunner>().Start();
         }
+        if (!visualTest.Enabled) _ = DetectToolchainsAsync(Services.GetRequiredService<AdAstra.Execution.Languages.LanguageExecutor>(), log);
 
         new MainWindow(Services).Show();
+    }
+
+    /// <summary>
+    /// s21 carry (done s69): probe the five toolchains in the background at start-up, so the first run (a teacher's reference
+    /// check) does not wait seconds for it. The window does not wait. Not in visual-test mode: the passes need no compilers,
+    /// and starting gcc/java/dotnet there only slows them. Logs what was found; never stops start-up.
+    /// </summary>
+    private static async Task DetectToolchainsAsync(AdAstra.Execution.Languages.LanguageExecutor engine, ILogger log)
+    {
+        try
+        {
+            foreach (var t in await engine.DetectToolchainsAsync())
+            {
+                if (t.Found) log.LogInformation("Toolchain {Language}: {Version} at {Path}", t.DisplayName, t.Version, t.Path);
+                else log.LogWarning("Toolchain {Language} not usable: {Why}", t.DisplayName, t.Problem?.Why);
+            }
+        }
+        catch (Exception ex)
+        {
+            log.LogWarning(ex, "Toolchain detection at start-up failed; every run will answer with an internal error until Ad Astra is restarted");
+        }
     }
 
     /// <summary>

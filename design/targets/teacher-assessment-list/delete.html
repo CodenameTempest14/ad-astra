@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Target: teacher-assessment-list / delete</title>
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/components.css">
+<style>html, body { margin: 0; }</style>
+</head>
+<body>
+<div id="app"><div class="page"><aside class="navbar navbar-vertical navbar-expand-lg" aria-label="Main navigation"><div class="container-fluid"><div class="navbar-brand"><a href="https://0.0.0.1/" class="d-inline-flex align-items-center text-reset text-decoration-none"><img src="../../../src/AdAstra.UI/wwwroot/img/ad-astra-logo.svg" width="32" height="32" alt="" class="navbar-brand-image">
+                <span class="ms-2 fs-3">Ad Astra</span></a></div>
+        <div class="collapse navbar-collapse" id="sidebar-menu"><ul class="navbar-nav pt-lg-3"><li class="nav-section-title">Teaching</li>
+<li class="nav-item"><a class="nav-link" href=""><span class="nav-link-icon"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l-2 0l9 -9l9 9l-2 0 M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2 -2v-7 M9 21v-6a2 2 0 0 1 2 -2h2a2 2 0 0 1 2 2v6"></path></svg></span><span class="nav-link-title">Dashboard</span></a></li><li class="nav-item active"><a class="nav-link" href="assessments" aria-current="page"><span class="nav-link-icon"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3v4a1 1 0 0 0 1 1h4 M17 21h-10a2 2 0 0 1 -2 -2v-14a2 2 0 0 1 2 -2h7l5 5v11a2 2 0 0 1 -2 2z M10 13l-1 2l1 2 M14 13l1 2l-1 2"></path></svg></span><span class="nav-link-title">Assessments</span></a></li><li class="nav-item"><a class="nav-link" href="question-bank"><span class="nav-link-icon"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 6m-8 0a8 3 0 1 0 16 0a8 3 0 1 0 -16 0 M4 6v6a8 3 0 0 0 16 0v-6 M4 12v6a8 3 0 0 0 16 0v-6"></path></svg></span><span class="nav-link-title">Question bank</span></a></li><li class="nav-section-title">Results</li>
+<li class="nav-item"><a class="nav-link" href="gradebook"><span class="nav-link-icon"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5a2 2 0 0 1 2 -2h14a2 2 0 0 1 2 2v14a2 2 0 0 1 -2 2h-14a2 2 0 0 1 -2 -2v-14z M3 10h18 M10 3v18"></path></svg></span><span class="nav-link-title">Gradebook</span></a></li><li class="nav-item"><a class="nav-link" href="clarifications"><span class="nav-link-icon"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 20l1.3 -3.9c-2.324 -3.437 -1.426 -7.872 2.1 -10.374c3.526 -2.501 8.59 -2.296 11.845 .48c3.255 2.777 3.695 7.266 1.029 10.501c-2.666 3.235 -7.615 4.215 -11.574 2.293l-4.7 1"></path></svg></span><span class="nav-link-title">Clarifications</span></a></li></ul><div class="navbar-side"><div class="d-flex align-items-center px-3 py-2 border-top"><span class="avatar avatar-sm">ST</span>
+    <div class="ms-2 lh-sm"><div>Sample Teacher</div>
+        <div class="small text-secondary">Teacher</div></div>
+    <button type="button" class="btn btn-ghost-secondary btn-icon ms-auto" aria-label="Sign out" title="Sign out"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 8v-2a2 2 0 0 0 -2 -2h-7a2 2 0 0 0 -2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2 -2v-2 M9 12h12l-3 -3 M18 15l3 -3"></path></svg></button></div></div></div></div></aside>
+    <div class="page-wrapper"><header class="navbar navbar-expand-md d-print-none"><div class="container-fluid"><ol class="breadcrumb" aria-label="Breadcrumb"><li class="breadcrumb-item">Teaching</li><li class="breadcrumb-item active" aria-current="page">Assessments</li></ol>
+        <div class="navbar-nav flex-row ms-auto"><div class="nav-item"><div class="dropdown"><button type="button" class="btn btn-ghost-secondary btn-icon" aria-label="Theme" title="Theme" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21a9 9 0 0 1 0 -18c4.97 0 9 3.582 9 8c0 1.06 -.474 2.078 -1.318 2.828c-.844 .75 -1.989 1.172 -3.182 1.172h-2.5a2 2 0 0 0 -1 3.75a1.3 1.3 0 0 1 -1 2.25 M8.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M12.5 7.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M16.5 10.5m-1 0a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path></svg></button></div></div></div></div></header>
+        <div class="page-header d-print-none"><div class="container-xl"><div class="row g-2 align-items-center"><div class="col"><div class="page-pretitle">Teaching</div><h2 class="page-title">Assessments</h2></div><div class="col-auto ms-auto d-print-none"><a class="btn btn-primary" href="assessments/new"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5l0 14 M5 12l14 0"></path></svg> New assessment</a></div></div></div></div>
+    <div class="page-body"><div class="container-xl"><div class="row row-cards"><div class="col-12"><div class="card"><div class="card-body py-3"><div class="d-flex align-items-center gap-2"><div class="input-icon" style="width: 260px;"><span class="input-icon-addon"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 10a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M21 21l-6 -6"></path></svg></span>
+                <input id="assessments-search" type="search" class="form-control" placeholder="Search by title" aria-label="Search assessments" autocomplete="off" value=""></div>
+            <select id="assessments-status" class="form-select" style="width: 160px;" aria-label="Status"><option value="" selected="">All statuses</option>
+                <option value="Draft">Draft</option>
+                <option value="Published">Published</option>
+                <option value="Closed">Closed</option></select>
+            <span class="text-secondary ms-auto" id="assessments-count" role="status">6 assessments</span></div></div></div></div>
+        <div class="col-12"><div class="card"><div class="table-responsive" style="overflow: visible;"><table class="table table-vcenter table-hover card-table" style="table-layout: fixed;" id="assessments-table"><thead><tr><th style="width: 16rem;">Title</th>
+                    <th style="width: 13rem;">Languages</th>
+                    <th style="width: 7.5rem;">Status</th>
+                    <th class="text-end" style="width: 6.5rem;">Questions</th>
+                    <th class="text-end" style="width: 5.5rem;">Points</th>
+                    <th style="width: 10rem;">Updated</th>
+                    <th><span class="visually-hidden">Actions</span></th></tr></thead>
+            <tbody><tr data-assessment-id="6"><td><div class="text-truncate" title="Recursion quiz">Recursion quiz</div>
+                            <div class="text-secondary small">Assignment</div></td>
+                        <td class="text-secondary"><div class="text-truncate" title="Python">Python</div></td>
+                        <td><span class="badge bg-secondary-lt">Draft</span></td>
+                        <td class="text-end">3</td>
+                        <td class="text-end">30</td>
+                        <td class="text-secondary">7 Dec 2026, 09:40</td>
+                        <td><div class="d-flex justify-content-end gap-1"><a class="btn btn-sm btn-ghost-primary" href="assessments/6" data-action="open">Open</a><div class="dropdown"><button type="button" class="btn btn-sm btn-ghost-secondary btn-icon" aria-label="More actions" title="More actions" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path></svg></button></div></div></td></tr><tr data-assessment-id="5"><td><div class="text-truncate" title="Loops lab">Loops lab</div>
+                            <div class="text-secondary small">Exam</div></td>
+                        <td class="text-secondary"><div class="text-truncate" title="C, C++">C, C++</div></td>
+                        <td><span class="badge bg-primary-lt">Published</span></td>
+                        <td class="text-end">4</td>
+                        <td class="text-end">40</td>
+                        <td class="text-secondary">6 Dec 2026, 16:05</td>
+                        <td><div class="d-flex justify-content-end gap-1"><a class="btn btn-sm btn-ghost-primary" href="assessments/5" data-action="open">Open</a><span class="btn btn-sm btn-icon invisible" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path></svg></span></div></td></tr><tr data-assessment-id="4"><td><div class="text-truncate" title="Arrays practice">Arrays practice</div>
+                            <div class="text-secondary small">Practice</div></td>
+                        <td class="text-secondary"><div class="text-truncate" title="Java, Python, C#">Java, Python, C#</div></td>
+                        <td><span class="badge bg-primary-lt">Published</span></td>
+                        <td class="text-end">5</td>
+                        <td class="text-end">12.5</td>
+                        <td class="text-secondary">5 Dec 2026, 11:20</td>
+                        <td><div class="d-flex justify-content-end gap-1"><a class="btn btn-sm btn-ghost-primary" href="assessments/4" data-action="open">Open</a><span class="btn btn-sm btn-icon invisible" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path></svg></span></div></td></tr><tr data-assessment-id="3"><td><div class="text-truncate" title="Strings quiz">Strings quiz</div>
+                            <div class="text-secondary small">Exam</div></td>
+                        <td class="text-secondary"><div class="text-truncate" title="None yet">None yet</div></td>
+                        <td><span class="badge bg-secondary-lt">Draft</span></td>
+                        <td class="text-end">0</td>
+                        <td class="text-end">0</td>
+                        <td class="text-secondary">4 Dec 2026, 08:15</td>
+                        <td><div class="d-flex justify-content-end gap-1"><a class="btn btn-sm btn-ghost-primary" href="assessments/3" data-action="open">Open</a><div class="dropdown"><button type="button" class="btn btn-sm btn-ghost-secondary btn-icon" aria-label="More actions" title="More actions" aria-haspopup="true" aria-expanded="false"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path></svg></button></div></div></td></tr><tr data-assessment-id="2"><td><div class="text-truncate" title="Midterm exam">Midterm exam</div>
+                            <div class="text-secondary small">Exam</div></td>
+                        <td class="text-secondary"><div class="text-truncate" title="C, C++, Java, Python, C#">C, C++, Java, Python, C#</div></td>
+                        <td><span class="badge bg-secondary-lt">Closed</span></td>
+                        <td class="text-end">6</td>
+                        <td class="text-end">100</td>
+                        <td class="text-secondary">2 Dec 2026, 07:00</td>
+                        <td><div class="d-flex justify-content-end gap-1"><a class="btn btn-sm btn-ghost-primary" href="assessments/2" data-action="open">Open</a><span class="btn btn-sm btn-icon invisible" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path></svg></span></div></td></tr><tr data-assessment-id="1"><td><div class="text-truncate" title="Variables warm-up">Variables warm-up</div>
+                            <div class="text-secondary small">Practice</div></td>
+                        <td class="text-secondary"><div class="text-truncate" title="Python">Python</div></td>
+                        <td><span class="badge bg-secondary-lt">Closed</span></td>
+                        <td class="text-end">2</td>
+                        <td class="text-end">10</td>
+                        <td class="text-secondary">1 Dec 2026, 06:30</td>
+                        <td><div class="d-flex justify-content-end gap-1"><a class="btn btn-sm btn-ghost-primary" href="assessments/1" data-action="open">Open</a><span class="btn btn-sm btn-icon invisible" aria-hidden="true"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 12a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 19a1 1 0 1 0 2 0a1 1 0 1 0 -2 0 M11 5a1 1 0 1 0 2 0a1 1 0 1 0 -2 0"></path></svg></span></div></td></tr></tbody></table></div></div></div></div></div></div>
+    <div class="modal modal-blur d-block" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="modal-title-3417db8d"><div class="modal-dialog modal-dialog-centered" role="document"><div class="modal-content"><div class="modal-header"><h5 class="modal-title" id="modal-title-3417db8d">Delete this draft?</h5><button type="button" class="btn-close" aria-label="Close"></button></div>
+                <div class="modal-body"><div class="mb-3"><div class="fw-medium">Recursion quiz</div>
+                <div class="text-secondary small">Draft · Assignment · 3 questions</div></div>
+            <p class="mb-0">The draft and its list of questions are removed. The questions themselves stay in your question bank.</p></div><div class="modal-footer"><button type="button" class="btn me-auto" id="assessment-delete-cancel">Cancel</button>
+        <button type="button" class="btn btn-danger" id="assessment-delete-submit">Delete draft</button></div></div></div></div><div class="modal-backdrop show"></div></div></div>
+<div class="toast-container position-fixed bottom-0 end-0 p-3"></div></div>
+</body>
+</html>

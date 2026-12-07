@@ -32,18 +32,42 @@
 
   window.adAstra = window.adAstra || {};
   window.adAstra.monaco = {
-    // Creates an editor in `element`; returns an id for the other calls.
-    async create(element, language, value, theme, readOnly) {
+    // Creates an editor in `element`; returns an id for the other calls. `owner` (optional, a .NET object reference) is told
+    // every change of the text with OnEditorChanged(text) (P05-06), so the page holds what the teacher typed. `label` names the
+    // editor for screen readers.
+    async create(element, language, value, theme, readOnly, owner, label) {
       const monaco = await load();
       const editor = monaco.editor.create(element, {
         value, language, theme, readOnly, automaticLayout: true, minimap: { enabled: false },
         fontFamily: '"JetBrains Mono", "Cascadia Mono", Consolas, monospace', fontSize: 14,
+        // Nothing drawn on a canvas and no highlight of an unfocused line, so a screen with an editor compares the same each time.
+        overviewRulerLanes: 0, overviewRulerBorder: false, hideCursorInOverviewRuler: true, renderLineHighlightOnlyWhenFocus: true,
+        scrollBeyondLastLine: false, ariaLabel: label || 'Code editor',
+        // No translate3d layers: text on its own compositor layer is drawn differently by WebView2 and Chromium (s75 pass).
+        disableLayerHinting: true,
       });
       const id = nextId++;
       editors.set(id, editor);
+      if (owner) {
+        editor.onDidChangeModelContent((e) => {
+          if (e.isFlush) return;   // setValue from .NET: the page already holds that text
+          owner.invokeMethodAsync('OnEditorChanged', editor.getValue());
+        });
+      }
       element.dataset.monacoReady = theme;
       return id;
     },
+    // The page put a different text in (Discard, a reload): replace it without telling .NET back.
+    setValue(id, value) {
+      const editor = editors.get(id);
+      if (editor && editor.getValue() !== value) editor.setValue(value);
+    },
+    async setLanguage(id, language) {
+      const monaco = await load();
+      const editor = editors.get(id);
+      if (editor) monaco.editor.setModelLanguage(editor.getModel(), language);
+    },
+    setReadOnly(id, readOnly) { editors.get(id)?.updateOptions({ readOnly }); },
     // The Monaco theme is global (all editors on the page share it).
     async setTheme(theme) {
       const monaco = await load();

@@ -1,0 +1,397 @@
+using System.Globalization;
+using AdAstra.Application.Accounts;
+using AdAstra.Application.Data;
+using AdAstra.Domain;
+using Microsoft.EntityFrameworkCore;
+
+namespace AdAstra.Application.Assessments;
+
+/// <summary>
+/// P05-04 / D-044: a teacher's assessments, from Draft to Published. Edits need <see cref="Permission.ManageAssessments"/>
+/// (reads too: assessments are not shared), publishing needs <see cref="Permission.PublishAssessment"/>; each is checked first.
+/// Rules held here:
+/// <list type="bullet">
+/// <item>only the owner reads or changes an assessment; a foreign or missing id answers NotFound;</item>
+/// <item>only the owner's own bank questions go in (a shared one is cloned first), each once, with points above 0;</item>
+/// <item>a draft reads the live bank questions; <see cref="PublishAsync"/> checks every question is ready and has tests, then,
+/// in ONE transaction, freezes a copy of each question and its tests and sets Published (D-044);</item>
+/// <item>after that nothing changes: every edit, delete and a second publish answer NotDraft, and the assessment is read
+/// from its frozen copy only, so later bank edits never reach it;</item>
+/// <item>audit rows name the assessment and question titles and counts, never a test's input or expected output.</item>
+/// </list>
+/// </summary>
+public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard, TimeProvider clock)
+{
+    // ---- reading ---------------------------------------------------------------------------------------------
+
+    /// <summary>The actor's own assessments, the most recently edited first.</summary>
+    public async Task<IReadOnlyList<AssessmentSummary>> ListAsync(Actor? actor)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAssessments, "ListAssessments");
+
+        using var db = factory.Create();
+        var me = actor!.UserId;
+        var rows = await db.Assessments.AsNoTracking().Where(a => a.OwnerUserId == me).ToListAsync();
+        if (rows.Count == 0) return [];
+
+        var ids = rows.Select(a => a.Id).ToList();
+        // One row per question: its points, plus both languages; which one counts depends on the assessment's status (D-044).
+        var questions = (await (from aq in db.AssessmentQuestions.AsNoTracking()
+                                join q in db.Questions.AsNoTracking() on aq.QuestionId equals q.Id
+                                where ids.Contains(aq.AssessmentId)
+                                select new { aq.AssessmentId, aq.Points, Live = q.Language, aq.FrozenLanguage }).ToListAsync())
+            .ToLookup(q => q.AssessmentId);
+
+        return rows
+            .OrderByDescending(a => a.UpdatedUtc).ThenByDescending(a => a.Id)
+            .Select(a =>
+            {
+                var mine = questions[a.Id].ToList();
+                var languages = mine.Select(q => a.Status == AssessmentStatus.Draft ? q.Live : q.FrozenLanguage ?? "").ToHashSet();
+                return new AssessmentSummary(a.Id, a.Title, a.Mode, a.Status, mine.Count, mine.Sum(q => q.Points), a.UpdatedUtc, a.PublishedUtc,
+                    QuestionRules.Languages.Where(languages.Contains).ToList());
+            })
+            .ToList();
+    }
+
+    /// <summary>The assessment for the editor, or null when it doesn't exist or is another teacher's.</summary>
+    public async Task<AssessmentView?> GetAsync(Actor? actor, long id)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAssessments, "ViewAssessment");
+
+        using var db = factory.Create();
+        var a = await db.Assessments.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.OwnerUserId == actor!.UserId);
+        if (a is null) return null;
+
+        var rows = await db.AssessmentQuestions.AsNoTracking().Where(q => q.AssessmentId == id).OrderBy(q => q.Position).ToListAsync();
+        var questions = new List<AssessmentQuestionView>(rows.Count);
+        if (a.Status == AssessmentStatus.Draft)
+        {
+            // A draft shows the live bank question.
+            var bankIds = rows.Select(r => r.QuestionId).ToList();
+            var bank = await db.Questions.AsNoTracking().Where(q => bankIds.Contains(q.Id)).ToDictionaryAsync(q => q.Id);
+            var counts = await CountsAsync(db.TestCases.AsNoTracking().Where(t => bankIds.Contains(t.QuestionId)).Select(t => t.QuestionId));
+            questions.AddRange(rows.Select(r => new AssessmentQuestionView(r.Id, r.QuestionId, r.Position, r.Points, bank[r.QuestionId].Title,
+                bank[r.QuestionId].Language, bank[r.QuestionId].IsReady, counts.GetValueOrDefault(r.QuestionId), IsFrozen: false)));
+        }
+        else
+        {
+            // Published or closed: the frozen copy only, never the bank (D-044).
+            var rowIds = rows.Select(r => r.Id).ToList();
+            var counts = await CountsAsync(db.AssessmentTestCases.AsNoTracking().Where(t => rowIds.Contains(t.AssessmentQuestionId)).Select(t => t.AssessmentQuestionId));
+            questions.AddRange(rows.Select(r => new AssessmentQuestionView(r.Id, r.QuestionId, r.Position, r.Points, r.FrozenTitle ?? "",
+                r.FrozenLanguage ?? "", IsReady: true, counts.GetValueOrDefault(r.Id), IsFrozen: true)));
+        }
+
+        return new AssessmentView(a.Id, a.Title, a.Instructions, a.Mode, a.Status, a.MaxSubmissions, a.PenaltyPercent, a.FeedbackRelease,
+            questions, questions.Sum(q => q.Points), a.CreatedUtc, a.UpdatedUtc, a.PublishedUtc);
+    }
+
+    /// <summary>
+    /// F-TCH-14 / P05-05: the assessment as a student would see it. A draft reads the live bank questions, a published one
+    /// its frozen copy (D-044); either way the tests go through <see cref="TestCaseVisibility.ForStudent(IEnumerable{TestCase})"/>,
+    /// the one filter the student path uses, so a hidden test is only a count. Null when it doesn't exist or isn't the actor's.
+    /// </summary>
+    public async Task<AssessmentPreview?> PreviewAsync(Actor? actor, long id)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAssessments, "PreviewAssessment");
+
+        using var db = factory.Create();
+        var a = await db.Assessments.AsNoTracking().SingleOrDefaultAsync(x => x.Id == id && x.OwnerUserId == actor!.UserId);
+        if (a is null) return null;
+
+        var rows = await db.AssessmentQuestions.AsNoTracking().Where(q => q.AssessmentId == id).OrderBy(q => q.Position).ToListAsync();
+        var questions = new List<PreviewQuestion>(rows.Count);
+        if (a.Status == AssessmentStatus.Draft)
+        {
+            var bankIds = rows.Select(r => r.QuestionId).ToList();
+            var bank = await db.Questions.AsNoTracking().Where(q => bankIds.Contains(q.Id)).ToDictionaryAsync(q => q.Id);
+            var tests = (await db.TestCases.AsNoTracking().Where(t => bankIds.Contains(t.QuestionId)).ToListAsync()).ToLookup(t => t.QuestionId);
+            questions.AddRange(rows.Select(r => new PreviewQuestion(r.Position, r.Points, bank[r.QuestionId].Title, bank[r.QuestionId].Language,
+                StatementRenderer.ToHtml(bank[r.QuestionId].Statement), bank[r.QuestionId].StarterCode, TestCaseVisibility.ForStudent(tests[r.QuestionId]))));
+        }
+        else
+        {
+            var rowIds = rows.Select(r => r.Id).ToList();
+            var tests = (await db.AssessmentTestCases.AsNoTracking().Where(t => rowIds.Contains(t.AssessmentQuestionId)).ToListAsync()).ToLookup(t => t.AssessmentQuestionId);
+            questions.AddRange(rows.Select(r => new PreviewQuestion(r.Position, r.Points, r.FrozenTitle ?? "", r.FrozenLanguage ?? "",
+                StatementRenderer.ToHtml(r.FrozenStatement), r.FrozenStarterCode ?? "", TestCaseVisibility.ForStudent(tests[r.Id]))));
+        }
+
+        return new AssessmentPreview(a.Id, a.Title, a.Instructions, a.Mode, a.Status, a.MaxSubmissions, a.PenaltyPercent, a.FeedbackRelease,
+            questions.Sum(q => q.Points), questions);
+    }
+
+    // ---- the draft -------------------------------------------------------------------------------------------
+
+    public async Task<AssessmentResult> CreateAsync(Actor? actor, AssessmentInput input)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAssessments, "CreateAssessment");
+
+        var problems = Validate(input);
+        if (problems.Count > 0) return AssessmentResult.Invalid(problems);
+
+        var now = Now();
+        var assessment = new Assessment { OwnerUserId = actor!.UserId, Title = input.Title.Trim(), Status = AssessmentStatus.Draft, CreatedUtc = now, UpdatedUtc = now };
+        Apply(assessment, input);
+
+        using var db = factory.Create();
+        using var transaction = await db.Database.BeginTransactionAsync();
+        db.Assessments.Add(assessment);
+        await db.SaveChangesAsync();   // the audit row needs the new id
+        db.AuditEvents.Add(Audit(actor, "AssessmentCreated", assessment.Id, assessment.Title));
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return AssessmentResult.Ok(assessment.Id);
+    }
+
+    public async Task<AssessmentResult> UpdateAsync(Actor? actor, long id, AssessmentInput input)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAssessments, "UpdateAssessment");
+
+        using var db = factory.Create();
+        var assessment = await FindOwnedAsync(db, actor!, id);
+        if (assessment is null) return AssessmentResult.Refused(AssessmentError.NotFound);
+        if (assessment.Status != AssessmentStatus.Draft) return AssessmentResult.Refused(AssessmentError.NotDraft);
+
+        var problems = Validate(input);
+        if (problems.Count > 0) return AssessmentResult.Invalid(problems);
+
+        Apply(assessment, input);
+        assessment.UpdatedUtc = Now();
+
+        using var transaction = await db.Database.BeginTransactionAsync();
+        db.AuditEvents.Add(Audit(actor!, "AssessmentUpdated", assessment.Id, assessment.Title));
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return AssessmentResult.Ok(assessment.Id);
+    }
+
+    /// <summary>Deletes a draft and its question rows (CASCADE). A published assessment is kept: students' work will point at it (P7).</summary>
+    public async Task<AssessmentResult> DeleteAsync(Actor? actor, long id)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAssessments, "DeleteAssessment");
+
+        using var db = factory.Create();
+        var assessment = await FindOwnedAsync(db, actor!, id);
+        if (assessment is null) return AssessmentResult.Refused(AssessmentError.NotFound);
+        if (assessment.Status != AssessmentStatus.Draft) return AssessmentResult.Refused(AssessmentError.NotDraft);
+
+        using var transaction = await db.Database.BeginTransactionAsync();
+        db.Assessments.Remove(assessment);
+        db.AuditEvents.Add(Audit(actor!, "AssessmentDeleted", id, assessment.Title));
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return AssessmentResult.Ok(id);
+    }
+
+    /// <summary>Puts one of the actor's own bank questions at the end of a draft. Returns the new row's id.</summary>
+    public async Task<AssessmentResult> AddQuestionAsync(Actor? actor, long assessmentId, long questionId, decimal points)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAssessments, "AddAssessmentQuestion");
+
+        using var db = factory.Create();
+        var assessment = await FindOwnedAsync(db, actor!, assessmentId);
+        if (assessment is null) return AssessmentResult.Refused(AssessmentError.NotFound);
+        if (assessment.Status != AssessmentStatus.Draft) return AssessmentResult.Refused(AssessmentError.NotDraft);
+
+        // Own questions only: a shared one is cloned first, so its hidden tests and its delete stay the other teacher's.
+        var question = await db.Questions.AsNoTracking().SingleOrDefaultAsync(q => q.Id == questionId && q.OwnerUserId == actor!.UserId);
+        if (question is null) return AssessmentResult.Refused(AssessmentError.NotFound);
+
+        var problem = ValidatePoints(points);
+        if (problem is not null) return AssessmentResult.Invalid([problem]);
+
+        var existing = await db.AssessmentQuestions.Where(q => q.AssessmentId == assessmentId).Select(q => new { q.QuestionId, q.Position }).ToListAsync();
+        if (existing.Any(q => q.QuestionId == questionId)) return AssessmentResult.Refused(AssessmentError.AlreadyAdded);
+        if (existing.Count >= AssessmentRules.MaxQuestions) return AssessmentResult.Refused(AssessmentError.TooMany);
+
+        var row = new AssessmentQuestion { AssessmentId = assessmentId, QuestionId = questionId, Points = points, Position = existing.Count == 0 ? 1 : existing.Max(q => q.Position) + 1 };
+        assessment.UpdatedUtc = Now();
+
+        using var transaction = await db.Database.BeginTransactionAsync();
+        db.AssessmentQuestions.Add(row);
+        await db.SaveChangesAsync();
+        db.AuditEvents.Add(Audit(actor!, "AssessmentQuestionAdded", assessmentId, $"{assessment.Title}: {question.Title}"));
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return AssessmentResult.Ok(row.Id);
+    }
+
+    public async Task<AssessmentResult> SetPointsAsync(Actor? actor, long assessmentQuestionId, decimal points)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAssessments, "SetAssessmentQuestionPoints");
+
+        using var db = factory.Create();
+        var (row, assessment) = await FindOwnedRowAsync(db, actor!, assessmentQuestionId);
+        if (row is null || assessment is null) return AssessmentResult.Refused(AssessmentError.NotFound);
+        if (assessment.Status != AssessmentStatus.Draft) return AssessmentResult.Refused(AssessmentError.NotDraft);
+
+        var problem = ValidatePoints(points);
+        if (problem is not null) return AssessmentResult.Invalid([problem]);
+
+        row.Points = points;
+        assessment.UpdatedUtc = Now();
+        using var transaction = await db.Database.BeginTransactionAsync();
+        db.AuditEvents.Add(Audit(actor!, "AssessmentQuestionPointsSet", assessment.Id, $"{assessment.Title} (question {row.Position}: {points.ToString(CultureInfo.InvariantCulture)} points)"));
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return AssessmentResult.Ok(row.Id);
+    }
+
+    /// <summary>Takes a question out of a draft. The others keep their places (a gap is left, as with test cases).</summary>
+    public async Task<AssessmentResult> RemoveQuestionAsync(Actor? actor, long assessmentQuestionId)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAssessments, "RemoveAssessmentQuestion");
+
+        using var db = factory.Create();
+        var (row, assessment) = await FindOwnedRowAsync(db, actor!, assessmentQuestionId);
+        if (row is null || assessment is null) return AssessmentResult.Refused(AssessmentError.NotFound);
+        if (assessment.Status != AssessmentStatus.Draft) return AssessmentResult.Refused(AssessmentError.NotDraft);
+
+        assessment.UpdatedUtc = Now();
+        using var transaction = await db.Database.BeginTransactionAsync();
+        db.AssessmentQuestions.Remove(row);
+        db.AuditEvents.Add(Audit(actor!, "AssessmentQuestionRemoved", assessment.Id, $"{assessment.Title} (question {row.Position})"));
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return AssessmentResult.Ok(assessmentQuestionId);
+    }
+
+    // ---- publish (D-044) -------------------------------------------------------------------------------------
+
+    /// <summary>
+    /// Draft → Published. Every read, check and write happens inside one transaction: the draft's status is checked there (so two
+    /// publishes can't both copy), the questions and tests are read there (so what is checked is what is copied), and a failure
+    /// at any write rolls back everything: never Published without its copy, never a copy on a draft.
+    /// </summary>
+    public async Task<AssessmentResult> PublishAsync(Actor? actor, long id)
+    {
+        await guard.RequireAsync(actor, Permission.PublishAssessment, "PublishAssessment");
+
+        using var db = factory.Create();
+        using var transaction = await db.Database.BeginTransactionAsync();
+
+        var assessment = await FindOwnedAsync(db, actor!, id);
+        if (assessment is null) return AssessmentResult.Refused(AssessmentError.NotFound);
+        if (assessment.Status != AssessmentStatus.Draft) return AssessmentResult.Refused(AssessmentError.NotDraft);
+
+        var rows = await db.AssessmentQuestions.Where(q => q.AssessmentId == id).OrderBy(q => q.Position).ToListAsync();
+        if (rows.Count == 0) return AssessmentResult.Invalid([new(AssessmentField.Questions, "Add at least one question before publishing.")]);
+
+        var bankIds = rows.Select(r => r.QuestionId).ToList();
+        var bank = await db.Questions.AsNoTracking().Where(q => bankIds.Contains(q.Id)).ToDictionaryAsync(q => q.Id);
+        var tests = (await db.TestCases.AsNoTracking().Where(t => bankIds.Contains(t.QuestionId)).ToListAsync())
+            .ToLookup(t => t.QuestionId);
+
+        var problems = new List<AssessmentProblem>();
+        foreach (var row in rows)
+        {
+            var q = bank[row.QuestionId];
+            if (!tests[q.Id].Any()) problems.Add(new(AssessmentField.Questions, $"\"{q.Title}\" has no test cases.", q.Id));
+            else if (!q.IsReady) problems.Add(new(AssessmentField.Questions, $"\"{q.Title}\" is not ready: run its reference solution against its tests first.", q.Id));
+        }
+        if (problems.Count > 0) return AssessmentResult.Invalid(problems);
+
+        var copied = 0;
+        foreach (var row in rows)
+        {
+            var q = bank[row.QuestionId];
+            row.FrozenTitle = q.Title;
+            row.FrozenStatement = q.Statement;
+            row.FrozenStarterCode = q.StarterCode;
+            row.FrozenLanguage = q.Language;
+            row.FrozenScoringMode = q.ScoringMode;
+            foreach (var t in tests[q.Id].OrderBy(t => t.Position))
+            {
+                db.AssessmentTestCases.Add(new AssessmentTestCase
+                {
+                    AssessmentQuestionId = row.Id, Position = t.Position, Input = t.Input, ExpectedOutput = t.ExpectedOutput, IsHidden = t.IsHidden,
+                    ComparisonKind = t.ComparisonKind, AbsoluteTolerance = t.AbsoluteTolerance, RelativeTolerance = t.RelativeTolerance, Weight = t.Weight,
+                });
+                copied++;
+            }
+        }
+
+        var now = Now();
+        assessment.Status = AssessmentStatus.Published;
+        assessment.PublishedUtc = now;
+        assessment.UpdatedUtc = now;
+        db.AuditEvents.Add(Audit(actor!, "AssessmentPublished", id,
+            $"{assessment.Title} ({Count(rows.Count, "question")}, {Count(copied, "test")})"));
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return AssessmentResult.Ok(id);
+    }
+
+    // ---- rules -----------------------------------------------------------------------------------------------
+
+    private DateTime Now() => clock.GetUtcNow().UtcDateTime;
+
+    private static Task<Assessment?> FindOwnedAsync(IAppDbContext db, Actor actor, long id) =>
+        db.Assessments.SingleOrDefaultAsync(a => a.Id == id && a.OwnerUserId == actor.UserId);
+
+    private static async Task<(AssessmentQuestion?, Assessment?)> FindOwnedRowAsync(IAppDbContext db, Actor actor, long rowId)
+    {
+        var row = await db.AssessmentQuestions.SingleOrDefaultAsync(q => q.Id == rowId);
+        if (row is null) return (null, null);
+        var assessment = await FindOwnedAsync(db, actor, row.AssessmentId);
+        return assessment is null ? (null, null) : (row, assessment);
+    }
+
+    private static async Task<Dictionary<long, int>> CountsAsync(IQueryable<long> keys) =>
+        (await keys.ToListAsync()).GroupBy(k => k).ToDictionary(g => g.Key, g => g.Count());
+
+    private static List<AssessmentProblem> Validate(AssessmentInput input)
+    {
+        var problems = new List<AssessmentProblem>();
+        var title = input.Title?.Trim() ?? "";
+        if (title.Length == 0) problems.Add(new(AssessmentField.Title, "Give the assessment a title."));
+        else if (title.Length > AssessmentRules.MaxTitleLength) problems.Add(new(AssessmentField.Title, $"The title can be at most {AssessmentRules.MaxTitleLength} characters."));
+
+        if ((input.Instructions?.Length ?? 0) > AssessmentRules.MaxInstructionsLength)
+            problems.Add(new(AssessmentField.Instructions, $"The instructions can be at most {AssessmentRules.MaxInstructionsLength.ToString("N0", CultureInfo.InvariantCulture)} characters."));
+
+        if (!Enum.IsDefined(input.Mode)) problems.Add(new(AssessmentField.Mode, "Choose practice, assignment or exam."));
+
+        if (input.MaxSubmissions is < 1 or > AssessmentRules.MaxSubmissionsLimit)
+            problems.Add(new(AssessmentField.MaxSubmissions, $"Allow from 1 to {AssessmentRules.MaxSubmissionsLimit} submissions, or leave it unlimited."));
+
+        if (input.PenaltyPercent is < 0 or > 100) problems.Add(new(AssessmentField.Penalty, "The penalty must be from 0 to 100 percent."));
+        else if (input.PenaltyPercent > 0 && input.MaxSubmissions == 1)
+            problems.Add(new(AssessmentField.Penalty, "A penalty needs more than one submission allowed; set it to 0 or allow more submissions."));
+
+        if (!Enum.IsDefined(input.FeedbackRelease))
+            problems.Add(new(AssessmentField.FeedbackRelease, "Choose when students see their feedback: immediately, after the assessment closes, or never."));
+        return problems;
+    }
+
+    private static AssessmentProblem? ValidatePoints(decimal points) =>
+        points <= 0 || points > AssessmentRules.MaxPoints
+            ? new(AssessmentField.Points, $"Points must be above 0 and at most {AssessmentRules.MaxPoints.ToString("N0", CultureInfo.InvariantCulture)}.")
+            : null;
+
+    private static void Apply(Assessment a, AssessmentInput input)
+    {
+        a.Title = input.Title.Trim();
+        a.Instructions = input.Instructions ?? "";
+        a.Mode = input.Mode;
+        a.MaxSubmissions = input.MaxSubmissions;
+        a.PenaltyPercent = input.PenaltyPercent;
+        a.FeedbackRelease = input.FeedbackRelease;
+    }
+
+    private static string Count(int n, string noun) => n == 1 ? $"1 {noun}" : $"{n.ToString(CultureInfo.InvariantCulture)} {noun}s";
+
+    /// <summary>Titles and counts only (never a test's input or expected output).</summary>
+    private AuditEvent Audit(Actor actor, string action, long assessmentId, string details) => new()
+    {
+        OccurredUtc = Now(),
+        ActorUserId = actor.UserId,
+        Action = action,
+        TargetType = "Assessment",
+        TargetId = assessmentId.ToString(CultureInfo.InvariantCulture),
+        Outcome = AuditOutcome.Succeeded,
+        Details = details,
+    };
+}

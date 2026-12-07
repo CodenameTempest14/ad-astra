@@ -17,6 +17,42 @@ namespace AdAstra.Infrastructure.Database.Migrations
 #pragma warning disable 612, 618
             modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
 
+            modelBuilder.Entity("AdAstra.Domain.Accommodation", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("AssessmentId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("ClosesUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("ExtraMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("OpensUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("StudentUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentUserId");
+
+                    b.HasIndex("AssessmentId", "StudentUserId")
+                        .IsUnique();
+
+                    b.ToTable("Accommodations", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Accommodations_ExtraMinutes", "\"ExtraMinutes\" >= 0");
+
+                            t.HasCheckConstraint("CK_Accommodations_Window", "\"OpensUtc\" IS NULL OR \"ClosesUtc\" IS NULL OR \"OpensUtc\" < \"ClosesUtc\"");
+                        });
+                });
+
             modelBuilder.Entity("AdAstra.Domain.AppEvent", b =>
                 {
                     b.Property<long>("Id")
@@ -38,6 +74,203 @@ namespace AdAstra.Infrastructure.Database.Migrations
                     b.HasKey("Id");
 
                     b.ToTable("AppEvents");
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.Assessment", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FeedbackRelease")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Instructions")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("MaxSubmissions")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("OwnerUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("PenaltyPercent")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("PublishedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerUserId", "Status");
+
+                    b.ToTable("Assessments", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Assessments_FeedbackRelease", "\"FeedbackRelease\" IN ('Immediately', 'AfterClose', 'Never')");
+
+                            t.HasCheckConstraint("CK_Assessments_MaxSubmissions", "\"MaxSubmissions\" IS NULL OR \"MaxSubmissions\" >= 1");
+
+                            t.HasCheckConstraint("CK_Assessments_Mode", "\"Mode\" IN ('Practice', 'Assignment', 'Exam')");
+
+                            t.HasCheckConstraint("CK_Assessments_Penalty", "CAST(\"PenaltyPercent\" AS REAL) >= 0 AND CAST(\"PenaltyPercent\" AS REAL) <= 100");
+
+                            t.HasCheckConstraint("CK_Assessments_Status", "\"Status\" IN ('Draft', 'Published', 'Closed')");
+                        });
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.AssessmentQuestion", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("AssessmentId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("FrozenLanguage")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FrozenScoringMode")
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FrozenStarterCode")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FrozenStatement")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FrozenTitle")
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Points")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("QuestionId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId");
+
+                    b.HasIndex("AssessmentId", "Position")
+                        .IsUnique();
+
+                    b.HasIndex("AssessmentId", "QuestionId")
+                        .IsUnique();
+
+                    b.ToTable("AssessmentQuestions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AssessmentQuestions_Points", "CAST(\"Points\" AS REAL) > 0");
+                        });
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.AssessmentSection", b =>
+                {
+                    b.Property<long>("AssessmentId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("SectionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("ClosesUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("OpensUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("TimeLimitMinutes")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("AssessmentId", "SectionId");
+
+                    b.HasIndex("SectionId");
+
+                    b.ToTable("AssessmentSections", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AssessmentSections_TimeLimit", "\"TimeLimitMinutes\" IS NULL OR \"TimeLimitMinutes\" >= 1");
+
+                            t.HasCheckConstraint("CK_AssessmentSections_Window", "\"OpensUtc\" IS NULL OR \"ClosesUtc\" IS NULL OR \"OpensUtc\" < \"ClosesUtc\"");
+                        });
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.AssessmentTestCase", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("AbsoluteTolerance")
+                        .HasColumnType("REAL");
+
+                    b.Property<long>("AssessmentQuestionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ComparisonKind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ExpectedOutput")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Input")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsHidden")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("RelativeTolerance")
+                        .HasColumnType("REAL");
+
+                    b.Property<decimal>("Weight")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentQuestionId", "Position")
+                        .IsUnique();
+
+                    b.ToTable("AssessmentTestCases", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_AssessmentTestCases_ComparisonKind", "\"ComparisonKind\" IN ('Exact', 'IgnoreTrailingWhitespace', 'NumericTolerance')");
+
+                            t.HasCheckConstraint("CK_AssessmentTestCases_Weight", "CAST(\"Weight\" AS REAL) > 0");
+                        });
                 });
 
             modelBuilder.Entity("AdAstra.Domain.AuditEvent", b =>
@@ -102,6 +335,76 @@ namespace AdAstra.Infrastructure.Database.Migrations
                     b.HasIndex("StudentUserId");
 
                     b.ToTable("Enrolments", (string)null);
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.Question", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Difficulty")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsReady")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsShared")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Language")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("OwnerUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ReferenceSolution")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ScoringMode")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("StarterCode")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Statement")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Tags")
+                        .IsRequired()
+                        .HasMaxLength(500)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("UpdatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("OwnerUserId", "Title");
+
+                    b.ToTable("Questions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Questions_Difficulty", "\"Difficulty\" IN ('Easy', 'Medium', 'Hard')");
+
+                            t.HasCheckConstraint("CK_Questions_ScoringMode", "\"ScoringMode\" IN ('PartialCredit', 'AllOrNothing')");
+                        });
                 });
 
             modelBuilder.Entity("AdAstra.Domain.SchemaInfo", b =>
@@ -270,6 +573,56 @@ namespace AdAstra.Infrastructure.Database.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AdAstra.Domain.TestCase", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("AbsoluteTolerance")
+                        .HasColumnType("REAL");
+
+                    b.Property<string>("ComparisonKind")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("ExpectedOutput")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Input")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IsHidden")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("Position")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("QuestionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<double>("RelativeTolerance")
+                        .HasColumnType("REAL");
+
+                    b.Property<decimal>("Weight")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("QuestionId", "Position")
+                        .IsUnique();
+
+                    b.ToTable("TestCases", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_TestCases_ComparisonKind", "\"ComparisonKind\" IN ('Exact', 'IgnoreTrailingWhitespace', 'NumericTolerance')");
+
+                            t.HasCheckConstraint("CK_TestCases_Weight", "CAST(\"Weight\" AS REAL) > 0");
+                        });
+                });
+
             modelBuilder.Entity("AdAstra.Domain.User", b =>
                 {
                     b.Property<long>("Id")
@@ -344,6 +697,69 @@ namespace AdAstra.Infrastructure.Database.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AdAstra.Domain.Accommodation", b =>
+                {
+                    b.HasOne("AdAstra.Domain.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AdAstra.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("StudentUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.Assessment", b =>
+                {
+                    b.HasOne("AdAstra.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.AssessmentQuestion", b =>
+                {
+                    b.HasOne("AdAstra.Domain.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AdAstra.Domain.Question", null)
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.AssessmentSection", b =>
+                {
+                    b.HasOne("AdAstra.Domain.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("AdAstra.Domain.Section", null)
+                        .WithMany()
+                        .HasForeignKey("SectionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.AssessmentTestCase", b =>
+                {
+                    b.HasOne("AdAstra.Domain.AssessmentQuestion", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentQuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("AdAstra.Domain.AuditEvent", b =>
                 {
                     b.HasOne("AdAstra.Domain.User", null)
@@ -363,6 +779,15 @@ namespace AdAstra.Infrastructure.Database.Migrations
                     b.HasOne("AdAstra.Domain.User", null)
                         .WithMany()
                         .HasForeignKey("StudentUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.Question", b =>
+                {
+                    b.HasOne("AdAstra.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("OwnerUserId")
                         .OnDelete(DeleteBehavior.Restrict)
                         .IsRequired();
                 });
@@ -403,6 +828,15 @@ namespace AdAstra.Infrastructure.Database.Migrations
                         .WithMany()
                         .HasForeignKey("SchoolYearId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.TestCase", b =>
+                {
+                    b.HasOne("AdAstra.Domain.Question", null)
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 

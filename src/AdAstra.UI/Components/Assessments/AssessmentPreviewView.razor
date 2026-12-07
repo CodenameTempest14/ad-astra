@@ -1,0 +1,117 @@
+@* Screen `teacher-assessment-preview` (P05-UI-06; template: Ad Astra wireframe, the student workspace under a preview banner).
+   Shows ONE question of an AssessmentPreview: the banner with Exit preview, a top bar (title, instructions, mode, "Question N of M",
+   Previous / Next), then three fixed-width columns: the statement (the service's safe HTML), the editor (Monaco, read-only, with the
+   starter code; Run and Submit shown but off) and the tests (visible tests in full, the hidden ones only as a count). It is given
+   only what AssessmentService.PreviewAsync returned, so it can't show a hidden test or the reference solution. Fixed rem widths
+   and one-string sentences (s56 lesson). The real page is Pages/AssessmentPreview.razor; the specimen feeds the same component. *@
+@using AdAstra.Application.Assessments
+<div style="width: 66rem" id="assessment-preview" data-question="@(Question?.Position.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "")">
+    <div class="alert alert-warning d-flex align-items-center gap-3 mb-2 py-2" role="status" id="preview-banner">
+        <div class="me-auto">@AssessmentPreviewText.Banner</div>
+        <a class="btn btn-sm" id="preview-exit" href="@ExitHref">Exit preview</a>
+    </div>
+
+    <div class="card mb-2" id="preview-topbar">
+        <div class="card-body py-2 d-flex align-items-center gap-3">
+            <div class="me-auto" style="min-width: 0;">
+                <div class="fw-bold text-truncate" id="preview-title">@Preview.Title</div>
+                @if (!string.IsNullOrWhiteSpace(Preview.Instructions))
+                {
+                    <div class="text-secondary small text-truncate" style="max-width: 38rem;" title="@Preview.Instructions" id="preview-instructions">@Preview.Instructions</div>
+                }
+            </div>
+            <span class="badge bg-secondary-lt" id="preview-mode">@AssessmentListText.Mode(Preview.Mode)</span>
+            @if (Question is not null)
+            {
+                <span class="text-secondary" id="preview-position">@QuestionLabel</span>
+                <div class="btn-list flex-nowrap">
+                    <AppButton Variant="secondary" Outline="true" Size="sm" Disabled="@(!CanGoPrevious)" id="preview-previous" OnClick="OnPrevious"><Icon Name="chevron-left" /> Previous</AppButton>
+                    <AppButton Variant="secondary" Outline="true" Size="sm" Disabled="@(!CanGoNext)" id="preview-next" OnClick="OnNext">Next <Icon Name="chevron-right" Class="ms-2 me-0" /></AppButton>
+                </div>
+            }
+        </div>
+    </div>
+
+    @if (Question is null)
+    {
+        <AppCard>
+            <AppEmptyState Icon="file-code" Title="@AssessmentPreviewText.NoQuestionsTitle" Subtitle="@AssessmentPreviewText.NoQuestionsSubtitle">
+                <a class="btn" id="preview-empty-exit" href="@ExitHref">Exit preview</a>
+            </AppEmptyState>
+        </AppCard>
+    }
+    else
+    {
+        <div class="d-flex gap-2 align-items-stretch">
+            <div class="card" style="width: 20rem; height: 27rem;" id="preview-statement-card">
+                <div class="card-header">
+                    <h3 class="card-title text-truncate" style="max-width: 13rem;" title="@Question.Title" id="preview-question-title">@Question.Title</h3>
+                    <div class="card-actions"><span class="badge bg-secondary-lt" id="preview-points">@AssessmentPreviewText.Points(Question.Points)</span></div>
+                </div>
+                <div class="card-body overflow-auto markdown" id="preview-statement">
+                    @((MarkupString)Question.StatementHtml)
+                </div>
+            </div>
+
+            <div class="card" style="width: 27rem; height: 27rem;" id="preview-editor-card">
+                <div class="card-header">
+                    <h3 class="card-title" id="preview-language">@AssessmentListText.Language(Question.Language)</h3>
+                    <div class="card-actions btn-list">
+                        <AppButton Variant="secondary" Outline="true" Size="sm" Disabled="true" id="preview-run"><Icon Name="player-play" /> Run</AppButton>
+                        <AppButton Size="sm" Disabled="true" id="preview-submit"><Icon Name="send" /> Submit</AppButton>
+                    </div>
+                </div>
+                <div class="card-body">
+                    <div class="border rounded" style="height: 100%; overflow: hidden;">
+                        <MonacoEditor Id="preview-code-editor" AriaLabel="Starter code" Language="@Question.Language" Value="@Question.StarterCode"
+                                      ReadOnly="true" Style="height: 100%;" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="card" style="width: 18rem; height: 27rem;" id="preview-tests-card">
+                <div class="card-header"><h3 class="card-title">Tests</h3></div>
+                <div class="list-group list-group-flush overflow-auto" id="preview-tests">
+                    @if (Question.Tests.Visible.Count == 0)
+                    {
+                        <div class="list-group-item text-secondary" id="preview-no-visible">@AssessmentPreviewText.NoVisibleTests</div>
+                    }
+                    @for (var i = 0; i < Question.Tests.Visible.Count; i++)
+                    {
+                        var test = Question.Tests.Visible[i];
+                        <div class="list-group-item preview-visible-test">
+                            <div class="d-flex align-items-center">
+                                <span class="me-auto">@AssessmentPreviewText.VisibleTest(i + 1)</span>
+                                <span class="badge bg-secondary-lt">@AssessmentPreviewText.NotRun</span>
+                            </div>
+                            <div class="mt-2 p-2 small border rounded font-monospace preview-sample" style="white-space: pre; overflow: hidden; background: var(--tblr-bg-surface-secondary);">@AssessmentPreviewText.Sample(test.Input, test.ExpectedOutput)</div>
+                            <div class="text-secondary small mt-1">@test.ComparisonDescription</div>
+                        </div>
+                    }
+                    @if (Question.Tests.HiddenCount > 0)
+                    {
+                        <div class="list-group-item d-flex align-items-center" id="preview-hidden">
+                            <span class="me-auto">@AssessmentPreviewText.HiddenTests(Question.Tests.HiddenCount)</span>
+                            <span class="badge bg-secondary-lt">@AssessmentPreviewText.RunOnSubmit</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public AssessmentPreview Preview { get; set; } = default!;
+
+    /// <summary>The question on screen; null when the assessment has none (the empty state).</summary>
+    [Parameter] public PreviewQuestion? Question { get; set; }
+
+    [Parameter] public string QuestionLabel { get; set; } = "";
+    [Parameter] public bool CanGoPrevious { get; set; }
+    [Parameter] public bool CanGoNext { get; set; }
+    [Parameter] public EventCallback OnPrevious { get; set; }
+    [Parameter] public EventCallback OnNext { get; set; }
+
+    private string ExitHref => $"assessments/{Preview.Id}";
+}

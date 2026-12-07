@@ -1,4 +1,5 @@
 using AdAstra.Application.Data;
+using AdAstra.Application.Execution;
 using AdAstra.Domain;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
@@ -25,6 +26,13 @@ public sealed class AdAstraDbContext(DbContextOptions<AdAstraDbContext> options)
     public DbSet<Section> Sections => Set<Section>();
     public DbSet<SectionTeacher> SectionTeachers => Set<SectionTeacher>();
     public DbSet<Enrolment> Enrolments => Set<Enrolment>();
+    public DbSet<Question> Questions => Set<Question>();
+    public DbSet<TestCase> TestCases => Set<TestCase>();
+    public DbSet<Assessment> Assessments => Set<Assessment>();
+    public DbSet<AssessmentQuestion> AssessmentQuestions => Set<AssessmentQuestion>();
+    public DbSet<AssessmentTestCase> AssessmentTestCases => Set<AssessmentTestCase>();
+    public DbSet<AssessmentSection> AssessmentSections => Set<AssessmentSection>();
+    public DbSet<Accommodation> Accommodations => Set<Accommodation>();
 
     /// <summary>
     /// SQLite keeps a DateTime as text without a zone, so EF reads it back as "Unspecified". Every time in this
@@ -134,6 +142,101 @@ public sealed class AdAstraDbContext(DbContextOptions<AdAstraDbContext> options)
             e.ToTable("Enrolments");
             e.HasKey(x => new { x.SectionId, x.StudentUserId });
             e.HasOne<Section>().WithMany().HasForeignKey(x => x.SectionId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.StudentUserId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // P05-01 assessment builder (DATABASE.md §2.2, D-012, D-044). Words owned by the execution engine are text
+        // columns fenced by CHECKs built from its enums. A bank question used by an assessment cannot be deleted
+        // (RESTRICT); things that only exist inside their parent go with it (CASCADE): a question's tests, an
+        // assessment's items, frozen tests, class windows and accommodations. Keys to Users and Sections are RESTRICT.
+        // EF Core stores a decimal as TEXT ("25.0"): a CHECK must CAST it, or SQLite compares text with text (s68 finding:
+        // "5.0" <= 100 was false and "0.0" > 0 was true). Corrected inside the unreleased Assessments migration.
+        const string weightPositive = "CAST(\"Weight\" AS REAL) > 0";
+        modelBuilder.Entity<Question>(e =>
+        {
+            e.ToTable("Questions", t =>
+            {
+                t.HasCheckConstraint("CK_Questions_Difficulty", OneOf<QuestionDifficulty>("Difficulty"));
+                t.HasCheckConstraint("CK_Questions_ScoringMode", OneOf<ScoringMode>("ScoringMode"));
+            });
+            e.Property(x => x.Title).HasMaxLength(200);
+            e.Property(x => x.Language).HasMaxLength(20);
+            e.Property(x => x.Difficulty).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Tags).HasMaxLength(500);
+            e.Property(x => x.ScoringMode).HasMaxLength(20);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.OwnerUserId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.OwnerUserId, x.Title });
+        });
+        modelBuilder.Entity<TestCase>(e =>
+        {
+            e.ToTable("TestCases", t =>
+            {
+                t.HasCheckConstraint("CK_TestCases_Weight", weightPositive);
+                t.HasCheckConstraint("CK_TestCases_ComparisonKind", OneOf<ComparisonKind>("ComparisonKind"));
+            });
+            e.Property(x => x.ComparisonKind).HasMaxLength(30);
+            e.HasIndex(x => new { x.QuestionId, x.Position }).IsUnique();
+            e.HasOne<Question>().WithMany().HasForeignKey(x => x.QuestionId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<Assessment>(e =>
+        {
+            e.ToTable("Assessments", t =>
+            {
+                t.HasCheckConstraint("CK_Assessments_Mode", OneOf<AssessmentMode>("Mode"));
+                t.HasCheckConstraint("CK_Assessments_Status", OneOf<AssessmentStatus>("Status"));
+                t.HasCheckConstraint("CK_Assessments_FeedbackRelease", OneOf<FeedbackRelease>("FeedbackRelease"));
+                t.HasCheckConstraint("CK_Assessments_Penalty", "CAST(\"PenaltyPercent\" AS REAL) >= 0 AND CAST(\"PenaltyPercent\" AS REAL) <= 100");
+                t.HasCheckConstraint("CK_Assessments_MaxSubmissions", "\"MaxSubmissions\" IS NULL OR \"MaxSubmissions\" >= 1");
+            });
+            e.Property(x => x.Title).HasMaxLength(200);
+            e.Property(x => x.Mode).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.Property(x => x.FeedbackRelease).HasConversion<string>().HasMaxLength(20);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.OwnerUserId).OnDelete(DeleteBehavior.Restrict);
+            e.HasIndex(x => new { x.OwnerUserId, x.Status });
+        });
+        modelBuilder.Entity<AssessmentQuestion>(e =>
+        {
+            e.ToTable("AssessmentQuestions", t => t.HasCheckConstraint("CK_AssessmentQuestions_Points", "CAST(\"Points\" AS REAL) > 0"));
+            e.Property(x => x.FrozenTitle).HasMaxLength(200);
+            e.Property(x => x.FrozenLanguage).HasMaxLength(20);
+            e.Property(x => x.FrozenScoringMode).HasMaxLength(20);
+            e.HasIndex(x => new { x.AssessmentId, x.Position }).IsUnique();
+            e.HasIndex(x => new { x.AssessmentId, x.QuestionId }).IsUnique();
+            e.HasOne<Assessment>().WithMany().HasForeignKey(x => x.AssessmentId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Question>().WithMany().HasForeignKey(x => x.QuestionId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<AssessmentTestCase>(e =>
+        {
+            e.ToTable("AssessmentTestCases", t =>
+            {
+                t.HasCheckConstraint("CK_AssessmentTestCases_Weight", weightPositive);
+                t.HasCheckConstraint("CK_AssessmentTestCases_ComparisonKind", OneOf<ComparisonKind>("ComparisonKind"));
+            });
+            e.Property(x => x.ComparisonKind).HasMaxLength(30);
+            e.HasIndex(x => new { x.AssessmentQuestionId, x.Position }).IsUnique();
+            e.HasOne<AssessmentQuestion>().WithMany().HasForeignKey(x => x.AssessmentQuestionId).OnDelete(DeleteBehavior.Cascade);
+        });
+        modelBuilder.Entity<AssessmentSection>(e =>
+        {
+            e.ToTable("AssessmentSections", t =>
+            {
+                t.HasCheckConstraint("CK_AssessmentSections_Window", "\"OpensUtc\" IS NULL OR \"ClosesUtc\" IS NULL OR \"OpensUtc\" < \"ClosesUtc\"");
+                t.HasCheckConstraint("CK_AssessmentSections_TimeLimit", "\"TimeLimitMinutes\" IS NULL OR \"TimeLimitMinutes\" >= 1");
+            });
+            e.HasKey(x => new { x.AssessmentId, x.SectionId });
+            e.HasOne<Assessment>().WithMany().HasForeignKey(x => x.AssessmentId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<Section>().WithMany().HasForeignKey(x => x.SectionId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<Accommodation>(e =>
+        {
+            e.ToTable("Accommodations", t =>
+            {
+                t.HasCheckConstraint("CK_Accommodations_ExtraMinutes", "\"ExtraMinutes\" >= 0");
+                t.HasCheckConstraint("CK_Accommodations_Window", "\"OpensUtc\" IS NULL OR \"ClosesUtc\" IS NULL OR \"OpensUtc\" < \"ClosesUtc\"");
+            });
+            e.HasIndex(x => new { x.AssessmentId, x.StudentUserId }).IsUnique();
+            e.HasOne<Assessment>().WithMany().HasForeignKey(x => x.AssessmentId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.StudentUserId).OnDelete(DeleteBehavior.Restrict);
         });
 

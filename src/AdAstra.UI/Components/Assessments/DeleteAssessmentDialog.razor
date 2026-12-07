@@ -1,0 +1,36 @@
+@* Delete-a-draft dialog of `teacher-assessment-list` (P05-UI-03; the approved modal-dialog, laid out like AccountConfirmDialog):
+   names the draft first, says what goes and what stays, then Cancel and a danger button. A refusal shows inside the dialog and
+   the dialog stays open. Only drafts reach it; the service refuses anything else anyway. *@
+@using AdAstra.Application.Assessments
+@using Microsoft.AspNetCore.Components.Web
+<AppModal Open="Target is not null" Title="@AssessmentListText.DeleteTitle" OnClose="OnClose">
+    <ChildContent>
+        @if (Target is { } draft)
+        {
+            @if (Error is not null)
+            {
+                <div class="alert alert-danger" role="alert" id="assessment-delete-error">
+                    <Icon Name="alert-circle" Class="alert-icon" />
+                    <div><div class="alert-title">@Error</div></div>
+                </div>
+            }
+            <div class="mb-3">
+                <div class="fw-medium">@draft.Title</div>
+                <div class="text-secondary small">@AssessmentListText.About(draft)</div>
+            </div>
+            <p class="mb-0">@AssessmentListText.DeleteBody</p>
+        }
+    </ChildContent>
+    <Footer>
+        <button type="button" class="btn me-auto" id="assessment-delete-cancel" @onclick="OnClose">Cancel</button>
+        <AppButton Variant="danger" id="assessment-delete-submit" Loading="Busy" OnClick="OnConfirm">Delete draft</AppButton>
+    </Footer>
+</AppModal>
+
+@code {
+    [Parameter] public AssessmentSummary? Target { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+}

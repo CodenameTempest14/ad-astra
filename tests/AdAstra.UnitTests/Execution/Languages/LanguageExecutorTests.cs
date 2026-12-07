@@ -84,6 +84,23 @@ public sealed class LanguageExecutorTests : IDisposable
         Assert.Equal("e\n", t.StdErr);
     }
 
+    // s21 carry, wired in s69: the app starts detection at start-up so the first teacher's check does not wait seconds for it,
+    // and the first run reuses that answer instead of probing the five tools again.
+    [Fact]
+    [Trait("Category", "Fast")]
+    public async Task Detection_started_at_start_up_is_the_one_every_run_uses()
+    {
+        var toolchains = new FakeToolchains();
+        var executor = Executor(new ScriptedRunner(_ => Ended(0)), toolchains: toolchains);
+
+        var found = await executor.DetectToolchainsAsync();
+        await executor.ExecuteAsync(Request(), TestContext.Current.CancellationToken);
+        await executor.DetectToolchainsAsync();
+
+        Assert.Equal("fake", Assert.Single(found).Language);
+        Assert.Equal(1, toolchains.Detections);
+    }
+
     [Fact]
     [Trait("Category", "Fast")]
     public async Task A_program_that_exits_with_zero_is_a_success_and_its_output_is_passed_on()

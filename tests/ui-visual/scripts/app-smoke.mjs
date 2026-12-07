@@ -13,7 +13,8 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { seedAccount, signInIfAsked } from './lib/app-account.mjs';
+import { DatabaseSync } from 'node:sqlite';
+import { ACCOUNT, seedAccount, signInIfAsked } from './lib/app-account.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 const exe = path.join(root, 'src', 'AdAstra.Desktop', 'bin', 'Debug', 'net10.0-windows10.0.17763.0', 'AdAstra.exe');
@@ -128,6 +129,292 @@ try {
   check('Blazor root rendered: shell with sidebar brand, Dashboard title, breadcrumb',
     brand === 'Ad Astra' && (await text('.page-header .page-title')) === 'Dashboard' && (await crumb()) === 'Teaching / Dashboard' && (await activeNav()) === 'Dashboard',
     `brand "${brand}", title "${await text('.page-header .page-title')}", breadcrumb "${await crumb()}", active row "${await activeNav()}"`);
+
+  // P05-UI-02 / F-TCH-01: the Dashboard is the real page, fed by the real service through DI (not the placeholder). The seeded smoke
+  // administrator teaches nothing and owns nothing, so it must say so honestly: no made-up numbers. Wait for Blazor's render (s57).
+  {
+    const ready = await page.waitForSelector('[data-dashboard="figures"]', { timeout: 8000 }).then(() => true).catch(() => false);
+    const sidebarName = await text('.navbar-vertical .border-top .ms-2 > div:first-child');
+    const greeting = await text('[data-dashboard="figures"] .card-title');
+    check('Dashboard: the real page greets the signed-in person by the name in the sidebar',
+      ready && !!sidebarName && greeting === `Welcome back, ${sidebarName}` && (await page.locator('.alert-danger').count()) === 0,
+      `ready ${ready}, greeting "${greeting}", sidebar name "${sidebarName}"`);
+    const figures = await page.$$eval('[data-figure]', (els) => els.map((e) => `${e.dataset.figure}=${e.textContent.trim()}`).join(' '));
+    const summary = await text('[data-dashboard="figures"] p.text-secondary');
+    check('Dashboard: an account with no classes or assessments shows zeros and "No assessments yet."',
+      figures === 'open=0 upcoming=0 classes=0 review=None yet' && summary === 'No assessments yet.', `figures "${figures}", summary "${summary}"`);
+    const empties = await page.$$eval('[data-dashboard] .empty-title', (els) => els.map((e) => e.textContent.trim()).join(' | '));
+    check('Dashboard: both tables show their empty state', empties === 'Nothing open or coming up | No classes this term', `empty states "${empties}"`);
+  }
+
+  // P05-UI-03 / P05-UI-04: Assessments is the real list, fed by AssessmentService through DI. The smoke account owns nothing, so it shows
+  // the empty state; "New assessment" opens the real editor, where a draft is made, refused, saved, discarded and reopened (s74); the
+  // list then shows that draft and deletes it. The throwaway database is only read, to see what the screen claims is really there.
+  {
+    // Wait for the LIST itself (its table or its own New assessment action), not any .empty-title: the Dashboard's empty states
+    // are still on screen until Blazor re-renders (s57 lesson; the first version of this check read the Dashboard's).
+    const openAssessments = async () => {
+      await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Assessments"))');
+      return page.waitForFunction(() => document.querySelector('.page-header .page-title')?.textContent.trim() === 'Assessments'
+        && !!document.querySelector('#assessments-table tbody tr, #assessments-new-empty'), null, { timeout: 8000 }).then(() => true).catch(() => false);
+    };
+    const db = new DatabaseSync(path.join(dataFolder, 'adastra.db'));
+    const listReady = await openAssessments();
+    const emptyTitle = await text('.empty-title');
+    check('Assessments: the real list shows "No assessments yet" and New assessment for an account with none, without a filter bar',
+      listReady && emptyTitle === 'No assessments yet' && (await page.locator('#assessments-new, #assessments-new-empty').count()) === 2
+        && (await page.locator('#assessments-search').count()) === 0 && (await page.locator('.alert-danger').count()) === 0,
+      `ready ${listReady}, empty title "${emptyTitle}"`);
+
+    // P05-UI-04: the real editor (no more stand-in). Every step goes through the real view model and service in the real window.
+    const title = () => page.evaluate(() => document.querySelector('.page-header .page-title')?.textContent.trim() ?? '');
+    const waitTitle = (want) => page.waitForFunction((w) => document.querySelector('.page-header .page-title')?.textContent.trim() === w, want, { timeout: 6000 }).then(() => true).catch(() => false);
+    await page.click('#assessments-new-empty');
+    const editorNew = await waitTitle('New assessment') && await page.waitForSelector('#editor-title', { timeout: 4000 }).then(() => true).catch(() => false);
+    const saveFirst = await text('#editor-questions .empty-title');
+    check('Editor: New assessment opens the real editor with an empty form and "Save the draft first"',
+      editorNew && saveFirst === 'Save the draft first' && (await page.inputValue('#editor-title')) === '' && (await page.locator('#editor-publish').count()) === 0,
+      `editor ${editorNew}, questions "${saveFirst}"`);
+
+    await page.click('#editor-save');
+    const refused = await page.waitForSelector('#editor-message .alert-danger', { timeout: 6000 }).then(() => true).catch(() => false);
+    const titleError = await text('#editor-details .invalid-feedback');
+    check('Editor: saving with no title is refused, with the message beside the title and nothing saved',
+      refused && titleError === 'Give the assessment a title.' && (await text('#editor-message .alert-heading')) === 'Nothing was saved. Fix the fields marked in red.'
+        && db.prepare('SELECT COUNT(*) AS n FROM Assessments').get().n === 0,
+      `refused ${refused}, title message "${titleError}"`);
+
+    await page.fill('#editor-title', 'Smoke draft');
+    await page.click('#editor-mode [data-value="Exam"]');
+    await page.click('#editor-save');
+    const created = await waitTitle('Edit assessment') && await page.waitForSelector('#editor-message .alert-success', { timeout: 6000 }).then(() => true).catch(() => false);
+    const stored = db.prepare("SELECT Title, Mode, Status FROM Assessments").all().map((r) => `${r.Title}/${r.Mode}/${r.Status}`).join(',');
+    check('Editor: Save draft creates the draft in the database, the page becomes "Edit assessment" and says so',
+      created && stored === 'Smoke draft/Exam/Draft' && (await text('#editor-message .alert-heading')) === 'Draft saved. You can now add questions from your bank.'
+        && page.url().match(/assessments\/\d+$/) !== null,
+      `created ${created}, stored "${stored}", url ${page.url()}`);
+
+    // A refused rule opens its own tab: set one submission with a 5 % penalty on the Submission rules tab, then save.
+    await page.click('#editor-form [data-tab="rules"]');
+    await page.waitForSelector('#editor-max-submissions', { timeout: 4000 });
+    await page.fill('#editor-max-submissions', '1');
+    await page.press('#editor-max-submissions', 'Tab');
+    await page.fill('#editor-penalty', '5');
+    await page.press('#editor-penalty', 'Tab');
+    await page.waitForFunction(() => document.querySelector('#assessment-editor')?.dataset.changed === 'true', null, { timeout: 4000 }).catch(() => {});
+    await page.click('#editor-form [data-tab="details"]');
+    await page.click('#editor-save');
+    const penaltyShown = await page.waitForSelector('#editor-rules .invalid-feedback', { timeout: 6000 }).then((e) => e.textContent()).catch(() => null);
+    check('Editor: a refused penalty opens the Submission rules tab with its message, and nothing is saved',
+      penaltyShown?.trim() === 'A penalty needs more than one submission allowed; set it to 0 or allow more submissions.'
+        && db.prepare('SELECT MaxSubmissions FROM Assessments').get().MaxSubmissions === null,
+      `message "${penaltyShown?.trim()}"`);
+
+    await page.click('#editor-discard');
+    const discarded = await page.waitForFunction(() => document.querySelector('#assessment-editor')?.dataset.changed === 'false'
+      && document.querySelector('#editor-max-submissions')?.value === '', null, { timeout: 4000 }).then(() => true).catch(() => false);
+    check('Editor: Discard changes puts the saved values back', discarded, `discarded ${discarded}`);
+
+    await page.click('#editor-publish');
+    const blocked = await page.waitForSelector('.modal.d-block #publish-checks', { timeout: 4000 }).then(() => true).catch(() => false);
+    const modalTitle = await text('.modal.d-block .modal-title');
+    const firstCheck = await text('#publish-checks li[data-passed="false"]');
+    check('Editor: Publish with no questions shows "Cannot publish yet" with the reason, and Publish is off',
+      blocked && modalTitle === 'Cannot publish yet' && firstCheck === 'Add at least one question' && await page.isDisabled('#publish-submit'),
+      `dialog "${modalTitle}", first failed check "${firstCheck}"`);
+    await page.click('#publish-cancel');
+    await page.waitForSelector('.modal.d-block', { state: 'detached', timeout: 4000 }).catch(() => {});
+
+    await page.click('#editor-back');
+    await page.waitForFunction(() => !!document.querySelector('#assessments-table tbody tr'), null, { timeout: 8000 }).catch(() => {});
+    await page.click('#assessments-table [data-action="open"]');
+    const reopened = await waitTitle('Edit assessment') && await page.waitForFunction(() => document.querySelector('#editor-title')?.value === 'Smoke draft', null, { timeout: 6000 }).then(() => true).catch(() => false);
+    const reopenMode = await text('#editor-mode .nav-link.active');
+    check('Editor: Open on the list reopens the saved draft with its title and mode', reopened && reopenMode === 'Exam', `reopened ${reopened}, mode "${reopenMode}", title now "${await title()}"`);
+    await page.click('#editor-back');
+    await page.waitForFunction(() => !!document.querySelector('#assessments-table tbody tr'), null, { timeout: 8000 }).catch(() => {});
+    const row = await page.$eval('#assessments-table tbody tr', (r) => [...r.cells].slice(0, 5).map((c) => c.innerText.replace(/\s+/g, ' ').trim()).join(' | ')).catch(() => '');
+    const count = await text('#assessments-count');
+    check('Assessments: a draft in the database is listed with its mode, languages, status and counts',
+      row === 'Smoke draft Exam | None yet | Draft | 0 | 0' && count === '1 assessment', `row "${row}", count "${count}"`);
+
+    await page.click('#assessments-table [aria-label="More actions"]');
+    await page.click('[data-action="delete"]');
+    const dialogTitle = await page.waitForSelector('.modal .fw-medium', { timeout: 4000 }).then((e) => e.textContent()).catch(() => null);
+    await page.click('#assessment-delete-submit');
+    const deleted = await page.waitForSelector('#assessments-message', { timeout: 6000 }).then(() => true).catch(() => false);
+    const note = await text('#assessments-message .alert-heading');
+    const left = db.prepare('SELECT COUNT(*) AS n FROM Assessments').get().n;
+    db.close();
+    check('Assessments: Delete asks first (names the draft), then removes it from the list and the database and says so',
+      dialogTitle === 'Smoke draft' && deleted && note === '“Smoke draft” was deleted.' && left === 0
+        && (await text('.empty-title')) === 'No assessments yet' && (await page.locator('.modal.d-block').count()) === 0,
+      `dialog "${dialogTitle}", note "${note}", rows left ${left}`);
+    await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Dashboard"))');
+    await page.waitForSelector('[data-dashboard="figures"]', { timeout: 8000 }).catch(() => {});
+  }
+
+  // P05-UI-05 / P05-06: the question editor in the real window, reached from the question-bank stand-in. A question is refused, saved
+  // with code typed into Monaco (starter code and reference solution), Discard puts Monaco's saved text back, a test is added in the
+  // dialog, and the question is reopened from the bank. The throwaway database is only read, to see what the screen claims is there.
+  {
+    const db = new DatabaseSync(path.join(dataFolder, 'adastra.db'));
+    const waitTitle = (want) => page.waitForFunction((w) => document.querySelector('.page-header .page-title')?.textContent.trim() === w, want, { timeout: 6000 }).then(() => true).catch(() => false);
+    const monacoText = (id) => page.evaluate((sel) => document.querySelector(`${sel} .view-lines`)?.innerText.replace(/ /g, ' ').trim() ?? null, id);
+    const changed = (value) => page.waitForFunction((v) => document.querySelector('#question-editor')?.dataset.changed === v, value, { timeout: 4000 }).then(() => true).catch(() => false);
+    const typeInto = async (sel, chars) => {
+      await page.waitForSelector(`${sel} .monaco-editor .view-lines`, { timeout: 20000 });
+      await page.click(`${sel} .view-lines`);
+      await page.keyboard.press('Control+End');
+      await page.keyboard.type(chars, { delay: 20 });
+    };
+
+    await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Question bank"))');
+    const bank = await page.waitForSelector('#bank-new', { timeout: 8000 }).then(() => true).catch(() => false);
+    check('Question bank: the stand-in lists nothing for a new account and offers New question',
+      bank && (await text('.empty-title')) === 'No questions yet', `ready ${bank}, empty title "${await text('.empty-title')}"`);
+
+    await page.click('#bank-new');
+    const opened = await waitTitle('New question') && await page.waitForSelector('#question-title', { timeout: 4000 }).then(() => true).catch(() => false);
+    await page.click('#question-form [data-tab="tests"]');
+    const saveFirst = await page.waitForSelector('#question-tests .empty-title', { timeout: 4000 }).then((e) => e.textContent()).catch(() => null);
+    check('Question editor: New question opens an empty form; Test cases says "Save the question first"',
+      opened && saveFirst === 'Save the question first' && (await page.locator('#question-add-test').count()) === 0, `opened ${opened}, tests "${saveFirst}"`);
+
+    await page.click('#question-form [data-tab="details"]');
+    await page.waitForSelector('#question-title', { timeout: 4000 });
+    await page.click('#question-save');
+    const titleError = await page.waitForSelector('#question-details .invalid-feedback', { timeout: 6000 }).then((e) => e.textContent()).catch(() => null);
+    check('Question editor: Save with no title is refused beside the field and nothing is saved',
+      titleError === 'Give the question a title.' && (await text('#question-message .alert-heading')) === 'Nothing was saved. Fix the fields marked in red.'
+        && db.prepare('SELECT COUNT(*) AS n FROM Questions').get().n === 0, `message "${titleError}"`);
+
+    await page.fill('#question-title', 'Smoke question');
+    await page.click('#question-form [data-tab="code"]');
+    await typeInto('#question-starter-editor', 'x = 1');
+    await page.click('#question-code-view [data-value="solution"]');
+    await typeInto('#question-solution-editor', 'y = 2');
+    const typed = await changed('true');
+    await page.click('#question-save');
+    const created = await waitTitle('Edit question') && await page.waitForSelector('#question-message .alert-success', { timeout: 6000 }).then(() => true).catch(() => false);
+    const stored = db.prepare('SELECT Title, StarterCode, ReferenceSolution FROM Questions').all().map((r) => `${r.Title}/${r.StarterCode}/${r.ReferenceSolution}`).join(' | ');
+    check('Question editor (P05-06): code typed into Monaco is saved: starter code and reference solution reach the database',
+      typed && created && stored === 'Smoke question/x = 1/y = 2' && /\/question-bank\/\d+$/.test(page.url()), `stored "${stored}", address ${page.url()}`);
+
+    await typeInto('#question-solution-editor', ' + 3');
+    const dirty = await changed('true');
+    await page.click('#question-discard');
+    const clean = await changed('false');
+    const afterDiscard = await monacoText('#question-solution-editor');
+    check('Question editor (P05-06): Discard puts the saved code back into Monaco', dirty && clean && afterDiscard === 'y = 2', `dirty ${dirty}, clean ${clean}, editor "${afterDiscard}"`);
+
+    await page.click('#question-form [data-tab="tests"]');
+    await page.click('#question-add-test');
+    await page.waitForSelector('#test-input', { timeout: 4000 });
+    await page.fill('#test-input', '1 2');
+    await page.fill('#test-expected', '3');
+    await page.click('#test-save');
+    const added = await page.waitForSelector('#question-test-table [data-test-row]', { timeout: 6000 }).then(() => true).catch(() => false);
+    const tests = db.prepare('SELECT Input, ExpectedOutput, IsHidden FROM TestCases').all().map((r) => `${r.Input}/${r.ExpectedOutput}/${r.IsHidden}`).join(' | ');
+    check('Question editor: a test added in the dialog is listed and stored, and the dialog closes',
+      added && tests === '1 2/3/0' && (await page.locator('.modal.d-block').count()) === 0
+        && (await text('#question-message .alert-heading')) === 'Test 1 added. Run the check again before publishing.', `tests "${tests}"`);
+
+    await page.click('#question-back');
+    await page.waitForSelector('#bank-list [data-question-id]', { timeout: 8000 }).catch(() => {});
+    await page.click('#bank-list [data-question-id]');
+    const reopened = await waitTitle('Edit question') && await page.waitForFunction(() => document.querySelector('#question-title')?.value === 'Smoke question', null, { timeout: 6000 }).then(() => true).catch(() => false);
+    await page.click('#question-form [data-tab="code"]');
+    await page.waitForSelector('#question-starter-editor .view-lines', { timeout: 20000 }).catch(() => {});
+    const starter = await monacoText('#question-starter-editor');
+    check('Question editor: the bank reopens the question with its title, and Monaco shows its starter code', reopened && starter === 'x = 1', `reopened ${reopened}, starter "${starter}"`);
+    db.close();
+    await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Dashboard"))');
+    await page.waitForSelector('[data-dashboard="figures"]', { timeout: 8000 }).catch(() => {});
+  }
+
+  // P05-UI-06 / P05-20: create, save, reopen, edit and PREVIEW an assessment in the real window. The smoke question (above) gets a
+  // hidden test through the screen; a draft is made with it; Preview is off while there are unsaved changes; the preview shows the
+  // saved question (statement card, starter code in a read-only Monaco, the visible test's sample, the hidden test only as a count:
+  // its text appears nowhere on the page), and Exit preview reopens the editor.
+  {
+    const db = new DatabaseSync(path.join(dataFolder, 'adastra.db'));
+    const waitTitle = (want) => page.waitForFunction((w) => document.querySelector('.page-header .page-title')?.textContent.trim() === w, want, { timeout: 6000 }).then(() => true).catch(() => false);
+
+    await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Question bank"))');
+    await page.waitForSelector('#bank-list [data-question-id]', { timeout: 8000 }).catch(() => {});
+    await page.click('#bank-list [data-question-id]');
+    await waitTitle('Edit question');
+    await page.click('#question-form [data-tab="tests"]');
+    await page.click('#question-add-test');
+    await page.waitForSelector('#test-input', { timeout: 4000 });
+    await page.fill('#test-input', 'SMOKE-HIDDEN-IN');
+    await page.fill('#test-expected', 'SMOKE-HIDDEN-OUT');
+    await page.click('#test-visibility button:has-text("Hidden")');
+    await page.click('#test-save');
+    await page.waitForFunction(() => document.querySelectorAll('#question-test-table [data-test-row]').length === 2, null, { timeout: 6000 }).catch(() => {});
+    const hiddenStored = db.prepare('SELECT COUNT(*) AS n FROM TestCases WHERE IsHidden = 1').get().n;
+
+    await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Assessments"))');
+    await page.waitForSelector('#assessments-new-empty, #assessments-new', { timeout: 8000 });
+    await page.click('#assessments-new-empty, #assessments-new >> nth=0');
+    await waitTitle('New assessment');
+    const noPreviewWhenNew = (await page.locator('#editor-preview').count()) === 0;
+    await page.fill('#editor-title', 'Smoke preview');
+    await page.click('#editor-save');
+    const created = await waitTitle('Edit assessment');
+    await page.waitForSelector('#editor-add-question', { timeout: 6000 });
+    await page.selectOption('#editor-add-question', { index: 1 });
+    await page.click('#editor-add-submit');
+    const added = await page.waitForSelector('#editor-question-table tbody tr', { timeout: 6000 }).then(() => true).catch(() => false);
+    check('Editor (P05-20): a saved draft gets a bank question and offers Preview (none before the first save)',
+      noPreviewWhenNew && created && added && hiddenStored === 1 && !(await page.isDisabled('#editor-preview')),
+      `no preview when new ${noPreviewWhenNew}, created ${created}, question added ${added}, hidden tests stored ${hiddenStored}`);
+
+    await page.fill('#editor-title', 'Smoke preview edited');
+    const offWhenChanged = await page.waitForFunction(() => document.querySelector('#editor-preview')?.disabled === true, null, { timeout: 4000 }).then(() => true).catch(() => false);
+    const hint = await page.getAttribute('#editor-preview', 'title');
+    await page.click('#editor-save');
+    // Wait for THIS save's own words: the success alert of the first save is still on screen until Blazor re-renders.
+    await page.waitForFunction(() => document.querySelector('#editor-message .alert-heading')?.textContent.trim() === 'Changes saved.', null, { timeout: 6000 }).catch(() => {});
+    const savedTitle = db.prepare('SELECT Title FROM Assessments').get()?.Title;
+    const onAgain = await page.waitForFunction(() => document.querySelector('#editor-preview')?.disabled === false, null, { timeout: 4000 }).then(() => true).catch(() => false);
+    check('Editor (P05-20): Preview is off with unsaved changes (and says why), and on again once the edit is saved',
+      offWhenChanged && hint === 'Save your changes first: the preview shows what is saved.' && savedTitle === 'Smoke preview edited' && onAgain,
+      `off ${offWhenChanged}, hint "${hint}", stored title "${savedTitle}", on again ${onAgain}`);
+
+    await page.click('#editor-preview');
+    const shown = await page.waitForSelector('#assessment-preview #preview-code-editor .view-lines', { timeout: 20000 }).then(() => true).catch(() => false);
+    const banner = await text('#preview-banner .me-auto');
+    const codeNow = () => page.evaluate(() => document.querySelector('#preview-code-editor .view-lines')?.innerText.replace(/ /g, ' ').trim() ?? null);
+    const code = await codeNow();
+    // Read-only by behaviour: typing into the preview's editor must change nothing.
+    await page.click('#preview-code-editor .view-lines');
+    await page.keyboard.press('Control+End');
+    await page.keyboard.type('zz', { delay: 20 });
+    const afterTyping = await codeNow();
+    const parts = [await text('#preview-title'), await text('#preview-position'), await text('#preview-question-title'), await text('#preview-language'),
+      await text('.preview-visible-test .preview-sample'), await text('#preview-hidden .me-auto')].join(' | ');
+    check('Preview (P05-UI-06): opens from the editor and shows the saved question as a student sees it, Monaco read-only',
+      shown && /\/assessments\/\d+\/preview$/.test(page.url())
+        && banner === 'Preview: this is what a student sees. Run and Submit are off, and nothing here is saved or scored.'
+        && parts === 'Smoke preview edited | Question 1 of 1 | Smoke question | Python | 1 2\n→ 3 | 1 hidden test'
+        && code === 'x = 1' && afterTyping === 'x = 1',
+      `shown ${shown}, address ${page.url()}, parts ${JSON.stringify(parts)}, code "${code}", after typing "${afterTyping}"`);
+
+    const html = await page.content();
+    check('Preview (P05-UI-06): the hidden test\'s input and output appear nowhere on the page; Run, Submit, Previous and Next are off',
+      !html.includes('SMOKE-HIDDEN') && await page.isDisabled('#preview-run') && await page.isDisabled('#preview-submit')
+        && await page.isDisabled('#preview-previous') && await page.isDisabled('#preview-next'),
+      `hidden text on page ${html.includes('SMOKE-HIDDEN')}`);
+
+    await page.click('#preview-exit');
+    const back = await waitTitle('Edit assessment') && await page.waitForFunction(() => document.querySelector('#editor-title')?.value === 'Smoke preview edited', null, { timeout: 6000 }).then(() => true).catch(() => false);
+    check('Preview: Exit preview reopens the editor with the saved assessment', back && /\/assessments\/\d+$/.test(page.url()), `back ${back}, address ${page.url()}`);
+    db.close();
+    await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Dashboard"))');
+    await page.waitForSelector('[data-dashboard="figures"]', { timeout: 8000 }).catch(() => {});
+  }
 
   // Routing (page -> .NET -> page): click each other sidebar row; the active row, breadcrumb and page title must follow the
   // route, with exactly one active row at a time. Blazor re-renders after the round trip, so wait for the title, never read at once.
@@ -317,6 +604,47 @@ try {
     await page.click('button[aria-label="Hide password"]');
     await page.waitForFunction(() => document.querySelector('#dev-password')?.type === 'password', null, { timeout: 3000 }).catch(() => {});
     check('Password field: clicking again hides it', (await pwType()) === 'password', `type ${await pwType()}`);
+    // s71 (P05-UI-01): tabs, segmented control, number input. No Tabler JS (D-029): every behaviour here is C#, so it is driven
+    // like a person would and read back from the bound value the page prints.
+    const textOf = (sel) => page.locator(sel).innerText().then((t) => t.trim());
+    const waitText = (sel, want) => page.waitForFunction(([s, w]) => document.querySelector(s)?.textContent.trim() === w, [sel, want], { timeout: 3000 }).then(() => true).catch(() => false);
+    const focused = () => page.evaluate(() => { const a = document.activeElement; return a ? (a.dataset.tab ?? a.dataset.value ?? a.id ?? a.getAttribute('role') ?? a.tagName) : 'none'; });
+    await page.click('#dev-tabs [data-tab="starter"]');
+    check('Tabs: a click chooses the tab and marks it selected', (await waitText('#dev-tab-value', 'starter')) && (await page.getAttribute('#dev-tabs [data-tab="starter"]', 'aria-selected')) === 'true', `chosen "${await textOf('#dev-tab-value')}"`);
+    await page.keyboard.press('ArrowRight');
+    const tabRight = await waitText('#dev-tab-value', 'tests');
+    await page.keyboard.press('ArrowRight');
+    const tabWrap = await waitText('#dev-tab-value', 'statement');
+    check('Tabs: ArrowRight moves on, skips the disabled tab, wraps to the first, and focus follows', tabRight && tabWrap && (await focused()) === 'statement', `chosen "${await textOf('#dev-tab-value')}", focus on ${await focused()}`);
+    await page.keyboard.press('Tab');
+    const afterTab = await page.evaluate(() => document.activeElement?.getAttribute('role'));
+    check('Tabs: only the chosen tab is a Tab stop (Tab leaves the tab list for the panel)', afterTab === 'tabpanel', `focus on role ${afterTab}`);
+    await page.click('#dev-seg [data-value="assignment"]');
+    check('Segmented control: a click chooses the value (aria-checked)', (await waitText('#dev-seg-value', 'assignment')) && (await page.getAttribute('#dev-seg [data-value="assignment"]', 'aria-checked')) === 'true', `mode "${await textOf('#dev-seg-value')}"`);
+    await page.keyboard.press('ArrowRight');
+    check('Segmented control: ArrowRight skips the disabled Exam, wraps to Practice, and focus follows', (await waitText('#dev-seg-value', 'practice')) && (await focused()) === 'practice', `mode "${await textOf('#dev-seg-value')}", focus on ${await focused()}`);
+    const incBtn = '.number-input:has(#dev-num) button[data-bs-number-input-action="increment"]';
+    const decBtn = '.number-input:has(#dev-num) button[data-bs-number-input-action="decrement"]';
+    for (let i = 0; i < 3; i++) await page.click(incBtn);
+    const atMax = await waitText('#dev-num-value', '5');
+    check('Number input: the plus button steps up to the maximum and then turns off', atMax && (await page.inputValue('#dev-num')) === '5' && (await page.isDisabled(incBtn)), `value ${await textOf('#dev-num-value')}, field "${await page.inputValue('#dev-num')}", plus off ${await page.isDisabled(incBtn)}`);
+    await page.click(decBtn);
+    check('Number input: the minus button steps down and the plus button comes back', (await waitText('#dev-num-value', '4')) && !(await page.isDisabled(incBtn)), `value ${await textOf('#dev-num-value')}`);
+    await page.fill('#dev-num', '99'); await page.keyboard.press('Tab');
+    check('Number input: a typed number above the maximum is kept at the maximum', (await waitText('#dev-num-value', '5')) && (await page.inputValue('#dev-num')) === '5', `value ${await textOf('#dev-num-value')}, field "${await page.inputValue('#dev-num')}"`);
+    await page.fill('#dev-num', 'abc'); await page.keyboard.press('Tab');
+    const backAfterText = await page.waitForFunction(() => document.querySelector('#dev-num')?.value === '5', null, { timeout: 3000 }).then(() => true).catch(() => false);
+    check('Number input: text that is not a number puts the last value back', backAfterText && (await textOf('#dev-num-value')) === '5', `field "${await page.inputValue('#dev-num')}", value ${await textOf('#dev-num-value')}`);
+    await page.fill('#dev-num', ''); await page.keyboard.press('Tab');
+    check('Number input: an emptied field means no value', await waitText('#dev-num-value', 'none'), `value ${await textOf('#dev-num-value')}`);
+    await page.focus('#dev-num'); await page.keyboard.press('ArrowUp');
+    check('Number input: ArrowUp on an empty field starts at the minimum', await waitText('#dev-num-value', '1'), `value ${await textOf('#dev-num-value')}`);
+    await page.keyboard.press('ArrowUp'); await page.keyboard.press('ArrowUp');
+    await page.keyboard.press('ArrowDown');
+    check('Number input: ArrowUp / ArrowDown step from the keyboard', await waitText('#dev-num-value', '2'), `value ${await textOf('#dev-num-value')}`);
+    await page.fill('#dev-num', '0'); await page.keyboard.press('Enter');
+    const minAfterEnter = await page.waitForFunction(() => document.querySelector('#dev-num')?.value === '1', null, { timeout: 3000 }).then(() => true).catch(() => false);
+    check('Number input: Enter takes typed text (0 kept at the minimum 1) and the field keeps focus', minAfterEnter && (await textOf('#dev-num-value')) === '1' && (await focused()) === 'dev-num', `field "${await page.inputValue('#dev-num')}", value ${await textOf('#dev-num-value')}, focus on ${await focused()}`);
     // s12: the real Toolchains page asks IToolchainService about this PC (no fake data): five rows, each Ready or Missing.
     await page.evaluate(() => window.Blazor.navigateTo('/toolchains'));
     const rowsOk = await page.waitForFunction(() => document.querySelectorAll('tr[data-language]').length === 5, null, { timeout: 60000 }).then(() => true).catch(() => false);

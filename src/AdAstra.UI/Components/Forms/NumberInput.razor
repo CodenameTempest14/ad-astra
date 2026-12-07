@@ -1,0 +1,147 @@
+@* Template `number-input` (Tabler .number-input, no Tabler JS: D-029). A text field between a decrease and an increase button.
+   The rules (step, bounds, rounding, reading typed text with a dot) are in NumberStepper. A button at its bound is off, like
+   Tabler's. Arrow Up / Down step from the keyboard (role="spinbutton"). Typed text is taken when the field is left or Enter is
+   pressed: a number is rounded and kept inside the bounds, empty means no value, anything else puts the last value back.
+   The service still decides what is valid; this control only helps. *@
+@using Microsoft.AspNetCore.Components.Web
+@if (Label is not null)
+{
+    <div class="mb-3">
+        <label class="@(Required ? "form-label required" : "form-label")" for="@Id">@Label</label>
+        @Control
+        @Below
+    </div>
+}
+else
+{
+    @Control
+    @Below
+}
+
+@code {
+    private static int next;
+    private readonly string autoId = "num" + Interlocked.Increment(ref next);
+    private ElementReference input;
+    private decimal? current;
+    private string? typed;
+    private int version;
+    private bool enterPressed;
+    private bool refocus;
+
+    [Parameter] public decimal? Value { get; set; }
+    [Parameter] public EventCallback<decimal?> ValueChanged { get; set; }
+    [Parameter] public decimal? Min { get; set; }
+    [Parameter] public decimal? Max { get; set; }
+    /// <summary>How much one click changes the value; its decimals are the decimals the value keeps (0.25 keeps 2).</summary>
+    [Parameter] public decimal Step { get; set; } = 1m;
+    [Parameter] public string? Label { get; set; }
+    /// <summary>Accessible name when there is no visible label (e.g. inside a table row).</summary>
+    [Parameter] public string? AriaLabel { get; set; }
+    [Parameter] public string? Hint { get; set; }
+    [Parameter] public bool Required { get; set; }
+    [Parameter] public bool Disabled { get; set; }
+    [Parameter] public bool ReadOnly { get; set; }
+    [Parameter] public bool Valid { get; set; }
+    [Parameter] public bool Invalid { get; set; }
+    [Parameter] public string? Feedback { get; set; }
+    [Parameter] public bool Small { get; set; }
+    /// <summary>Width of the text part for longer values, e.g. "5rem" (Tabler's default is 3.5rem).</summary>
+    [Parameter] public string? InputWidth { get; set; }
+    [Parameter] public string? Id { get; set; }
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Attributes { get; set; }
+
+    protected override void OnParametersSet()
+    {
+        Id ??= autoId;
+        current = Value is { } v ? NumberStepper.Normalize(v, Step, Min, Max) : null;
+    }
+
+    private bool Locked => Disabled || ReadOnly;
+    private string Name => Label ?? AriaLabel ?? "value";
+    private string Inputmode => NumberStepper.Decimals(Step) > 0 ? "decimal" : "numeric";
+    private string Classes => "form-control" + (Small ? " form-control-sm" : "") + (Invalid ? " is-invalid" : Valid ? " is-valid" : "");
+
+    private RenderFragment Control => __builder =>
+    {
+        <div class="@(Small ? "number-input number-input-sm" : "number-input")">
+            <button type="button" class="btn btn-icon" data-bs-number-input-action="decrement" aria-label="@("Decrease " + Name)"
+                    disabled="@(Locked || !NumberStepper.CanStep(current, -1, Min, Max))" @onclick="() => StepAsync(-1)"></button>
+            <input @key="version" @ref="input" id="@Id" type="text" class="@Classes" value="@NumberStepper.Format(current, Step)"
+                   role="spinbutton" inputmode="@Inputmode" aria-label="@(Label is null ? AriaLabel : null)"
+                   aria-valuemin="@(Min is { } lo ? NumberStepper.Format(lo, Step) : null)" aria-valuemax="@(Max is { } hi ? NumberStepper.Format(hi, Step) : null)"
+                   aria-valuenow="@(current is { } now ? NumberStepper.Format(now, Step) : null)" aria-invalid="@(Invalid ? "true" : null)"
+                   style="@(InputWidth is null ? null : "--tblr-number-input-input-width: " + InputWidth)"
+                   disabled="@Disabled" readonly="@ReadOnly" required="@Required" autocomplete="off"
+                   @oninput="e => typed = e.Value?.ToString()" @onchange="CommitAsync" @onkeydown="OnKeyDownAsync" @attributes="Attributes" />
+            <button type="button" class="btn btn-icon" data-bs-number-input-action="increment" aria-label="@("Increase " + Name)"
+                    disabled="@(Locked || !NumberStepper.CanStep(current, +1, Min, Max))" @onclick="() => StepAsync(+1)"></button>
+        </div>
+    };
+
+    private RenderFragment Below => __builder =>
+    {
+        if (Feedback is not null)
+        {
+            <div class="@(Invalid ? "invalid-feedback" : "valid-feedback")">@Feedback</div>
+        }
+        if (Hint is not null)
+        {
+            <div class="form-hint">@Hint</div>
+        }
+    };
+
+    private async Task CommitAsync(ChangeEventArgs e)
+    {
+        var text = e.Value?.ToString();
+        typed = null;
+        var shown = NumberStepper.Format(current, Step);
+        if (!NumberStepper.TryParse(text, out var parsed))
+        {
+            Redraw(); // not a number: the last value comes back
+            return;
+        }
+        var next = parsed is { } p ? NumberStepper.Normalize(p, Step, Min, Max) : (decimal?)null;
+        // The DOM keeps what was typed unless the input is drawn again; when the shown text would not change ("150" clamped to an
+        // unchanged "100"), a new input element is made (@key) so the field shows the real value.
+        if (NumberStepper.Format(next, Step) != text?.Trim() && NumberStepper.Format(next, Step) == shown) Redraw();
+        await SetAsync(next);
+    }
+
+    private void Redraw()
+    {
+        version++;
+        if (enterPressed) refocus = true;
+        enterPressed = false;
+    }
+
+    private async Task StepAsync(int direction)
+    {
+        if (Locked) return;
+        var from = typed is not null && NumberStepper.TryParse(typed, out var t) ? t : current;
+        typed = null;
+        await SetAsync(NumberStepper.StepBy(from, direction, Step, Min, Max));
+    }
+
+    private async Task OnKeyDownAsync(KeyboardEventArgs e)
+    {
+        enterPressed = e.Key == "Enter";
+        if (e.Key == "ArrowUp") await StepAsync(+1);
+        else if (e.Key == "ArrowDown") await StepAsync(-1);
+    }
+
+    private async Task SetAsync(decimal? value)
+    {
+        if (value == current) return;
+        current = value;
+        await ValueChanged.InvokeAsync(value);
+    }
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (refocus)
+        {
+            refocus = false;
+            await input.FocusAsync();
+        }
+    }
+}

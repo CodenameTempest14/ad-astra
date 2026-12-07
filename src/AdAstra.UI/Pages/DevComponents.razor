@@ -37,6 +37,16 @@
                 <div class="d-flex gap-2"><AppAvatar Name="Ada Lovelace" /><AppAvatar /></div>
             </AppCard>
         </div>
+        <div class="col-12">
+            @* s71 (P05-UI-01): tabs, segmented control and number input, bound to fields so app-smoke can see what they report. *@
+            <AppTabs Id="dev-tabs" Label="Question parts" Items="_tabs" @bind-Active="_tab">
+                <p class="mb-3">Chosen tab: <span id="dev-tab-value">@_tab</span></p>
+                <SegmentedControl TValue="string" Id="dev-seg" Label="Mode" Options="_modes" @bind-Value="_mode" />
+                <p class="mb-3">Chosen mode: <span id="dev-seg-value">@_mode</span></p>
+                <NumberInput Id="dev-num" Label="Submissions allowed" Min="1m" Max="5m" @bind-Value="_count" />
+                <p class="mb-0">Value: <span id="dev-num-value">@(_count?.ToString(System.Globalization.CultureInfo.InvariantCulture) ?? "none")</span></p>
+            </AppTabs>
+        </div>
         <div class="col-md-6">
             <AppCard>
                 <AppSkeleton Glow="true">
@@ -59,6 +69,13 @@ else
 @code {
     private bool _open;
     private string? _password;
+    private string _tab = "statement";
+    private string _mode = "practice";
+    private decimal? _count = 2m;
+    private readonly TabItem[] _tabs =
+        [new("statement", "Statement"), new("starter", "Starter code"), new("tests", "Test cases", Count: 5), new("scoring", "Scoring", Disabled: true)];
+    private readonly SegmentOption<string>[] _modes =
+        [new("practice", "Practice"), new("assignment", "Assignment"), new("exam", "Exam", Disabled: true)];
 
     private void ShowSuccess() => Toasts.Show(ToastKind.Success, "Saved.", "Success");
     private void ShowError() => Toasts.Show(ToastKind.Error, "Something went wrong.", "Error");
