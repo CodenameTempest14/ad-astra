@@ -1,0 +1,124 @@
+@using AdAstra.Application.Dashboard
+@* Template `teacher-dashboard` (Tabler dashboard, P05-UI-02, F-TCH-01): a row of cards (a welcome card with two small figures, then
+   two KPI cards), then two table cards. Fixed rem widths only, no percentage columns, and every sentence one string (s56/s57 lessons:
+   text at a fractional x, or split over several nodes, is drawn differently by Chromium and WebView2). Shows what it is given: the
+   real page feeds it from TeacherDashboardViewModel, the specimen feeds it fixed made-up data. Words come from DashboardText. *@
+<div class="col-12">
+    <div class="d-flex gap-3 mb-3" data-dashboard="figures">
+        <div class="card flex-shrink-0" style="width: 33rem">
+            <div class="card-body">
+                <h3 class="card-title mb-1">@DashboardText.Greeting(Name)</h3>
+                <p class="text-secondary mb-4">@DashboardText.Assessments(Data.DraftCount, Data.PublishedCount)</p>
+                <div class="d-flex gap-5">
+                    <div style="width: 7rem">
+                        <div class="subheader">Open now</div>
+                        <div class="h2 mb-0" data-figure="open">@Running</div>
+                    </div>
+                    <div style="width: 7rem">
+                        <div class="subheader">Upcoming</div>
+                        <div class="h2 mb-0" data-figure="upcoming">@Upcoming</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="card flex-shrink-0" style="width: 16rem">
+            <div class="card-body">
+                <div class="subheader">My classes</div>
+                <div class="h1 mb-2" data-figure="classes">@Data.Classes.Count</div>
+                <div class="text-secondary">@DashboardText.Students(Data.StudentCount)</div>
+            </div>
+        </div>
+        <div class="card flex-shrink-0" style="width: 16rem">
+            <div class="card-body">
+                <div class="subheader">To review</div>
+                <div class="h1 mb-2" data-figure="review">None yet</div>
+                <div class="text-secondary">Submissions are listed here.</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="d-flex gap-3">
+        <div class="card flex-shrink-0" style="width: 43rem" data-dashboard="windows">
+            <div class="card-header"><h3 class="card-title">Open and upcoming</h3></div>
+            @if (Data.Windows.Count == 0)
+            {
+                <div class="card-body">
+                    <AppEmptyState Icon="file-code" Title="Nothing open or coming up" Subtitle="Published assessments given to a class are listed here." />
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive table-scroll" style="max-height: 20rem;">
+                    <table class="table table-vcenter card-table" style="table-layout: fixed;">
+                        <thead>
+                            <tr><th style="width: 14rem;">Assessment</th><th style="width: 9rem;">Class</th><th style="width: 7rem;">Status</th><th>When</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var w in Data.Windows)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="text-truncate" title="@w.Title">@w.Title</div>
+                                        <div class="text-secondary small">@DashboardText.Mode(w.Mode)</div>
+                                    </td>
+                                    <td><div class="text-truncate" title="@w.SectionLabel">@w.SectionLabel</div></td>
+                                    <td><AppBadge Variant="@(w.State == WindowState.Running ? "primary" : "secondary")" Light>@DashboardText.State(w.State)</AppBadge></td>
+                                    <td class="text-secondary">@DashboardText.When(w, Zone)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+
+        <div class="card flex-shrink-0" style="width: 23rem" data-dashboard="classes">
+            <div class="card-header"><h3 class="card-title">My classes</h3></div>
+            @if (Data.Classes.Count == 0)
+            {
+                <div class="card-body">
+                    <AppEmptyState Icon="school" Title="No classes this term" Subtitle="The administrator assigns classes in Academic structure." />
+                </div>
+            }
+            else
+            {
+                <div class="table-responsive table-scroll" style="max-height: 20rem;">
+                    <table class="table table-vcenter card-table" style="table-layout: fixed;">
+                        <thead>
+                            <tr><th>Class</th><th class="text-end" style="width: 7rem;">Students</th></tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var c in Data.Classes)
+                            {
+                                <tr>
+                                    <td>
+                                        <div class="text-truncate" title="@ClassLabel(c)">@ClassLabel(c)</div>
+                                        <div class="text-secondary small text-truncate">@TermLabel(c)</div>
+                                    </td>
+                                    <td class="text-end">@c.StudentCount</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+@code {
+    /// <summary>The snapshot to show (from <see cref="TeacherDashboardService"/>).</summary>
+    [Parameter, EditorRequired] public TeacherDashboard Data { get; set; } = TeacherDashboard.Empty;
+
+    /// <summary>The signed-in teacher's display name, for the greeting.</summary>
+    [Parameter, EditorRequired] public string Name { get; set; } = "";
+
+    /// <summary>The time zone the window times are shown in (the PC's own; the specimen uses UTC so the pass is the same everywhere).</summary>
+    [Parameter] public TimeZoneInfo Zone { get; set; } = TimeZoneInfo.Utc;
+
+    private int Running => Data.Windows.Count(w => w.State == WindowState.Running);
+    private int Upcoming => Data.Windows.Count(w => w.State == WindowState.Upcoming);
+
+    private static string ClassLabel(AdAstra.Application.Academic.SectionView c) => $"{c.SubjectCode} {c.Name}";
+    private static string TermLabel(AdAstra.Application.Academic.SectionView c) => $"{c.TermName} {c.SchoolYearName}";
+}

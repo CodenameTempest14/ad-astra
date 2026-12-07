@@ -115,6 +115,9 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
         ["AssessmentService.RemoveQuestionAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.RemoveQuestionAsync(a, t._assessmentQuestion)),
         ["AssessmentService.PublishAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.PublishAsync(a, t._assessment)),
 
+        // ---- teacher dashboard (ViewOwnClasses + ManageAssessments, both Teacher permissions; P05-F01)
+        ["TeacherDashboardService.GetAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Dashboard.GetAsync(a)),
+
         // ---- own password (ChangeOwnPassword; every role has it, nobody signed in does not)
         ["AuthenticationService.ChangePasswordAsync"] = new(Allowed.AnyoneSignedIn, (t, a) => t._bed.Auth.ChangePasswordAsync(a, StudentPassword, NewPassword)),
         ["AuthenticationService.ChooseNewPasswordAsync"] = new(Allowed.AnyoneSignedIn, (t, a) => t._bed.Auth.ChooseNewPasswordAsync(a, NewPassword)),

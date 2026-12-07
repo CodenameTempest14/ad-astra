@@ -775,3 +775,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; `dotnet test` 1440/1440; 54 rule tests red against stubs first; `npm run pass` No Mismatch 4/4 themes for `tabs`, `segmented-control`, `number-input`; `theme-check` 0 failures; `app-smoke --visual-test` OK with 13 new real-window checks; 6 mutations red, restores `cmp`-proven.
 - **Decisions:** 10 in the Close Report (awaiting the owner).
 - **Next steps:** P05-UI-02 `teacher-dashboard` or service-only P05-F06/F09/F10; Opus 5.5 for the page.
+
+## 2026-12-07 — P05 s72 (auto-pilot, owner only, Opus 5.5)
+
+- **Status:** Completed (P05-F01 + P05-UI-02; P5 17/40)
+- **Changes made:** `TeacherDashboardService` (F-TCH-01: own active-term classes, student total, draft/published counts, open and upcoming windows), `DashboardText`, `TeacherDashboardViewModel`; the real page `TeacherDashboard.razor` on `/` with `Components/Dashboard/TeacherDashboardView.razor`; specimen and UI-GATE target `teacher-dashboard` (2 states, agent-approved); refusal-table row; app-smoke and app-contrast extended. Close Report: [s72](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s72_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1466/1466; acceptance test and text tests red against stubs first; 14 mutations red, restores `cmp`-proven; `npm run pass` No Mismatch 8/8; `app-smoke --visual-test` OK with 3 new real-window checks; `app-contrast` 112 combinations, 0 failures.
+- **Decisions:** 9 in the Close Report (awaiting the owner).
+- **Next steps:** P05-UI-03 `teacher-assessment-list` or service-only P05-F06/F09/F10; Opus 5.5 for the page.

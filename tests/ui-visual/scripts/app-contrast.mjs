@@ -72,6 +72,8 @@ try {
     { name: 'Academic structure (sections, Archived term badge)', route: '/visual/admin-academic-structure/sections', ready: '[data-pass-ready]' },
     { name: 'Academic structure (people dialog, read-only, Deactivated badge)', route: '/visual/admin-academic-structure/people-readonly', ready: '[data-pass-ready]' },
     { name: 'Academic structure (form dialog with a refusal)', route: '/visual/admin-academic-structure/year-form', ready: '[data-pass-ready]' },
+    { name: 'Teacher dashboard (Open now / Upcoming badges, small secondary text)', route: '/visual/teacher-dashboard/default', ready: '[data-pass-ready]' },
+    { name: 'Teacher dashboard (empty states)', route: '/visual/teacher-dashboard/empty', ready: '[data-pass-ready]' },
     { name: 'Class-list import (file refused)', route: '/visual/admin-class-import/file-problem', ready: '[data-pass-ready]' },
     { name: 'Class-list import (preview: badges, error rows in red)', route: '/visual/admin-class-import/preview', ready: '[data-pass-ready]' },
     { name: 'Class-list import (done: success note, passwords)', route: '/visual/admin-class-import/done', ready: '[data-pass-ready]' },

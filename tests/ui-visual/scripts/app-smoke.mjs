@@ -129,6 +129,23 @@ try {
     brand === 'Ad Astra' && (await text('.page-header .page-title')) === 'Dashboard' && (await crumb()) === 'Teaching / Dashboard' && (await activeNav()) === 'Dashboard',
     `brand "${brand}", title "${await text('.page-header .page-title')}", breadcrumb "${await crumb()}", active row "${await activeNav()}"`);
 
+  // P05-UI-02 / F-TCH-01: the Dashboard is the real page, fed by the real service through DI (not the placeholder). The seeded smoke
+  // administrator teaches nothing and owns nothing, so it must say so honestly: no made-up numbers. Wait for Blazor's render (s57).
+  {
+    const ready = await page.waitForSelector('[data-dashboard="figures"]', { timeout: 8000 }).then(() => true).catch(() => false);
+    const sidebarName = await text('.navbar-vertical .border-top .ms-2 > div:first-child');
+    const greeting = await text('[data-dashboard="figures"] .card-title');
+    check('Dashboard: the real page greets the signed-in person by the name in the sidebar',
+      ready && !!sidebarName && greeting === `Welcome back, ${sidebarName}` && (await page.locator('.alert-danger').count()) === 0,
+      `ready ${ready}, greeting "${greeting}", sidebar name "${sidebarName}"`);
+    const figures = await page.$$eval('[data-figure]', (els) => els.map((e) => `${e.dataset.figure}=${e.textContent.trim()}`).join(' '));
+    const summary = await text('[data-dashboard="figures"] p.text-secondary');
+    check('Dashboard: an account with no classes or assessments shows zeros and "No assessments yet."',
+      figures === 'open=0 upcoming=0 classes=0 review=None yet' && summary === 'No assessments yet.', `figures "${figures}", summary "${summary}"`);
+    const empties = await page.$$eval('[data-dashboard] .empty-title', (els) => els.map((e) => e.textContent.trim()).join(' | '));
+    check('Dashboard: both tables show their empty state', empties === 'Nothing open or coming up | No classes this term', `empty states "${empties}"`);
+  }
+
   // Routing (page -> .NET -> page): click each other sidebar row; the active row, breadcrumb and page title must follow the
   // route, with exactly one active row at a time. Blazor re-renders after the round trip, so wait for the title, never read at once.
   const rows = await page.$$eval('.navbar-vertical .nav-link', (els) => els.map((e) => e.querySelector('.nav-link-title').textContent.trim()));

@@ -152,5 +152,10 @@
     "approvedBy": "agent (approval delegated by the owner for session s71; owner reviews at session end)",
     "date": "2026-12-07",
     "note": "Looked at astra-dark and high-contrast-light against the Tabler number-input template. Nine cards with the services' real bounds and messages: points (step 0.5), submissions at the minimum (minus off), weight at 1,000 (plus off), penalty step 5, a wider time-limit box, invalid, disabled, read only, small without a label. Tabler's markup (number-input, btn-icon with data-bs-number-input-action, masked +/- icons) with the stepping in C#. Fixed while looking: the invalid box kept the plain control border (the themes' !important control border covered .number-input; the valid/invalid rule in themes.json now covers the wrapper too). Not drawn: large size, custom chevron buttons, hold-to-repeat (not built). Fixed widths (3 x 22 rem)."
+  },
+  "teacher-dashboard": {
+    "approvedBy": "agent (approval delegated by the owner for session s72; owner reviews at session end)",
+    "date": "2026-12-07",
+    "note": "2 states x 4 themes (default, empty) drawn from the approved Tabler dashboard (welcome card with two small figures, KPI cards, table cards) inside the teacher shell, Dashboard row active. Differences from the template: no charts, illustration or header buttons; KPI cards My classes and To review ('None yet' until P07 brings submissions); tables are the data-table markup with table-layout fixed and rem columns; times in UTC in the specimen. Images looked at by the agent: default and empty astra-dark (from the specimen dump), then the captured target images. Fixed while looking: a horizontal scrollbar in both tables (columns summed to the card width; the last column now takes the rest) and unequal card heights in the empty state (cards now stretch)."
   }
 }

@@ -125,6 +125,10 @@ else
             case ("admin-system-settings", "errors"):
                 <AdminSystemSettingsDefault State="@State" />
                 break;
+            case ("teacher-dashboard", "default"):
+            case ("teacher-dashboard", "empty"):
+                <TeacherDashboardDefault State="@State" />
+                break;
             case ("change-password-dialog", "default"):
             case ("change-password-dialog", "typing"):
             case ("change-password-dialog", "mismatch"):
