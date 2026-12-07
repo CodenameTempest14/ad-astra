@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P04 · Accounts and Persistence · 42/43 done · 0 blocked · templates 79/79 · unverified 0]
+[P05 · Teacher Assessment Builder · 5/40 done · 0 blocked · templates 79/79 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -23,24 +23,22 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P1 Brand, Design System, and Template Acquisition | 35 / 35 | ██████████ | 100% |
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
-| P4 Accounts and Persistence | 42 / 43 | ██████████ | 98% |
-| P5 Teacher Assessment Builder | 0 / 38 | ░░░░░░░░░░ | 0% |
+| P4 Accounts and Persistence | 42 / 42 | ██████████ | 100% |
+| P5 Teacher Assessment Builder | 5 / 40 | █░░░░░░░░░ | 13% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
-| P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 41 | ░░░░░░░░░░ | 0% |
+| P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 42 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 203 / 399 | █████░░░░░ | **51%** |
+| **Whole project** | 208 / 401 | █████░░░░░ | **52%** |
 
 ### Recommended model for this session
-**Sonnet 5.5** (the Phase Closing Report and a review; no new logic). **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
+**Sonnet 5.5** for the five templates (P05-OPEN-06); switch to Opus 5.5 for P05-01 and the publish/freeze design if the entities are contested. **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
 
 ### Next concrete step
-**s61 done: P04-23, CLOSE-01, CLOSE-03, CLOSE-04 ticked** (39/43). [s61 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s61_CLOSE.md).
-- The owner walked a password reset from the screen to the `Users` and `AuditEvents` rows (scratch data folder).
-- Focus ring of show/hide password fields fixed (found by the owner); check `npm run app-focus-ring`.
-- Regression: 26/26 elements, no Mismatch. Reviews: nothing from the security review; code review nits recorded.
+**s63 done (documentation only):** P4 finished at 42/42 (P04-F05b ruled as moved to **P05-F12** and **P08-F11**); P5 opened, plan approved, **P05-OPEN-01..05 ticked** (5/40), D-044 recorded (freeze copy at publish; attempt limit with flat % penalty), **P05-UI-07** `teacher-question-bank` added. [s63 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s63_CLOSE.md).
 
-**s62: Phase 4 is signed off and merged.** PR #9 (reviewed by Shem) is in `main` as `f16c926`; tag `phase-04-complete` exists locally (push it on the owner's yes); P04-CLOSE-06 ticked (42/43; the one left is the deferred P04-F05b). **Next:** the owner decides whether to start Phase 5 (Teacher Assessment Builder): present the phase plan first, in plan mode, and wait for approval. Never start P05 on your own.
+**Next: P05-OPEN-06.** The owner approved building five missing templates (from `form-controls`, Monaco, `modal-dialog`): `assessment-details-form`, `problem-statement-editor`, `starter-code-editor`, `publish-assessment-dialog`, `teacher-assessment-preview` (parking lot: reuse `student-coding-workspace` with a preview banner). Draw them, show each to the owner for approval (step-by-step), rebuild the registry (`cd tests/ui-visual && npm run registry`), then tick OPEN-06. After that: P05-01 (permissions, entities, migration with a rows-test), acceptance test first. Follow the 12 steps in `PHASE_PLAN.md`. The Markdown/sanitizer library is still to verify at P05-02 (test: a `<script>` in a statement is not rendered).
+
 Lessons (s60):
 - An acceptance test that passes on the first run needs a mutation that turns it red, or it proves nothing.
 - A mutation in a helper the test setup also uses breaks every test. Make it narrow, so only the target test goes red.
@@ -62,7 +60,7 @@ Carry: P05/P07 register **one shared** `ConcurrencyLimitedExecutor` (D-036) and 
   - test-only triggers;
   - the untested `-wal` delete;
   - the ticks.
-- **Push:** everything up to `ec8a40b` (s61) is on `origin/codenametempest14`; the s62 paperwork commit is not pushed yet: ask before pushing to `codenametempest14`.
+- **Push:** everything up to `8d52f6d` is on `origin/codenametempest14`; the s63 commits (Start Report, Opening, Close) are not pushed yet: ask before pushing to `codenametempest14`. The tag `phase-04-complete` is on `origin`.
 - **s59 decisions 1–15: all confirmed by the owner (2026-12-07).** Decisions 1–12 were confirmed first; retention was then built as "the most optimized alternative" (restic-style 7/4/12), and its decisions 13–15 (counts are constants, periods are UTC, deleted files are not wiped) were confirmed after. Listed in the [s59 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s59_CLOSE.md).
 - **s58 decisions: confirmed by the owner (2026-12-07).** Were: 8 in the [s58 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s58_CLOSE.md): own permission `ViewOwnClasses`; same refusal for a foreign and a non-existent section; archived terms listed; an administrator sees only the sections they teach; reads not audited; read models reused; teacher-creates-a-class split off as P04-F06b; tick as service only. **Ruled by the owner 2026-12-07: only the administrator creates classes (teacher-creates-a-class is not built).**
 - **s55 and s57 decisions: confirmed by the owner (2026-12-07).** (s56 was confirmed in s62.)

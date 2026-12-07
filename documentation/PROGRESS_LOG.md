@@ -712,3 +712,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 
 - **Status:** Phase 4 signed off by the owner; merge into `main` and the tag `phase-04-complete` pending.
 - **Changes made:** documentation only (sign-off, s56/s58/s60 decisions confirmed). Close Report: [s62](phase-reports/phase-04-accounts/sessions/2026-12-07_s62_CLOSE.md).
+
+## 2026-12-07 — P05 s63: Phase 4 finished, Phase 5 opened
+
+- **Status:** P4 42/42 (P04-F05b ruled as moved); P5 plan approved, Opening done (OPEN-01..05), OPEN-06 (five templates) approved by the owner, to be drawn next.
+- **Changes made:** documentation only: checklists (P04, P05 F12 and UI-07, P08 F11), D-044, phase-05 brief, Opening Report, plan copy, Start and Close Reports. Close Report: [s63](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s63_CLOSE.md).
+- **Build/tests run:** none (no code changed).
+- **Decisions:** D-044 (freeze at publish; attempt limit with flat % penalty); question bank screen P05-UI-07.
+- **Next steps:** draw and approve the five templates (OPEN-06), then P05-01; Sonnet 5.5.
