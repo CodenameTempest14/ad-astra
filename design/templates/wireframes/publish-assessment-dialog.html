@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Publish assessment dialog (wireframe)</title>
+<!-- Uses the app's own bundled CSS (Tabler 1.7.1, Inter, generated theme), so the wireframe renders offline and like the app. Placeholder text only. -->
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/components.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--tblr-body-bg); color: var(--tblr-body-color); font-family: var(--tblr-font-sans-serif); }
+  #frame { width: 1180px; display: flex; gap: 24px; align-items: flex-start; }
+  .caption { color: var(--tblr-secondary-color); font-size: 12px; margin: 0 0 6px; }
+  .code { font-family: var(--tblr-font-monospace); font-size: 13px; background: var(--tblr-bg-surface-secondary); border: 1px solid var(--tblr-border-color); border-radius: 4px; }
+  .code .ln { display: inline-block; width: 2.5rem; text-align: right; padding-right: .75rem; color: var(--tblr-secondary-color); user-select: none; }
+</style>
+</head>
+<body><div id="frame">
+<!-- From the approved modal-dialog + alert + confirm pattern. Publish validation (P05-04): every question ready (F-TCH-05), freeze copy (D-044). -->
+<div><div class="caption">Ready to publish</div>
+ <div class="modal modal-blur d-block position-static" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="p1-title">
+  <div class="modal-dialog m-0" role="document">
+   <div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title" id="p1-title">Publish assessment?</h5><button type="button" class="btn-close" aria-label="Close"></button></div>
+    <div class="modal-body">
+     <p class="mb-3">Publishing makes <strong>Loops and conditionals quiz</strong> visible to 2 sections (BSCS 1-A, BSCS 1-B) from 14 Dec 2026, 08:00.</p>
+     <div class="d-flex gap-2 align-items-start mb-2"><svg xmlns="http://www.w3.org/2000/svg" class="icon text-success" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg><div><div>3 questions, every one ready</div><div class="text-secondary small">Each reference solution passes all of its tests.</div></div></div>
+     <div class="d-flex gap-2 align-items-start mb-2"><svg xmlns="http://www.w3.org/2000/svg" class="icon text-success" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg><div><div>Every question has at least one hidden test</div></div></div>
+     <div class="d-flex gap-2 align-items-start mb-2"><svg xmlns="http://www.w3.org/2000/svg" class="icon text-success" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg><div><div>Time limit 90 minutes, closes 14 Dec 2026, 10:00</div></div></div>
+     <div class="alert alert-info mt-3 mb-0" role="status">Publishing saves a frozen copy of the questions and tests. Later edits to a question do not change this assessment.</div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn me-auto">Cancel</button><button type="button" class="btn btn-primary">Publish</button></div>
+   </div>
+  </div>
+ </div>
+</div>
+<div><div class="caption">Blocked: something is not ready</div>
+ <div class="modal modal-blur d-block position-static" tabindex="-1" role="dialog" aria-modal="true" aria-labelledby="p2-title">
+  <div class="modal-dialog m-0" role="document">
+   <div class="modal-content">
+    <div class="modal-header"><h5 class="modal-title" id="p2-title">Cannot publish yet</h5><button type="button" class="btn-close" aria-label="Close"></button></div>
+    <div class="modal-body">
+     <p class="mb-3">This assessment cannot be published yet.</p>
+     <div class="d-flex gap-2 align-items-start mb-2"><svg xmlns="http://www.w3.org/2000/svg" class="icon text-success" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg><div><div>Question 1: Sum of two numbers is ready</div></div></div>
+     <div class="d-flex gap-2 align-items-start mb-2"><svg xmlns="http://www.w3.org/2000/svg" class="icon text-danger" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg><div><div>Question 2: Reverse a string is not ready</div><div class="text-secondary small">The reference solution fails test 3. Fix the solution or the expected output.</div></div></div>
+     <div class="d-flex gap-2 align-items-start mb-2"><svg xmlns="http://www.w3.org/2000/svg" class="icon text-danger" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6l-12 12"/><path d="M6 6l12 12"/></svg><div><div>Question 3: Binary search has no tests</div><div class="text-secondary small">Add at least one visible and one hidden test.</div></div></div>
+     <div class="d-flex gap-2 align-items-start mb-2"><svg xmlns="http://www.w3.org/2000/svg" class="icon text-success" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12l5 5l10 -10"/></svg><div><div>Time limit and window are set</div></div></div>
+    </div>
+    <div class="modal-footer"><button type="button" class="btn me-auto">Cancel</button><button type="button" class="btn btn-primary" disabled>Publish</button><button type="button" class="btn">Go to question 2</button></div>
+   </div>
+  </div>
+ </div>
+</div>
+</div></body></html>

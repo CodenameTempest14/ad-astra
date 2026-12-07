@@ -720,3 +720,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** none (no code changed).
 - **Decisions:** D-044 (freeze at publish; attempt limit with flat % penalty); question bank screen P05-UI-07.
 - **Next steps:** draw and approve the five templates (OPEN-06), then P05-01; Sonnet 5.5.
+
+## 2026-12-07 — P05 s64: five templates approved (P05-OPEN-06)
+
+- **Status:** OPEN-06 done; P5 6/40, templates 84/84.
+- **Changes made:** five authored wireframes (`assessment-details-form`, `problem-statement-editor`, `starter-code-editor`, `publish-assessment-dialog`, `teacher-assessment-preview`), manifest, captures, registry; agent-approved under auto-pilot. Close Report: [s64](phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s64_CLOSE.md).
+- **Build/tests run:** `capture-templates` 5/5 OK, `registry` 84 elements; no code changed, so no build or tests.
+- **Decisions:** 8 in the Close Report (wireframe method, field scope, Markdown editor, reference-solution tab, two-state publish dialog, preview reuse, levels, agent approval).
+- **Next steps:** P05-01 (permissions, entities, migration); Opus 5.5.

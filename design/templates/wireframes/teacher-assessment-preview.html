@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Teacher assessment preview (wireframe)</title>
+<!-- Uses the app's own bundled CSS (Tabler 1.7.1, Inter, generated theme), so the wireframe renders offline and like the app. Placeholder text only. -->
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/components.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--tblr-body-bg); color: var(--tblr-body-color); font-family: var(--tblr-font-sans-serif); }
+  #frame { width: 1180px; }
+  .caption { color: var(--tblr-secondary-color); font-size: 12px; margin: 0 0 6px; }
+  .code div { white-space: pre; } .code { font-family: var(--tblr-font-monospace); font-size: 13px; background: var(--tblr-bg-surface-secondary); border: 1px solid var(--tblr-border-color); border-radius: 4px; }
+  .code .ln { display: inline-block; width: 2.5rem; text-align: right; padding-right: .75rem; color: var(--tblr-secondary-color); user-select: none; }
+</style>
+</head>
+<body><div id="frame">
+<!-- The student workspace as a student sees it (student-coding-workspace, one projection in the service layer), with a preview banner.
+     Hidden tests are shown only as a count. Nothing is saved, scored or sent. Parking lot decision: reuse the workspace, add a banner. -->
+<div class="alert alert-warning d-flex align-items-center mb-2" role="status">
+ <div class="me-auto"><strong>Preview.</strong> This is what a student sees. Nothing you run here is saved or scored.</div>
+ <button type="button" class="btn btn-sm">Exit preview</button>
+</div>
+<div class="card mb-2"><div class="card-body py-2 d-flex align-items-center gap-3">
+ <strong class="me-auto">Loops and conditionals quiz</strong><span class="badge bg-secondary-lt">Exam</span><span class="text-secondary">Question 1 of 3</span><span class="badge bg-primary-lt">90:00</span>
+</div></div>
+<div class="d-flex gap-2 align-items-stretch">
+ <div class="card" style="width:340px"><div class="card-header"><h3 class="card-title">Sum of two numbers</h3><div class="card-actions"><span class="badge bg-secondary-lt">20 pts</span></div></div>
+  <div class="card-body"><p>Read two integers <strong>a</strong> and <strong>b</strong>, one per line. Print their sum.</p><div class="text-secondary small mb-1">Example</div><div class="code p-2">3<br>4<br>→ 7</div></div></div>
+ <div class="card flex-fill"><div class="card-header"><h3 class="card-title">Python</h3><div class="card-actions btn-list"><button type="button" class="btn btn-sm">Run</button><button type="button" class="btn btn-sm btn-primary" disabled>Submit (off in preview)</button></div></div>
+  <div class="card-body"><div class="code py-2" style="height:200px"><div><span class="ln">1</span>import sys</div><div><span class="ln">2</span>&nbsp;</div><div><span class="ln">3</span>def main():</div><div><span class="ln">4</span>    a = int(sys.stdin.readline())</div><div><span class="ln">5</span>    b = int(sys.stdin.readline())</div><div><span class="ln">6</span>    # TODO: print the sum</div></div></div></div>
+ <div class="card" style="width:300px"><div class="card-header"><h3 class="card-title">Tests</h3></div>
+  <div class="list-group list-group-flush">
+   <div class="list-group-item d-flex"><span class="me-auto">Visible test 1</span><span class="badge bg-success-lt">Passed</span></div>
+   <div class="list-group-item d-flex"><span class="me-auto">Visible test 2</span><span class="badge bg-secondary-lt">Not run</span></div>
+   <div class="list-group-item d-flex"><span class="me-auto">2 hidden tests</span><span class="badge bg-secondary-lt">Run on Submit</span></div>
+  </div></div>
+</div>
+</div></body></html>

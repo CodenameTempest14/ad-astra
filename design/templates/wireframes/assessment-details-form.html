@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Assessment details form (wireframe)</title>
+<!-- Uses the app's own bundled CSS (Tabler 1.7.1, Inter, generated theme), so the wireframe renders offline and like the app. Placeholder text only. -->
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/components.css">
+<style>
+  body { margin: 0; padding: 24px; background: var(--tblr-body-bg); color: var(--tblr-body-color); font-family: var(--tblr-font-sans-serif); }
+  #frame { width: 720px; }
+  .caption { color: var(--tblr-secondary-color); font-size: 12px; margin: 0 0 6px; }
+  .code { font-family: var(--tblr-font-monospace); font-size: 13px; background: var(--tblr-bg-surface-secondary); border: 1px solid var(--tblr-border-color); border-radius: 4px; }
+  .code .ln { display: inline-block; width: 2.5rem; text-align: right; padding-right: .75rem; color: var(--tblr-secondary-color); user-select: none; }
+</style>
+</head>
+<body><div id="frame">
+<!-- Built from the approved form-controls + segmented-control + card. Fields are F-TCH-08 (mode) and F-TCH-09 (sections, open/close window).
+     Time limit, scoring, attempts and penalty live in assessment-settings-panel, not here. -->
+<div class="card">
+ <div class="card-header"><h3 class="card-title">Assessment details</h3><div class="card-actions"><span class="badge bg-secondary-lt">Draft</span></div></div>
+ <div class="card-body">
+  <div class="mb-3"><label class="form-label required" for="a-title">Title</label>
+   <input id="a-title" class="form-control" value="Loops and conditionals quiz"><div class="form-hint">Students see this title. Up to 120 characters.</div></div>
+  <div class="mb-3"><label class="form-label" for="a-inst">Instructions</label>
+   <textarea id="a-inst" class="form-control" rows="3">Read each problem carefully. Use the Run button to try your code on the visible tests before you submit.</textarea></div>
+  <div class="mb-3"><label class="form-label">Mode</label>
+   <div class="form-selectgroup">
+    <label class="form-selectgroup-item"><input type="radio" name="m" class="form-selectgroup-input"><span class="form-selectgroup-label">Practice</span></label>
+    <label class="form-selectgroup-item"><input type="radio" name="m" class="form-selectgroup-input"><span class="form-selectgroup-label">Assignment</span></label>
+    <label class="form-selectgroup-item"><input type="radio" name="m" class="form-selectgroup-input" checked><span class="form-selectgroup-label">Exam</span></label>
+   </div>
+   <div class="form-hint mt-2">Exam: timed, hidden tests run on Submit, integrity events are recorded.</div></div>
+  <div class="mb-3"><label class="form-label required">Sections</label>
+   <div class="form-selectgroup">
+    <label class="form-selectgroup-item"><input type="checkbox" class="form-selectgroup-input" checked><span class="form-selectgroup-label">BSCS 1-A</span></label>
+    <label class="form-selectgroup-item"><input type="checkbox" class="form-selectgroup-input" checked><span class="form-selectgroup-label">BSCS 1-B</span></label>
+    <label class="form-selectgroup-item"><input type="checkbox" class="form-selectgroup-input"><span class="form-selectgroup-label">BSIT 2-A</span></label>
+   </div></div>
+  <div class="row g-3 mb-1">
+   <div class="col-6"><label class="form-label required" for="a-open">Opens</label><input id="a-open" type="datetime-local" class="form-control" value="2026-12-14T08:00"></div>
+   <div class="col-6"><label class="form-label required" for="a-close">Closes</label><input id="a-close" type="datetime-local" class="form-control is-invalid" value="2026-12-13T10:00"><div class="invalid-feedback">Closing time must be after the opening time.</div></div>
+  </div>
+ </div>
+ <div class="card-footer text-end"><button type="button" class="btn">Cancel</button> <button type="button" class="btn btn-primary">Save details</button></div>
+</div>
+</div></body></html>

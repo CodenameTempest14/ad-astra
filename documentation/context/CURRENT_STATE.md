@@ -2,20 +2,20 @@
 
 > Overwritten at every session close. The first file read in every session (CLAUDE.md).
 
-**Current phase:** P05 — Teacher Assessment Builder, **IN PROGRESS** (5/40; opened s63 2026-12-07; plan approved: [PHASE_PLAN.md](../phase-reports/phase-05-teacher-builder/PHASE_PLAN.md), [Opening Report](../phase-reports/phase-05-teacher-builder/PHASE_OPENING.md), [brief](phase-05-brief.md)). Phase 4 is closed (42/42, tag `phase-04-complete`, PR #9 in `main` as `f16c926`).
-**Last session:** 2026-12-07 s63 — [close report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s63_CLOSE.md) · previous: s62 — [close report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s62_CLOSE.md)
+**Current phase:** P05 — Teacher Assessment Builder, **IN PROGRESS** (6/40; opened s63 2026-12-07; plan approved: [PHASE_PLAN.md](../phase-reports/phase-05-teacher-builder/PHASE_PLAN.md), [Opening Report](../phase-reports/phase-05-teacher-builder/PHASE_OPENING.md), [brief](phase-05-brief.md)). Phase 4 is closed (42/42, tag `phase-04-complete`, PR #9 in `main` as `f16c926`).
+**Last session:** 2026-12-07 s64 — [close report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s64_CLOSE.md) · previous: s63 — [close report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s63_CLOSE.md)
 **Branches:** owner works on `codenametempest14`, Shem Dumpor on `shem-dumpor`. `main` = `f16c926` (Phase 4 merge). See `git log -1`.
 **Status line:** run `node tools/phase-report.mjs` · progress table: `node tools/phase-report.mjs --md`
 **Phase builder:** Phase 5 is built by the owner only (s63; Shem reviews).
-**Working mode (CLAUDE.md, owner 2026-12-01):** HARD RULE 5 asks auto-pilot vs step-by-step every session (s63: step-by-step). Pushes, merges to `main`, new features and scope changes always need the owner's yes.
+**Working mode (CLAUDE.md, owner 2026-12-01):** HARD RULE 5 asks auto-pilot vs step-by-step every session (s63: step-by-step; s64: auto-pilot). Pushes, merges to `main`, new features and scope changes always need the owner's yes.
 
 ## Recommended model for the next session (MDL-1)
-**Sonnet 5.5** for the five templates (P05-OPEN-06); switch to Opus 5.5 for P05-01 and the publish/freeze design if the entities are contested. **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
+**Opus 5.5** for P05-01 (entities, permissions, migration: costly to get wrong); switch to Sonnet 5.5 once the schema is settled and the work is screens. **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase.**
 
 ## Next concrete step
-**s63 done (documentation only):** P4 finished at 42/42 (P04-F05b ruled as moved to **P05-F12** and **P08-F11**); P5 opened, plan approved, **P05-OPEN-01..05 ticked** (5/40), D-044 recorded (freeze copy at publish; attempt limit with flat % penalty), **P05-UI-07** `teacher-question-bank` added. [s63 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s63_CLOSE.md).
+**s64 done:** P05-OPEN-06 ticked (6/40). Five authored wireframes drawn, captured and **agent-approved under auto-pilot** (owner reviews: images listed in `design/TEMPLATE_REGISTRY.md`; 8 decisions in the [s64 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-07_s64_CLOSE.md)). Registry 84/84. No code changed.
 
-**Next: P05-OPEN-06.** The owner approved building five missing templates (from `form-controls`, Monaco, `modal-dialog`): `assessment-details-form`, `problem-statement-editor`, `starter-code-editor`, `publish-assessment-dialog`, `teacher-assessment-preview` (parking lot: reuse `student-coding-workspace` with a preview banner). Draw them, show each to the owner for approval (step-by-step), rebuild the registry (`cd tests/ui-visual && npm run registry`), then tick OPEN-06. After that: P05-01 (permissions, entities, migration with a rows-test), acceptance test first. Follow the 12 steps in `PHASE_PLAN.md`. The Markdown/sanitizer library is still to verify at P05-02 (test: a `<script>` in a statement is not rendered).
+**Next: P05-01** — permissions (`ManageQuestions`, `ManageAssessments`, `PublishAssessment`, `ViewQuestionBank`), entities and migration with a previous-era-database-with-rows test (the `AccountsMigrationTests` pattern); acceptance test first. Follow the 12 steps in `PHASE_PLAN.md`. The Markdown/sanitizer library is still to verify at P05-02 (test: a `<script>` in a statement is not rendered). The five new wireframes are drawn in the dark theme only; look at them in the other themes when each screen is built.
 
 Lessons (s60):
 - An acceptance test that passes on the first run needs a mutation that turns it red, or it proves nothing.
@@ -38,7 +38,7 @@ Carry: P05/P07 register **one shared** `ConcurrencyLimitedExecutor` (D-036) and 
   - test-only triggers;
   - the untested `-wal` delete;
   - the ticks.
-- **Push:** everything up to `3ec1b90` (the s63 Close commit) is on `origin/codenametempest14` (pushed on the owner's yes). Only the push-notes fix commit after it may be unpushed: ask before pushing to `codenametempest14`. The tag `phase-04-complete` is on `origin`.
+- **Push:** everything up to `b5cb481` is on `origin/codenametempest14`. The s64 commit is unpushed: ask before pushing to `codenametempest14`. The tag `phase-04-complete` is on `origin`.
 - **s59 decisions 1–15: all confirmed by the owner (2026-12-07).** Decisions 1–12 were confirmed first; retention was then built as "the most optimized alternative" (restic-style 7/4/12), and its decisions 13–15 (counts are constants, periods are UTC, deleted files are not wiped) were confirmed after. Listed in the [s59 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s59_CLOSE.md).
 - **s58 decisions: confirmed by the owner (2026-12-07).** Were: 8 in the [s58 Close Report](../phase-reports/phase-04-accounts/sessions/2026-12-07_s58_CLOSE.md): own permission `ViewOwnClasses`; same refusal for a foreign and a non-existent section; archived terms listed; an administrator sees only the sections they teach; reads not audited; read models reused; teacher-creates-a-class split off as P04-F06b; tick as service only. **Ruled by the owner 2026-12-07: only the administrator creates classes (teacher-creates-a-class is not built).**
 - **s55 and s57 decisions: confirmed by the owner (2026-12-07).** (s56 was confirmed in s62.)
@@ -96,7 +96,7 @@ Carry: P05/P07 register **one shared** `ConcurrencyLimitedExecutor` (D-036) and 
 D-001…D-006 setup · D-007 admin = teacher + admin role · D-008 classroom network in V1 · D-009 no multiple choice yet · D-010 integrity = evidence + flags · D-011 free Run on visible tests · D-012 partial credit by weight · D-013 auto-submit at zero · D-014 practical isolation · D-015 screen sizes · D-016 keep per term · D-018 51 features approved, 10 held · D-019 exports .xlsx and .csv · D-020 multiple themes · D-021 two people, own-branch pushes · D-022 themes approved, collaboration agreed · D-023 fonts Inter + JetBrains Mono · D-024 logo direction D1 (amended s03) · **D-025 logging (Serilog behind ILogger) · D-026 settings JSON · D-027 EF Core + SQLite · D-028 xUnit v3 on Microsoft.Testing.Platform · D-029 Tabler bundled, no Tabler JS · D-030 TimeProvider · D-031 native dark title bar · D-032 UI-GATE target images · D-033 icons as inline SVG via one `Icon` component.** · D-034 runner hardening · D-035 host low-privilege account · D-036 concurrency limit · D-037 PBKDF2 · D-038 first-run admin · D-039 ClosedXML · D-040 F-TCH-02 service only · **D-041 password 8+ with upper/lower/digit/special** · **D-042 generic sign-in message** (s04 decisions beyond D-033 are in its Close Report.) New feature approved earlier: F-ADM-17 term-end backup reminder.
 
 ## Parking lot (out of scope — not being pursued)
-- `teacher-assessment-preview` template: planned to reuse `student-coding-workspace` with a preview banner; confirm in P05.
+- ~~`teacher-assessment-preview` template~~ → drawn and approved in s64 (student workspace layout under a preview banner).
 - PDF reports (not chosen in D-019).
 - `dev-ai-assistant` page / AI diagnostic assistant (P08-07): parked by the owner (P01-CLOSE-01, 2026-12-01 s03). Not in FEATURES.md; needs owner approval and a privacy decision before any template or build.
 - Slider (`.form-range`) track contrast: checked as a component in Phase 2.

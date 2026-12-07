@@ -1902,6 +1902,121 @@
         }
       ],
       "approvedBy": "agent (approval delegated by the owner for session s38; owner reviews at session end), 2026-12-03"
+    },
+    {
+      "id": "assessment-details-form",
+      "level": "section",
+      "name": "Assessment Details Form",
+      "phase": 5,
+      "usedBy": "teacher-assessment-editor",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Approved form-controls card: title, instructions, mode choice, section picker, open/close window, with one inline validation error.",
+      "change": "Authored wireframe (P05-OPEN-06). Only F-TCH-08 (mode) and F-TCH-09 (sections, window) fields; time limit, scoring, attempts and penalty stay in assessment-settings-panel.",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/assessment-details-form.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ],
+      "approvedBy": "agent (approval delegated by the owner for session s64; owner reviews at session end), 2026-12-07"
+    },
+    {
+      "id": "problem-statement-editor",
+      "level": "section",
+      "name": "Problem Statement Editor",
+      "phase": 5,
+      "usedBy": "teacher-question-editor",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Approved tabs + form-controls: Markdown textarea with Write/Preview tabs, a small toolbar and a character count.",
+      "change": "Authored wireframe (P05-OPEN-06). Raw HTML is shown as text, never rendered (sanitiser tested at P05-02).",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/problem-statement-editor.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ],
+      "approvedBy": "agent (approval delegated by the owner for session s64; owner reviews at session end), 2026-12-07"
+    },
+    {
+      "id": "starter-code-editor",
+      "level": "section",
+      "name": "Starter Code Editor",
+      "phase": 5,
+      "usedBy": "teacher-question-editor",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Card around the bundled Monaco editor with a language picker and Starter code / Reference solution tabs.",
+      "change": "Authored wireframe (P05-OPEN-06). The wireframe draws the frame, not Monaco's pixels. The reference solution is marked Teacher only and is never part of the student view.",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/starter-code-editor.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ],
+      "approvedBy": "agent (approval delegated by the owner for session s64; owner reviews at session end), 2026-12-07"
+    },
+    {
+      "id": "publish-assessment-dialog",
+      "level": "component",
+      "name": "Publish Assessment Dialog",
+      "phase": 5,
+      "usedBy": "teacher-assessment-editor",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Approved modal-dialog with a readiness checklist and an info alert; two states, ready and blocked.",
+      "change": "Authored wireframe (P05-OPEN-06). Publishing freezes a copy of questions and tests (D-044); a blocked dialog names each question that is not ready.",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/publish-assessment-dialog.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ],
+      "approvedBy": "agent (approval delegated by the owner for session s64; owner reviews at session end), 2026-12-07"
+    },
+    {
+      "id": "teacher-assessment-preview",
+      "level": "page",
+      "name": "Assessment Preview",
+      "phase": 5,
+      "usedBy": "Teacher checking an assessment as a student sees it",
+      "approved": "ad-astra-wireframe",
+      "adopt": "Student coding workspace layout (problem, editor, tests) under a preview banner.",
+      "change": "Authored wireframe (P05-OPEN-06, P05-UI-06). Reuses the student workspace; Submit is off, hidden tests show only as a count, nothing is saved or scored.",
+      "candidates": [
+        {
+          "source": "ad-astra-wireframe",
+          "captures": [
+            {
+              "state": "default",
+              "url": "design/templates/wireframes/teacher-assessment-preview.html",
+              "selector": "#frame"
+            }
+          ]
+        }
+      ],
+      "approvedBy": "agent (approval delegated by the owner for session s64; owner reviews at session end), 2026-12-07"
     }
   ]
 }
