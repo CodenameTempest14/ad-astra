@@ -866,3 +866,9 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; new view-model tests 13/14 red against a stub, then 14/14; 17 mutations red (one after an added test line); `teacher-assessment-editor` pass No Mismatch 40/40; app-smoke 53 PASS; app-contrast 228, 0 failures; `dotnet test` 1806/1806.
 - **Decisions:** 12 in the Close Report (awaiting the owner), plus the agent-approved target (10 states).
 - **Next steps:** F12 (default policies in settings), F02 / F03, CLOSE-01..06 (Sonnet 5.5).
+
+## 2026-12-09 — P05 s84
+- **Done:** P05-F02 and P05-F03 settled and ticked (**P5 34/41**), retrospectively: s66 was red-first (compile), s67 is not provable; new `QuestionBankAcceptanceTests` (2 stories) with 4 mutations red (one survived, assertion added). s83 decisions 1–12 confirmed by the owner.
+- **Build/tests run:** build 0 warnings; `dotnet test` 1808/1808. App not run (no UI change).
+- **Decisions:** 3 in the Close Report (awaiting the owner).
+- **Next steps:** F12 (default policies in settings), then CLOSE-01..06.
