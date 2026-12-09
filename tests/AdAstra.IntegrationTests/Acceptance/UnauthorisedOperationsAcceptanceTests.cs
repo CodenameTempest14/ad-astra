@@ -116,6 +116,8 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
         ["AssessmentService.PublishAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.PublishAsync(a, t._assessment)),
         ["AssessmentService.GetScheduleAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.GetScheduleAsync(a, t._assessment)),
         ["AssessmentService.SetScheduleAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.SetScheduleAsync(a, t._assessment, [new(t._section, null, null, 60)])),
+        ["AssessmentService.GetAccommodationsAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.GetAccommodationsAsync(a, t._assessment)),
+        ["AssessmentService.SetAccommodationsAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Assessments.SetAccommodationsAsync(a, t._assessment, [])),
 
         // ---- teacher dashboard (ViewOwnClasses + ManageAssessments, both Teacher permissions; P05-F01)
         ["TeacherDashboardService.GetAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Dashboard.GetAsync(a)),

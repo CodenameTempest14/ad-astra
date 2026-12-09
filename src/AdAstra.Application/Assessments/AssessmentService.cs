@@ -395,6 +395,80 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
         return AssessmentResult.Ok(assessmentId);
     }
 
+    // ---- accommodations (F-TCH-10) ---------------------------------------------------------------------------
+
+    /// <summary>
+    /// The assessment's accommodations by student name, and the students who may be given one (enrolled in a class the
+    /// assessment is given to), or null when the assessment doesn't exist or isn't the actor's.
+    /// </summary>
+    public async Task<AccommodationsView?> GetAccommodationsAsync(Actor? actor, long assessmentId)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAssessments, "ViewAssessmentAccommodations");
+
+        using var db = factory.Create();
+        if (!await db.Assessments.AnyAsync(a => a.Id == assessmentId && a.OwnerUserId == actor!.UserId)) return null;
+
+        var inClass = await StudentsInClassAsync(db, assessmentId);
+        var students = await db.Users.AsNoTracking()
+            .Where(u => inClass.Contains(u.Id))
+            .Select(u => new AccommodationStudent(u.Id, u.Username, u.DisplayName))
+            .ToListAsync();
+        var rows = await (from a in db.Accommodations.AsNoTracking()
+                          where a.AssessmentId == assessmentId
+                          join u in db.Users on a.StudentUserId equals u.Id
+                          select new AccommodationView(u.Id, u.Username, u.DisplayName, a.ExtraMinutes, a.OpensUtc, a.ClosesUtc, false)).ToListAsync();
+        return new(
+            rows.Select(r => r with { OpensUtc = AsUtc(r.OpensUtc), ClosesUtc = AsUtc(r.ClosesUtc), InClass = inClass.Contains(r.StudentUserId) })
+                .OrderBy(r => r.DisplayName, StringComparer.OrdinalIgnoreCase).ThenBy(r => r.Username, StringComparer.OrdinalIgnoreCase).ToList(),
+            students.OrderBy(s => s.DisplayName, StringComparer.OrdinalIgnoreCase).ThenBy(s => s.Username, StringComparer.OrdinalIgnoreCase).ToList());
+    }
+
+    /// <summary>
+    /// F-TCH-10: replaces the assessment's accommodations in one transaction with one audit row (counts only, no student named).
+    /// A student must be enrolled in a class the assessment is given to before a row is added or changed; a row for a student
+    /// who has since left is kept if it is sent back unchanged. Like the schedule, a draft or a published assessment may change,
+    /// a closed one not.
+    /// </summary>
+    public async Task<AssessmentResult> SetAccommodationsAsync(Actor? actor, long assessmentId, IReadOnlyList<AccommodationEntry> accommodations)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAssessments, "SetAssessmentAccommodations");
+        ArgumentNullException.ThrowIfNull(accommodations);
+
+        using var db = factory.Create();
+        using var transaction = await db.Database.BeginTransactionAsync();
+
+        var assessment = await FindOwnedAsync(db, actor!, assessmentId);
+        if (assessment is null) return AssessmentResult.Refused(AssessmentError.NotFound);
+        if (assessment.Status == AssessmentStatus.Closed) return AssessmentResult.Refused(AssessmentError.Closed);
+
+        var inClass = await StudentsInClassAsync(db, assessmentId);
+        var existing = await db.Accommodations.Where(a => a.AssessmentId == assessmentId).ToListAsync();
+        var before = existing.ToDictionary(a => a.StudentUserId);
+        var problems = ValidateAccommodations(accommodations, entry =>
+            inClass.Contains(entry.StudentUserId)
+            || (before.TryGetValue(entry.StudentUserId, out var old) && Same(old, entry)));
+        if (problems.Count > 0) return AssessmentResult.Invalid(problems);
+
+        db.Accommodations.RemoveRange(existing);
+        await db.SaveChangesAsync();   // removed first, so a student kept in the list is re-added without a key clash
+        db.Accommodations.AddRange(accommodations.Select(e => new Accommodation
+        {
+            AssessmentId = assessmentId, StudentUserId = e.StudentUserId, ExtraMinutes = e.ExtraMinutes, OpensUtc = e.OpensUtc, ClosesUtc = e.ClosesUtc,
+        }));
+        assessment.UpdatedUtc = Now();
+        db.AuditEvents.Add(Audit(actor!, "AssessmentAccommodationsSet", assessmentId, $"{assessment.Title} ({Count(accommodations.Count, "student", "students")})"));
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return AssessmentResult.Ok(assessmentId);
+    }
+
+    /// <summary>The students enrolled in any class the assessment is given to.</summary>
+    private static async Task<HashSet<long>> StudentsInClassAsync(IAppDbContext db, long assessmentId) =>
+        (await (from w in db.AssessmentSections
+                where w.AssessmentId == assessmentId
+                join e in db.Enrolments on w.SectionId equals e.SectionId
+                select e.StudentUserId).Distinct().ToListAsync()).ToHashSet();
+
     // ---- rules -----------------------------------------------------------------------------------------------
 
     private DateTime Now() => clock.GetUtcNow().UtcDateTime;
@@ -462,6 +536,36 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
         }
         return problems;
     }
+
+    /// <summary>Per student: listed once, allowed (in class, or kept unchanged), gives something, extra minutes in range, own
+    /// window opens before it closes. Messages name the student by id so the screen can put them beside the row.</summary>
+    private static List<AssessmentProblem> ValidateAccommodations(IReadOnlyList<AccommodationEntry> rows, Func<AccommodationEntry, bool> allowed)
+    {
+        var problems = new List<AssessmentProblem>();
+        var seen = new HashSet<long>();
+        foreach (var e in rows)
+        {
+            if (!seen.Add(e.StudentUserId))
+            {
+                problems.Add(new(AssessmentField.Accommodation, "This student is listed twice; give each student one row.", StudentUserId: e.StudentUserId));
+                continue;
+            }
+            if (!allowed(e))
+                problems.Add(new(AssessmentField.Accommodation, "This student isn't in a class the assessment is given to.", StudentUserId: e.StudentUserId));
+            if (e.ExtraMinutes is < 0 or > AssessmentRules.MaxExtraMinutes)
+                problems.Add(new(AssessmentField.ExtraTime,
+                    $"Give from 1 to {AssessmentRules.MaxExtraMinutes.ToString("N0", CultureInfo.InvariantCulture)} extra minutes, or none.", StudentUserId: e.StudentUserId));
+            else if (e.ExtraMinutes == 0 && e.OpensUtc is null && e.ClosesUtc is null)
+                problems.Add(new(AssessmentField.Accommodation,
+                    "Give this student extra time or an own opening or closing time, or take them off the list.", StudentUserId: e.StudentUserId));
+            if (e.OpensUtc is { } opens && e.ClosesUtc is { } closes && closes <= opens)
+                problems.Add(new(AssessmentField.Window, "The closing time must be after the opening time.", StudentUserId: e.StudentUserId));
+        }
+        return problems;
+    }
+
+    private static bool Same(Accommodation old, AccommodationEntry e) =>
+        old.ExtraMinutes == e.ExtraMinutes && AsUtc(old.OpensUtc) == AsUtc(e.OpensUtc) && AsUtc(old.ClosesUtc) == AsUtc(e.ClosesUtc);
 
     private static bool Same(AssessmentSection old, ScheduleEntry e) =>
         AsUtc(old.OpensUtc) == AsUtc(e.OpensUtc) && AsUtc(old.ClosesUtc) == AsUtc(e.ClosesUtc) && old.TimeLimitMinutes == e.TimeLimitMinutes;

@@ -854,3 +854,9 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 8 in the Close Report (awaiting the owner); the s80 decisions 1–11 were confirmed.
 - **Next steps:** P05-F08 (Opus 5.5), F12, F02 / F03, CLOSE-01..06.
 - **s81 part 2:** new feature F-TCH-11b approved by the owner (run limit per question, built in P05 as P05-F13, ticked; P5 31/41). Migration `AssessmentRunLimit` (ADD COLUMN only), service range 1–500, editor field, rules state re-passed No Mismatch, app-smoke + app-contrast OK, 5 mutations red; `dotnet test` 1762/1764 (load-test timing flake, passes alone). P07 enforces it.
+
+## 2026-12-09 — P05 s82
+- **Done:** the service half of P05-F08 (per-student accommodations: extra minutes or an own window, students in the assessment's classes only) and the pure rule `AccommodationRules.Effective`. F08 not ticked (screen next); P5 still 31/41. s81 decisions 1–13 confirmed by the owner.
+- **Build/tests run:** build 0 warnings; new tests 19/22 red against a stub, then 22/22; 13 mutations red; `dotnet test` 1790/1792 (load-test timing flake, passes alone).
+- **Decisions:** 11 in the Close Report (awaiting the owner).
+- **Next steps:** the F08 screen (Opus 5.5), then F12, F02 / F03, CLOSE-01..06.

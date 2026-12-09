@@ -16,11 +16,12 @@ public sealed record AssessmentInput(
     int? MaxRunsPerQuestion = null);
 
 /// <summary>Which field (or part) a message belongs to, so the screen can put it in the right place.</summary>
-public enum AssessmentField { Title, Instructions, Mode, MaxSubmissions, Penalty, FeedbackRelease, MaxRuns, Points, Questions, Schedule, Window, TimeLimit }
+public enum AssessmentField { Title, Instructions, Mode, MaxSubmissions, Penalty, FeedbackRelease, MaxRuns, Points, Questions, Schedule, Window, TimeLimit, Accommodation, ExtraTime }
 
 /// <summary>One message, written for the teacher. <see cref="QuestionId"/> names the bank question a publish problem is about;
-/// <see cref="SectionId"/> the class a schedule problem is about (F-TCH-09).</summary>
-public sealed record AssessmentProblem(AssessmentField Field, string Message, long? QuestionId = null, long? SectionId = null);
+/// <see cref="SectionId"/> the class a schedule problem is about (F-TCH-09); <see cref="StudentUserId"/> the student an
+/// accommodation problem is about (F-TCH-10).</summary>
+public sealed record AssessmentProblem(AssessmentField Field, string Message, long? QuestionId = null, long? SectionId = null, long? StudentUserId = null);
 
 /// <summary>
 /// F-TCH-09: one class an assessment is given to. Every time is optional: no <see cref="OpensUtc"/> = open at once, no
@@ -38,6 +39,23 @@ public sealed record ScheduleView(
     DateTime? OpensUtc,
     DateTime? ClosesUtc,
     int? TimeLimitMinutes);
+
+/// <summary>
+/// F-TCH-10: one student's accommodation on one assessment. <see cref="ExtraMinutes"/> (0 = none) lengthens the class's time
+/// limit and, unless the student has an own closing time, moves the class's closing time; <see cref="OpensUtc"/> and
+/// <see cref="ClosesUtc"/>, when set, replace the class's opening or closing time for this student. Times are UTC.
+/// </summary>
+public sealed record AccommodationEntry(long StudentUserId, int ExtraMinutes, DateTime? OpensUtc, DateTime? ClosesUtc);
+
+/// <summary>An accommodation as the editor shows it. <see cref="InClass"/> is false when the student is no longer in a class the
+/// assessment is given to (the row is kept until the teacher removes it).</summary>
+public sealed record AccommodationView(long StudentUserId, string Username, string DisplayName, int ExtraMinutes, DateTime? OpensUtc, DateTime? ClosesUtc, bool InClass);
+
+/// <summary>A student who may be given an accommodation: enrolled in at least one class the assessment is given to.</summary>
+public sealed record AccommodationStudent(long StudentUserId, string Username, string DisplayName);
+
+/// <summary>What the accommodations part of the editor needs: the current rows and the students who can be added.</summary>
+public sealed record AccommodationsView(IReadOnlyList<AccommodationView> Accommodations, IReadOnlyList<AccommodationStudent> Students);
 
 public enum AssessmentError
 {
@@ -128,4 +146,7 @@ public static class AssessmentRules
 
     /// <summary>The longest time limit: one day (F-TCH-09, s79 decision).</summary>
     public const int MaxTimeLimitMinutes = 1440;
+
+    /// <summary>F-TCH-10: the most extra minutes one student may be given (one day).</summary>
+    public const int MaxExtraMinutes = 1440;
 }
