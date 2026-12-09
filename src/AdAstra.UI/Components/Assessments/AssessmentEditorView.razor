@@ -2,7 +2,8 @@
    `assessment-settings-panel` wireframes: on the left one card with two tabs (AppTabs, s71), Details (title, instructions, mode) and
    Submission rules (submissions allowed, penalty, feedback release), so the whole form fits in the window; on the right the questions card (the question list with points, and adding from
    the teacher's own bank). A third tab, Classes and schedule (F07, s80: AssessmentScheduleTab), gives the assessment to classes with
-   their times and time limit, with its own Save (it still works once published). Fixed rem widths, never percentages, and every sentence one string (s56/s57 lessons). Shows what it is given and
+   their times and time limit, with its own Save (it still works once published). A fourth tab, Accommodations (F08, s83:
+   AssessmentAccommodationsTab), gives single students extra minutes or an own window, also with its own Save. Fixed rem widths, never percentages, and every sentence one string (s56/s57 lessons). Shows what it is given and
    raises events: the real page feeds it from AssessmentEditorViewModel, the specimen from fixed made-up data. Words come from
    AssessmentEditorText; the SERVICE decides what is valid. *@
 @using AdAstra.Application.Assessments
@@ -20,10 +21,18 @@
         <div class="flex-shrink-0" style="width: 37rem">
         <AppTabs Id="editor-form" Label="Assessment settings" Items="Tabs" Active="@Tab" ActiveChanged="TabChanged">
             <div class="d-flex align-items-center mb-3">
-                <h3 class="card-title mb-0">@(Tab switch { AssessmentEditorViewModel.RulesTab => "Submission rules", AssessmentEditorViewModel.ScheduleTab => "Classes and schedule", _ => "Assessment details" })</h3>
+                <h3 class="card-title mb-0">@(Tab switch { AssessmentEditorViewModel.RulesTab => "Submission rules", AssessmentEditorViewModel.ScheduleTab => "Classes and schedule", AssessmentEditorViewModel.AccommodationsTab => "Accommodations", _ => "Assessment details" })</h3>
                 <span class="badge ms-auto @(Status == AssessmentStatus.Published ? "bg-primary-lt" : "bg-secondary-lt")" id="editor-status">@AssessmentListText.Status(Status)</span>
             </div>
-            @if (Tab == AssessmentEditorViewModel.ScheduleTab)
+            @if (Tab == AssessmentEditorViewModel.AccommodationsTab)
+            {
+                <AssessmentAccommodationsTab IsNew="IsNew" CanEdit="CanEditAccommodations" Rows="Accommodations" Students="AddableStudents"
+                                             AddStudentId="AddStudentId" AddStudentIdChanged="AddStudentIdChanged" AddError="@AccommodationAddError"
+                                             Hint="@AccommodationsHint" Changed="AccommodationsChanged" Busy="Busy" Error="AccommodationError"
+                                             OnChanged="OnAccommodationsChanged" OnAdd="OnAddAccommodation" OnRemove="OnRemoveAccommodation"
+                                             OnSave="OnSaveAccommodations" OnDiscard="OnDiscardAccommodations" />
+            }
+            else if (Tab == AssessmentEditorViewModel.ScheduleTab)
             {
                 <AssessmentScheduleTab IsNew="IsNew" CanEdit="CanEditSchedule" Rows="Schedule" Hint="@ScheduleHint" Changed="ScheduleChanged" Busy="Busy"
                                        Error="ScheduleError" OnChanged="OnScheduleChanged" OnSave="OnSaveSchedule" OnDiscard="OnDiscardSchedule" />
@@ -238,6 +247,23 @@
     [Parameter] public EventCallback OnSaveSchedule { get; set; }
     [Parameter] public EventCallback OnDiscardSchedule { get; set; }
 
+    // ---- Accommodations (F-TCH-10, s83) ----
+    [Parameter] public IReadOnlyList<AccommodationRow> Accommodations { get; set; } = [];
+    [Parameter] public IReadOnlyList<AccommodationStudent> AddableStudents { get; set; } = [];
+    [Parameter] public bool CanEditAccommodations { get; set; }
+    [Parameter] public bool AccommodationsChanged { get; set; }
+    [Parameter] public bool AccommodationsHaveErrors { get; set; }
+    [Parameter] public string? AccommodationsHint { get; set; }
+    [Parameter] public long? AddStudentId { get; set; }
+    [Parameter] public EventCallback<long?> AddStudentIdChanged { get; set; }
+    [Parameter] public string? AccommodationAddError { get; set; }
+    [Parameter] public Func<long, AccommodationField, string?> AccommodationError { get; set; } = (_, _) => null;
+    [Parameter] public EventCallback OnAccommodationsChanged { get; set; }
+    [Parameter] public EventCallback OnAddAccommodation { get; set; }
+    [Parameter] public EventCallback<long> OnRemoveAccommodation { get; set; }
+    [Parameter] public EventCallback OnSaveAccommodations { get; set; }
+    [Parameter] public EventCallback OnDiscardAccommodations { get; set; }
+
     // A tab with a message is marked with an alert icon (the icon and the message under the field carry it, not colour alone).
     private IReadOnlyList<TabItem> Tabs =>
     [
@@ -246,6 +272,7 @@
         new(AssessmentEditorViewModel.RulesTab, "Submission rules",
             Icon: Marked(AssessmentField.MaxSubmissions, AssessmentField.MaxRuns, AssessmentField.Penalty, AssessmentField.FeedbackRelease) ? "alert-circle" : null),
         new(AssessmentEditorViewModel.ScheduleTab, "Classes and schedule", Icon: ScheduleHasErrors ? "alert-circle" : null),
+        new(AssessmentEditorViewModel.AccommodationsTab, "Accommodations", Icon: AccommodationsHaveErrors ? "alert-circle" : null),
     ];
 
     private bool Marked(params AssessmentField[] fields) => fields.Any(f => Error(f) is not null);

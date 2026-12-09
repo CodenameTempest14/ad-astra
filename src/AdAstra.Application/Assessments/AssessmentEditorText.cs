@@ -40,15 +40,32 @@ public static class AssessmentEditorText
     public const string NoClassesTitle = "You have no classes yet";
     public const string NoClassesSubtitle = "An administrator assigns classes to teachers in Academic structure.";
 
+    public const string AccommodationsSaved = "Accommodations saved.";
+    public const string AccommodationsFixErrors = "The accommodations were not saved. Fix the students marked in red.";
+    public const string ChooseStudent = "Choose a student first.";
+    public const string AccommodationsSaveFirst = "Students are given extra time once the draft has a title and is saved.";
+    public const string NoStudentsTitle = "No students to choose from";
+    public const string NoStudentsSubtitle = "Give the assessment to a class on the Classes and schedule tab first; its students appear here.";
+    public const string NotInClass = "No longer in class";
+
+    /// <summary>A student on the Accommodations tab: "Ana Reyes · s-ana".</summary>
+    public static string StudentLine(string displayName, string username) => $"{displayName} · {username}";
+
+    /// <summary>The Accommodations tab's hint: what each field does, and the PC's offset (one sentence string).</summary>
+    public static string AccommodationsHint(TimeZoneInfo zone) =>
+        $"Extra minutes lengthen the time limit and move the closing time. An own time replaces the class's. Times are in this PC's time zone ({Offset(zone)}).";
+
     /// <summary>A class on the Classes and schedule tab: "CS101 · BSCS 1-A · 1st Semester".</summary>
     public static string ClassLine(string name, string term) => $"{name} · {term}";
 
     /// <summary>The tab's hint, naming the PC's offset so a teacher on a PC set to another zone notices.</summary>
-    public static string ScheduleHint(TimeZoneInfo zone)
+    public static string ScheduleHint(TimeZoneInfo zone) => $"Times are in this PC's time zone ({Offset(zone)}). Leave a time empty for none.";
+
+    /// <summary>"UTC", "UTC+08:00", "UTC-05:00".</summary>
+    private static string Offset(TimeZoneInfo zone)
     {
         var offset = zone.BaseUtcOffset;
-        var name = offset == TimeSpan.Zero ? "UTC" : $"UTC{(offset < TimeSpan.Zero ? "-" : "+")}{offset.Duration():hh\\:mm}";
-        return $"Times are in this PC's time zone ({name}). Leave a time empty for none.";
+        return offset == TimeSpan.Zero ? "UTC" : $"UTC{(offset < TimeSpan.Zero ? "-" : "+")}{offset.Duration():hh\\:mm}";
     }
 
     public static string Published(string title) => $"“{title}” is published. Its questions and settings can no longer change; its classes and times still can.";

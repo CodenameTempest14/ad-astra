@@ -1,0 +1,22 @@
+{
+  "verdict": "Mismatch",
+  "template": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\targets\\teacher-assessment-editor\\schedule__astra-light__1366x768.png",
+  "actual": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-09_dev\\teacher-assessment-editor\\schedule__astra-light__1366x768.png",
+  "sameSize": true,
+  "templateSize": "1366x768",
+  "actualSize": "1366x768",
+  "totalPixels": 1049088,
+  "mismatchPixels": 584,
+  "mismatchPct": 0.0557,
+  "worstTilePixels": 146,
+  "worstTileAt": {
+    "x": 448,
+    "y": 384
+  },
+  "tile": 32,
+  "maxTilePx": 40,
+  "reason": "146 px differ inside one 32x32 tile at (448, 384); at most 40 are allowed (a small element is drawn differently)",
+  "threshold": 0.1,
+  "maxMismatchPct": 0.5,
+  "outDir": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-09_dev\\teacher-assessment-editor\\compare\\schedule__astra-light"
+}

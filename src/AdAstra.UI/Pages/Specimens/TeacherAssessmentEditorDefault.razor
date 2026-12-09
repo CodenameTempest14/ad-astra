@@ -5,7 +5,10 @@
    the title message, Submission rules is marked), rules (the draft's Submission rules tab with the penalty refused), publish (the
    publish dialog over the draft, blocked by the question that is not ready), published (read-only, with its published note),
    schedule (s80: the draft's Classes and schedule tab, two classes given with times and one not), schedule-invalid (the same tab
-   after a refused schedule save: a closing time before the opening time beside BSCS 1-B, the tab marked). The real
+   after a refused schedule save: a closing time before the opening time beside BSCS 1-B, the tab marked), accommodations (s83: the
+   draft's Accommodations tab: one student with 30 extra minutes, one who left the class with an own window, locked),
+   accommodations-invalid (the same tab after a refused save, one student: his own closing time before his opening time; one row
+   only, so the card still ends inside the window under the page message). The real
    page is Pages/AssessmentEditor.razor, which feeds the same components from AssessmentEditorViewModel. *@
 @using AdAstra.Application.Assessments
 @using AdAstra.Domain
@@ -15,11 +18,14 @@
         <AssessmentEditorActions IsNew="IsNew" ReadOnly="Published" Changed="@(State is "invalid" or "rules")" />
     </PageHeader>
     <PageBody>
-        <AssessmentEditorView Tab="@(State == "rules" ? AssessmentEditorViewModel.RulesTab : IsSchedule ? AssessmentEditorViewModel.ScheduleTab : AssessmentEditorViewModel.DetailsTab)" IsNew="IsNew" ReadOnly="Published" Changed="@(State is "invalid" or "rules")"
+        <AssessmentEditorView Tab="@(State == "rules" ? AssessmentEditorViewModel.RulesTab : IsSchedule ? AssessmentEditorViewModel.ScheduleTab : IsAccommodations ? AssessmentEditorViewModel.AccommodationsTab : AssessmentEditorViewModel.DetailsTab)" IsNew="IsNew" ReadOnly="Published" Changed="@(State is "invalid" or "rules")"
                               Status="@(Published ? AssessmentStatus.Published : AssessmentStatus.Draft)"
-                              Message="@(State is "invalid" or "rules" ? AssessmentEditorText.FixErrors : State == "schedule-invalid" ? AssessmentEditorText.ScheduleFixErrors : null)" MessageIsError="true"
+                              Message="@(State is "invalid" or "rules" ? AssessmentEditorText.FixErrors : State == "schedule-invalid" ? AssessmentEditorText.ScheduleFixErrors : State == "accommodations-invalid" ? AssessmentEditorText.AccommodationsFixErrors : null)" MessageIsError="true"
                               Schedule="ScheduleRows" CanEditSchedule="@(!IsNew)" ScheduleChanged="@(State == "schedule-invalid")"
                               ScheduleHasErrors="@(State == "schedule-invalid")" ScheduleHint="@AssessmentEditorText.ScheduleHint(TimeZoneInfo.Utc)" ScheduleError="ScheduleError"
+                              Accommodations="AccommodationRows" AddableStudents="Addable" CanEditAccommodations="@(!IsNew)"
+                              AccommodationsChanged="@(State == "accommodations-invalid")" AccommodationsHaveErrors="@(State == "accommodations-invalid")"
+                              AccommodationsHint="@AssessmentEditorText.AccommodationsHint(TimeZoneInfo.Utc)" AccommodationError="AccommodationError"
                               PublishedNotice="@(Published ? AssessmentEditorText.PublishedNotice(new DateTime(2026, 12, 7, 9, 40, 0, DateTimeKind.Utc), TimeZoneInfo.Utc) : null)"
                               Error="Error"
                               Title="@(IsNew && State != "invalid" ? "" : State == "invalid" ? "" : "Loops and conditionals quiz")"
@@ -40,6 +46,23 @@
     private bool IsNew => State is "new" or "invalid";
     private bool Published => State == "published";
     private bool IsSchedule => State is "schedule" or "schedule-invalid";
+    private bool IsAccommodations => State is "accommodations" or "accommodations-invalid";
+
+    /// <summary>Two made-up students. accommodations: Ana Reyes with 30 extra minutes; Ben Santos, who has left the class, with an own
+    /// window (locked). accommodations-invalid: Ben only, in class, his own closing time before his opening time.</summary>
+    private IReadOnlyList<AccommodationRow> AccommodationRows => State == "accommodations-invalid" ? [BenRow] : [new() { StudentUserId = 31, Name = "Ana Reyes · areyes", ExtraMinutes = 30m }, BenRow];
+
+    private AccommodationRow BenRow =>
+        new() { StudentUserId = 32, Name = "Ben Santos · bsantos", InClass = State != "accommodations", Opens = "2026-12-11T13:00",
+                Closes = State == "accommodations-invalid" ? "2026-12-11T12:00" : "2026-12-11T15:00" };
+
+    private static readonly IReadOnlyList<AccommodationStudent> Addable = [new(33, "cdelacruz", "Carla Dela Cruz")];
+
+    private string? AccommodationError(long studentUserId, AccommodationField field) => (State, studentUserId, field) switch
+    {
+        ("accommodations-invalid", 32, AccommodationField.Closes) => "The closing time must be after the opening time.",
+        _ => null,
+    };
 
     /// <summary>Three made-up classes: BSCS 1-A given with a window and a time limit, BSCS 1-B given (in schedule-invalid its closing
     /// time is before its opening time), IT 2-A not given.</summary>

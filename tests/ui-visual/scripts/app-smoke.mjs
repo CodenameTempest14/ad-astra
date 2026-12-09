@@ -291,6 +291,52 @@ try {
     const shownLimit = reread ? await page.inputValue(`[data-schedule-limit="${sectionId}"]`) : '';
     check('Schedule: reopening the editor shows the stored class in local time again', shownOpens === '2026-12-10T08:00' && shownLimit === '90',
       `opens "${shownOpens}", limit "${shownLimit}"`);
+
+    // P05-F08 editor half (s83): Accommodations in the real window. A made-up student is written into this run's throwaway
+    // database and enrolled in the class the draft is now given to; the tab must offer them, refuse an own window that closes
+    // before it opens (beside the student, nothing stored), then store extra minutes and the own closing time in UTC.
+    const studentId = Number(db.prepare("INSERT INTO Users (Username, DisplayName, PasswordHash, MustChangePassword, Status, FailedSignIns, CreatedUtc) VALUES ('smoke.student', 'Smoke Student', 'not-a-hash', 0, 'Active', 0, '2026-12-01 00:00:00')").run().lastInsertRowid);
+    db.prepare("INSERT INTO Enrolments (SectionId, StudentUserId, EnrolledUtc) VALUES (?, ?, '2026-12-01 00:00:00')").run(sectionId, studentId);
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('#editor-title')?.value === 'Smoke draft', null, { timeout: 8000 }).catch(() => {});
+    await page.click('#editor-form [data-tab="accommodations"]');
+    const offered = await page.waitForSelector(`#editor-add-student option[value="${studentId}"]`, { state: 'attached', timeout: 6000 }).then((e) => e.textContent()).catch(() => null);
+    await page.selectOption('#editor-add-student', String(studentId)).catch(() => {});
+    await page.click('#editor-add-student-submit').catch(() => {});
+    const added = await page.waitForSelector(`[data-accommodation-row="${studentId}"]`, { timeout: 4000 }).then(() => true).catch(() => false);
+    if (added) {
+      await page.fill(`[data-accommodation-opens="${studentId}"]`, '2026-12-11T13:00');
+      await page.fill(`[data-accommodation-closes="${studentId}"]`, '2026-12-11T12:00');
+      await page.click('#editor-accommodations-save');
+    }
+    const ownWindowError = added ? await page.waitForSelector('#editor-accommodations .invalid-feedback', { timeout: 6000 }).then((e) => e.textContent()).catch(() => null) : null;
+    const noneStored = db.prepare('SELECT COUNT(*) AS n FROM Accommodations').get().n === 0;
+    check('Accommodations: the tab offers a student of the given class; an own closing time before the opening time is refused beside them and nothing is stored',
+      offered?.trim() === 'Smoke Student · smoke.student' && added && ownWindowError?.trim() === 'The closing time must be after the opening time.' && noneStored,
+      `offered "${offered}", row ${added}, message "${ownWindowError}", nothing stored ${noneStored}`);
+
+    if (added) {
+      await page.fill(`[data-accommodation-opens="${studentId}"]`, '');
+      await page.fill(`[data-accommodation-closes="${studentId}"]`, '2026-12-11T15:00');
+      await page.fill(`[data-accommodation-extra="${studentId}"]`, '30');
+      await page.press(`[data-accommodation-extra="${studentId}"]`, 'Tab');
+      await page.click('#editor-accommodations-save');
+    }
+    const accommodationsSaved = await page.waitForFunction(() => document.querySelector('#editor-message .alert-heading')?.textContent.trim() === 'Accommodations saved.', null, { timeout: 6000 }).then(() => true).catch(() => false);
+    const storedAccommodation = db.prepare('SELECT StudentUserId, ExtraMinutes, OpensUtc, ClosesUtc FROM Accommodations').all()
+      .map((r) => `${r.StudentUserId}/${r.ExtraMinutes}/${asUtc(r.OpensUtc)}/${asUtc(r.ClosesUtc)}`).join(',');
+    const wantAccommodation = `${studentId}/30/null/${new Date(2026, 11, 11, 15, 0).toISOString()}`;
+    check('Accommodations: Save accommodations stores the extra minutes and the own closing time (local) as UTC',
+      accommodationsSaved && storedAccommodation === wantAccommodation, `saved ${accommodationsSaved}, stored "${storedAccommodation}", wanted "${wantAccommodation}"`);
+
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('#editor-title')?.value === 'Smoke draft', null, { timeout: 8000 }).catch(() => {});
+    await page.click('#editor-form [data-tab="accommodations"]');
+    const rereadAccommodation = await page.waitForSelector(`[data-accommodation-closes="${studentId}"]`, { timeout: 6000 }).then(() => true).catch(() => false);
+    const shownCloses = rereadAccommodation ? await page.inputValue(`[data-accommodation-closes="${studentId}"]`) : '';
+    const shownExtra = rereadAccommodation ? await page.inputValue(`[data-accommodation-extra="${studentId}"]`) : '';
+    check('Accommodations: reopening the editor shows the stored student in local time again', shownCloses === '2026-12-11T15:00' && shownExtra === '30',
+      `closes "${shownCloses}", extra "${shownExtra}"`);
     await page.click('#editor-back');
     await page.waitForFunction(() => !!document.querySelector('#assessments-table tbody tr'), null, { timeout: 8000 }).catch(() => {});
     const row = await page.$eval('#assessments-table tbody tr', (r) => [...r.cells].slice(0, 5).map((c) => c.innerText.replace(/\s+/g, ' ').trim()).join(' | ')).catch(() => '');

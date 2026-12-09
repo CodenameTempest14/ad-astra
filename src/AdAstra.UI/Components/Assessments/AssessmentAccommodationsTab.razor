@@ -1,0 +1,123 @@
+@* P05-F08 editor half (s83): the "Accommodations" tab of the assessment editor, from the `assessment-settings-panel` wireframe
+   (label + field rows, actions at the bottom right), laid out like the Classes and schedule tab (s80). At the top a row to add a
+   student (one of the students in a class the assessment is given to and not listed yet); then one block per listed student: their
+   name, a "No longer in class" badge for a student who has left (shown, kept, locked: only Remove), and their extra minutes, own
+   opening time and own closing time (the browser's date-time field, local time). Its OWN Save and Discard, like the schedule:
+   a published assessment's accommodations may still change. Fixed rem widths and one string per sentence (s56/s57). Shows what it
+   is given and raises events: the real page feeds it from AssessmentEditorViewModel, the specimen from made-up rows. The SERVICE
+   decides what is valid. *@
+@using AdAstra.Application.Assessments
+<div id="editor-accommodations" data-changed="@(Changed ? "true" : "false")">
+    @if (IsNew)
+    {
+        <AppEmptyState Icon="file-code" Title="@AssessmentEditorText.SaveFirstTitle" Subtitle="@AssessmentEditorText.AccommodationsSaveFirst" />
+    }
+    else if (Rows.Count == 0 && Students.Count == 0)
+    {
+        <AppEmptyState Icon="users" Title="@AssessmentEditorText.NoStudentsTitle" Subtitle="@AssessmentEditorText.NoStudentsSubtitle" />
+    }
+    else
+    {
+        <div class="form-hint mt-0 mb-3" id="editor-accommodations-hint">@Hint</div>
+        @if (CanEdit)
+        {
+            <div class="d-flex align-items-start gap-2" id="editor-accommodations-add">
+                <div class="flex-grow-1">
+                    <SelectInput Id="editor-add-student" Value="@AddStudentId?.ToString()" ValueChanged="PickStudent" Disabled="@(Students.Count == 0)"
+                                 Invalid="@(AddError is not null)" Feedback="@AddError" aria-label="Student to add">
+                        <option value="" selected="@(AddStudentId is null)">@(Students.Count == 0 ? "Every student is listed" : "Choose a student…")</option>
+                        @foreach (var s in Students)
+                        {
+                            <option value="@s.StudentUserId" selected="@(s.StudentUserId == AddStudentId)">@AssessmentEditorText.StudentLine(s.DisplayName, s.Username)</option>
+                        }
+                    </SelectInput>
+                </div>
+                <button type="button" class="btn flex-shrink-0" id="editor-add-student-submit" disabled="@(Students.Count == 0)" @onclick="OnAdd"><Icon Name="plus" /> Add student</button>
+            </div>
+        }
+        @foreach (var row in Rows)
+        {
+            var off = !CanEdit || row.Locked;
+            <div class="border-top pt-3 pb-1" data-accommodation-row="@row.StudentUserId" data-in-class="@(row.InClass ? "true" : "false")">
+                <div class="d-flex align-items-center gap-2 mb-2">
+                    <span class="fw-medium">@row.Name</span>
+                    @if (row.Locked)
+                    {
+                        <span class="badge bg-secondary-lt" data-accommodation-left="@row.StudentUserId">@AssessmentEditorText.NotInClass</span>
+                    }
+                    @if (CanEdit)
+                    {
+                        <button type="button" class="btn btn-sm btn-ghost-danger btn-icon ms-auto" aria-label="@($"Remove {row.Name}")"
+                                data-accommodation-remove="@row.StudentUserId" @onclick="() => OnRemove.InvokeAsync(row.StudentUserId)"><Icon Name="trash" /></button>
+                    }
+                </div>
+                @if (Error(row.StudentUserId, AccommodationField.Student) is { } studentError)
+                {
+                    <div class="text-danger small mb-2" data-accommodation-error="@row.StudentUserId">@studentError</div>
+                }
+                <div class="d-flex align-items-start gap-3">
+                    <div class="flex-shrink-0" style="width: 8.5rem">
+                        <NumberInput Label="Extra minutes" Value="row.ExtraMinutes" ValueChanged="v => Change(() => row.ExtraMinutes = v)" Disabled="off"
+                                     Min="1" Max="AssessmentRules.MaxExtraMinutes" Step="1" InputWidth="3rem"
+                                     Invalid="@(Error(row.StudentUserId, AccommodationField.ExtraMinutes) is not null)" Feedback="@Error(row.StudentUserId, AccommodationField.ExtraMinutes)"
+                                     data-accommodation-extra="@row.StudentUserId" />
+                    </div>
+                    <div class="flex-shrink-0" style="width: 12rem">
+                        <TextInput Type="datetime-local" Label="Own opening" Value="@row.Opens" ValueChanged="v => Change(() => row.Opens = v)" Disabled="off"
+                                   Invalid="@(Error(row.StudentUserId, AccommodationField.Opens) is not null)" Feedback="@Error(row.StudentUserId, AccommodationField.Opens)"
+                                   data-accommodation-opens="@row.StudentUserId" />
+                    </div>
+                    <div class="flex-shrink-0" style="width: 12rem">
+                        <TextInput Type="datetime-local" Label="Own closing" Value="@row.Closes" ValueChanged="v => Change(() => row.Closes = v)" Disabled="off"
+                                   Invalid="@(Error(row.StudentUserId, AccommodationField.Closes) is not null)" Feedback="@Error(row.StudentUserId, AccommodationField.Closes)"
+                                   data-accommodation-closes="@row.StudentUserId" />
+                    </div>
+                </div>
+            </div>
+        }
+        @if (CanEdit)
+        {
+            <div class="d-flex justify-content-end gap-2 border-top pt-3" id="editor-accommodations-actions">
+                <button type="button" class="btn" id="editor-accommodations-discard" disabled="@(!Changed || Busy)" @onclick="OnDiscard">Discard</button>
+                <button type="button" class="btn btn-primary" id="editor-accommodations-save" disabled="@Busy" @onclick="OnSave">Save accommodations</button>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter] public bool IsNew { get; set; }
+
+    /// <summary>A saved draft or a published assessment; false for a closed one (everything is shown, nothing changes).</summary>
+    [Parameter] public bool CanEdit { get; set; }
+
+    [Parameter] public IReadOnlyList<AccommodationRow> Rows { get; set; } = [];
+
+    /// <summary>Students who may be added (in a class the assessment is given to, not listed yet).</summary>
+    [Parameter] public IReadOnlyList<AccommodationStudent> Students { get; set; } = [];
+
+    [Parameter] public long? AddStudentId { get; set; }
+    [Parameter] public EventCallback<long?> AddStudentIdChanged { get; set; }
+    [Parameter] public string? AddError { get; set; }
+    [Parameter] public string? Hint { get; set; }
+    [Parameter] public bool Changed { get; set; }
+    [Parameter] public bool Busy { get; set; }
+
+    /// <summary>The message beside a student or one of their fields, or null.</summary>
+    [Parameter] public Func<long, AccommodationField, string?> Error { get; set; } = (_, _) => null;
+
+    /// <summary>Raised after a row changed, so the page draws again (the rows are the view model's own objects).</summary>
+    [Parameter] public EventCallback OnChanged { get; set; }
+    [Parameter] public EventCallback OnAdd { get; set; }
+    [Parameter] public EventCallback<long> OnRemove { get; set; }
+    [Parameter] public EventCallback OnSave { get; set; }
+    [Parameter] public EventCallback OnDiscard { get; set; }
+
+    private Task PickStudent(string? value) => AddStudentIdChanged.InvokeAsync(long.TryParse(value, out var id) ? id : null);
+
+    private Task Change(Action apply)
+    {
+        apply();
+        return OnChanged.InvokeAsync();
+    }
+}

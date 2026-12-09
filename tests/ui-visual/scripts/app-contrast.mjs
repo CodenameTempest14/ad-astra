@@ -86,6 +86,8 @@ try {
     { name: 'Assessment editor (read-only: disabled fields, info note)', route: '/visual/teacher-assessment-editor/published', ready: '[data-pass-ready]' },
     { name: 'Assessment editor (Classes and schedule: hint, check boxes, date-time fields, Save schedule)', route: '/visual/teacher-assessment-editor/schedule', ready: '[data-pass-ready]' },
     { name: 'Assessment editor (Classes and schedule refused: message under Closes, marked tab)', route: '/visual/teacher-assessment-editor/schedule-invalid', ready: '[data-pass-ready]' },
+    { name: 'Assessment editor (Accommodations: hint, student picker, No longer in class badge, locked row, Save accommodations)', route: '/visual/teacher-assessment-editor/accommodations', ready: '[data-pass-ready]' },
+    { name: 'Assessment editor (Accommodations refused: message under Own closing, marked tab)', route: '/visual/teacher-assessment-editor/accommodations-invalid', ready: '[data-pass-ready]' },
     { name: 'Question editor (new: empty form, No tests badge)', route: '/visual/teacher-question-editor/new', ready: '[data-pass-ready]' },
     { name: 'Question editor (details: Not checked badge, share switch, segmented controls)', route: '/visual/teacher-question-editor/default', ready: '[data-pass-ready]' },
     { name: 'Question editor (invalid: field message, marked tab)', route: '/visual/teacher-question-editor/invalid', ready: '[data-pass-ready]' },

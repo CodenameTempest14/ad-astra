@@ -178,6 +178,7 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
             }
             if (NotFound) Schedule = [];
             else await RefreshScheduleAsync();   // empty for a new assessment
+            await RefreshAccommodationsAsync(keepRows: false);   // a missing assessment reads as none
         }
         catch (NotAuthorizedException)
         {
@@ -209,7 +210,11 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
             {
                 Id = result.Id;
                 await RefreshAsync(resetFields: true);
-                if (creating) await RefreshScheduleAsync();   // the tab lists the classes once the draft exists
+                if (creating)
+                {
+                    await RefreshScheduleAsync();   // the tabs list the classes and students once the draft exists
+                    await RefreshAccommodationsAsync(keepRows: false);
+                }
                 SetMessage(creating ? AssessmentEditorText.Created : AssessmentEditorText.Saved, isError: false);
                 return true;
             }
@@ -399,6 +404,7 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
             if (result.Succeeded)
             {
                 await RefreshScheduleAsync();
+                await RefreshAccommodationsAsync(keepRows: true);   // who can be given an accommodation follows the classes
                 SetMessage(AssessmentEditorText.ScheduleSaved, isError: false);
                 return true;
             }
@@ -507,6 +513,195 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
     {
         Tab = ScheduleTab;
         SetMessage(AssessmentEditorText.ScheduleFixErrors, isError: true);
+    }
+
+    // ---- accommodations (F-TCH-10) ---------------------------------------------------------------------------
+
+    public const string AccommodationsTab = "accommodations";
+
+    private readonly List<AccommodationRow> accommodations = [];
+    private IReadOnlyList<AccommodationRow> savedAccommodations = [];
+    private IReadOnlyList<AccommodationStudent> students = [];
+    private readonly Dictionary<(long StudentUserId, AccommodationField Field), string> accommodationErrors = [];
+
+    /// <summary>The students given an accommodation, in the order they were loaded (by name) then added. Empty for a new assessment.</summary>
+    public IReadOnlyList<AccommodationRow> Accommodations => accommodations;
+
+    /// <summary>Students in a class the assessment is given to who are not listed yet, by name: the "Add student" choices.</summary>
+    public IReadOnlyList<AccommodationStudent> AddableStudents =>
+        students.Where(s => accommodations.All(r => r.StudentUserId != s.StudentUserId)).ToList();
+
+    /// <summary>The student picked in the "Add student" list, or null.</summary>
+    public long? AddStudentId { get; set; }
+
+    /// <summary>Why the last "Add" did nothing, or null.</summary>
+    public string? AccommodationAddError { get; private set; }
+
+    /// <summary>Same rule as the schedule (the service's): a saved draft or a published assessment, never a closed one.</summary>
+    public bool CanEditAccommodations => CanEditSchedule;
+
+    /// <summary>A row was added, removed or changed since the last load or save. Separate from the fields' and the schedule's saves.</summary>
+    public bool AccommodationsChanged =>
+        accommodations.Count != savedAccommodations.Count
+        || accommodations.Any(r => r.Saved is null || r.Current != r.Saved);
+
+    public bool AccommodationsHaveErrors => accommodationErrors.Count > 0;
+
+    /// <summary>The message beside a student (or one of their fields) after the last save, or null.</summary>
+    public string? AccommodationError(long studentUserId, AccommodationField field) => accommodationErrors.GetValueOrDefault((studentUserId, field));
+
+    /// <summary>Puts the picked student on the list with empty fields (nothing is saved yet). False when none is picked or they are listed.</summary>
+    public bool AddAccommodation()
+    {
+        if (!CanEditAccommodations) return false;
+        var student = AddableStudents.FirstOrDefault(s => s.StudentUserId == AddStudentId);
+        if (student is null)
+        {
+            AccommodationAddError = AssessmentEditorText.ChooseStudent;
+            return false;
+        }
+        accommodations.Add(new AccommodationRow { StudentUserId = student.StudentUserId, Name = AssessmentEditorText.StudentLine(student.DisplayName, student.Username) });
+        AddStudentId = null;
+        AccommodationAddError = null;
+        return true;
+    }
+
+    /// <summary>Takes a student off the list (saved with the rest). A student who left may be removed too; that is all they allow.</summary>
+    public void RemoveAccommodation(long studentUserId)
+    {
+        if (!CanEditAccommodations) return;
+        accommodations.RemoveAll(r => r.StudentUserId == studentUserId);
+        foreach (var key in accommodationErrors.Keys.Where(k => k.StudentUserId == studentUserId).ToList()) accommodationErrors.Remove(key);
+    }
+
+    /// <summary>
+    /// Sends the whole list (times converted from the PC's zone to UTC; empty extra minutes as none) to the service, which
+    /// replaces it. An unreadable time is refused here first; the service's refusals go beside their student.
+    /// </summary>
+    public async Task<bool> SaveAccommodationsAsync()
+    {
+        if (!CanEditAccommodations || Busy) return false;
+        accommodationErrors.Clear();
+        var entries = new List<AccommodationEntry>();
+        foreach (var row in accommodations)
+        {
+            if (!TryToUtc(row.Opens, Zone, out var opens)) accommodationErrors[(row.StudentUserId, AccommodationField.Opens)] = AssessmentEditorText.UnreadableTime;
+            if (!TryToUtc(row.Closes, Zone, out var closes)) accommodationErrors[(row.StudentUserId, AccommodationField.Closes)] = AssessmentEditorText.UnreadableTime;
+            var extra = row.ExtraMinutes is { } m ? (int)Math.Clamp(Math.Round(m), int.MinValue, int.MaxValue) : 0;
+            entries.Add(new(row.StudentUserId, extra, opens, closes));
+        }
+        if (accommodationErrors.Count > 0)
+        {
+            RefuseAccommodations();
+            return false;
+        }
+
+        Busy = true;
+        try
+        {
+            var result = await service.SetAccommodationsAsync(session.Actor, Id!.Value, entries);
+            if (result.Succeeded)
+            {
+                await RefreshAccommodationsAsync(keepRows: false);
+                SetMessage(AssessmentEditorText.AccommodationsSaved, isError: false);
+                return true;
+            }
+
+            if (result.Error == AssessmentError.Invalid)
+            {
+                foreach (var p in result.Problems)
+                {
+                    if (p.StudentUserId is not { } student) continue;
+                    accommodationErrors.TryAdd((student, p.Field switch
+                    {
+                        AssessmentField.ExtraTime => AccommodationField.ExtraMinutes,
+                        AssessmentField.Window => AccommodationField.Closes,
+                        _ => AccommodationField.Student,
+                    }), p.Message);
+                }
+                RefuseAccommodations();
+            }
+            else
+            {
+                // Closed (or deleted) in another window meanwhile: read the status again so the tab stops offering a change.
+                if (!await RefreshAsync(resetFields: false)) NotFound = true;
+                SetMessage(AssessmentEditorText.Describe(result.Error!.Value), isError: true);
+            }
+            return false;
+        }
+        catch (NotAuthorizedException)
+        {
+            Deny();
+            return false;
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    /// <summary>Puts the list back to what was last loaded or saved: added rows go, removed rows come back, typed values return.</summary>
+    public void DiscardAccommodations()
+    {
+        accommodations.Clear();
+        foreach (var row in savedAccommodations)
+        {
+            row.Restore();
+            accommodations.Add(row);
+        }
+        accommodationErrors.Clear();
+        AccommodationAddError = null;
+        AddStudentId = null;
+        Message = null;
+    }
+
+    /// <summary>
+    /// Reads the accommodations and the students who may be given one. With <paramref name="keepRows"/> (after a schedule save)
+    /// only who is in class changes: the rows and what the teacher typed stay.
+    /// </summary>
+    private async Task RefreshAccommodationsAsync(bool keepRows)
+    {
+        if (!keepRows)
+        {
+            accommodations.Clear();
+            savedAccommodations = [];
+            accommodationErrors.Clear();
+            AccommodationAddError = null;
+            AddStudentId = null;
+        }
+        if (Id is not { } id)
+        {
+            students = [];
+            return;
+        }
+        var view = await service.GetAccommodationsAsync(session.Actor, id);
+        students = view?.Students ?? [];
+        var inClass = students.Select(s => s.StudentUserId).ToHashSet();
+        if (keepRows)
+        {
+            foreach (var row in accommodations) row.InClass = inClass.Contains(row.StudentUserId);
+            foreach (var row in savedAccommodations) row.InClass = inClass.Contains(row.StudentUserId);
+            return;
+        }
+        foreach (var a in view?.Accommodations ?? [])
+        {
+            var row = new AccommodationRow
+            {
+                StudentUserId = a.StudentUserId,
+                Name = AssessmentEditorText.StudentLine(a.DisplayName, a.Username),
+                InClass = a.InClass,
+                Saved = new(a.ExtraMinutes == 0 ? null : a.ExtraMinutes, ToLocalInput(a.OpensUtc, Zone), ToLocalInput(a.ClosesUtc, Zone)),
+            };
+            row.Restore();
+            accommodations.Add(row);
+        }
+        savedAccommodations = accommodations.ToList();
+    }
+
+    private void RefuseAccommodations()
+    {
+        Tab = AccommodationsTab;
+        SetMessage(AssessmentEditorText.AccommodationsFixErrors, isError: true);
     }
 
     // ---- helpers ---------------------------------------------------------------------------------------------
