@@ -96,14 +96,30 @@ public sealed class AssessmentEditorTextTests
     [Fact]
     public void Published_messages_name_the_assessment_and_the_local_time()
     {
-        Assert.Equal("“Loops quiz” is published. It can no longer change.", AssessmentEditorText.Published("Loops quiz"));
-        Assert.Equal("Published 7 Dec 2026, 17:40. A published assessment never changes, so its students all take the same questions and tests.",
+        // F-TCH-09 (s80): the questions, tests and settings are frozen at publish (D-044); the classes and times still change.
+        Assert.Equal("“Loops quiz” is published. Its questions and settings can no longer change; its classes and times still can.",
+            AssessmentEditorText.Published("Loops quiz"));
+        Assert.Equal("Published 7 Dec 2026, 17:40. Its questions, tests and settings never change, so every student takes the same ones; its classes and times still can.",
             AssessmentEditorText.PublishedNotice(new DateTime(2026, 12, 7, 9, 40, 0, DateTimeKind.Unspecified), Manila));
+    }
+
+    [Fact]
+    public void Schedule_words_are_one_string_each()
+    {
+        Assert.Equal("Schedule saved.", AssessmentEditorText.ScheduleSaved);
+        Assert.Equal("The schedule was not saved. Fix the classes marked in red.", AssessmentEditorText.ScheduleFixErrors);
+        Assert.Equal("Classes and times are set once the draft has a title and is saved.", AssessmentEditorText.ScheduleSaveFirst);
+        Assert.Equal("You have no classes yet", AssessmentEditorText.NoClassesTitle);
+        Assert.Equal("An administrator assigns classes to teachers in Academic structure.", AssessmentEditorText.NoClassesSubtitle);
+        Assert.Equal("CS101 · BSCS 1-A · 1st Semester", AssessmentEditorText.ClassLine("CS101 · BSCS 1-A", "1st Semester"));
+        Assert.Equal("Times are in this PC's time zone (UTC+08:00). Leave a time empty for none.", AssessmentEditorText.ScheduleHint(Manila));
+        Assert.Equal("Times are in this PC's time zone (UTC). Leave a time empty for none.", AssessmentEditorText.ScheduleHint(TimeZoneInfo.Utc));
     }
 
     [Theory]
     [InlineData(AssessmentError.NotFound, "That assessment no longer exists, or it is not yours.")]
-    [InlineData(AssessmentError.NotDraft, "This assessment is published, so it can no longer change.")]
+    [InlineData(AssessmentError.NotDraft, "This assessment is published, so its questions and settings can no longer change.")]
+    [InlineData(AssessmentError.Closed, "This assessment is closed, so its classes and times can no longer change.")]
     [InlineData(AssessmentError.AlreadyAdded, "That question is already in this assessment.")]
     [InlineData(AssessmentError.TooMany, "An assessment can hold at most 100 questions.")]
     [InlineData(AssessmentError.Invalid, "That could not be saved.")]

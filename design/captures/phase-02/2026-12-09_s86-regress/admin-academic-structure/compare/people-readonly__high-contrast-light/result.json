@@ -1,0 +1,21 @@
+{
+  "verdict": "Match",
+  "template": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\targets\\admin-academic-structure\\people-readonly__high-contrast-light__1366x768.png",
+  "actual": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-09_s86-regress\\admin-academic-structure\\people-readonly__high-contrast-light__1366x768.png",
+  "sameSize": true,
+  "templateSize": "1366x768",
+  "actualSize": "1366x768",
+  "totalPixels": 1049088,
+  "mismatchPixels": 128,
+  "mismatchPct": 0.0122,
+  "worstTilePixels": 33,
+  "worstTileAt": {
+    "x": 672,
+    "y": 160
+  },
+  "tile": 32,
+  "maxTilePx": 40,
+  "threshold": 0.1,
+  "maxMismatchPct": 0.5,
+  "outDir": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-09_s86-regress\\admin-academic-structure\\compare\\people-readonly__high-contrast-light"
+}

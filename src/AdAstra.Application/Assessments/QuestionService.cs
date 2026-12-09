@@ -13,7 +13,9 @@ namespace AdAstra.Application.Assessments;
 /// Rules held here (DATABASE.md §2.2):
 /// <list type="bullet">
 /// <item>only the owner edits or deletes a question; a foreign one answers <see cref="QuestionError.NotFound"/>, as does a missing one;</item>
-/// <item>another teacher reads and clones a question only when it is shared, and never sees its reference solution;</item>
+/// <item>another teacher reads and clones a question only when it is shared; reading it never shows them its reference solution,
+/// but a clone copies the solution and every test, hidden ones included, into their own private question (owner decision s66 #3:
+/// teachers are trusted with each other's shared questions; confirmed again at the s86 security review);</item>
 /// <item>a bad field refuses the whole save with one message per field; nothing is written;</item>
 /// <item>changing the language or the reference solution clears "ready" (the solution must be checked again);</item>
 /// <item>a question an assessment uses is not deleted; its tests go with it otherwise.</item>
@@ -130,7 +132,8 @@ public sealed class QuestionService(IAppDbContextFactory factory, Guard guard, T
         return QuestionResult.Ok(question.Id);
     }
 
-    /// <summary>A private copy (title + " (copy)") with its tests, owned by the actor. Needs the question to be theirs or shared.</summary>
+    /// <summary>A private copy (title + " (copy)") with its reference solution and all its tests, hidden ones included, owned by the
+    /// actor (s66 #3). Needs the question to be theirs or shared.</summary>
     public async Task<QuestionResult> CloneAsync(Actor? actor, long id)
     {
         await guard.RequireAsync(actor, Permission.ManageQuestions, "CloneQuestion");

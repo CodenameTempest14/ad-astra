@@ -123,10 +123,13 @@ else
             case ("admin-system-settings", "edited"):
             case ("admin-system-settings", "saved"):
             case ("admin-system-settings", "errors"):
+            case ("admin-system-settings", "defaults"):
+            case ("admin-system-settings", "defaults-errors"):
                 <AdminSystemSettingsDefault State="@State" />
                 break;
             case ("teacher-dashboard", "default"):
             case ("teacher-dashboard", "empty"):
+            case ("teacher-dashboard", "student"):
                 <TeacherDashboardDefault State="@State" />
                 break;
             case ("teacher-assessment-list", "default"):
@@ -141,6 +144,10 @@ else
             case ("teacher-assessment-editor", "rules"):
             case ("teacher-assessment-editor", "publish"):
             case ("teacher-assessment-editor", "published"):
+            case ("teacher-assessment-editor", "schedule"):
+            case ("teacher-assessment-editor", "schedule-invalid"):
+            case ("teacher-assessment-editor", "accommodations"):
+            case ("teacher-assessment-editor", "accommodations-invalid"):
                 <TeacherAssessmentEditorDefault State="@State" />
                 break;
             case ("teacher-question-editor", "new"):
@@ -152,6 +159,12 @@ else
             case ("teacher-question-editor", "tests"):
             case ("teacher-question-editor", "test-dialog"):
                 <TeacherQuestionEditorDefault State="@State" />
+                break;
+            case ("teacher-question-bank", "default"):
+            case ("teacher-question-bank", "empty"):
+            case ("teacher-question-bank", "filtered"):
+            case ("teacher-question-bank", "delete"):
+                <TeacherQuestionBankDefault State="@State" />
                 break;
             case ("teacher-assessment-preview", "default"):
             case ("teacher-assessment-preview", "last"):

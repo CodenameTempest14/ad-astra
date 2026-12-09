@@ -1,0 +1,95 @@
+@* Filter column of `teacher-question-bank` (P05-UI-07; the Tabler search-results page's left column): a title search, then
+   "Show" as the template's category list with counts (all / mine / shared with me), Difficulty as the template's radio group,
+   Language as a select (five toolchains would make the column too long for one window), and Tags as the template's check
+   boxes. Everything applies as it changes (no Apply button). Values come in as strings ("" = any); the page turns them into
+   the view model's filter. Fixed 15 rem width (s56 lesson). *@
+@using AdAstra.Application.Assessments
+@using AdAstra.Domain
+@using Microsoft.AspNetCore.Components.Web
+<div style="width: 15rem; flex: none;" id="bank-filters">
+    <div class="input-icon mb-4">
+        <span class="input-icon-addon"><Icon Name="search" /></span>
+        <input id="bank-search" type="search" class="form-control" placeholder="Search by title" aria-label="Search questions"
+               value="@Search" autocomplete="off" @oninput="e => SearchChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)" />
+    </div>
+
+    <div class="subheader mb-2" id="bank-scope-label">Show</div>
+    <div class="list-group list-group-transparent mb-4" role="group" aria-labelledby="bank-scope-label">
+        @foreach (var scope in Scopes)
+        {
+            <button type="button" class="list-group-item list-group-item-action d-flex align-items-center @(scope == Scope ? "active" : "")"
+                    aria-pressed="@(scope == Scope ? "true" : "false")" data-scope="@scope" @onclick="() => ScopeChanged.InvokeAsync(scope)">
+                @QuestionBankText.Scope(scope)
+                <small class="text-secondary ms-auto">@Count(scope)</small>
+            </button>
+        }
+    </div>
+
+    <div class="subheader mb-2" id="bank-difficulty-label">Difficulty</div>
+    <div class="mb-4" role="radiogroup" aria-labelledby="bank-difficulty-label">
+        @foreach (var (value, label) in Difficulties)
+        {
+            <label class="form-check mb-1">
+                <input type="radio" class="form-check-input" name="bank-difficulty" value="@value" checked="@(value == (Difficulty ?? ""))"
+                       data-difficulty="@value" @onchange="() => DifficultyChanged.InvokeAsync(value)" />
+                <span class="form-check-label">@label</span>
+            </label>
+        }
+    </div>
+
+    <label class="subheader mb-2" for="bank-language">Language</label>
+    <select id="bank-language" class="form-select mb-4" @onchange="e => LanguageChanged.InvokeAsync(e.Value?.ToString() ?? string.Empty)">
+        <option value="" selected="@(string.IsNullOrEmpty(Language))">Any language</option>
+        @foreach (var id in QuestionRules.Languages)
+        {
+            <option value="@id" selected="@(Language == id)">@AssessmentListText.Language(id)</option>
+        }
+    </select>
+
+    <div class="subheader mb-2" id="bank-tags-label">Tags</div>
+    @if (TagOptions.Count == 0)
+    {
+        <div class="text-secondary small" id="bank-no-tags">No tags yet</div>
+    }
+    else
+    {
+        <div role="group" aria-labelledby="bank-tags-label" id="bank-tags">
+            @foreach (var tag in TagOptions)
+            {
+                <label class="form-check mb-1">
+                    <input type="checkbox" class="form-check-input" checked="@SelectedTags.Contains(tag)" data-tag="@tag"
+                           @onchange="() => TagToggled.InvokeAsync(tag)" />
+                    <span class="form-check-label text-truncate d-block">@tag</span>
+                </label>
+            }
+        </div>
+    }
+</div>
+
+@code {
+    private static readonly QuestionScope[] Scopes = [QuestionScope.MineAndShared, QuestionScope.Mine, QuestionScope.Shared];
+
+    private static readonly (string Value, string Label)[] Difficulties =
+        [("", "Any difficulty"), .. Enum.GetValues<QuestionDifficulty>().Select(d => (d.ToString(), QuestionEditorText.Difficulty(d)))];
+
+    [Parameter] public string? Search { get; set; }
+    [Parameter] public EventCallback<string> SearchChanged { get; set; }
+
+    [Parameter] public QuestionScope Scope { get; set; }
+    [Parameter] public EventCallback<QuestionScope> ScopeChanged { get; set; }
+
+    /// <summary>How many questions each scope holds (before the other filters), as the template's category counts.</summary>
+    [Parameter] public Func<QuestionScope, int> Count { get; set; } = _ => 0;
+
+    /// <summary>The difficulty's enum name, or null / "" for any.</summary>
+    [Parameter] public string? Difficulty { get; set; }
+    [Parameter] public EventCallback<string> DifficultyChanged { get; set; }
+
+    /// <summary>A toolchain id, or null / "" for any.</summary>
+    [Parameter] public string? Language { get; set; }
+    [Parameter] public EventCallback<string> LanguageChanged { get; set; }
+
+    [Parameter] public IReadOnlyList<string> TagOptions { get; set; } = [];
+    [Parameter] public IReadOnlySet<string> SelectedTags { get; set; } = new HashSet<string>();
+    [Parameter] public EventCallback<string> TagToggled { get; set; }
+}

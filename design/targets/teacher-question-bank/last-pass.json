@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-09",
+  "session": "s86-regress",
+  "result": "No Mismatch",
+  "rehearsal": false,
+  "report": "design/captures/phase-02/2026-12-09_s86-regress/teacher-question-bank/PASS_REPORT.md",
+  "counts": {
+    "match": 16,
+    "acceptable": 0,
+    "mismatch": 0
+  }
+}

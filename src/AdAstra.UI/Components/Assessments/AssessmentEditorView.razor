@@ -1,8 +1,9 @@
 @* Template `teacher-assessment-editor` (P05-UI-04; Tabler form layout: grouped cards in columns) with the `assessment-details-form` and
    `assessment-settings-panel` wireframes: on the left one card with two tabs (AppTabs, s71), Details (title, instructions, mode) and
    Submission rules (submissions allowed, penalty, feedback release), so the whole form fits in the window; on the right the questions card (the question list with points, and adding from
-   the teacher's own bank). Only what the service stores is shown: opening and closing times, classes and the time limit come with
-   scheduling (F07). Fixed rem widths, never percentages, and every sentence one string (s56/s57 lessons). Shows what it is given and
+   the teacher's own bank). A third tab, Classes and schedule (F07, s80: AssessmentScheduleTab), gives the assessment to classes with
+   their times and time limit, with its own Save (it still works once published). A fourth tab, Accommodations (F08, s83:
+   AssessmentAccommodationsTab), gives single students extra minutes or an own window, also with its own Save. Fixed rem widths, never percentages, and every sentence one string (s56/s57 lessons). Shows what it is given and
    raises events: the real page feeds it from AssessmentEditorViewModel, the specimen from fixed made-up data. Words come from
    AssessmentEditorText; the SERVICE decides what is valid. *@
 @using AdAstra.Application.Assessments
@@ -20,16 +21,39 @@
         <div class="flex-shrink-0" style="width: 37rem">
         <AppTabs Id="editor-form" Label="Assessment settings" Items="Tabs" Active="@Tab" ActiveChanged="TabChanged">
             <div class="d-flex align-items-center mb-3">
-                <h3 class="card-title mb-0">@(Tab == AssessmentEditorViewModel.RulesTab ? "Submission rules" : "Assessment details")</h3>
+                <h3 class="card-title mb-0">@(Tab switch { AssessmentEditorViewModel.RulesTab => "Submission rules", AssessmentEditorViewModel.ScheduleTab => "Classes and schedule", AssessmentEditorViewModel.AccommodationsTab => "Accommodations", _ => "Assessment details" })</h3>
                 <span class="badge ms-auto @(Status == AssessmentStatus.Published ? "bg-primary-lt" : "bg-secondary-lt")" id="editor-status">@AssessmentListText.Status(Status)</span>
             </div>
-            @if (Tab == AssessmentEditorViewModel.RulesTab)
+            @if (Tab == AssessmentEditorViewModel.AccommodationsTab)
+            {
+                <AssessmentAccommodationsTab IsNew="IsNew" CanEdit="CanEditAccommodations" Rows="Accommodations" Students="AddableStudents"
+                                             AddStudentId="AddStudentId" AddStudentIdChanged="AddStudentIdChanged" AddError="@AccommodationAddError"
+                                             Hint="@AccommodationsHint" Changed="AccommodationsChanged" Busy="Busy" Error="AccommodationError"
+                                             OnChanged="OnAccommodationsChanged" OnAdd="OnAddAccommodation" OnRemove="OnRemoveAccommodation"
+                                             OnSave="OnSaveAccommodations" OnDiscard="OnDiscardAccommodations" />
+            }
+            else if (Tab == AssessmentEditorViewModel.ScheduleTab)
+            {
+                <AssessmentScheduleTab IsNew="IsNew" CanEdit="CanEditSchedule" Rows="Schedule" Hint="@ScheduleHint" Changed="ScheduleChanged" Busy="Busy"
+                                       Error="ScheduleError" OnChanged="OnScheduleChanged" OnSave="OnSaveSchedule" OnDiscard="OnDiscardSchedule" />
+            }
+            else if (Tab == AssessmentEditorViewModel.RulesTab)
             {
                 <div id="editor-rules">
-                    <NumberInput Id="editor-max-submissions" Label="Submissions allowed" Value="MaxSubmissions" ValueChanged="MaxSubmissionsChanged"
-                                 Min="1" Max="AssessmentRules.MaxSubmissionsLimit" Step="1" Disabled="ReadOnly"
-                                 Invalid="@(Error(AssessmentField.MaxSubmissions) is not null)" Feedback="@Error(AssessmentField.MaxSubmissions)"
-                                 Hint="@AssessmentEditorText.SubmissionsHint" />
+                    <div class="d-flex gap-4">
+                        <div style="width: 16.5rem">
+                        <NumberInput Id="editor-max-submissions" Label="Submissions allowed" Value="MaxSubmissions" ValueChanged="MaxSubmissionsChanged"
+                                     Min="1" Max="AssessmentRules.MaxSubmissionsLimit" Step="1" Disabled="ReadOnly"
+                                     Invalid="@(Error(AssessmentField.MaxSubmissions) is not null)" Feedback="@Error(AssessmentField.MaxSubmissions)"
+                                     Hint="@AssessmentEditorText.SubmissionsHint" />
+                        </div>
+                        <div style="width: 16.5rem">
+                        <NumberInput Id="editor-max-runs" Label="Runs allowed per question" Value="MaxRunsPerQuestion" ValueChanged="MaxRunsPerQuestionChanged"
+                                     Min="1" Max="AssessmentRules.MaxRunsLimit" Step="1" Disabled="ReadOnly"
+                                     Invalid="@(Error(AssessmentField.MaxRuns) is not null)" Feedback="@Error(AssessmentField.MaxRuns)"
+                                     Hint="@AssessmentEditorText.RunsHint" />
+                        </div>
+                    </div>
                     <NumberInput Id="editor-penalty" Label="Penalty per extra submission (%)" Value="PenaltyPercent" ValueChanged="PenaltyPercentChanged"
                                  Min="0" Max="100" Step="0.5m" Disabled="ReadOnly"
                                  Invalid="@(Error(AssessmentField.Penalty) is not null)" Feedback="@Error(AssessmentField.Penalty)"
@@ -51,7 +75,7 @@
                                Feedback="@Error(AssessmentField.Instructions)" Hint="@AssessmentEditorText.InstructionsHint" />
                     <div class="mb-0">
                         <SegmentedControl TValue="AssessmentMode" Id="editor-mode" Label="Mode" Options="Modes" Value="Mode" ValueChanged="ModeChanged"
-                                          Disabled="ReadOnly" Hint="@AssessmentEditorText.ModeHint(Mode)" />
+                                          Disabled="ReadOnly" Hint="@(AssessmentEditorText.ModeHint(Mode) + (ModeNote is null ? "" : " " + ModeNote))" />
                     </div>
                 </div>
             }
@@ -187,8 +211,13 @@
     [Parameter] public EventCallback<string?> InstructionsChanged { get; set; }
     [Parameter] public AssessmentMode Mode { get; set; }
     [Parameter] public EventCallback<AssessmentMode> ModeChanged { get; set; }
+    /// <summary>P05-F06: which rules the last mode pick filled in (null = none).</summary>
+    [Parameter] public string? ModeNote { get; set; }
     [Parameter] public decimal? MaxSubmissions { get; set; }
     [Parameter] public EventCallback<decimal?> MaxSubmissionsChanged { get; set; }
+    /// <summary>F-TCH-11b: runs per question; null = unlimited.</summary>
+    [Parameter] public decimal? MaxRunsPerQuestion { get; set; }
+    [Parameter] public EventCallback<decimal?> MaxRunsPerQuestionChanged { get; set; }
     [Parameter] public decimal? PenaltyPercent { get; set; }
     [Parameter] public EventCallback<decimal?> PenaltyPercentChanged { get; set; }
     [Parameter] public FeedbackRelease FeedbackRelease { get; set; }
@@ -206,13 +235,44 @@
     [Parameter] public EventCallback<(long RowId, decimal? Points)> OnPoints { get; set; }
     [Parameter] public EventCallback<long> OnRemove { get; set; }
 
+    // ---- Classes and schedule (F-TCH-09, s80) ----
+    [Parameter] public IReadOnlyList<ScheduleRow> Schedule { get; set; } = [];
+    [Parameter] public bool CanEditSchedule { get; set; }
+    [Parameter] public bool ScheduleChanged { get; set; }
+    [Parameter] public bool ScheduleHasErrors { get; set; }
+    [Parameter] public string? ScheduleHint { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public Func<long, ScheduleField, string?> ScheduleError { get; set; } = (_, _) => null;
+    [Parameter] public EventCallback OnScheduleChanged { get; set; }
+    [Parameter] public EventCallback OnSaveSchedule { get; set; }
+    [Parameter] public EventCallback OnDiscardSchedule { get; set; }
+
+    // ---- Accommodations (F-TCH-10, s83) ----
+    [Parameter] public IReadOnlyList<AccommodationRow> Accommodations { get; set; } = [];
+    [Parameter] public IReadOnlyList<AccommodationStudent> AddableStudents { get; set; } = [];
+    [Parameter] public bool CanEditAccommodations { get; set; }
+    [Parameter] public bool AccommodationsChanged { get; set; }
+    [Parameter] public bool AccommodationsHaveErrors { get; set; }
+    [Parameter] public string? AccommodationsHint { get; set; }
+    [Parameter] public long? AddStudentId { get; set; }
+    [Parameter] public EventCallback<long?> AddStudentIdChanged { get; set; }
+    [Parameter] public string? AccommodationAddError { get; set; }
+    [Parameter] public Func<long, AccommodationField, string?> AccommodationError { get; set; } = (_, _) => null;
+    [Parameter] public EventCallback OnAccommodationsChanged { get; set; }
+    [Parameter] public EventCallback OnAddAccommodation { get; set; }
+    [Parameter] public EventCallback<long> OnRemoveAccommodation { get; set; }
+    [Parameter] public EventCallback OnSaveAccommodations { get; set; }
+    [Parameter] public EventCallback OnDiscardAccommodations { get; set; }
+
     // A tab with a message is marked with an alert icon (the icon and the message under the field carry it, not colour alone).
     private IReadOnlyList<TabItem> Tabs =>
     [
         new(AssessmentEditorViewModel.DetailsTab, "Details",
             Icon: Marked(AssessmentField.Title, AssessmentField.Instructions, AssessmentField.Mode) ? "alert-circle" : null),
         new(AssessmentEditorViewModel.RulesTab, "Submission rules",
-            Icon: Marked(AssessmentField.MaxSubmissions, AssessmentField.Penalty, AssessmentField.FeedbackRelease) ? "alert-circle" : null),
+            Icon: Marked(AssessmentField.MaxSubmissions, AssessmentField.MaxRuns, AssessmentField.Penalty, AssessmentField.FeedbackRelease) ? "alert-circle" : null),
+        new(AssessmentEditorViewModel.ScheduleTab, "Classes and schedule", Icon: ScheduleHasErrors ? "alert-circle" : null),
+        new(AssessmentEditorViewModel.AccommodationsTab, "Accommodations", Icon: AccommodationsHaveErrors ? "alert-circle" : null),
     ];
 
     private bool Marked(params AssessmentField[] fields) => fields.Any(f => Error(f) is not null);

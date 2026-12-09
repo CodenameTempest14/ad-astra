@@ -1,0 +1,17 @@
+    0 Warning(s)
+    0 Error(s)
+== dotnet test --solution AdAstra.slnx  (2026-12-09T12:53:21+08:00, commit f53d7a5 + QuestionService summary wording)
+Running tests from D:\System Documents\Documents\Codes\projects\ad-astra\tests\AdAstra.IntegrationTests\bin\Debug\net10.0\AdAstra.IntegrationTests.dll (net10.0|x64)
+Running tests from D:\System Documents\Documents\Codes\projects\ad-astra\tests\AdAstra.UnitTests\bin\Debug\net10.0\AdAstra.UnitTests.dll (net10.0|x64)
+D:\System Documents\Documents\Codes\projects\ad-astra\tests\AdAstra.UnitTests\bin\Debug\net10.0\AdAstra.UnitTests.dll (net10.0|x64) passed (24s 228ms)
+D:\System Documents\Documents\Codes\projects\ad-astra\tests\AdAstra.IntegrationTests\bin\Debug\net10.0\AdAstra.IntegrationTests.dll (net10.0|x64) passed (1m 54s 788ms)
+
+Test run summary: Passed!
+  D:\System Documents\Documents\Codes\projects\ad-astra\tests\AdAstra.IntegrationTests\bin\Debug\net10.0\AdAstra.IntegrationTests.dll (net10.0|x64) passed (1m 54s 788ms)
+  D:\System Documents\Documents\Codes\projects\ad-astra\tests\AdAstra.UnitTests\bin\Debug\net10.0\AdAstra.UnitTests.dll (net10.0|x64) passed (24s 228ms)
+
+  total: 1846
+  failed: 0
+  succeeded: 1846
+  skipped: 0
+  duration: 1m 55s 368ms

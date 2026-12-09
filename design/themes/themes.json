@@ -98,7 +98,7 @@
           "fg": "#ffffff"
         }
       },
-      "extraCss": ".form-control, .form-select, .form-check-input, .form-selectgroup-label, .input-group-flat, .input-group-flat .input-group-text, .number-input, textarea.form-control { border-color: var(--aa-control-border) !important; } :focus-visible, .form-control:focus, .form-select:focus, .btn:focus-visible { outline: 2px solid var(--aa-focus) !important; outline-offset: 2px !important; } .form-control.is-valid, .form-select.is-valid, .number-input:has(> .form-control.is-valid) { border-color: var(--tblr-success) !important; } .form-control.is-invalid, .form-select.is-invalid, .number-input:has(> .form-control.is-invalid) { border-color: var(--tblr-danger) !important; }"
+      "extraCss": ".bg-success-lt { color: #166534 !important; } .form-control, .form-select, .form-check-input, .form-selectgroup-label, .input-group-flat, .input-group-flat .input-group-text, .number-input, textarea.form-control { border-color: var(--aa-control-border) !important; } :focus-visible, .form-control:focus, .form-select:focus, .btn:focus-visible { outline: 2px solid var(--aa-focus) !important; outline-offset: 2px !important; } .form-control.is-valid, .form-select.is-valid, .number-input:has(> .form-control.is-valid) { border-color: var(--tblr-success) !important; } .form-control.is-invalid, .form-select.is-invalid, .number-input:has(> .form-control.is-invalid) { border-color: var(--tblr-danger) !important; }"
     },
     "high-contrast-dark": {
       "label": "High Contrast Dark",

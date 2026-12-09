@@ -1,11 +1,11 @@
 {
-  "date": "2026-12-07",
-  "session": "s61-regress",
+  "date": "2026-12-09",
+  "session": "s86-regress",
   "result": "No Mismatch",
   "rehearsal": false,
-  "report": "design/captures/phase-02/2026-12-07_s61-regress/admin-system-settings/PASS_REPORT.md",
+  "report": "design/captures/phase-02/2026-12-09_s86-regress/admin-system-settings/PASS_REPORT.md",
   "counts": {
-    "match": 16,
+    "match": 24,
     "acceptable": 0,
     "mismatch": 0
   }

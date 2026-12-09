@@ -84,7 +84,7 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
         }
 
         return new AssessmentView(a.Id, a.Title, a.Instructions, a.Mode, a.Status, a.MaxSubmissions, a.PenaltyPercent, a.FeedbackRelease,
-            questions, questions.Sum(q => q.Points), a.CreatedUtc, a.UpdatedUtc, a.PublishedUtc);
+            questions, questions.Sum(q => q.Points), a.CreatedUtc, a.UpdatedUtc, a.PublishedUtc, a.MaxRunsPerQuestion);
     }
 
     /// <summary>
@@ -119,7 +119,7 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
         }
 
         return new AssessmentPreview(a.Id, a.Title, a.Instructions, a.Mode, a.Status, a.MaxSubmissions, a.PenaltyPercent, a.FeedbackRelease,
-            questions.Sum(q => q.Points), questions);
+            questions.Sum(q => q.Points), questions, a.MaxRunsPerQuestion);
     }
 
     // ---- the draft -------------------------------------------------------------------------------------------
@@ -324,6 +324,171 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
         return AssessmentResult.Ok(id);
     }
 
+    // ---- schedule (F-TCH-09) ---------------------------------------------------------------------------------
+
+    /// <summary>
+    /// The classes the assessment is given to, by subject code then section name, or null when the assessment doesn't exist or
+    /// isn't the actor's. A class whose teacher was later changed by the administrator is still listed: the row is the assessment's.
+    /// </summary>
+    public async Task<IReadOnlyList<ScheduleView>?> GetScheduleAsync(Actor? actor, long assessmentId)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAssessments, "ViewAssessmentSchedule");
+
+        using var db = factory.Create();
+        if (!await db.Assessments.AnyAsync(a => a.Id == assessmentId && a.OwnerUserId == actor!.UserId)) return null;
+
+        var rows = await (from w in db.AssessmentSections.AsNoTracking()
+                          where w.AssessmentId == assessmentId
+                          join s in db.Sections on w.SectionId equals s.Id
+                          join t in db.Terms on s.TermId equals t.Id
+                          join sub in db.Subjects on s.SubjectId equals sub.Id
+                          select new ScheduleView(s.Id, sub.Code, s.Name, t.Name, t.Status, w.OpensUtc, w.ClosesUtc, w.TimeLimitMinutes)).ToListAsync();
+        return rows
+            .OrderBy(r => r.SubjectCode, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(r => r.SectionName, StringComparer.OrdinalIgnoreCase)
+            .Select(r => r with { OpensUtc = AsUtc(r.OpensUtc), ClosesUtc = AsUtc(r.ClosesUtc) })
+            .ToList();
+    }
+
+    /// <summary>
+    /// F-TCH-09: replaces the classes the assessment is given to, with their windows and time limits, in one transaction with one
+    /// audit row. Own sections only (another teacher's or a missing one answers NotFound); a class in an archived term, or one already
+    /// given that the administrator has since moved to another teacher, may be kept unchanged (to the minute) but not added or changed;
+    /// a draft or a published assessment may be scheduled (moving a deadline), a closed one not.
+    /// </summary>
+    public async Task<AssessmentResult> SetScheduleAsync(Actor? actor, long assessmentId, IReadOnlyList<ScheduleEntry> schedule)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAssessments, "ScheduleAssessment");
+        ArgumentNullException.ThrowIfNull(schedule);
+
+        using var db = factory.Create();
+        using var transaction = await db.Database.BeginTransactionAsync();
+
+        var assessment = await FindOwnedAsync(db, actor!, assessmentId);
+        if (assessment is null) return AssessmentResult.Refused(AssessmentError.NotFound);
+        if (assessment.Status == AssessmentStatus.Closed) return AssessmentResult.Refused(AssessmentError.Closed);
+
+        var existing = await db.AssessmentSections.Where(w => w.AssessmentId == assessmentId).ToListAsync();
+        var before = existing.ToDictionary(w => w.SectionId);
+
+        // A class already given keeps its row even when the administrator has since moved it to another teacher (s87, code review #3):
+        // it may come back unchanged, like an archived one. Any other class must be the actor's own, or it is "not found".
+        var wanted = schedule.Select(e => e.SectionId).Distinct().ToList();
+        var mine = (await db.SectionTeachers
+            .Where(st => st.TeacherUserId == actor!.UserId && wanted.Contains(st.SectionId))
+            .Select(st => st.SectionId).ToListAsync()).ToHashSet();
+        if (wanted.Any(id => !mine.Contains(id) && !before.ContainsKey(id))) return AssessmentResult.Refused(AssessmentError.NotFound);
+        var termStatus = await (from s in db.Sections
+                                where wanted.Contains(s.Id)
+                                join t in db.Terms on s.TermId equals t.Id
+                                select new { s.Id, t.Status }).ToDictionaryAsync(x => x.Id, x => x.Status);
+
+        var problems = ValidateSchedule(schedule, entry =>
+            before.TryGetValue(entry.SectionId, out var old) && Same(old, entry) ? null
+            : !mine.Contains(entry.SectionId) ? "You no longer teach this class, so its schedule can't change."
+            : termStatus[entry.SectionId] == TermStatus.Archived ? "This class's term is archived, so its schedule can't change."
+            : null);
+        if (problems.Count > 0) return AssessmentResult.Invalid(problems);
+
+        db.AssessmentSections.RemoveRange(existing);
+        await db.SaveChangesAsync();   // removed first, so a class kept in the list is re-added without a key clash
+        // A row sent back unchanged (to the minute, all the editor shows) keeps its exact stored times (s87, code review #4).
+        db.AssessmentSections.AddRange(schedule.Select(e => before.TryGetValue(e.SectionId, out var old) && Same(old, e)
+            ? new AssessmentSection
+            {
+                AssessmentId = assessmentId, SectionId = e.SectionId, OpensUtc = old.OpensUtc, ClosesUtc = old.ClosesUtc, TimeLimitMinutes = old.TimeLimitMinutes,
+            }
+            : new AssessmentSection
+            {
+                AssessmentId = assessmentId, SectionId = e.SectionId, OpensUtc = e.OpensUtc, ClosesUtc = e.ClosesUtc, TimeLimitMinutes = e.TimeLimitMinutes,
+            }));
+        assessment.UpdatedUtc = Now();
+        db.AuditEvents.Add(Audit(actor!, "AssessmentScheduled", assessmentId, $"{assessment.Title} ({Count(schedule.Count, "class", "classes")})"));
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return AssessmentResult.Ok(assessmentId);
+    }
+
+    // ---- accommodations (F-TCH-10) ---------------------------------------------------------------------------
+
+    /// <summary>
+    /// The assessment's accommodations by student name, and the students who may be given one (enrolled in a class the
+    /// assessment is given to), or null when the assessment doesn't exist or isn't the actor's.
+    /// </summary>
+    public async Task<AccommodationsView?> GetAccommodationsAsync(Actor? actor, long assessmentId)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAssessments, "ViewAssessmentAccommodations");
+
+        using var db = factory.Create();
+        if (!await db.Assessments.AnyAsync(a => a.Id == assessmentId && a.OwnerUserId == actor!.UserId)) return null;
+
+        var inClass = await StudentsInClassAsync(db, assessmentId);
+        var students = await db.Users.AsNoTracking()
+            .Where(u => inClass.Contains(u.Id))
+            .Select(u => new AccommodationStudent(u.Id, u.Username, u.DisplayName))
+            .ToListAsync();
+        var rows = await (from a in db.Accommodations.AsNoTracking()
+                          where a.AssessmentId == assessmentId
+                          join u in db.Users on a.StudentUserId equals u.Id
+                          select new AccommodationView(u.Id, u.Username, u.DisplayName, a.ExtraMinutes, a.OpensUtc, a.ClosesUtc, false)).ToListAsync();
+        return new(
+            rows.Select(r => r with { OpensUtc = AsUtc(r.OpensUtc), ClosesUtc = AsUtc(r.ClosesUtc), InClass = inClass.Contains(r.StudentUserId) })
+                .OrderBy(r => r.DisplayName, StringComparer.OrdinalIgnoreCase).ThenBy(r => r.Username, StringComparer.OrdinalIgnoreCase).ToList(),
+            students.OrderBy(s => s.DisplayName, StringComparer.OrdinalIgnoreCase).ThenBy(s => s.Username, StringComparer.OrdinalIgnoreCase).ToList());
+    }
+
+    /// <summary>
+    /// F-TCH-10: replaces the assessment's accommodations in one transaction with one audit row (counts only, no student named).
+    /// A student must be enrolled in a class the assessment is given to before a row is added or changed; a row for a student
+    /// who has since left is kept if it is sent back unchanged. Like the schedule, a draft or a published assessment may change,
+    /// a closed one not.
+    /// </summary>
+    public async Task<AssessmentResult> SetAccommodationsAsync(Actor? actor, long assessmentId, IReadOnlyList<AccommodationEntry> accommodations)
+    {
+        await guard.RequireAsync(actor, Permission.ManageAssessments, "SetAssessmentAccommodations");
+        ArgumentNullException.ThrowIfNull(accommodations);
+
+        using var db = factory.Create();
+        using var transaction = await db.Database.BeginTransactionAsync();
+
+        var assessment = await FindOwnedAsync(db, actor!, assessmentId);
+        if (assessment is null) return AssessmentResult.Refused(AssessmentError.NotFound);
+        if (assessment.Status == AssessmentStatus.Closed) return AssessmentResult.Refused(AssessmentError.Closed);
+
+        var inClass = await StudentsInClassAsync(db, assessmentId);
+        var existing = await db.Accommodations.Where(a => a.AssessmentId == assessmentId).ToListAsync();
+        var before = existing.ToDictionary(a => a.StudentUserId);
+        var problems = ValidateAccommodations(accommodations, entry =>
+            inClass.Contains(entry.StudentUserId)
+            || (before.TryGetValue(entry.StudentUserId, out var old) && Same(old, entry)));
+        if (problems.Count > 0) return AssessmentResult.Invalid(problems);
+
+        db.Accommodations.RemoveRange(existing);
+        await db.SaveChangesAsync();   // removed first, so a student kept in the list is re-added without a key clash
+        // A row sent back unchanged (to the minute, all the editor shows) keeps its exact stored times (s87, code review #4).
+        db.Accommodations.AddRange(accommodations.Select(e => before.TryGetValue(e.StudentUserId, out var old) && Same(old, e)
+            ? new Accommodation
+            {
+                AssessmentId = assessmentId, StudentUserId = e.StudentUserId, ExtraMinutes = old.ExtraMinutes, OpensUtc = old.OpensUtc, ClosesUtc = old.ClosesUtc,
+            }
+            : new Accommodation
+            {
+                AssessmentId = assessmentId, StudentUserId = e.StudentUserId, ExtraMinutes = e.ExtraMinutes, OpensUtc = e.OpensUtc, ClosesUtc = e.ClosesUtc,
+            }));
+        assessment.UpdatedUtc = Now();
+        db.AuditEvents.Add(Audit(actor!, "AssessmentAccommodationsSet", assessmentId, $"{assessment.Title} ({Count(accommodations.Count, "student", "students")})"));
+        await db.SaveChangesAsync();
+        await transaction.CommitAsync();
+        return AssessmentResult.Ok(assessmentId);
+    }
+
+    /// <summary>The students enrolled in any class the assessment is given to.</summary>
+    private static async Task<HashSet<long>> StudentsInClassAsync(IAppDbContext db, long assessmentId) =>
+        (await (from w in db.AssessmentSections
+                where w.AssessmentId == assessmentId
+                join e in db.Enrolments on w.SectionId equals e.SectionId
+                select e.StudentUserId).Distinct().ToListAsync()).ToHashSet();
+
     // ---- rules -----------------------------------------------------------------------------------------------
 
     private DateTime Now() => clock.GetUtcNow().UtcDateTime;
@@ -357,6 +522,9 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
         if (input.MaxSubmissions is < 1 or > AssessmentRules.MaxSubmissionsLimit)
             problems.Add(new(AssessmentField.MaxSubmissions, $"Allow from 1 to {AssessmentRules.MaxSubmissionsLimit} submissions, or leave it unlimited."));
 
+        if (input.MaxRunsPerQuestion is < 1 or > AssessmentRules.MaxRunsLimit)
+            problems.Add(new(AssessmentField.MaxRuns, $"Allow from 1 to {AssessmentRules.MaxRunsLimit} runs per question, or leave it unlimited."));
+
         if (input.PenaltyPercent is < 0 or > 100) problems.Add(new(AssessmentField.Penalty, "The penalty must be from 0 to 100 percent."));
         else if (input.PenaltyPercent > 0 && input.MaxSubmissions == 1)
             problems.Add(new(AssessmentField.Penalty, "A penalty needs more than one submission allowed; set it to 0 or allow more submissions."));
@@ -365,6 +533,71 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
             problems.Add(new(AssessmentField.FeedbackRelease, "Choose when students see their feedback: immediately, after the assessment closes, or never."));
         return problems;
     }
+
+    /// <summary>Per class: listed once, not frozen (an archived term, or a class the actor no longer teaches: <paramref name="frozen"/>
+    /// gives the reason, or null), opens before closes, time limit in range. Messages name the class.</summary>
+    private static List<AssessmentProblem> ValidateSchedule(IReadOnlyList<ScheduleEntry> schedule, Func<ScheduleEntry, string?> frozen)
+    {
+        var problems = new List<AssessmentProblem>();
+        var seen = new HashSet<long>();
+        foreach (var e in schedule)
+        {
+            if (!seen.Add(e.SectionId))
+            {
+                problems.Add(new(AssessmentField.Schedule, "A class is listed twice; give each class the assessment once.", SectionId: e.SectionId));
+                continue;
+            }
+            if (frozen(e) is { } reason)
+                problems.Add(new(AssessmentField.Schedule, reason, SectionId: e.SectionId));
+            if (e.OpensUtc is { } opens && e.ClosesUtc is { } closes && closes <= opens)
+                problems.Add(new(AssessmentField.Window, "The closing time must be after the opening time.", SectionId: e.SectionId));
+            if (e.TimeLimitMinutes is < 1 or > AssessmentRules.MaxTimeLimitMinutes)
+                problems.Add(new(AssessmentField.TimeLimit,
+                    $"Set a time limit from 1 to {AssessmentRules.MaxTimeLimitMinutes.ToString("N0", CultureInfo.InvariantCulture)} minutes, or leave it untimed.", SectionId: e.SectionId));
+        }
+        return problems;
+    }
+
+    /// <summary>Per student: listed once, allowed (in class, or kept unchanged), gives something, extra minutes in range, own
+    /// window opens before it closes. Messages name the student by id so the screen can put them beside the row.</summary>
+    private static List<AssessmentProblem> ValidateAccommodations(IReadOnlyList<AccommodationEntry> rows, Func<AccommodationEntry, bool> allowed)
+    {
+        var problems = new List<AssessmentProblem>();
+        var seen = new HashSet<long>();
+        foreach (var e in rows)
+        {
+            if (!seen.Add(e.StudentUserId))
+            {
+                problems.Add(new(AssessmentField.Accommodation, "This student is listed twice; give each student one row.", StudentUserId: e.StudentUserId));
+                continue;
+            }
+            if (!allowed(e))
+                problems.Add(new(AssessmentField.Accommodation, "This student isn't in a class the assessment is given to.", StudentUserId: e.StudentUserId));
+            if (e.ExtraMinutes is < 0 or > AssessmentRules.MaxExtraMinutes)
+                problems.Add(new(AssessmentField.ExtraTime,
+                    $"Give from 1 to {AssessmentRules.MaxExtraMinutes.ToString("N0", CultureInfo.InvariantCulture)} extra minutes, or none.", StudentUserId: e.StudentUserId));
+            else if (e.ExtraMinutes == 0 && e.OpensUtc is null && e.ClosesUtc is null)
+                problems.Add(new(AssessmentField.Accommodation,
+                    "Give this student extra time or an own opening or closing time, or take them off the list.", StudentUserId: e.StudentUserId));
+            if (e.OpensUtc is { } opens && e.ClosesUtc is { } closes && closes <= opens)
+                problems.Add(new(AssessmentField.Window, "The closing time must be after the opening time.", StudentUserId: e.StudentUserId));
+        }
+        return problems;
+    }
+
+    // "Unchanged" compares times to the minute: the editor's date-time field shows no seconds, so a stored time with seconds comes
+    // back without them (s87, code review #4). The kept row then keeps the stored value, so nothing is lost.
+    private static bool Same(Accommodation old, AccommodationEntry e) =>
+        old.ExtraMinutes == e.ExtraMinutes && ToMinute(old.OpensUtc) == ToMinute(e.OpensUtc) && ToMinute(old.ClosesUtc) == ToMinute(e.ClosesUtc);
+
+    private static bool Same(AssessmentSection old, ScheduleEntry e) =>
+        ToMinute(old.OpensUtc) == ToMinute(e.OpensUtc) && ToMinute(old.ClosesUtc) == ToMinute(e.ClosesUtc) && old.TimeLimitMinutes == e.TimeLimitMinutes;
+
+    private static DateTime? ToMinute(DateTime? t) =>
+        AsUtc(t) is { } v ? new DateTime(v.Ticks - v.Ticks % TimeSpan.TicksPerMinute, DateTimeKind.Utc) : null;
+
+    /// <summary>SQLite gives the times back without a kind; they were stored as UTC.</summary>
+    private static DateTime? AsUtc(DateTime? t) => t is { } v ? DateTime.SpecifyKind(v, DateTimeKind.Utc) : null;
 
     private static AssessmentProblem? ValidatePoints(decimal points) =>
         points <= 0 || points > AssessmentRules.MaxPoints
@@ -377,11 +610,13 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
         a.Instructions = input.Instructions ?? "";
         a.Mode = input.Mode;
         a.MaxSubmissions = input.MaxSubmissions;
+        a.MaxRunsPerQuestion = input.MaxRunsPerQuestion;
         a.PenaltyPercent = input.PenaltyPercent;
         a.FeedbackRelease = input.FeedbackRelease;
     }
 
-    private static string Count(int n, string noun) => n == 1 ? $"1 {noun}" : $"{n.ToString(CultureInfo.InvariantCulture)} {noun}s";
+    private static string Count(int n, string noun, string? plural = null) =>
+        n == 1 ? $"1 {noun}" : $"{n.ToString(CultureInfo.InvariantCulture)} {plural ?? noun + "s"}";
 
     /// <summary>Titles and counts only (never a test's input or expected output).</summary>
     private AuditEvent Audit(Actor actor, string action, long assessmentId, string details) => new()

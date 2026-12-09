@@ -43,14 +43,24 @@
                               Error="Model.Error"
                               Title="@Model.Title" TitleChanged="v => Model.Title = v ?? string.Empty"
                               Instructions="@Model.Instructions" InstructionsChanged="v => Model.Instructions = v ?? string.Empty"
-                              Mode="Model.Mode" ModeChanged="v => Model.Mode = v"
+                              Mode="Model.Mode" ModeChanged="Model.ChooseMode" ModeNote="@Model.ModeNote"
                               MaxSubmissions="Model.MaxSubmissions" MaxSubmissionsChanged="v => Model.MaxSubmissions = v"
+                              MaxRunsPerQuestion="Model.MaxRunsPerQuestion" MaxRunsPerQuestionChanged="v => Model.MaxRunsPerQuestion = v"
                               PenaltyPercent="Model.PenaltyPercent" PenaltyPercentChanged="v => Model.PenaltyPercent = v"
                               FeedbackRelease="Model.FeedbackRelease" FeedbackReleaseChanged="v => Model.FeedbackRelease = v"
                               Questions="Model.Questions" TotalPoints="Model.TotalPoints" Bank="Model.Bank"
                               AddQuestionId="Model.AddQuestionId" AddQuestionIdChanged="v => Model.AddQuestionId = v"
                               AddPoints="Model.AddPoints" AddPointsChanged="v => Model.AddPoints = v"
-                              QuestionError="@Model.QuestionError" OnAdd="AddAsync" OnPoints="PointsAsync" OnRemove="RemoveAsync" />
+                              QuestionError="@Model.QuestionError" OnAdd="AddAsync" OnPoints="PointsAsync" OnRemove="RemoveAsync"
+                              Schedule="Model.Schedule" CanEditSchedule="Model.CanEditSchedule" ScheduleChanged="Model.ScheduleChanged"
+                              ScheduleHasErrors="Model.ScheduleHasErrors" ScheduleHint="@AssessmentEditorText.ScheduleHint(Model.Zone)" Busy="Model.Busy"
+                              ScheduleError="Model.ScheduleError" OnScheduleChanged="() => { }" OnSaveSchedule="SaveScheduleAsync" OnDiscardSchedule="Model.DiscardSchedule"
+                              Accommodations="Model.Accommodations" AddableStudents="Model.AddableStudents" CanEditAccommodations="Model.CanEditAccommodations"
+                              AccommodationsChanged="Model.AccommodationsChanged" AccommodationsHaveErrors="Model.AccommodationsHaveErrors"
+                              AccommodationsHint="@AssessmentEditorText.AccommodationsHint(Model.Zone)"
+                              AddStudentId="Model.AddStudentId" AddStudentIdChanged="v => Model.AddStudentId = v" AccommodationAddError="@Model.AccommodationAddError"
+                              AccommodationError="Model.AccommodationError" OnAccommodationsChanged="() => { }" OnAddAccommodation="() => Model.AddAccommodation()"
+                              OnRemoveAccommodation="Model.RemoveAccommodation" OnSaveAccommodations="SaveAccommodationsAsync" OnDiscardAccommodations="Model.DiscardAccommodations" />
     }
 </PageBody>
 
@@ -89,4 +99,8 @@
     private async Task RemoveAsync(long rowId) => await Model.RemoveQuestionAsync(rowId);
 
     private async Task PublishAsync() => await Model.ConfirmPublishAsync();
+
+    private async Task SaveScheduleAsync() => await Model.SaveScheduleAsync();
+
+    private async Task SaveAccommodationsAsync() => await Model.SaveAccommodationsAsync();
 }

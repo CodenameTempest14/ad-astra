@@ -77,6 +77,7 @@ system itself.
 | F-TCH-09 | Scheduling: open/close window, assign to classes, time limit | V1 | ✅ Approved 2026-10-29 (owner, P00-07d) |
 | F-TCH-10 | **Per-student accommodations:** extra time, different window | V1 | ✅ Approved 2026-10-29 (owner, P00-07d) |
 | F-TCH-11 | Attempt limits and **penalty regime** (e.g. −10% per extra submission) | V1 | ✅ Approved 2026-10-29 (owner, P00-07d) |
+| F-TCH-11b | **Run limit per question:** the teacher sets how many times a student may press Run on each question (empty = unlimited; any mode; no mode suggests a number; frozen on publish; the P07 run service enforces it) | V1 | ✅ Approved 2026-12-09 (owner, s81: yes, per question, the teacher sets it each time, build in P05) |
 | F-TCH-12 | Randomisation: question pools ("pick 3 of these 6"), shuffled order | V1.1 | ⏸ Held — revisit after the coding portion (P00-07d) |
 | F-TCH-13 | Feedback release control: what students see and when (immediately / after close / never) | V1 | ✅ Approved 2026-10-29 (owner, P00-07d) |
 | F-TCH-14 | Preview as student | V1 | ✅ Approved 2026-10-29 (owner, P00-07d) |

@@ -207,13 +207,27 @@ try {
     const penaltyShown = await page.waitForSelector('#editor-rules .invalid-feedback', { timeout: 6000 }).then((e) => e.textContent()).catch(() => null);
     check('Editor: a refused penalty opens the Submission rules tab with its message, and nothing is saved',
       penaltyShown?.trim() === 'A penalty needs more than one submission allowed; set it to 0 or allow more submissions.'
-        && db.prepare('SELECT MaxSubmissions FROM Assessments').get().MaxSubmissions === null,
+        && db.prepare('SELECT MaxSubmissions FROM Assessments').get().MaxSubmissions === 3,   // the Exam suggestion (P05-F06) saved with the first draft
       `message "${penaltyShown?.trim()}"`);
 
     await page.click('#editor-discard');
     const discarded = await page.waitForFunction(() => document.querySelector('#assessment-editor')?.dataset.changed === 'false'
-      && document.querySelector('#editor-max-submissions')?.value === '', null, { timeout: 4000 }).then(() => true).catch(() => false);
+      && document.querySelector('#editor-max-submissions')?.value === '3', null, { timeout: 4000 }).then(() => true).catch(() => false);
     check('Editor: Discard changes puts the saved values back', discarded, `discarded ${discarded}`);
+
+    // F-TCH-11b (s81): a run limit typed on the Submission rules tab is saved with the draft.
+    await page.click('#editor-form [data-tab="rules"]');
+    await page.waitForSelector('#editor-max-runs', { timeout: 4000 });
+    await page.fill('#editor-max-runs', '12');
+    await page.press('#editor-max-runs', 'Tab');
+    await page.waitForFunction(() => document.querySelector('#assessment-editor')?.dataset.changed === 'true', null, { timeout: 4000 }).catch(() => {});
+    await page.click('#editor-save');
+    const runsSaved = await page.waitForFunction(() => document.querySelector('#assessment-editor')?.dataset.changed === 'false', null, { timeout: 6000 })
+      .then(() => true).catch(() => false);
+    const storedRuns = db.prepare('SELECT MaxRunsPerQuestion FROM Assessments').get().MaxRunsPerQuestion;
+    check('Editor (F-TCH-11b): a run limit typed on the rules tab is saved with the draft', runsSaved && storedRuns === 12,
+      `saved ${runsSaved}, stored ${storedRuns}`);
+    await page.click('#editor-form [data-tab="details"]');
 
     await page.click('#editor-publish');
     const blocked = await page.waitForSelector('.modal.d-block #publish-checks', { timeout: 4000 }).then(() => true).catch(() => false);
@@ -231,6 +245,98 @@ try {
     const reopened = await waitTitle('Edit assessment') && await page.waitForFunction(() => document.querySelector('#editor-title')?.value === 'Smoke draft', null, { timeout: 6000 }).then(() => true).catch(() => false);
     const reopenMode = await text('#editor-mode .nav-link.active');
     check('Editor: Open on the list reopens the saved draft with its title and mode', reopened && reopenMode === 'Exam', `reopened ${reopened}, mode "${reopenMode}", title now "${await title()}"`);
+
+    // P05-F07 editor half (s80): Classes and schedule in the real window. The smoke account gets one class written straight into
+    // this run's throwaway database (no screen makes classes for it yet), then the editor is opened again so the tab reads it.
+    // Times are typed in the PC's own zone; the database must hold the same instant in UTC (worked out here in Node, same zone).
+    const me = db.prepare("SELECT Id FROM Users WHERE Username = 'smoke.admin'").get().Id;
+    const yearId = db.prepare("INSERT INTO SchoolYears (Name, StartsOn, EndsOn) VALUES ('2026-2027', '2026-06-01', '2027-05-31')").run().lastInsertRowid;
+    const termId = db.prepare("INSERT INTO Terms (SchoolYearId, Name, StartsOn, EndsOn, Status) VALUES (?, '1st Semester', '2026-08-01', '2026-12-20', 'Active')").run(yearId).lastInsertRowid;
+    const subjectId = db.prepare("INSERT INTO Subjects (Code, Name) VALUES ('CS101', 'Programming 1')").run().lastInsertRowid;
+    const sectionId = Number(db.prepare("INSERT INTO Sections (TermId, SubjectId, Name) VALUES (?, ?, 'Smoke 1-A')").run(termId, subjectId).lastInsertRowid);
+    db.prepare('INSERT INTO SectionTeachers (SectionId, TeacherUserId) VALUES (?, ?)').run(sectionId, me);
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('#editor-title')?.value === 'Smoke draft', null, { timeout: 8000 }).catch(() => {});
+    await page.click('#editor-form [data-tab="schedule"]');
+    const rowShown = await page.waitForSelector(`[data-schedule-given="${sectionId}"]`, { timeout: 6000 }).then(() => true).catch(() => false);
+    const rowText = (await text(`[data-schedule-row="${sectionId}"] .form-check-label`)) ?? '';
+    await page.check(`[data-schedule-given="${sectionId}"]`);
+    await page.waitForSelector(`[data-schedule-opens="${sectionId}"]`, { timeout: 4000 }).catch(() => {});
+    await page.fill(`[data-schedule-opens="${sectionId}"]`, '2026-12-10T08:00');
+    await page.fill(`[data-schedule-closes="${sectionId}"]`, '2026-12-10T07:00');
+    await page.click('#editor-schedule-save');
+    const windowError = await page.waitForSelector('#editor-schedule .invalid-feedback', { timeout: 6000 }).then((e) => e.textContent()).catch(() => null);
+    const nothingStored = db.prepare('SELECT COUNT(*) AS n FROM AssessmentSections').get().n === 0;
+    check('Schedule: the Classes and schedule tab lists the teacher\'s class; a closing time before the opening time is refused beside it and nothing is stored',
+      rowShown && rowText === 'CS101 · Smoke 1-A · 1st Semester' && windowError?.trim() === 'The closing time must be after the opening time.' && nothingStored,
+      `row ${rowShown} "${rowText}", message "${windowError}", nothing stored ${nothingStored}`);
+
+    await page.fill(`[data-schedule-closes="${sectionId}"]`, '2026-12-10T10:00');
+    await page.fill(`[data-schedule-limit="${sectionId}"]`, '90');
+    await page.press(`[data-schedule-limit="${sectionId}"]`, 'Tab');
+    await page.click('#editor-schedule-save');
+    const scheduleSaved = await page.waitForFunction(() => document.querySelector('#editor-message .alert-heading')?.textContent.trim() === 'Schedule saved.', null, { timeout: 6000 }).then(() => true).catch(() => false);
+    const asUtc = (v) => (v ? new Date(String(v).replace(' ', 'T') + 'Z').toISOString() : null);
+    const storedWindow = db.prepare('SELECT SectionId, OpensUtc, ClosesUtc, TimeLimitMinutes FROM AssessmentSections').all()
+      .map((r) => `${r.SectionId}/${asUtc(r.OpensUtc)}/${asUtc(r.ClosesUtc)}/${r.TimeLimitMinutes}`).join(',');
+    const wantWindow = `${sectionId}/${new Date(2026, 11, 10, 8, 0).toISOString()}/${new Date(2026, 11, 10, 10, 0).toISOString()}/90`;
+    check('Schedule: Save schedule stores the class with its local times as UTC and its time limit',
+      scheduleSaved && storedWindow === wantWindow, `saved ${scheduleSaved}, stored "${storedWindow}", wanted "${wantWindow}"`);
+
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('#editor-title')?.value === 'Smoke draft', null, { timeout: 8000 }).catch(() => {});
+    await page.click('#editor-form [data-tab="schedule"]');
+    const reread = await page.waitForSelector(`[data-schedule-opens="${sectionId}"]`, { timeout: 6000 }).then(() => true).catch(() => false);
+    const shownOpens = reread ? await page.inputValue(`[data-schedule-opens="${sectionId}"]`) : '';
+    const shownLimit = reread ? await page.inputValue(`[data-schedule-limit="${sectionId}"]`) : '';
+    check('Schedule: reopening the editor shows the stored class in local time again', shownOpens === '2026-12-10T08:00' && shownLimit === '90',
+      `opens "${shownOpens}", limit "${shownLimit}"`);
+
+    // P05-F08 editor half (s83): Accommodations in the real window. A made-up student is written into this run's throwaway
+    // database and enrolled in the class the draft is now given to; the tab must offer them, refuse an own window that closes
+    // before it opens (beside the student, nothing stored), then store extra minutes and the own closing time in UTC.
+    const studentId = Number(db.prepare("INSERT INTO Users (Username, DisplayName, PasswordHash, MustChangePassword, Status, FailedSignIns, CreatedUtc) VALUES ('smoke.student', 'Smoke Student', 'not-a-hash', 0, 'Active', 0, '2026-12-01 00:00:00')").run().lastInsertRowid);
+    db.prepare("INSERT INTO Enrolments (SectionId, StudentUserId, EnrolledUtc) VALUES (?, ?, '2026-12-01 00:00:00')").run(sectionId, studentId);
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('#editor-title')?.value === 'Smoke draft', null, { timeout: 8000 }).catch(() => {});
+    await page.click('#editor-form [data-tab="accommodations"]');
+    const offered = await page.waitForSelector(`#editor-add-student option[value="${studentId}"]`, { state: 'attached', timeout: 6000 }).then((e) => e.textContent()).catch(() => null);
+    await page.selectOption('#editor-add-student', String(studentId)).catch(() => {});
+    await page.click('#editor-add-student-submit').catch(() => {});
+    const added = await page.waitForSelector(`[data-accommodation-row="${studentId}"]`, { timeout: 4000 }).then(() => true).catch(() => false);
+    if (added) {
+      await page.fill(`[data-accommodation-opens="${studentId}"]`, '2026-12-11T13:00');
+      await page.fill(`[data-accommodation-closes="${studentId}"]`, '2026-12-11T12:00');
+      await page.click('#editor-accommodations-save');
+    }
+    const ownWindowError = added ? await page.waitForSelector('#editor-accommodations .invalid-feedback', { timeout: 6000 }).then((e) => e.textContent()).catch(() => null) : null;
+    const noneStored = db.prepare('SELECT COUNT(*) AS n FROM Accommodations').get().n === 0;
+    check('Accommodations: the tab offers a student of the given class; an own closing time before the opening time is refused beside them and nothing is stored',
+      offered?.trim() === 'Smoke Student · smoke.student' && added && ownWindowError?.trim() === 'The closing time must be after the opening time.' && noneStored,
+      `offered "${offered}", row ${added}, message "${ownWindowError}", nothing stored ${noneStored}`);
+
+    if (added) {
+      await page.fill(`[data-accommodation-opens="${studentId}"]`, '');
+      await page.fill(`[data-accommodation-closes="${studentId}"]`, '2026-12-11T15:00');
+      await page.fill(`[data-accommodation-extra="${studentId}"]`, '30');
+      await page.press(`[data-accommodation-extra="${studentId}"]`, 'Tab');
+      await page.click('#editor-accommodations-save');
+    }
+    const accommodationsSaved = await page.waitForFunction(() => document.querySelector('#editor-message .alert-heading')?.textContent.trim() === 'Accommodations saved.', null, { timeout: 6000 }).then(() => true).catch(() => false);
+    const storedAccommodation = db.prepare('SELECT StudentUserId, ExtraMinutes, OpensUtc, ClosesUtc FROM Accommodations').all()
+      .map((r) => `${r.StudentUserId}/${r.ExtraMinutes}/${asUtc(r.OpensUtc)}/${asUtc(r.ClosesUtc)}`).join(',');
+    const wantAccommodation = `${studentId}/30/null/${new Date(2026, 11, 11, 15, 0).toISOString()}`;
+    check('Accommodations: Save accommodations stores the extra minutes and the own closing time (local) as UTC',
+      accommodationsSaved && storedAccommodation === wantAccommodation, `saved ${accommodationsSaved}, stored "${storedAccommodation}", wanted "${wantAccommodation}"`);
+
+    await page.reload();
+    await page.waitForFunction(() => document.querySelector('#editor-title')?.value === 'Smoke draft', null, { timeout: 8000 }).catch(() => {});
+    await page.click('#editor-form [data-tab="accommodations"]');
+    const rereadAccommodation = await page.waitForSelector(`[data-accommodation-closes="${studentId}"]`, { timeout: 6000 }).then(() => true).catch(() => false);
+    const shownCloses = rereadAccommodation ? await page.inputValue(`[data-accommodation-closes="${studentId}"]`) : '';
+    const shownExtra = rereadAccommodation ? await page.inputValue(`[data-accommodation-extra="${studentId}"]`) : '';
+    check('Accommodations: reopening the editor shows the stored student in local time again', shownCloses === '2026-12-11T15:00' && shownExtra === '30',
+      `closes "${shownCloses}", extra "${shownExtra}"`);
     await page.click('#editor-back');
     await page.waitForFunction(() => !!document.querySelector('#assessments-table tbody tr'), null, { timeout: 8000 }).catch(() => {});
     const row = await page.$eval('#assessments-table tbody tr', (r) => [...r.cells].slice(0, 5).map((c) => c.innerText.replace(/\s+/g, ' ').trim()).join(' | ')).catch(() => '');
@@ -254,7 +360,7 @@ try {
     await page.waitForSelector('[data-dashboard="figures"]', { timeout: 8000 }).catch(() => {});
   }
 
-  // P05-UI-05 / P05-06: the question editor in the real window, reached from the question-bank stand-in. A question is refused, saved
+  // P05-UI-05 / P05-06: the question editor in the real window, reached from the question bank (P05-UI-07; the s75 stand-in is gone). A question is refused, saved
   // with code typed into Monaco (starter code and reference solution), Discard puts Monaco's saved text back, a test is added in the
   // dialog, and the question is reopened from the bank. The throwaway database is only read, to see what the screen claims is there.
   {
@@ -271,8 +377,9 @@ try {
 
     await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Question bank"))');
     const bank = await page.waitForSelector('#bank-new', { timeout: 8000 }).then(() => true).catch(() => false);
-    check('Question bank: the stand-in lists nothing for a new account and offers New question',
-      bank && (await text('.empty-title')) === 'No questions yet', `ready ${bank}, empty title "${await text('.empty-title')}"`);
+    check('Question bank (P05-UI-07): a new account sees the empty state with New question and no filter column',
+      bank && (await text('.empty-title')) === 'No questions yet' && (await page.locator('#bank-new-empty').count()) === 1
+        && (await page.locator('#bank-filters').count()) === 0, `ready ${bank}, empty title "${await text('.empty-title')}"`);
 
     await page.click('#bank-new');
     const opened = await waitTitle('New question') && await page.waitForSelector('#question-title', { timeout: 4000 }).then(() => true).catch(() => false);
@@ -321,8 +428,8 @@ try {
         && (await text('#question-message .alert-heading')) === 'Test 1 added. Run the check again before publishing.', `tests "${tests}"`);
 
     await page.click('#question-back');
-    await page.waitForSelector('#bank-list [data-question-id]', { timeout: 8000 }).catch(() => {});
-    await page.click('#bank-list [data-question-id]');
+    await page.waitForSelector('#bank-cards [data-question-id] [data-action="open"]', { timeout: 8000 }).catch(() => {});
+    await page.click('#bank-cards [data-question-id] [data-action="open"]');
     const reopened = await waitTitle('Edit question') && await page.waitForFunction(() => document.querySelector('#question-title')?.value === 'Smoke question', null, { timeout: 6000 }).then(() => true).catch(() => false);
     await page.click('#question-form [data-tab="code"]');
     await page.waitForSelector('#question-starter-editor .view-lines', { timeout: 20000 }).catch(() => {});
@@ -342,8 +449,8 @@ try {
     const waitTitle = (want) => page.waitForFunction((w) => document.querySelector('.page-header .page-title')?.textContent.trim() === w, want, { timeout: 6000 }).then(() => true).catch(() => false);
 
     await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Question bank"))');
-    await page.waitForSelector('#bank-list [data-question-id]', { timeout: 8000 }).catch(() => {});
-    await page.click('#bank-list [data-question-id]');
+    await page.waitForSelector('#bank-cards [data-question-id] [data-action="open"]', { timeout: 8000 }).catch(() => {});
+    await page.click('#bank-cards [data-question-id] [data-action="open"]');
     await waitTitle('Edit question');
     await page.click('#question-form [data-tab="tests"]');
     await page.click('#question-add-test');
@@ -411,6 +518,65 @@ try {
     await page.click('#preview-exit');
     const back = await waitTitle('Edit assessment') && await page.waitForFunction(() => document.querySelector('#editor-title')?.value === 'Smoke preview edited', null, { timeout: 6000 }).then(() => true).catch(() => false);
     check('Preview: Exit preview reopens the editor with the saved assessment', back && /\/assessments\/\d+$/.test(page.url()), `back ${back}, address ${page.url()}`);
+    db.close();
+    await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Dashboard"))');
+    await page.waitForSelector('[data-dashboard="figures"]', { timeout: 8000 }).catch(() => {});
+  }
+
+  // P05-UI-07 / F-TCH-03: the real question bank. The smoke question (above) is now used by the "Smoke preview" draft. Clone makes a
+  // private copy with its tests, listed first with a note; the search narrows and Clear filters brings everything back; Delete on the
+  // question an assessment uses is refused inside the dialog; Delete on the copy removes it. The throwaway database is only read.
+  {
+    const db = new DatabaseSync(path.join(dataFolder, 'adastra.db'));
+    const cards = () => page.$$eval('#bank-cards [data-question-id] .fw-medium', (els) => els.map((e) => e.textContent.trim()));
+    const cardsAre = (want) => page.waitForFunction((w) => [...document.querySelectorAll('#bank-cards [data-question-id] .fw-medium')].map((e) => e.textContent.trim()).join('|') === w, want, { timeout: 6000 }).then(() => true).catch(() => false);
+    const scopeCounts = () => page.$$eval('#bank-filters [data-scope] small', (els) => els.map((e) => e.textContent.trim()).join('/'));
+
+    await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Question bank"))');
+    const listed = await cardsAre('Smoke question');
+    const about = await text('#bank-cards [data-question-id] .small');
+    check('Question bank (P05-UI-07): the real page lists the smoke question as a card with its counts, language and difficulty',
+      listed && (await text('#bank-count')) === '1 question' && (await scopeCounts()) === '1/1/0' && about === 'Python · Easy',
+      `cards ${JSON.stringify(await cards())}, count "${await text('#bank-count')}", scopes ${await scopeCounts()}, about "${about}"`);
+
+    await page.click('#bank-cards [data-question-id] [data-action="clone"]');
+    const cloned = await cardsAre('Smoke question (copy)|Smoke question');
+    const note = await text('#bank-message .alert-heading');
+    const copy = db.prepare("SELECT Id, IsShared FROM Questions WHERE Title = 'Smoke question (copy)'").get();
+    const copyTests = copy ? db.prepare('SELECT COUNT(*) AS n FROM TestCases WHERE QuestionId = ?').get(copy.Id).n : -1;
+    check('Question bank: Clone makes a private copy with its tests, listed first, and a note names it',
+      cloned && note === 'Copy made: “Smoke question (copy)”. It is private until you share it.' && copy?.IsShared === 0 && copyTests === 2,
+      `cards ${JSON.stringify(await cards())}, note "${note}", copy ${JSON.stringify(copy)}, its tests ${copyTests}`);
+
+    await page.fill('#bank-search', 'COPY');
+    const narrowed = await cardsAre('Smoke question (copy)');
+    const narrowedCount = await text('#bank-count');
+    await page.click('#bank-clear');
+    const cleared = await cardsAre('Smoke question (copy)|Smoke question');
+    check('Question bank: the search narrows the cards ("1 of 2 questions") and Clear filters brings them back',
+      narrowed && narrowedCount === '1 of 2 questions' && cleared && (await page.inputValue('#bank-search')) === '' && (await page.locator('#bank-clear').count()) === 0,
+      `narrowed ${narrowed} "${narrowedCount}", cleared ${cleared}`);
+
+    await page.click('#bank-cards [data-question-id]:has(.fw-medium:text-is("Smoke question")) [data-action="delete"]');
+    await page.waitForSelector('#question-delete-submit', { timeout: 4000 });
+    await page.click('#question-delete-submit');
+    const inUse = await page.waitForSelector('#question-delete-error .alert-title', { timeout: 6000 }).then((e) => e.textContent()).catch(() => null);
+    const stillThere = db.prepare("SELECT COUNT(*) AS n FROM Questions WHERE Title = 'Smoke question'").get().n;
+    if (await page.locator('#question-delete-cancel').count()) await page.click('#question-delete-cancel');   // a broken screen may have closed it already: let the check below say so
+    const closed = await page.waitForFunction(() => !document.querySelector('.modal.d-block'), null, { timeout: 4000 }).then(() => true).catch(() => false);
+    check('Question bank: Delete on a question an assessment uses is refused inside the dialog and nothing is removed',
+      inUse === "An assessment uses this question, so it can't be deleted. Remove it from the assessment first, or clone it to make a changed copy."
+        && stillThere === 1 && closed, `dialog says "${inUse}", still stored ${stillThere}, closed ${closed}`);
+
+    await page.click('#bank-cards [data-question-id]:has(.fw-medium:text-is("Smoke question (copy)")) [data-action="delete"]');
+    await page.waitForSelector('#question-delete-submit', { timeout: 4000 });
+    await page.click('#question-delete-submit');
+    const removed = await cardsAre('Smoke question');
+    const deletedNote = await page.waitForFunction(() => document.querySelector('#bank-message .alert-heading')?.textContent.trim() === '“Smoke question (copy)” was deleted.', null, { timeout: 6000 }).then(() => true).catch(() => false);
+    const left = db.prepare('SELECT COUNT(*) AS n FROM Questions').get().n;
+    const copyTestsLeft = copy ? db.prepare('SELECT COUNT(*) AS n FROM TestCases WHERE QuestionId = ?').get(copy.Id).n : -1;
+    check('Question bank: Delete on the unused copy removes it and its tests, with a note',
+      removed && deletedNote && left === 1 && copyTestsLeft === 0, `removed ${removed}, note ${deletedNote}, questions left ${left}, copy tests left ${copyTestsLeft}`);
     db.close();
     await page.click('.navbar-vertical .nav-link:has(.nav-link-title:text-is("Dashboard"))');
     await page.waitForSelector('[data-dashboard="figures"]', { timeout: 8000 }).catch(() => {});
@@ -682,6 +848,31 @@ try {
   const after = await again.page.waitForFunction((w) => document.documentElement.getAttribute('data-theme') === w, savedId, { timeout: 10000 })
     .then(() => savedId).catch(() => again.page.evaluate(() => document.documentElement.getAttribute('data-theme')));
   check('theme choice survives an app restart', savedId !== themesCfg.default && after === savedId, `saved "${savedId}", after restart "${after}"`);
+
+  // s87 (s86 code review #1): a student who signs in lands on "/" and sees the neutral placeholder, not the red refusal. A made-up
+  // student-only account is written into this run's throwaway database with the seeded administrator's password hash (so it signs in
+  // with the same placeholder password; never a real account), then the administrator signs out and the student signs in like a person.
+  {
+    const p = again.page;
+    const db = new DatabaseSync(path.join(dataFolder, 'adastra.db'));
+    const hash = db.prepare('SELECT PasswordHash FROM Users WHERE Username = ?').get(ACCOUNT.user).PasswordHash;
+    const learnerId = Number(db.prepare("INSERT INTO Users (Username, DisplayName, PasswordHash, MustChangePassword, Status, FailedSignIns, CreatedUtc) VALUES ('smoke.learner', 'Smoke Learner', ?, 0, 'Active', 0, '2026-12-01 00:00:00')").run(hash).lastInsertRowid);
+    db.prepare("INSERT INTO UserRoles (UserId, Role) VALUES (?, 'Student')").run(learnerId);
+    db.close();
+    await p.click('button[aria-label="Sign out"]');
+    const atLogin = await p.waitForSelector('#login-username', { timeout: 8000 }).then(() => true).catch(() => false);
+    if (atLogin) {
+      await p.fill('#login-username', 'smoke.learner');
+      await p.fill('#login-password', ACCOUNT.password);
+      await p.press('#login-password', 'Enter');
+    }
+    const placeholder = await p.waitForFunction(() => document.querySelector('.empty-title')?.textContent.trim() === 'Your assessments are not here yet', null, { timeout: 20000 })
+      .then(() => true).catch(() => false);
+    const refusals = await p.locator('.alert-danger').count();
+    check('Student sign-in: "/" shows the neutral student placeholder, not the red "not allowed" notice, and no dashboard figures',
+      atLogin && placeholder && refusals === 0 && (await p.locator('.card .h1, table').count()) === 0,
+      `login ${atLogin}, placeholder ${placeholder}, red notices ${refusals}`);
+  }
   await again.browser.close();
   } // end of the attach branch
   if (results.some((r) => !r.ok)) failed = new Error(results.filter((r) => !r.ok).map((r) => r.name).join('; '));

@@ -1,4 +1,7 @@
+using System.Globalization;
+using AdAstra.Application.Academic;
 using AdAstra.Application.Accounts;
+using AdAstra.Application.SystemSettings;
 using AdAstra.Domain;
 
 namespace AdAstra.Application.Assessments;
@@ -13,14 +16,17 @@ public sealed record PublishCheck(bool Passed, string Text, string? Detail = nul
 /// can't do. Fields are saved with <see cref="SaveAsync"/>; adding, re-pointing and removing a question are their own service
 /// calls and happen at once. One instance per visit (registered transient).
 /// </summary>
-public sealed class AssessmentEditorViewModel(AssessmentService service, QuestionService questions, ICurrentSession session, TimeProvider clock)
+public sealed class AssessmentEditorViewModel(AssessmentService service, QuestionService questions, MyClassesService classes, SystemSettingsService settings, ICurrentSession session, TimeProvider clock)
 {
     public const string NotAllowedMessage = "You are not allowed to edit assessments.";
     public const decimal DefaultPoints = 10m;
 
-    private sealed record Fields(string Title, string Instructions, AssessmentMode Mode, decimal? MaxSubmissions, decimal? PenaltyPercent, FeedbackRelease FeedbackRelease);
+    private sealed record Fields(string Title, string Instructions, AssessmentMode Mode, decimal? MaxSubmissions, decimal? PenaltyPercent, FeedbackRelease FeedbackRelease, decimal? MaxRunsPerQuestion);
 
-    private static readonly Fields NewFields = new("", "", AssessmentMode.Assignment, null, 0m, FeedbackRelease.Immediately);
+    private static readonly Fields NewFields = new("", "", AssessmentMode.Assignment, null, 0m, FeedbackRelease.Immediately, null);
+
+    /// <summary>What each mode suggests (P05-F12: set by an administrator in System settings, built-in values otherwise). Read on load.</summary>
+    private AssessmentDefaults defaults = AssessmentDefaults.BuiltIn;
 
     private Fields saved = NewFields;
     private readonly Dictionary<AssessmentField, string> errors = [];
@@ -52,14 +58,56 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
     public AssessmentMode Mode { get; set; } = NewFields.Mode;
 
     /// <summary>Empty = unlimited.</summary>
-    public decimal? MaxSubmissions { get; set; } = NewFields.MaxSubmissions;
+    public decimal? MaxSubmissions { get => maxSubmissions; set { maxSubmissions = value; ModeNote = null; } }
+    private decimal? maxSubmissions = NewFields.MaxSubmissions;
+
+    /// <summary>F-TCH-11b: runs a student may make on each question. Empty = unlimited.</summary>
+    public decimal? MaxRunsPerQuestion { get; set; } = NewFields.MaxRunsPerQuestion;
 
     /// <summary>Empty is read as 0.</summary>
-    public decimal? PenaltyPercent { get; set; } = NewFields.PenaltyPercent;
+    public decimal? PenaltyPercent { get => penaltyPercent; set { penaltyPercent = value; ModeNote = null; } }
+    private decimal? penaltyPercent = NewFields.PenaltyPercent;
 
-    public FeedbackRelease FeedbackRelease { get; set; } = NewFields.FeedbackRelease;
+    public FeedbackRelease FeedbackRelease { get => feedbackRelease; set { feedbackRelease = value; ModeNote = null; } }
+    private FeedbackRelease feedbackRelease = NewFields.FeedbackRelease;
 
-    private Fields Current => new(Title, Instructions, Mode, MaxSubmissions, PenaltyPercent, FeedbackRelease);
+    /// <summary>One sentence naming the rules the last mode pick filled in, or null.</summary>
+    public string? ModeNote { get; private set; }
+
+    /// <summary>The teacher picked a mode: suggest its defaults for the rules they have not changed by hand (drafts only).</summary>
+    public void ChooseMode(AssessmentMode mode)
+    {
+        ModeNote = null;
+        if (IsReadOnly || mode == Mode) return;
+
+        var old = defaults.For(Mode);
+        var next = defaults.For(mode);
+        Mode = mode;
+
+        // A rule the teacher has changed by hand no longer equals the old suggestion, so it is left alone.
+        var changed = new List<string>();
+        if (maxSubmissions == old.MaxSubmissions && next.MaxSubmissions != old.MaxSubmissions)
+        {
+            maxSubmissions = next.MaxSubmissions;
+            changed.Add(AssessmentEditorText.SubmissionsPhrase(next.MaxSubmissions));
+        }
+        if ((penaltyPercent ?? 0m) == old.PenaltyPercent && next.PenaltyPercent != old.PenaltyPercent)
+        {
+            penaltyPercent = next.PenaltyPercent;
+            changed.Add(AssessmentEditorText.PenaltyPhrase(next.PenaltyPercent));
+        }
+        if (feedbackRelease == old.FeedbackRelease && next.FeedbackRelease != old.FeedbackRelease)
+        {
+            feedbackRelease = next.FeedbackRelease;
+            changed.Add(AssessmentEditorText.FeedbackPhrase(next.FeedbackRelease));
+        }
+        if (changed.Count > 0)
+            ModeNote = $"Suggested for {AssessmentEditorText.Mode(mode)}: {string.Join(", ", changed)}. Change any rule on the Submission rules tab.";
+    }
+
+    public void ClearModeNote() => ModeNote = null;
+
+    private Fields Current => new(Title, Instructions, Mode, MaxSubmissions, PenaltyPercent, FeedbackRelease, MaxRunsPerQuestion);
 
     /// <summary>The form differs from what was last loaded or saved.</summary>
     public bool IsChanged => Current != saved;
@@ -85,7 +133,7 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
     public string Tab { get; set; } = DetailsTab;
 
     /// <summary>True when a field on the Submission rules tab has a message (the tab is marked).</summary>
-    public bool RulesHaveErrors => errors.Keys.Any(f => f is AssessmentField.MaxSubmissions or AssessmentField.Penalty or AssessmentField.FeedbackRelease);
+    public bool RulesHaveErrors => errors.Keys.Any(f => f is AssessmentField.MaxSubmissions or AssessmentField.MaxRuns or AssessmentField.Penalty or AssessmentField.FeedbackRelease);
 
     private bool DetailsHaveErrors => errors.Keys.Any(f => f is AssessmentField.Title or AssessmentField.Instructions or AssessmentField.Mode);
 
@@ -115,6 +163,7 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
         PublishProblems = [];
         try
         {
+            defaults = await settings.AssessmentDefaultsAsync();   // open read: what each mode suggests (P05-F12)
             if (id is null)
             {
                 await service.ListAsync(session.Actor);   // the permission check: the service refuses a student here
@@ -123,7 +172,9 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
                 Questions = [];
                 Bank = [];
                 TotalPoints = 0m;
-                SetFields(NewFields);
+                var start = defaults.For(NewFields.Mode);
+                saved = NewFields with { MaxSubmissions = start.MaxSubmissions, PenaltyPercent = start.PenaltyPercent, FeedbackRelease = start.FeedbackRelease };
+                SetFields(saved);
             }
             else if (!await RefreshAsync(resetFields: true))
             {
@@ -132,6 +183,9 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
                 Questions = [];
                 Bank = [];
             }
+            if (NotFound) Schedule = [];
+            else await RefreshScheduleAsync();   // empty for a new assessment
+            await RefreshAccommodationsAsync(keepRows: false);   // a missing assessment reads as none
         }
         catch (NotAuthorizedException)
         {
@@ -155,7 +209,7 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
         Busy = true;
         try
         {
-            var input = new AssessmentInput(Title ?? "", Instructions ?? "", Mode, MaxSubmissions is { } m ? (int)m : null, PenaltyPercent ?? 0m, FeedbackRelease);
+            var input = new AssessmentInput(Title ?? "", Instructions ?? "", Mode, MaxSubmissions is { } m ? (int)m : null, PenaltyPercent ?? 0m, FeedbackRelease, MaxRunsPerQuestion is { } r ? (int)r : null);
             var creating = IsNew;
             var result = creating ? await service.CreateAsync(session.Actor, input) : await service.UpdateAsync(session.Actor, Id!.Value, input);
             errors.Clear();
@@ -163,6 +217,11 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
             {
                 Id = result.Id;
                 await RefreshAsync(resetFields: true);
+                if (creating)
+                {
+                    await RefreshScheduleAsync();   // the tabs list the classes and students once the draft exists
+                    await RefreshAccommodationsAsync(keepRows: false);
+                }
                 SetMessage(creating ? AssessmentEditorText.Created : AssessmentEditorText.Saved, isError: false);
                 return true;
             }
@@ -300,6 +359,358 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
         }
     }
 
+    // ---- classes and schedule (F-TCH-09) ---------------------------------------------------------------------
+
+    public const string ScheduleTab = "schedule";
+
+    /// <summary>What the browser's date-time field holds (it may add seconds).</summary>
+    private static readonly string[] LocalFormats = ["yyyy-MM-ddTHH:mm", "yyyy-MM-ddTHH:mm:ss"];
+
+    private readonly Dictionary<(long SectionId, ScheduleField Field), string> scheduleErrors = [];
+
+    /// <summary>The teacher's own classes in active terms, plus every class the assessment is already given to (an archived one is
+    /// <see cref="ScheduleRow.Locked"/>), by subject code then section name. Empty for a new assessment.</summary>
+    public IReadOnlyList<ScheduleRow> Schedule { get; private set; } = [];
+
+    /// <summary>A saved draft or a published assessment (a deadline may still move, s79 decision 1); never a closed one.</summary>
+    public bool CanEditSchedule => Loaded && !AccessDenied && !NotFound && !IsNew && Status != AssessmentStatus.Closed;
+
+    /// <summary>The tab differs from what was last loaded or saved. Separate from <see cref="IsChanged"/>: the schedule has its own Save.</summary>
+    public bool ScheduleChanged => Schedule.Any(r => r.Current != r.Saved);
+
+    public bool ScheduleHasErrors => scheduleErrors.Count > 0;
+
+    /// <summary>The message beside a class (or one of its fields) after the last schedule save, or null.</summary>
+    public string? ScheduleError(long sectionId, ScheduleField field) => scheduleErrors.GetValueOrDefault((sectionId, field));
+
+    /// <summary>
+    /// Sends every ticked class with its times (converted from the PC's zone to UTC) to the service, which replaces the whole
+    /// schedule. An unreadable time is refused here, before the service is asked; the service's refusals go beside their class.
+    /// </summary>
+    public async Task<bool> SaveScheduleAsync()
+    {
+        if (!CanEditSchedule || Busy) return false;
+        scheduleErrors.Clear();
+        var entries = new List<ScheduleEntry>();
+        foreach (var row in Schedule.Where(r => r.Given))
+        {
+            if (!TryToUtc(row.Opens, Zone, out var opens)) scheduleErrors[(row.SectionId, ScheduleField.Opens)] = AssessmentEditorText.UnreadableTime;
+            if (!TryToUtc(row.Closes, Zone, out var closes)) scheduleErrors[(row.SectionId, ScheduleField.Closes)] = AssessmentEditorText.UnreadableTime;
+            entries.Add(new(row.SectionId, opens, closes, row.TimeLimit is { } t ? (int)Math.Clamp(Math.Round(t), int.MinValue, int.MaxValue) : null));
+        }
+        if (scheduleErrors.Count > 0)
+        {
+            RefuseSchedule();
+            return false;
+        }
+
+        Busy = true;
+        try
+        {
+            var result = await service.SetScheduleAsync(session.Actor, Id!.Value, entries);
+            if (result.Succeeded)
+            {
+                await RefreshScheduleAsync();
+                await RefreshAccommodationsAsync(keepRows: true);   // who can be given an accommodation follows the classes
+                SetMessage(AssessmentEditorText.ScheduleSaved, isError: false);
+                return true;
+            }
+
+            if (result.Error == AssessmentError.Invalid)
+            {
+                foreach (var p in result.Problems)
+                {
+                    if (p.SectionId is not { } section) continue;
+                    scheduleErrors.TryAdd((section, p.Field switch
+                    {
+                        AssessmentField.Window => ScheduleField.Closes,
+                        AssessmentField.TimeLimit => ScheduleField.TimeLimit,
+                        _ => ScheduleField.Class,
+                    }), p.Message);
+                }
+                RefuseSchedule();
+            }
+            else
+            {
+                // Closed (or deleted) in another window meanwhile: read the status again so the tab stops offering a change.
+                if (!await RefreshAsync(resetFields: false)) NotFound = true;
+                SetMessage(AssessmentEditorText.Describe(result.Error!.Value), isError: true);
+            }
+            return false;
+        }
+        catch (NotAuthorizedException)
+        {
+            Deny();
+            return false;
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    /// <summary>Puts every class back to what was last loaded or saved.</summary>
+    public void DiscardSchedule()
+    {
+        foreach (var row in Schedule) row.Restore();
+        scheduleErrors.Clear();
+        Message = null;
+    }
+
+    /// <summary>Reads the date-time field's local text in <paramref name="zone"/>; empty means no time. False when it can't be read,
+    /// or names a time the zone skips (a clock change).</summary>
+    public static bool TryToUtc(string? local, TimeZoneInfo zone, out DateTime? utc)
+    {
+        utc = null;
+        if (string.IsNullOrWhiteSpace(local)) return true;
+        if (!DateTime.TryParseExact(local.Trim(), LocalFormats, CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed)) return false;
+        parsed = DateTime.SpecifyKind(parsed, DateTimeKind.Unspecified);
+        if (zone.IsInvalidTime(parsed)) return false;
+        utc = TimeZoneInfo.ConvertTimeToUtc(parsed, zone);
+        return true;
+    }
+
+    /// <summary>A stored UTC time as the date-time field takes it, in <paramref name="zone"/>; null stays empty.</summary>
+    public static string? ToLocalInput(DateTime? utc, TimeZoneInfo zone) => utc is { } t
+        ? TimeZoneInfo.ConvertTimeFromUtc(DateTime.SpecifyKind(t, DateTimeKind.Utc), zone).ToString(LocalFormats[0], CultureInfo.InvariantCulture)
+        : null;
+
+    /// <summary>Reads the schedule and the teacher's classes again and starts the tab from them.</summary>
+    private async Task RefreshScheduleAsync()
+    {
+        scheduleErrors.Clear();
+        if (Id is not { } id)
+        {
+            Schedule = [];
+            return;
+        }
+        var given = (await service.GetScheduleAsync(session.Actor, id) ?? []).ToDictionary(s => s.SectionId);
+        var rows = new List<(string Subject, string Section, ScheduleRow Row)>();
+        foreach (var s in given.Values)
+        {
+            rows.Add((s.SubjectCode, s.SectionName, NewRow(s.SectionId, s.SubjectCode, s.SectionName, s.TermName, s.TermStatus, s)));
+        }
+        foreach (var c in await classes.GetMyClassesAsync(session.Actor))
+        {
+            if (c.TermStatus == TermStatus.Active && !given.ContainsKey(c.Id))
+                rows.Add((c.SubjectCode, c.Name, NewRow(c.Id, c.SubjectCode, c.Name, c.TermName, c.TermStatus, null)));
+        }
+        Schedule = rows
+            .OrderBy(r => r.Subject, StringComparer.OrdinalIgnoreCase)
+            .ThenBy(r => r.Section, StringComparer.OrdinalIgnoreCase)
+            .Select(r => r.Row)
+            .ToList();
+    }
+
+    private ScheduleRow NewRow(long sectionId, string subject, string section, string term, TermStatus status, ScheduleView? given)
+    {
+        var row = new ScheduleRow
+        {
+            SectionId = sectionId,
+            Name = $"{subject} · {section}",
+            TermName = term,
+            Locked = status == TermStatus.Archived,
+        };
+        row.Saved = new(given is not null, ToLocalInput(given?.OpensUtc, Zone), ToLocalInput(given?.ClosesUtc, Zone), given?.TimeLimitMinutes);
+        row.Restore();
+        return row;
+    }
+
+    private void RefuseSchedule()
+    {
+        Tab = ScheduleTab;
+        SetMessage(AssessmentEditorText.ScheduleFixErrors, isError: true);
+    }
+
+    // ---- accommodations (F-TCH-10) ---------------------------------------------------------------------------
+
+    public const string AccommodationsTab = "accommodations";
+
+    private readonly List<AccommodationRow> accommodations = [];
+    private IReadOnlyList<AccommodationRow> savedAccommodations = [];
+    private IReadOnlyList<AccommodationStudent> students = [];
+    private readonly Dictionary<(long StudentUserId, AccommodationField Field), string> accommodationErrors = [];
+
+    /// <summary>The students given an accommodation, in the order they were loaded (by name) then added. Empty for a new assessment.</summary>
+    public IReadOnlyList<AccommodationRow> Accommodations => accommodations;
+
+    /// <summary>Students in a class the assessment is given to who are not listed yet, by name: the "Add student" choices.</summary>
+    public IReadOnlyList<AccommodationStudent> AddableStudents =>
+        students.Where(s => accommodations.All(r => r.StudentUserId != s.StudentUserId)).ToList();
+
+    /// <summary>The student picked in the "Add student" list, or null.</summary>
+    public long? AddStudentId { get; set; }
+
+    /// <summary>Why the last "Add" did nothing, or null.</summary>
+    public string? AccommodationAddError { get; private set; }
+
+    /// <summary>Same rule as the schedule (the service's): a saved draft or a published assessment, never a closed one.</summary>
+    public bool CanEditAccommodations => CanEditSchedule;
+
+    /// <summary>A row was added, removed or changed since the last load or save. Separate from the fields' and the schedule's saves.</summary>
+    public bool AccommodationsChanged =>
+        accommodations.Count != savedAccommodations.Count
+        || accommodations.Any(r => r.Saved is null || r.Current != r.Saved);
+
+    public bool AccommodationsHaveErrors => accommodationErrors.Count > 0;
+
+    /// <summary>The message beside a student (or one of their fields) after the last save, or null.</summary>
+    public string? AccommodationError(long studentUserId, AccommodationField field) => accommodationErrors.GetValueOrDefault((studentUserId, field));
+
+    /// <summary>Puts the picked student on the list with empty fields (nothing is saved yet). False when none is picked or they are listed.</summary>
+    public bool AddAccommodation()
+    {
+        if (!CanEditAccommodations) return false;
+        var student = AddableStudents.FirstOrDefault(s => s.StudentUserId == AddStudentId);
+        if (student is null)
+        {
+            AccommodationAddError = AssessmentEditorText.ChooseStudent;
+            return false;
+        }
+        accommodations.Add(new AccommodationRow { StudentUserId = student.StudentUserId, Name = AssessmentEditorText.StudentLine(student.DisplayName, student.Username) });
+        AddStudentId = null;
+        AccommodationAddError = null;
+        return true;
+    }
+
+    /// <summary>Takes a student off the list (saved with the rest). A student who left may be removed too; that is all they allow.</summary>
+    public void RemoveAccommodation(long studentUserId)
+    {
+        if (!CanEditAccommodations) return;
+        accommodations.RemoveAll(r => r.StudentUserId == studentUserId);
+        foreach (var key in accommodationErrors.Keys.Where(k => k.StudentUserId == studentUserId).ToList()) accommodationErrors.Remove(key);
+    }
+
+    /// <summary>
+    /// Sends the whole list (times converted from the PC's zone to UTC; empty extra minutes as none) to the service, which
+    /// replaces it. An unreadable time is refused here first; the service's refusals go beside their student.
+    /// </summary>
+    public async Task<bool> SaveAccommodationsAsync()
+    {
+        if (!CanEditAccommodations || Busy) return false;
+        accommodationErrors.Clear();
+        var entries = new List<AccommodationEntry>();
+        foreach (var row in accommodations)
+        {
+            if (!TryToUtc(row.Opens, Zone, out var opens)) accommodationErrors[(row.StudentUserId, AccommodationField.Opens)] = AssessmentEditorText.UnreadableTime;
+            if (!TryToUtc(row.Closes, Zone, out var closes)) accommodationErrors[(row.StudentUserId, AccommodationField.Closes)] = AssessmentEditorText.UnreadableTime;
+            var extra = row.ExtraMinutes is { } m ? (int)Math.Clamp(Math.Round(m), int.MinValue, int.MaxValue) : 0;
+            entries.Add(new(row.StudentUserId, extra, opens, closes));
+        }
+        if (accommodationErrors.Count > 0)
+        {
+            RefuseAccommodations();
+            return false;
+        }
+
+        Busy = true;
+        try
+        {
+            var result = await service.SetAccommodationsAsync(session.Actor, Id!.Value, entries);
+            if (result.Succeeded)
+            {
+                await RefreshAccommodationsAsync(keepRows: false);
+                SetMessage(AssessmentEditorText.AccommodationsSaved, isError: false);
+                return true;
+            }
+
+            if (result.Error == AssessmentError.Invalid)
+            {
+                foreach (var p in result.Problems)
+                {
+                    if (p.StudentUserId is not { } student) continue;
+                    accommodationErrors.TryAdd((student, p.Field switch
+                    {
+                        AssessmentField.ExtraTime => AccommodationField.ExtraMinutes,
+                        AssessmentField.Window => AccommodationField.Closes,
+                        _ => AccommodationField.Student,
+                    }), p.Message);
+                }
+                RefuseAccommodations();
+            }
+            else
+            {
+                // Closed (or deleted) in another window meanwhile: read the status again so the tab stops offering a change.
+                if (!await RefreshAsync(resetFields: false)) NotFound = true;
+                SetMessage(AssessmentEditorText.Describe(result.Error!.Value), isError: true);
+            }
+            return false;
+        }
+        catch (NotAuthorizedException)
+        {
+            Deny();
+            return false;
+        }
+        finally
+        {
+            Busy = false;
+        }
+    }
+
+    /// <summary>Puts the list back to what was last loaded or saved: added rows go, removed rows come back, typed values return.</summary>
+    public void DiscardAccommodations()
+    {
+        accommodations.Clear();
+        foreach (var row in savedAccommodations)
+        {
+            row.Restore();
+            accommodations.Add(row);
+        }
+        accommodationErrors.Clear();
+        AccommodationAddError = null;
+        AddStudentId = null;
+        Message = null;
+    }
+
+    /// <summary>
+    /// Reads the accommodations and the students who may be given one. With <paramref name="keepRows"/> (after a schedule save)
+    /// only who is in class changes: the rows and what the teacher typed stay.
+    /// </summary>
+    private async Task RefreshAccommodationsAsync(bool keepRows)
+    {
+        if (!keepRows)
+        {
+            accommodations.Clear();
+            savedAccommodations = [];
+            accommodationErrors.Clear();
+            AccommodationAddError = null;
+            AddStudentId = null;
+        }
+        if (Id is not { } id)
+        {
+            students = [];
+            return;
+        }
+        var view = await service.GetAccommodationsAsync(session.Actor, id);
+        students = view?.Students ?? [];
+        var inClass = students.Select(s => s.StudentUserId).ToHashSet();
+        if (keepRows)
+        {
+            foreach (var row in accommodations) row.InClass = inClass.Contains(row.StudentUserId);
+            foreach (var row in savedAccommodations) row.InClass = inClass.Contains(row.StudentUserId);
+            return;
+        }
+        foreach (var a in view?.Accommodations ?? [])
+        {
+            var row = new AccommodationRow
+            {
+                StudentUserId = a.StudentUserId,
+                Name = AssessmentEditorText.StudentLine(a.DisplayName, a.Username),
+                InClass = a.InClass,
+                Saved = new(a.ExtraMinutes == 0 ? null : a.ExtraMinutes, ToLocalInput(a.OpensUtc, Zone), ToLocalInput(a.ClosesUtc, Zone)),
+            };
+            row.Restore();
+            accommodations.Add(row);
+        }
+        savedAccommodations = accommodations.ToList();
+    }
+
+    private void RefuseAccommodations()
+    {
+        Tab = AccommodationsTab;
+        SetMessage(AssessmentEditorText.AccommodationsFixErrors, isError: true);
+    }
+
     // ---- helpers ---------------------------------------------------------------------------------------------
 
     private bool CanEdit => Loaded && !AccessDenied && !NotFound && !IsReadOnly;
@@ -314,7 +725,7 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
         PublishedUtc = view.PublishedUtc;
         Questions = view.Questions;
         TotalPoints = view.TotalPoints;
-        var loaded = new Fields(view.Title, view.Instructions, view.Mode, view.MaxSubmissions, view.PenaltyPercent, view.FeedbackRelease);
+        var loaded = new Fields(view.Title, view.Instructions, view.Mode, view.MaxSubmissions, view.PenaltyPercent, view.FeedbackRelease, view.MaxRunsPerQuestion);
         if (resetFields) SetFields(loaded);
         saved = loaded;
 
@@ -364,6 +775,7 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
         MaxSubmissions = f.MaxSubmissions;
         PenaltyPercent = f.PenaltyPercent;
         FeedbackRelease = f.FeedbackRelease;
+        MaxRunsPerQuestion = f.MaxRunsPerQuestion;
         saved = f;
     }
 

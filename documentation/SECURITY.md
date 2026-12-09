@@ -240,3 +240,33 @@ Each refusal writes one `Refused` audit row saying which of these it was and the
 request's identity (how a lab PC proves who it is) is P6 work.
 
 Re-run: `dotnet test --project tests/AdAstra.IntegrationTests -- --filter-class "*UnauthorisedOperationsAcceptanceTests"`.
+
+## 11. What teachers write, and who sees it (P05, s66 / s86 / s87, 2026-12-09)
+
+**Question statements are Markdown shown as HTML** (`StatementRenderer`, `Application/Assessments/StatementRenderer.cs`, Markdig 1.6.0).
+They reach the screen through Blazor's `MarkupString`, so the renderer is the only thing between what one teacher types and what
+another teacher (a shared question), the teacher's preview, and later every student (P07) sees. Its rules:
+
+| Rule | How | Proof |
+|---|---|---|
+| Raw HTML is shown as text, never as markup | `DisableHtml()` | `StatementRendererTests` (raw `<script>`, `<img onerror>`) |
+| A link works only for `http`, `https` and `mailto`; any other target keeps its words as plain text | every `LinkInline` checked | `StatementRendererTests` (javascript, vbscript, data, file) |
+| **The same rule for autolinks** (`<javascript:...>`). s86 security review: an autolink is its own node type (`AutolinkInline`), which the link loop never saw, so `<javascript:alert(1)>` became a live link. A stored XSS through a shared question, fixed s86 | every `AutolinkInline` checked (e-mail autolinks kept) | `An_autolink_with_an_unsafe_target_keeps_its_words_but_loses_the_link` (5 cases, red against the old code), `A_web_or_mail_autolink_stays_a_link` |
+| No images | image links dropped, words kept | `StatementRendererTests` |
+| Only the pipe-tables extension | `UsePipeTables()` only | mutation (s66: advanced extensions turned tests red) |
+
+**Rule for later work:** a new Markdown extension, or any new place that shows teacher text through `MarkupString`, must go
+through `StatementRenderer` and must filter **every** link node type it can produce.
+**Not added:** a Content-Security-Policy in `index.html` as a second layer (it would need its own check of Monaco and Blazor).
+
+**Hidden tests and reference solutions:**
+- A student never gets a hidden test's input or expected output: `TestCaseVisibility.ForStudent` gives only the visible tests and
+  the hidden *count*. No P5 screen shows a question to a student; **P07 must call it** (no student caller yet).
+- Audit rows name a question by its title only, never its statement, tests or solution.
+- Another teacher **reading** a shared question never sees its reference solution. **Cloning** a shared question copies the
+  reference solution and every test, hidden ones included, into the cloner's own private copy. This is on purpose (owner
+  decision s66 #3: teachers are trusted with each other's shared questions), was filtered as "not a vulnerability" in the s86
+  security review, and is stated in `QuestionService`'s summary since s87.
+
+**The P5 services are in the refusal table** of §10 (`UnauthorisedOperationsAcceptanceTests`); its reflection check fails on any
+public `Actor` method not listed, so the counts in §10 (written in P4) have grown with every P5 service.

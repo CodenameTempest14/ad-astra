@@ -1,0 +1,21 @@
+{
+  "verdict": "Match",
+  "template": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\targets\\teacher-account-management\\filtered__high-contrast-dark__1366x768.png",
+  "actual": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-09_s86-regress\\teacher-account-management\\filtered__high-contrast-dark__1366x768.png",
+  "sameSize": true,
+  "templateSize": "1366x768",
+  "actualSize": "1366x768",
+  "totalPixels": 1049088,
+  "mismatchPixels": 2,
+  "mismatchPct": 0.0002,
+  "worstTilePixels": 2,
+  "worstTileAt": {
+    "x": 768,
+    "y": 288
+  },
+  "tile": 32,
+  "maxTilePx": 40,
+  "threshold": 0.1,
+  "maxMismatchPct": 0.5,
+  "outDir": "D:\\System Documents\\Documents\\Codes\\projects\\ad-astra\\design\\captures\\phase-02\\2026-12-09_s86-regress\\teacher-account-management\\compare\\filtered__high-contrast-dark"
+}

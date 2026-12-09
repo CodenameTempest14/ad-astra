@@ -1,0 +1,171 @@
+=== admin-academic-structure
+Match                 admin-academic-structure/delete-refused astra-dark  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Mismatch              admin-academic-structure/people astra-dark  863 px differ inside one 32x32 tile at (864, 448); at most 40 are allowed (a small element is drawn differently)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  admin-academic-structure/term-form astra-dark  288 px differ (0.0275%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  admin-academic-structure/year-form astra-dark  288 px differ (0.0275%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 admin-academic-structure/delete-refused astra-light  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Mismatch              admin-academic-structure/people astra-light  860 px differ inside one 32x32 tile at (864, 448); at most 40 are allowed (a small element is drawn differently)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  admin-academic-structure/term-form astra-light  292 px differ (0.0278%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  admin-academic-structure/year-form astra-light  292 px differ (0.0278%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 admin-academic-structure/delete-refused high-contrast-dark  16 px differ (0.0015%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Mismatch              admin-academic-structure/people high-contrast-dark  864 px differ inside one 32x32 tile at (864, 448); at most 40 are allowed (a small element is drawn differently)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  admin-academic-structure/term-form high-contrast-dark  304 px differ (0.029%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  admin-academic-structure/year-form high-contrast-dark  304 px differ (0.029%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 admin-academic-structure/delete-refused high-contrast-light  16 px differ (0.0015%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Mismatch              admin-academic-structure/people high-contrast-light  861 px differ inside one 32x32 tile at (864, 448); at most 40 are allowed (a small element is drawn differently)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  admin-academic-structure/term-form high-contrast-light  308 px differ (0.0294%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  admin-academic-structure/year-form high-contrast-light  308 px differ (0.0294%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+exit=0
+=== admin-class-import
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\admin-class-import\PASS_REPORT.md
+exit=0
+=== admin-system-settings
+Match                 admin-system-settings/defaults-errors astra-dark  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 admin-system-settings/errors astra-dark  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 admin-system-settings/defaults-errors astra-light  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 admin-system-settings/errors astra-light  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 admin-system-settings/defaults-errors high-contrast-dark  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 admin-system-settings/errors high-contrast-dark  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 admin-system-settings/defaults-errors high-contrast-light  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 admin-system-settings/errors high-contrast-light  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\admin-system-settings\PASS_REPORT.md
+exit=0
+=== alert-validation
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\alert-validation\PASS_REPORT.md
+exit=0
+=== avatar
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\avatar\PASS_REPORT.md
+exit=0
+=== button
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\button\PASS_REPORT.md
+exit=0
+=== card
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\card\PASS_REPORT.md
+exit=0
+=== change-password-dialog
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\change-password-dialog\PASS_REPORT.md
+exit=0
+=== data-table
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\data-table\PASS_REPORT.md
+exit=0
+=== dropdown
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\dropdown\PASS_REPORT.md
+exit=0
+=== empty-state
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\empty-state\PASS_REPORT.md
+exit=0
+=== form-controls
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\form-controls\PASS_REPORT.md
+exit=0
+=== loading-indicator
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\loading-indicator\PASS_REPORT.md
+exit=0
+=== modal-dialog
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\modal-dialog\PASS_REPORT.md
+exit=0
+=== number-input
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\number-input\PASS_REPORT.md
+exit=0
+=== password-field
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\password-field\PASS_REPORT.md
+exit=0
+=== segmented-control
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\segmented-control\PASS_REPORT.md
+exit=0
+=== shared-error-page
+Match                 shared-error-page/default astra-dark  48 px differ (0.0046%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 shared-error-page/not-found astra-dark  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 shared-error-page/default astra-light  41 px differ (0.0039%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 shared-error-page/not-found astra-light  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 shared-error-page/default high-contrast-dark  48 px differ (0.0046%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 shared-error-page/not-found high-contrast-dark  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 shared-error-page/default high-contrast-light  48 px differ (0.0046%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 shared-error-page/not-found high-contrast-light  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\shared-error-page\PASS_REPORT.md
+exit=0
+=== shared-login
+Match                 shared-login/error astra-dark  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 shared-login/first-run-error astra-dark  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 shared-login/error astra-light  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 shared-login/first-run-error astra-light  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 shared-login/error high-contrast-dark  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 shared-login/first-run-error high-contrast-dark  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 shared-login/error high-contrast-light  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 shared-login/first-run-error high-contrast-light  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\shared-login\PASS_REPORT.md
+exit=0
+=== shared-startup-splash
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\shared-startup-splash\PASS_REPORT.md
+exit=0
+=== shared-toolchain-status
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\shared-toolchain-status\PASS_REPORT.md
+exit=0
+=== shell-content-area
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\shell-content-area\PASS_REPORT.md
+exit=0
+=== shell-navigation-sidebar
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\shell-navigation-sidebar\PASS_REPORT.md
+exit=0
+=== shell-top-bar
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\shell-top-bar\PASS_REPORT.md
+exit=0
+=== status-badge
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\status-badge\PASS_REPORT.md
+exit=0
+=== tabs
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\tabs\PASS_REPORT.md
+exit=0
+=== teacher-account-management
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\teacher-account-management\PASS_REPORT.md
+exit=0
+=== teacher-assessment-editor
+Acceptable deviation  teacher-assessment-editor/accommodations astra-dark  288 px differ (0.0275%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  teacher-assessment-editor/accommodations-invalid astra-dark  288 px differ (0.0275%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  teacher-assessment-editor/schedule astra-dark  576 px differ (0.0549%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  teacher-assessment-editor/schedule-invalid astra-dark  576 px differ (0.0549%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  teacher-assessment-editor/accommodations astra-light  292 px differ (0.0278%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  teacher-assessment-editor/accommodations-invalid astra-light  292 px differ (0.0278%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  teacher-assessment-editor/schedule astra-light  584 px differ (0.0557%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  teacher-assessment-editor/schedule-invalid astra-light  584 px differ (0.0557%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  teacher-assessment-editor/accommodations high-contrast-dark  288 px differ (0.0275%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  teacher-assessment-editor/accommodations-invalid high-contrast-dark  288 px differ (0.0275%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  teacher-assessment-editor/schedule high-contrast-dark  576 px differ (0.0549%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  teacher-assessment-editor/schedule-invalid high-contrast-dark  576 px differ (0.0549%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  teacher-assessment-editor/accommodations high-contrast-light  292 px differ (0.0278%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  teacher-assessment-editor/accommodations-invalid high-contrast-light  292 px differ (0.0278%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  teacher-assessment-editor/schedule high-contrast-light  584 px differ (0.0557%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Acceptable deviation  teacher-assessment-editor/schedule-invalid high-contrast-light  584 px differ (0.0557%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\teacher-assessment-editor\PASS_REPORT.md
+exit=0
+=== teacher-assessment-list
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\teacher-assessment-list\PASS_REPORT.md
+exit=0
+=== teacher-assessment-preview
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\teacher-assessment-preview\PASS_REPORT.md
+exit=0
+=== teacher-backup-restore
+Match                 teacher-backup-restore/restore-refused astra-dark  0 px differ (0%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 teacher-backup-restore/restore-refused astra-light  1 px differ (0.0001%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 teacher-backup-restore/restore-refused high-contrast-dark  18 px differ (0.0017%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+Match                 teacher-backup-restore/restore-refused high-contrast-light  18 px differ (0.0017%)  [dpr 1 · inner 1366x768 · outer 1690x913 · screen 1920x1080 · visible · focused]
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\teacher-backup-restore\PASS_REPORT.md
+exit=0
+=== teacher-dashboard
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\teacher-dashboard\PASS_REPORT.md
+exit=0
+=== teacher-question-bank
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\teacher-question-bank\PASS_REPORT.md
+exit=0
+=== teacher-question-editor
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\teacher-question-editor\PASS_REPORT.md
+exit=0
+=== toast
+No Mismatch. Report: design\captures\phase-02\2026-12-09_s86-regress\toast\PASS_REPORT.md
+exit=0
+DONE
+
+=== RE-RUN admin-academic-structure (s86)
+First run: Mismatch in state `people`, all 4 themes, one 32x32 tile at (864, 448): the Student B "Remove" button drawn in its
+HOVER colour (side-by-side.png). The pass drives the real app window on the desktop; the pointer was over that spot. No code changed.
+Re-run of the element alone, same build: No Mismatch (only the known term-form / year-form deviations, <=0.03 %).
+Result: 35/35 elements No Mismatch.

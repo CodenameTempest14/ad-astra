@@ -10,8 +10,9 @@ app in visual-test mode, logo path fixed, `_bl_` attributes and Blazor comments 
 |---|---|
 | `default` | three classes (93 students), 2 drafts and 4 published, two windows open now (one with a closing time, one without) and one upcoming |
 | `empty` | a new teacher: no assessments, no classes, both tables as empty states |
+| `student` | a student-only account (s87): the neutral placeholder card instead of the dashboard (code review #1, owner approved) |
 
-Approved by the agent under auto-pilot (s72); the owner reviews (see `approved.json`).
+Approved by the agent under auto-pilot (s72; `student` s87); the owner reviews (see `approved.json`).
 
 ## What differs from the template (decisions, s72)
 

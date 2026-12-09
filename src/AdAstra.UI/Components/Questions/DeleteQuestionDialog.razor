@@ -1,0 +1,36 @@
+@* Delete-a-question dialog of `teacher-question-bank` (P05-UI-07; the approved modal-dialog, laid out like DeleteAssessmentDialog):
+   names the question first, says what goes, then Cancel and a danger button. A refusal ("an assessment uses it") shows inside
+   the dialog and the dialog stays open. Only the teacher's own questions reach it; the service refuses anything else anyway. *@
+@using AdAstra.Application.Assessments
+@using Microsoft.AspNetCore.Components.Web
+<AppModal Open="Target is not null" Title="@QuestionBankText.DeleteTitle" OnClose="OnClose">
+    <ChildContent>
+        @if (Target is { } question)
+        {
+            @if (Error is not null)
+            {
+                <div class="alert alert-danger" role="alert" id="question-delete-error">
+                    <Icon Name="alert-circle" Class="alert-icon" />
+                    <div><div class="alert-title">@Error</div></div>
+                </div>
+            }
+            <div class="mb-3">
+                <div class="fw-medium">@question.Title</div>
+                <div class="text-secondary small">@($"{QuestionBankText.About(question)} · {QuestionBankText.Tests(question.TestCount)}")</div>
+            </div>
+            <p class="mb-0">@QuestionBankText.DeleteBody</p>
+        }
+    </ChildContent>
+    <Footer>
+        <button type="button" class="btn me-auto" id="question-delete-cancel" @onclick="OnClose">Cancel</button>
+        <AppButton Variant="danger" id="question-delete-submit" Loading="Busy" OnClick="OnConfirm">Delete question</AppButton>
+    </Footer>
+</AppModal>
+
+@code {
+    [Parameter] public QuestionSummary? Target { get; set; }
+    [Parameter] public string? Error { get; set; }
+    [Parameter] public bool Busy { get; set; }
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+}

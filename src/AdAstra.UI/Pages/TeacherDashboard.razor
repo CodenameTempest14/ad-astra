@@ -1,13 +1,18 @@
 @page "/"
 @using AdAstra.Application.Dashboard
 @inject TeacherDashboardViewModel Model
-@* Screen `teacher-dashboard` (P05-UI-02, F-TCH-01), the landing page after sign-in for teachers and administrators. The rules live in
+@* Screen `teacher-dashboard` (P05-UI-02, F-TCH-01), the landing page after sign-in for teachers and administrators
+   (a student-only account sees StudentPlaceholder until P07). The rules live in
    TeacherDashboardService (permissions, own data only) and DashboardText (the words); this file only shows them. A fresh view model
    per visit (registered transient), so the figures are read again every time the page is opened. *@
 <PageTitle>Dashboard - Ad Astra</PageTitle>
 <PageHeader Pretitle="Teaching" Title="Dashboard" />
 <PageBody>
-    @if (Model.AccessDenied)
+    @if (Model.IsStudent)
+    {
+        <StudentPlaceholder />
+    }
+    else if (Model.AccessDenied)
     {
         <div class="col-12">
             <AppAlert Variant="danger" Title="@TeacherDashboardViewModel.NotAllowedMessage" />

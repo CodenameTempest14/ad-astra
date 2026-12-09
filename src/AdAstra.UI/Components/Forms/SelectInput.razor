@@ -1,6 +1,6 @@
 @* Template `form-controls`: label + select. Options go in as child content (<option> elements). *@
 @using Microsoft.AspNetCore.Components.Web
-<div class="mb-3">
+<div class="@WrapperClass">
     @if (Label is not null)
     {
         <label class="@(Required ? "form-label required" : "form-label")" for="@Id">@Label</label>
@@ -17,6 +17,8 @@
     private readonly string autoId = "sel" + Interlocked.Increment(ref next);
 
     [Parameter] public string? Label { get; set; }
+    /// <summary>The class of the outer block; "mb-3" except inside a table cell (P05-F12).</summary>
+    [Parameter] public string WrapperClass { get; set; } = "mb-3";
     [Parameter] public string? Value { get; set; }
     [Parameter] public EventCallback<string?> ValueChanged { get; set; }
     [Parameter] public bool Required { get; set; }

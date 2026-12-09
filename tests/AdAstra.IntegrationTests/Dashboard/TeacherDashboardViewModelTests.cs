@@ -42,15 +42,31 @@ public sealed class TeacherDashboardViewModelTests : IDisposable
     }
 
     [Fact]
-    public async Task A_student_gets_a_notice_not_an_error_and_no_data()
+    public async Task A_student_gets_the_neutral_placeholder_not_the_refusal_and_no_data()
     {
+        // s86 code review #1: a student signs in, lands on "/" and must not meet the red "not allowed" notice (P4 showed a
+        // placeholder there). The service still refuses: no data reaches the screen.
         SignIn(_bed.Student());
         var vm = NewViewModel();
 
         await vm.LoadAsync();
 
-        Assert.True(vm.AccessDenied);
+        Assert.True(vm.IsStudent);
+        Assert.False(vm.AccessDenied);
         Assert.Null(vm.Dashboard);
+    }
+
+    [Fact]
+    public async Task A_teacher_is_never_shown_the_student_placeholder()
+    {
+        var admin = _bed.Admin();
+        SignIn(admin);
+        var vm = NewViewModel();
+
+        await vm.LoadAsync();
+
+        Assert.False(vm.IsStudent);
+        Assert.NotNull(vm.Dashboard);
     }
 
     [Fact]
@@ -61,6 +77,7 @@ public sealed class TeacherDashboardViewModelTests : IDisposable
         await vm.LoadAsync();
 
         Assert.True(vm.AccessDenied);
+        Assert.False(vm.IsStudent);
         Assert.Equal("", vm.DisplayName);
     }
 }

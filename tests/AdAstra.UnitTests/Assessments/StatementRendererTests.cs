@@ -46,6 +46,30 @@ public sealed class StatementRendererTests
         Assert.Contains("click", html);
     }
 
+    // s86 /security-review: a CommonMark autolink (<scheme:...>) is its own node type, not a LinkInline, so the scheme
+    // filter above never saw it and <javascript:...> became a live link shown through MarkupString.
+    [Theory]
+    [InlineData("<javascript:alert(1)>", "alert(1)")]
+    [InlineData("<JaVaScRiPt:alert(1)>", "alert(1)")]
+    [InlineData("<vbscript:x>", "vbscript:x")]
+    [InlineData("<data:text/html;base64,PHNjcmlwdD4=>", "PHNjcmlwdD4=")]
+    [InlineData("<file:///C:/secret.txt>", "secret.txt")]
+    public void An_autolink_with_an_unsafe_target_keeps_its_words_but_loses_the_link(string markdown, string words)
+    {
+        var html = StatementRenderer.ToHtml(markdown);
+        Assert.DoesNotContain("<a", html, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("href", html, StringComparison.OrdinalIgnoreCase);
+        Assert.Contains(words, html);
+    }
+
+    [Fact]
+    public void A_web_or_mail_autolink_stays_a_link()
+    {
+        var html = StatementRenderer.ToHtml("See <https://example.invalid/a> or <teacher@example.invalid>.");
+        Assert.Contains("href=\"https://example.invalid/a\"", html);
+        Assert.Contains("href=\"mailto:teacher@example.invalid\"", html);
+    }
+
     [Fact]
     public void A_web_or_mail_link_stays_a_link()
     {

@@ -1,0 +1,9 @@
+@using AdAstra.Application.Dashboard
+@* What a student sees on "/" until the P07 student workspace exists (s86 code review #1, owner approved): the empty-state template in a
+   card, like the P4 placeholder that sat on "/" before the teacher dashboard. The service still refuses the student; this is only the
+   wording. Used by Pages/TeacherDashboard.razor and by the `teacher-dashboard` specimen (state `student`), so both draw the same markup. *@
+<div class="col-12">
+    <AppCard>
+        <AppEmptyState Icon="inbox" Title="@TeacherDashboardViewModel.StudentTitle" Subtitle="@TeacherDashboardViewModel.StudentSubtitle" />
+    </AppCard>
+</div>

@@ -1,0 +1,43 @@
+@page "/question-bank"
+@using AdAstra.Application.Assessments
+@using AdAstra.Domain
+@inject QuestionBankViewModel Model
+@* Screen `teacher-question-bank` (P05-UI-07, F-TCH-03: the teacher's own and other teachers' shared questions, tags, difficulty,
+   language, clone). The rules live in QuestionService (permission; own and shared only; clone needs a readable question; delete
+   needs your own question that no assessment uses), QuestionBankViewModel (scope, filters, clone, the delete dialog) and
+   QuestionBankText (the words); this file only binds them. A fresh view model per visit (registered transient). Replaces the
+   s75 stand-in. *@
+<PageTitle>Question bank - Ad Astra</PageTitle>
+<PageHeader Pretitle="Teaching" Title="Question bank">
+    @if (!Model.AccessDenied)
+    {
+        <a class="btn btn-primary" id="bank-new" href="question-bank/new"><Icon Name="plus" /> New question</a>
+    }
+</PageHeader>
+<PageBody>
+    <QuestionBankView AccessDenied="Model.AccessDenied" Loaded="Model.Loaded" Message="@Model.Message" MessageIsError="Model.MessageIsError"
+                      Busy="Model.Busy" Total="Model.All.Count" Rows="Model.Shown" CountText="@Model.CountText" HasFilters="Model.HasFilters"
+                      Scope="Model.Scope" Count="Model.ScopeCount" Search="@Model.Search" Difficulty="@Model.Difficulty?.ToString()"
+                      Language="@Model.Language" TagOptions="Model.TagOptions" SelectedTags="Model.SelectedTags"
+                      OnSearch="SetSearch" OnScope="SetScope" OnDifficulty="SetDifficulty" OnLanguage="SetLanguage" OnTag="Model.ToggleTag"
+                      OnClear="Model.ClearFilters" OnClone="CloneAsync" OnDelete="Model.OpenDelete" />
+</PageBody>
+
+<DeleteQuestionDialog Target="Model.DeleteTarget" Error="@Model.DeleteError" Busy="Model.Busy"
+                      OnConfirm="ConfirmAsync" OnClose="Model.CloseDelete" />
+
+@code {
+    protected override async Task OnInitializedAsync() => await Model.LoadAsync();
+
+    private void SetSearch(string value) => Model.Search = value;
+
+    private void SetScope(QuestionScope scope) => Model.Scope = scope;
+
+    private void SetDifficulty(string value) => Model.Difficulty = Enum.TryParse<QuestionDifficulty>(value, out var d) ? d : null;
+
+    private void SetLanguage(string value) => Model.Language = string.IsNullOrEmpty(value) ? null : value;
+
+    private async Task CloneAsync(long id) => await Model.CloneAsync(id);
+
+    private async Task ConfirmAsync() => await Model.ConfirmDeleteAsync();
+}

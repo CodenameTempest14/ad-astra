@@ -815,3 +815,78 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; `dotnet test` 1635/1635; words and view-model tests red first; 11 mutations red (9 code, 2 real window); pass No Mismatch 12/12 (preview) and 24/24 (editor, re-passed); app-smoke OK; app-contrast 196 / 0.
 - **Decisions:** 12 in the Close Report; confirmed by the owner after the close, together with every earlier open review (s52, s53, s55, s57, s68–s75). `9a3171e` pushed (owner's yes).
 - **Next steps:** P05-UI-07 `teacher-question-bank`, or service-only P05-F06/F09/F10, or the P05-21/22 evidence check; Opus 5.5 for a page.
+
+## 2026-12-08 — P05 s77 (auto-pilot, owner only, Opus 5.5)
+
+- **Status:** Completed (P05-UI-07; P5 24/40)
+- **Changes made:** the real question bank on `/question-bank` (`QuestionBank.razor`, `QuestionBankViewModel`, `QuestionBankText`, `Components/Questions/QuestionBankView`, `QuestionBankFilters`, `QuestionBankCard`, `DeleteQuestionDialog`), replacing the s75 stand-in; icon `copy`; specimen and UI-GATE target `teacher-question-bank` (4 states, agent-approved); astra-light success badge text darkened in `themes.json` (4.37:1 → 6.2:1), three earlier targets re-captured and re-passed; app-smoke (stand-in steps moved, 5 bank checks) and app-contrast (4 states) extended. No service change. Close Report: [s77](phase-reports/phase-05-teacher-builder/sessions/2026-12-08_s77_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1665/1665; words and view-model tests red first; 12 mutations red (11 code, 1 real window); pass No Mismatch 16/16 (bank) plus 12 + 4 + 4 (re-passed); app-smoke OK; app-contrast 212 / 0 (10 before the theme fix); theme-check 0.
+- **Decisions:** 10 in the Close Report (awaiting the owner).
+- **Next steps:** the P05-21/22 evidence check, then service-only P05-F06/F09/F10 or F07 scheduling; Sonnet 5.5 for service work, Opus 5.5 for F07.
+
+## 2026-12-08 — P05 s78 (auto-pilot, owner only, Sonnet 5.5)
+
+- **Status:** Completed for options 1 and 2 (P05-21, P05-22, P05-F09, P05-F10 ticked; P5 28/40; F06 left open on purpose)
+- **Changes made:** `SubmissionRules` (attempt limit, percentage-of-score penalty) and `FeedbackRules` (release) in `Application/Assessments/SubmissionRules.cs` with 26 unit tests; evidence and mutations for P05-21/22; no UI change.
+- **Build/tests run:** build 0 warnings; `dotnet test` 1691/1691; tests red against a stub first (24/26); 17 mutations red (5 existing code, 12 new); no Playwright (no page changed).
+- **Decisions:** 8 in the Close Report (awaiting the owner): penalty reading, mode forcing, F09/F10 as rules only.
+- **Next steps:** owner answers; F07 scheduling (Opus 5.5).
+
+## 2026-12-08 — P05 s79 (auto-pilot, owner only, Opus 5.5)
+
+- **Status:** Completed for the service half of P05-F07 (not ticked; P5 28/40)
+- **Changes made:** `AssessmentService.GetScheduleAsync` / `SetScheduleAsync` (classes, window, time limit; F-TCH-09), `ScheduleEntry` / `ScheduleView`, `AssessmentError.Closed`; `DeleteSectionAsync` refuses a scheduled section (NotEmpty) with its own wording; DATABASE.md and Assessments README. No UI change. Close Report: [s79](phase-reports/phase-05-teacher-builder/sessions/2026-12-08_s79_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1713/1713; schedule tests red against a stub first (13/15); 16 mutations red; no Playwright (no page changed).
+- **Decisions:** 9 in the Close Report (awaiting the owner): published schedules editable, replace-the-list, archived classes kept, 1–1440 min, publish needs no class.
+- **Next steps:** owner answers; editor half of F07 + `teacher-assessment-editor` re-pass (Opus 5.5).
+
+## 2026-12-08 — P05 s80 (auto-pilot, owner only, Opus 5.5)
+
+- **Status:** Completed (P05-F07 ticked; P5 29/40)
+- **Changes made:** the editor half of F07: a third tab Classes and schedule in the assessment editor (`AssessmentScheduleTab.razor`, `ScheduleRow`, schedule part of `AssessmentEditorViewModel`; local time ↔ UTC; own Save / Discard that also works once published); published wording updated; `teacher-assessment-editor` target 8 states (new `schedule`, `schedule-invalid`) with `deviations.json`; app-smoke and app-contrast extended. Owner answered P05-F06: a mode only suggests defaults. Close Report: [s80](phase-reports/phase-05-teacher-builder/sessions/2026-12-08_s80_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 1737/1737; schedule view-model tests red against a stub first (19/22); 16 mutations red; pass No Mismatch (24 Match + 8 Acceptable deviation, the native calendar glyph); app-smoke 49 PASS; app-contrast 220, 0 failures.
+- **Decisions:** 11 in the Close Report (awaiting the owner): own schedule save, which classes are listed, the native date-time field, the published wording.
+- **Next steps:** owner confirms s80; P05-F06 (defaults per mode, Sonnet 5.5), then F08 / F12.
+
+## 2026-12-09 — P05 s81
+- **Done:** P05-F06 (a mode suggests rules in the editor; the teacher can change every one; the service forces nothing). P5 30/40.
+- **Build/tests run:** build 0 warnings; `dotnet test` 1747/1747 (load test flake under parallel load, passes alone); new tests red against a stub (5/10), 3 mutations red; editor pass No Mismatch; app-smoke OK.
+- **Decisions:** 8 in the Close Report (awaiting the owner); the s80 decisions 1–11 were confirmed.
+- **Next steps:** P05-F08 (Opus 5.5), F12, F02 / F03, CLOSE-01..06.
+- **s81 part 2:** new feature F-TCH-11b approved by the owner (run limit per question, built in P05 as P05-F13, ticked; P5 31/41). Migration `AssessmentRunLimit` (ADD COLUMN only), service range 1–500, editor field, rules state re-passed No Mismatch, app-smoke + app-contrast OK, 5 mutations red; `dotnet test` 1762/1764 (load-test timing flake, passes alone). P07 enforces it.
+
+## 2026-12-09 — P05 s82
+- **Done:** the service half of P05-F08 (per-student accommodations: extra minutes or an own window, students in the assessment's classes only) and the pure rule `AccommodationRules.Effective`. F08 not ticked (screen next); P5 still 31/41. s81 decisions 1–13 confirmed by the owner.
+- **Build/tests run:** build 0 warnings; new tests 19/22 red against a stub, then 22/22; 13 mutations red; `dotnet test` 1790/1792 (load-test timing flake, passes alone).
+- **Decisions:** 11 in the Close Report (awaiting the owner).
+- **Next steps:** the F08 screen (Opus 5.5), then F12, F02 / F03, CLOSE-01..06.
+
+## 2026-12-09 — P05 s83
+- **Done:** the screen half of P05-F08: a fourth tab Accommodations in the assessment editor (add a student of the given classes, extra minutes / own opening / own closing in local time, a leaver locked, own Save / Discard). **P05-F08 ticked; P5 32/41.** s82 decisions 1–11 confirmed by the owner; `31235fd` pushed at the start.
+- **Build/tests run:** build 0 warnings; new view-model tests 13/14 red against a stub, then 14/14; 17 mutations red (one after an added test line); `teacher-assessment-editor` pass No Mismatch 40/40; app-smoke 53 PASS; app-contrast 228, 0 failures; `dotnet test` 1806/1806.
+- **Decisions:** 12 in the Close Report (awaiting the owner), plus the agent-approved target (10 states).
+- **Next steps:** F12 (default policies in settings), F02 / F03, CLOSE-01..06 (Sonnet 5.5).
+
+## 2026-12-09 — P05 s84
+- **Done:** P05-F02 and P05-F03 settled and ticked (**P5 34/41**), retrospectively: s66 was red-first (compile), s67 is not provable; new `QuestionBankAcceptanceTests` (2 stories) with 4 mutations red (one survived, assertion added). s83 decisions 1–12 confirmed by the owner.
+- **Build/tests run:** build 0 warnings; `dotnet test` 1808/1808. App not run (no UI change).
+- **Decisions:** 3 in the Close Report (awaiting the owner).
+- **Next steps:** F12 (default policies in settings), then CLOSE-01..06.
+
+## 2026-12-09 — P05 s85
+- **Done:** P05-F12 default assessment rules in System settings (per mode: submissions, penalty, feedback; run limit left out), saved by an admin, offered by the assessment editor; Settings list now switches groups (General / Assessment defaults). **P05-F12 ticked; P5 35/41**: every P05 feature line ticked, CLOSE-01..06 remain.
+- **Build/tests run:** build 0 warnings; new tests 15/19 and 6/7 red against stubs, then green; 11 mutations red; `admin-system-settings` pass No Mismatch 24/24; app-settings 17/17; app-smoke 53 PASS; app-contrast 236, 0 failures; `dotnet test` 1835/1835.
+- **Decisions:** 7 in the Close Report (awaiting the owner), plus the agent-approved target (6 states).
+- **Next steps:** the phase close CLOSE-01..06 (Opus 5.5).
+
+## 2026-12-09 — P05 s86
+- **Done:** phase close, part 1. **P05-CLOSE-01 ticked** (full Playwright regression 35/35 No Mismatch; one hover false alarm re-run). `/security-review` on the phase diff `f16c926..HEAD`: one real hole fixed (Markdown autolinks `<javascript:...>` became live links in statements; `StatementRenderer` now filters `AutolinkInline` too). `/code-review medium`: 4 real bugs + 3 small ones, left for s87 by the owner's choice. Owner confirmed s85 decisions 1–7 and s84 decision 1. **P5 36/41.**
+- **Build/tests run:** build 0 warnings; 5 new renderer test cases red first, then green; `dotnet test` 1841/1841 (log beside the Closing Report); app-smoke APP SMOKE OK 53 PASS.
+- **Decisions:** 4 in the Close Report (owner reviews).
+- **Next steps:** s87: fix code-review bugs 1–4 test first (student placeholder at `/` approved by the owner), then CLOSE-02..05 (Opus 5.5).
+## 2026-12-09 — P05 s87
+- **Done:** phase close, part 2. Owner confirmed s86 decisions 1–4 and s83 decisions 1–12. Code-review fixes 1–4 test first (student placeholder on `/`; archived-term windows off the dashboard; a moved class kept unchanged; "unchanged" to the minute, exact times kept); nits 5–7 carried to P08; `QuestionService` wording. **P05-CLOSE-02..05 ticked; Phase Closing Report written. P5 40/41** (CLOSE-06 = owner sign-off + PR).
+- **Build/tests run:** build 0 warnings; 6 new tests red first; 4 mutations red; `dotnet test` 1846/1846; `teacher-dashboard` pass 12/12 Match; app-smoke 54 PASS; app-contrast 240, 0 failures.
+- **Decisions:** 6 in the Close Report (owner reviews).
+- **Next steps:** s88: Phase 5 sign-off, PR for Shem, merge + tag on the owner's yes (Sonnet 5.5).
+- **After the close (owner):** pushed `codenametempest14` (`9cd91a2`); s87 decisions 1–6 confirmed; **Phase 5 signed off** (2026-12-09). PR description rewritten for part 2; merge + tag pending (CLOSE-06).

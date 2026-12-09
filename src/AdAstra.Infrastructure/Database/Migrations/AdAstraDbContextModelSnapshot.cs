@@ -94,6 +94,9 @@ namespace AdAstra.Infrastructure.Database.Migrations
                         .IsRequired()
                         .HasColumnType("TEXT");
 
+                    b.Property<int?>("MaxRunsPerQuestion")
+                        .HasColumnType("INTEGER");
+
                     b.Property<int?>("MaxSubmissions")
                         .HasColumnType("INTEGER");
 
