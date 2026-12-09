@@ -860,3 +860,9 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; new tests 19/22 red against a stub, then 22/22; 13 mutations red; `dotnet test` 1790/1792 (load-test timing flake, passes alone).
 - **Decisions:** 11 in the Close Report (awaiting the owner).
 - **Next steps:** the F08 screen (Opus 5.5), then F12, F02 / F03, CLOSE-01..06.
+
+## 2026-12-09 — P05 s83
+- **Done:** the screen half of P05-F08: a fourth tab Accommodations in the assessment editor (add a student of the given classes, extra minutes / own opening / own closing in local time, a leaver locked, own Save / Discard). **P05-F08 ticked; P5 32/41.** s82 decisions 1–11 confirmed by the owner; `31235fd` pushed at the start.
+- **Build/tests run:** build 0 warnings; new view-model tests 13/14 red against a stub, then 14/14; 17 mutations red (one after an added test line); `teacher-assessment-editor` pass No Mismatch 40/40; app-smoke 53 PASS; app-contrast 228, 0 failures; `dotnet test` 1806/1806.
+- **Decisions:** 12 in the Close Report (awaiting the owner), plus the agent-approved target (10 states).
+- **Next steps:** F12 (default policies in settings), F02 / F03, CLOSE-01..06 (Sonnet 5.5).
