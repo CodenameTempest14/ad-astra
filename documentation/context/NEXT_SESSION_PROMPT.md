@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P05 · Teacher Assessment Builder · 34/41 done · 0 blocked · templates 84/84 · unverified 0]
+[P05 · Teacher Assessment Builder · 35/41 done · 0 blocked · templates 84/84 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -24,17 +24,23 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
 | P4 Accounts and Persistence | 42 / 42 | ██████████ | 100% |
-| P5 Teacher Assessment Builder | 34 / 41 | ████████░░ | 83% |
+| P5 Teacher Assessment Builder | 35 / 41 | █████████░ | 85% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 42 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 237 / 402 | ██████░░░░ | **59%** |
+| **Whole project** | 238 / 402 | ██████░░░░ | **59%** |
 
 ### Recommended model for this session
-**Sonnet 5.5** for P05-F12 (default policies in settings: ask the owner first which defaults and where); Opus 5.5 if the owner wants the phase close (CLOSE-01..06) in the same session.
+**Opus 5.5** for the P05 phase close (CLOSE-01..06): a full Playwright regression, `/code-review` + `/security-review` over the whole phase diff and the Phase Closing Report span many files and need careful judgement.
 
 ### Next concrete step
+**s85 done:** P05-F12 ticked (**35/41**; every P05 feature line is ticked). Default assessment rules in System settings: per mode (Practice, Assignment, Exam) submissions allowed, penalty per extra submission and feedback release (run limit left out, s81 ruling); `AssessmentDefaults` (+ `Check`) in `Assessments/ModeDefaults.cs`; `SystemSettingsService.UpdateAsync(actor, values, defaults)` (admin only, all or nothing, one audit row, keys `AssessmentDefaults.<Mode>.<Field>` via `AssessmentDefaultsKeys`, no migration) and the open read `AssessmentDefaultsAsync`; the assessment editor starts a new draft with Assignment's configured values and suggests per mode from them (still only a suggestion). Settings page: the list now switches groups (General / Assessment defaults), table card; `admin-system-settings` 6 states, No Mismatch 24/24 (agent-approved). `dotnet test` 1835/1835; app-settings 17/17; app-smoke 53 PASS; app-contrast 236, 0 failures. Owner to review decisions 1–7 in the [s85 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-09_s85_CLOSE.md).
+
+**Next:** the phase close P05-CLOSE-01..06 (full regression, `dotnet test` in the Closing Report, `/code-review` + `/security-review` on the phase diff, docs, Phase Closing Report, owner sign-off; merge to `main` only through a PR Shem reviews, and only after the owner says yes). **P07 must call `AccommodationRules.Effective` per student, count runs per question, and call `SubmissionRules` / `FeedbackRules` / `TestCaseVisibility.ForStudent`.**
+
+Lesson (s85): `app-smoke -- --visual-test` runs a frozen clock with UTC as its zone, so the schedule / accommodation local-time checks fail there by design: run plain `npm run app-smoke` for them. A wait for "any `.page-title`" after a sidebar click matches the old page too: wait for the new page's own content. The Settings page is measured at 1366x768 without scrolling: a new group needs its own view, not another stacked card.
+
 **s84 done:** P05-F02 and P05-F03 ticked (**34/41**), settled retrospectively: s66's tests were red first (did not compile), s67's passed on the first run, so F03's order is not provable. New `Acceptance/QuestionBankAcceptanceTests` (F-TCH-03 and F-TCH-04 stories, no product change); 4 mutations red (M2 survived once, assertion added). `dotnet test` 1808/1808. Owner to review decision 1 in the [s84 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-09_s84_CLOSE.md).
 
 **Next:** P05-F12 (default policies in settings: ask the owner which defaults and where, test first), then CLOSE-01..06. **P07 must call `AccommodationRules.Effective` per student and count runs per question.**
