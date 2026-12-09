@@ -1,7 +1,7 @@
 @page "/settings"
 @using AdAstra.Application.SystemSettings
 @inject SystemSettingsViewModel Model
-@* Screen `admin-system-settings` (P04-UI-07, F-ADM-12, administrators): school name and the shortest password. All rules live in
+@* Screen `admin-system-settings` (P04-UI-07, F-ADM-12, administrators): school name and the shortest password; P05-F12 the default assessment rules per mode. All rules live in
    SystemSettingsViewModel (tested against the real service without a browser); this file only binds fields and calls it. A fresh view model per
    visit (registered transient). The service is the authority: hiding the page or the button is not security. *@
 <PageTitle>System settings - Ad Astra</PageTitle>
@@ -19,7 +19,8 @@
     }
     else
     {
-        <SystemSettingsForm SchoolName="@Model.SchoolName" SchoolNameChanged="v => Model.SchoolName = v ?? string.Empty"
+        <SystemSettingsForm Group="@Model.Group" GroupChanged="g => Model.Group = g" Defaults="Model.Defaults" DefaultsEdited="() => { }"
+                            SchoolName="@Model.SchoolName" SchoolNameChanged="v => Model.SchoolName = v ?? string.Empty"
                             MinimumLength="@Model.MinimumLength" MinimumLengthChanged="v => Model.MinimumLength = v ?? string.Empty"
                             NameError="@Model.NameError" LengthError="@Model.LengthError" Message="@Model.Message" Changed="Model.IsChanged" Busy="Model.Busy"
                             OnSave="() => Model.SaveAsync()" OnDiscard="Model.Discard" />

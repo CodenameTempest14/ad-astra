@@ -108,6 +108,8 @@ try {
     { name: 'Class-list import (done: success note, passwords)', route: '/visual/admin-class-import/done', ready: '[data-pass-ready]' },
     { name: 'System settings (saved values, success note)', route: '/visual/admin-system-settings/saved', ready: '[data-pass-ready]' },
     { name: 'System settings (errors beside the fields)', route: '/visual/admin-system-settings/errors', ready: '[data-pass-ready]' },
+    { name: 'System settings (assessment defaults, P05-F12)', route: '/visual/admin-system-settings/defaults', ready: '[data-pass-ready]' },
+    { name: 'System settings (assessment defaults refused beside the fields)', route: '/visual/admin-system-settings/defaults-errors', ready: '[data-pass-ready]' },
     { name: 'Components', route: '/dev/components', ready: '#dev-toast-error' },
     { name: 'Components + toasts', route: '/dev/components', ready: '#dev-toast-error',
       before: async () => { for (const id of ['error', 'success', 'info']) await page.click(`#dev-toast-${id}`); await page.waitForSelector('.toast-container .toast'); await sleep(300); },

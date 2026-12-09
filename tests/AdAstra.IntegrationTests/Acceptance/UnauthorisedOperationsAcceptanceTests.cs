@@ -138,6 +138,7 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
         ["AuthenticationService.SignInAsync"] = "signing in is how a person becomes an actor",
         ["SystemSettingsService.PublicAsync"] = "school name and password length for pre-sign-in pages (s57 decision 5)",
         ["SystemSettingsService.PasswordMinimumLengthAsync"] = "the same public value, for the password rules",
+        ["SystemSettingsService.AssessmentDefaultsAsync"] = "what each mode suggests in the assessment editor; nothing secret, a teacher reads it (P05-F12, s85)",
         ["SqliteBackupService.CreateScheduledBackupAsync"] = "the daily backup: no person asks for it, it only adds a file (s59 decision 5)",
         ["SqliteBackupService.ListBackups"] = "file names and sizes in the backup folder; the screen asking for it is administrator-only (s60 finding)",
     };

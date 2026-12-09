@@ -1,15 +1,21 @@
-@* Template `admin-system-settings` (Tabler settings layout): a list of the setting groups on the left, a card per group on the right, one Save
-   for the whole form. Shows only what it is given and raises events; the rules live in SystemSettingsViewModel (tested) and the service decides
+@* Template `admin-system-settings` (Tabler settings layout): a list of the setting groups on the left, the chosen group's cards on the right
+   (one group at a time, its row marked active, as in the template; s85), one Save for the whole form. Groups: General (School, Passwords) and
+   Assessment defaults (P05-F12: what each mode suggests in the assessment editor). Shows only what it is given and raises events; the rules live in SystemSettingsViewModel (tested) and the service decides
    what is allowed. Fixed widths (12 rem list, 48 rem column, 8 rem number box), never percentages, so text never sits at a fractional pixel (s56). *@
 @using AdAstra.Application.SystemSettings
+@using AdAstra.Application.Assessments
+@using AdAstra.Domain
 <div class="col-12" id="settings-form" data-changed="@(Changed ? "true" : "false")">
     <div class="d-flex align-items-start gap-4">
         <div class="card flex-shrink-0" style="width: 12rem">
             <div class="card-body">
                 <div class="subheader mb-2">Settings</div>
                 <div class="list-group list-group-transparent">
-                    <a class="list-group-item list-group-item-action" href="#settings-school">School</a>
-                    <a class="list-group-item list-group-item-action" href="#settings-passwords">Passwords</a>
+                    @foreach (var (group, words) in Groups)
+                    {
+                        <button type="button" id="settings-group-@group" class="@GroupClass(group)" aria-current="@(group == Group ? "true" : null)"
+                                @onclick="() => GroupChanged.InvokeAsync(group)">@words</button>
+                    }
                 </div>
             </div>
         </div>
@@ -18,6 +24,44 @@
             {
                 <div id="settings-message"><AppAlert Variant="success" Title="@Message" /></div>
             }
+            @if (Group == SystemSettingsViewModel.DefaultsGroup)
+            {
+            <div class="card mb-3" id="settings-defaults">
+                <div class="card-header"><h3 class="card-title">Assessment defaults</h3></div>
+                <div class="card-body"><p class="text-secondary mb-0">@DefaultsHint</p></div>
+                <table class="table card-table table-vcenter mb-0">
+                    <thead>
+                        <tr><th style="width: 8rem">Mode</th><th style="width: 11rem">Submissions allowed</th><th style="width: 11rem">Penalty (%)</th><th>Feedback shown</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var row in Defaults)
+                        {
+                            var mode = row.Mode;
+                            var name = AssessmentEditorText.Mode(mode);
+                            <tr id="settings-defaults-@mode.ToString().ToLowerInvariant()">
+                                <th scope="row" class="fw-medium">@name</th>
+                                <td><TextInput WrapperClass="" Id="@($"settings-{mode.ToString().ToLowerInvariant()}-submissions")" Value="@row.Submissions" ValueChanged="v => Edit(() => row.Submissions = v ?? string.Empty)"
+                                               Placeholder="Unlimited" inputmode="numeric" aria-label="@($"{name}: submissions allowed")" style="width: 8rem"
+                                               Invalid="@(row.SubmissionsError is not null)" Feedback="@row.SubmissionsError" /></td>
+                                <td><TextInput WrapperClass="" Id="@($"settings-{mode.ToString().ToLowerInvariant()}-penalty")" Value="@row.Penalty" ValueChanged="v => Edit(() => row.Penalty = v ?? string.Empty)"
+                                               inputmode="decimal" aria-label="@($"{name}: penalty percent per extra submission")" style="width: 8rem"
+                                               Invalid="@(row.PenaltyError is not null)" Feedback="@row.PenaltyError" /></td>
+                                <td><SelectInput WrapperClass="" Id="@($"settings-{mode.ToString().ToLowerInvariant()}-feedback")" Value="@row.FeedbackRelease.ToString()"
+                                                 ValueChanged="v => Edit(() => row.FeedbackRelease = Enum.Parse<FeedbackRelease>(v!))" aria-label="@($"{name}: feedback shown")"
+                                                 Invalid="@(row.FeedbackError is not null)" Feedback="@row.FeedbackError">
+                                        @foreach (var release in Enum.GetValues<FeedbackRelease>())
+                                        {
+                                            <option value="@release" selected="@(release == row.FeedbackRelease)">@AssessmentEditorText.Feedback(release)</option>
+                                        }
+                                    </SelectInput></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+            }
+            else
+            {
             <div class="card mb-3" id="settings-school">
                 <div class="card-header"><h3 class="card-title">School</h3></div>
                 <div class="card-body">
@@ -33,6 +77,7 @@
                     <div class="form-hint">@PasswordHint</div>
                 </div>
             </div>
+            }
             <div class="d-flex justify-content-end gap-2">
                 <AppButton Variant="secondary" Disabled="@(!Changed || Busy)" id="settings-discard" OnClick="OnDiscard">Discard changes</AppButton>
                 <AppButton Type="submit" Disabled="@(!Changed)" Loading="Busy" id="settings-save">Save settings</AppButton>
@@ -45,6 +90,25 @@
     // One string, not "from @Bounds": separate text nodes are shaped differently by Playwright's Chromium and WebView2 (s56 lesson).
     private const string PasswordHint = "Characters, from 8 to 64. Every new password also needs an uppercase letter, a lowercase letter, a digit and a special character. Passwords people already have keep working; the new length applies when someone next sets one.";
 
+    private const string DefaultsHint = "What the assessment editor suggests when a teacher starts an assessment or picks its mode. Teachers can still change every rule. Leave Submissions allowed empty for unlimited; a penalty is taken off for each submission after the first.";
+
+    private static readonly (string Group, string Words)[] Groups =
+        [(SystemSettingsViewModel.GeneralGroup, "General"), (SystemSettingsViewModel.DefaultsGroup, "Assessment defaults")];
+
+    private string GroupClass(string group) => "list-group-item list-group-item-action" + (group == Group ? " active" : "");
+
+    private Task Edit(Action change)
+    {
+        change();
+        return DefaultsEdited.InvokeAsync();
+    }
+
+    /// <summary>SystemSettingsViewModel.GeneralGroup or DefaultsGroup: the group on screen.</summary>
+    [Parameter] public string Group { get; set; } = SystemSettingsViewModel.GeneralGroup;
+    [Parameter] public EventCallback<string> GroupChanged { get; set; }
+    /// <summary>One row per mode (P05-F12). The form writes typed text into the rows and raises DefaultsEdited.</summary>
+    [Parameter] public IReadOnlyList<DefaultsRow> Defaults { get; set; } = [];
+    [Parameter] public EventCallback DefaultsEdited { get; set; }
     [Parameter] public string? SchoolName { get; set; }
     [Parameter] public EventCallback<string?> SchoolNameChanged { get; set; }
     [Parameter] public string? MinimumLength { get; set; }

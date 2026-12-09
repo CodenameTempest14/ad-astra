@@ -2,17 +2,23 @@
 
 > Overwritten at every session close. The first file read in every session (CLAUDE.md).
 
-**Current phase:** P05 — Teacher Assessment Builder, **IN PROGRESS** (34/41; opened s63 2026-12-07; plan approved: [PHASE_PLAN.md](../phase-reports/phase-05-teacher-builder/PHASE_PLAN.md), [Opening Report](../phase-reports/phase-05-teacher-builder/PHASE_OPENING.md), [brief](phase-05-brief.md)). Phase 4 is closed (42/42, tag `phase-04-complete`, PR #9 in `main` as `f16c926`).
-**Last session:** 2026-12-09 s84 — [close report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-09_s84_CLOSE.md) · previous: s83 — [close report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-09_s83_CLOSE.md) · s82 — [close report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-09_s82_CLOSE.md)
+**Current phase:** P05 — Teacher Assessment Builder, **IN PROGRESS** (35/41; opened s63 2026-12-07; plan approved: [PHASE_PLAN.md](../phase-reports/phase-05-teacher-builder/PHASE_PLAN.md), [Opening Report](../phase-reports/phase-05-teacher-builder/PHASE_OPENING.md), [brief](phase-05-brief.md)). Phase 4 is closed (42/42, tag `phase-04-complete`, PR #9 in `main` as `f16c926`).
+**Last session:** 2026-12-09 s85 — [close report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-09_s85_CLOSE.md) · previous: s84 — [close report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-09_s84_CLOSE.md) · s83 — [close report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-09_s83_CLOSE.md) · s82 — [close report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-09_s82_CLOSE.md)
 **Branches:** owner works on `codenametempest14`, Shem Dumpor on `shem-dumpor`. `main` = `f16c926` (Phase 4 merge). See `git log -1`.
 **Status line:** run `node tools/phase-report.mjs` · progress table: `node tools/phase-report.mjs --md`
 **Phase builder:** Phase 5 is built by the owner only (s63; Shem reviews).
-**Working mode (CLAUDE.md, owner 2026-12-01):** HARD RULE 5 asks auto-pilot vs step-by-step every session (s63: step-by-step; s64–s84: auto-pilot). Pushes, merges to `main`, new features and scope changes always need the owner's yes.
+**Working mode (CLAUDE.md, owner 2026-12-01):** HARD RULE 5 asks auto-pilot vs step-by-step every session (s63: step-by-step; s64–s85: auto-pilot). Pushes, merges to `main`, new features and scope changes always need the owner's yes.
 
 ## Recommended model for the next session (MDL-1)
-**Sonnet 5.5** for P05-F12 (default policies in settings: ask the owner first which defaults and where); Opus 5.5 if the owner wants the phase close (CLOSE-01..06) in the same session.
+**Opus 5.5** for the P05 phase close (CLOSE-01..06): a full Playwright regression, `/code-review` + `/security-review` over the whole phase diff and the Phase Closing Report span many files and need careful judgement.
 
 ## Next concrete step
+**s85 done:** P05-F12 ticked (**35/41**; every P05 feature line is ticked). Default assessment rules in System settings: per mode (Practice, Assignment, Exam) submissions allowed, penalty per extra submission and feedback release (run limit left out, s81 ruling); `AssessmentDefaults` (+ `Check`) in `Assessments/ModeDefaults.cs`; `SystemSettingsService.UpdateAsync(actor, values, defaults)` (admin only, all or nothing, one audit row, keys `AssessmentDefaults.<Mode>.<Field>` via `AssessmentDefaultsKeys`, no migration) and the open read `AssessmentDefaultsAsync`; the assessment editor starts a new draft with Assignment's configured values and suggests per mode from them (still only a suggestion). Settings page: the list now switches groups (General / Assessment defaults), table card; `admin-system-settings` 6 states, No Mismatch 24/24 (agent-approved). `dotnet test` 1835/1835; app-settings 17/17; app-smoke 53 PASS; app-contrast 236, 0 failures. Owner to review decisions 1–7 in the [s85 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-09_s85_CLOSE.md).
+
+**Next:** the phase close P05-CLOSE-01..06 (full regression, `dotnet test` in the Closing Report, `/code-review` + `/security-review` on the phase diff, docs, Phase Closing Report, owner sign-off; merge to `main` only through a PR Shem reviews, and only after the owner says yes). **P07 must call `AccommodationRules.Effective` per student, count runs per question, and call `SubmissionRules` / `FeedbackRules` / `TestCaseVisibility.ForStudent`.**
+
+Lesson (s85): `app-smoke -- --visual-test` runs a frozen clock with UTC as its zone, so the schedule / accommodation local-time checks fail there by design: run plain `npm run app-smoke` for them. A wait for "any `.page-title`" after a sidebar click matches the old page too: wait for the new page's own content. The Settings page is measured at 1366x768 without scrolling: a new group needs its own view, not another stacked card.
+
 **s84 done:** P05-F02 and P05-F03 ticked (**34/41**), settled retrospectively: s66's tests were red first (did not compile), s67's passed on the first run, so F03's order is not provable. New `Acceptance/QuestionBankAcceptanceTests` (F-TCH-03 and F-TCH-04 stories, no product change); 4 mutations red (M2 survived once, assertion added). `dotnet test` 1808/1808. Owner to review decision 1 in the [s84 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-09_s84_CLOSE.md).
 
 **Next:** P05-F12 (default policies in settings: ask the owner which defaults and where, test first), then CLOSE-01..06. **P07 must call `AccommodationRules.Effective` per student and count runs per question.**

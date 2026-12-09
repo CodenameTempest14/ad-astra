@@ -1,5 +1,6 @@
 using AdAstra.Application.Accounts;
 using AdAstra.Application.Assessments;
+using AdAstra.Application.SystemSettings;
 using AdAstra.Application.Execution;
 using AdAstra.Domain;
 using AdAstra.IntegrationTests.Academic;
@@ -30,7 +31,7 @@ public sealed class AssessmentEditorModeTests : IDisposable
         var teacher = _teacher = _bed.Teacher();
         _session.SignIn(new SignedInUser(teacher.UserId, "someone", "Sample Teacher", teacher.Roles, false));
         var guard = new Guard(_bed.Factory, _bed.Clock);
-        var vm = new AssessmentEditorViewModel(_svc, new QuestionService(_bed.Factory, guard, _bed.Clock), _bed.MyClasses, _session, _bed.Clock);
+        var vm = new AssessmentEditorViewModel(_svc, new QuestionService(_bed.Factory, guard, _bed.Clock), _bed.MyClasses, new SystemSettingsService(_bed.Factory, new Guard(_bed.Factory, _bed.Clock), _bed.Clock), _session, _bed.Clock);
         await vm.LoadAsync(null);
         return vm;
     }

@@ -1,5 +1,6 @@
 using AdAstra.Application.Accounts;
 using AdAstra.Application.Assessments;
+using AdAstra.Application.SystemSettings;
 using AdAstra.Application.Execution;
 using AdAstra.Domain;
 using AdAstra.IntegrationTests.Academic;
@@ -140,7 +141,7 @@ public sealed class AssessmentRunLimitTests : IDisposable
     private AssessmentEditorViewModel Editor(Actor teacher)
     {
         _session.SignIn(new SignedInUser(teacher.UserId, "someone", "Sample Teacher", teacher.Roles, false));
-        return new AssessmentEditorViewModel(_svc, _questions, _bed.MyClasses, _session, _bed.Clock);
+        return new AssessmentEditorViewModel(_svc, _questions, _bed.MyClasses, new SystemSettingsService(_bed.Factory, new Guard(_bed.Factory, _bed.Clock), _bed.Clock), _session, _bed.Clock);
     }
 
     [Fact]

@@ -872,3 +872,9 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; `dotnet test` 1808/1808. App not run (no UI change).
 - **Decisions:** 3 in the Close Report (awaiting the owner).
 - **Next steps:** F12 (default policies in settings), then CLOSE-01..06.
+
+## 2026-12-09 — P05 s85
+- **Done:** P05-F12 default assessment rules in System settings (per mode: submissions, penalty, feedback; run limit left out), saved by an admin, offered by the assessment editor; Settings list now switches groups (General / Assessment defaults). **P05-F12 ticked; P5 35/41**: every P05 feature line ticked, CLOSE-01..06 remain.
+- **Build/tests run:** build 0 warnings; new tests 15/19 and 6/7 red against stubs, then green; 11 mutations red; `admin-system-settings` pass No Mismatch 24/24; app-settings 17/17; app-smoke 53 PASS; app-contrast 236, 0 failures; `dotnet test` 1835/1835.
+- **Decisions:** 7 in the Close Report (awaiting the owner), plus the agent-approved target (6 states).
+- **Next steps:** the phase close CLOSE-01..06 (Opus 5.5).

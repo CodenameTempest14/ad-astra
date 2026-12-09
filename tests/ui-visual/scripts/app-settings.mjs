@@ -1,7 +1,8 @@
 // P04-UI-07: the System settings screen in the REAL window. Seeds a throwaway data folder with one administrator (tools/seed-account),
 // starts AdAstra.exe, signs in like a person and drives the page: the sidebar row, the saved values, Save disabled until something changes,
 // a length of 7 refused beside its field (nothing saved), a 101-character name refused, a good save ("Settings saved."), the values kept after
-// leaving the page and coming back, and Discard. This also proves the DI registration of SystemSettingsService and SystemSettingsViewModel
+// leaving the page and coming back, and Discard; P05-F12 (s85): the Assessment defaults group (built-in values, a refused default brings its
+// group back, a good save) and a new Exam assessment offered the saved defaults in the editor. This also proves the DI registration of SystemSettingsService and SystemSettingsViewModel
 // (the container is not validated at build time).
 //
 // Build first:  dotnet build AdAstra.slnx        Run (from tests/ui-visual):  npm run app-settings
@@ -91,7 +92,8 @@ try {
   check('a good save says "Settings saved." and disables Save again', (await page.locator('#settings-message').innerText()).includes('Settings saved.') && (await saveDisabled()));
   await page.screenshot({ path: path.join(outDir, 'settings-saved.png') });
   await page.locator('.navbar-vertical a.nav-link', { hasText: 'Accounts' }).click();
-  await page.waitForSelector('#accounts-table, .page-title', { timeout: 10000 });
+  // Wait for the Accounts page itself: the Settings page has a .page-title too, so waiting for any title raced the navigation (s85).
+  await page.waitForFunction(() => document.querySelector('.page-header .page-title')?.textContent.trim() !== 'System settings' && !document.querySelector('#settings-form'), null, { timeout: 10000 });
   await openSettings();
   check('the saved values are still there after leaving the page and coming back',
     (await page.inputValue('#settings-school-name')) === 'Sample High School' && (await page.inputValue('#settings-minimum-length')) === '12');
@@ -102,6 +104,42 @@ try {
   await page.click('#settings-discard');
   await page.waitForFunction(() => document.querySelector('#settings-minimum-length').value === '12', null, { timeout: 10000 }).catch(() => {});
   check('Discard puts the saved values back', (await page.inputValue('#settings-minimum-length')) === '12' && (await saveDisabled()), `value now ${await page.inputValue('#settings-minimum-length')}`);
+
+  // ---- P05-F12: Assessment defaults (s85) ----
+  await page.click('#settings-group-defaults');
+  await page.waitForSelector('#settings-defaults', { timeout: 10000 });
+  check('the Assessment defaults group shows the built-in values (Exam: 3, 0, After it closes) and hides the School card',
+    (await page.inputValue('#settings-exam-submissions')) === '3' && (await page.inputValue('#settings-exam-penalty')) === '0'
+      && (await page.inputValue('#settings-exam-feedback')) === 'AfterClose' && (await page.inputValue('#settings-practice-submissions')) === ''
+      && (await page.locator('#settings-school-name').count()) === 0);
+  await page.fill('#settings-exam-submissions', '0');
+  await page.click('#settings-group-general');
+  await page.waitForSelector('#settings-school-name', { timeout: 10000 });
+  await page.click('#settings-save');
+  await page.waitForSelector('#settings-exam-submissions.is-invalid', { timeout: 10000 });
+  check('a refused default brings its group back with the message beside the field',
+    (await page.locator('#settings-exam-submissions ~ .invalid-feedback').innerText()).startsWith('Allow a whole number from 1 to 100')
+      && (await page.locator('#settings-group-defaults.active').count()) === 1);
+  await page.fill('#settings-exam-submissions', '5');
+  await page.fill('#settings-exam-penalty', '10');
+  await page.selectOption('#settings-exam-feedback', 'Never');
+  await page.click('#settings-save');
+  await page.waitForSelector('#settings-message', { timeout: 10000 });
+  check('good defaults are saved ("Settings saved.")', (await page.locator('#settings-message').innerText()).includes('Settings saved.') && (await saveDisabled()));
+  await page.screenshot({ path: path.join(outDir, 'settings-defaults-saved.png') });
+
+  // The teacher side: a new assessment in Exam mode is offered the saved defaults (the seeded administrator also teaches).
+  await page.locator('.navbar-vertical a.nav-link', { hasText: 'Assessments' }).click();
+  await page.waitForSelector('#assessments-new-empty', { timeout: 10000 });
+  await page.click('#assessments-new-empty');
+  await page.waitForSelector('#editor-title', { timeout: 10000 });
+  await page.click('#editor-mode [data-value="Exam"]');
+  await page.click('#editor-form [data-tab="rules"]');
+  await page.waitForSelector('#editor-max-submissions', { timeout: 10000 });
+  const offered = [await page.inputValue('#editor-max-submissions'), await page.inputValue('#editor-penalty'),
+    await page.locator('#editor-feedback .nav-link.active').getAttribute('data-value')].join('/');
+  check('the assessment editor offers the saved Exam defaults (5 / 10.0 / Never)', offered === '5/10.0/Never', offered);   // the editor's penalty box steps by 0.5, so it shows one decimal
+  await page.screenshot({ path: path.join(outDir, 'editor-exam-defaults.png') });
 
   check('no page error or console error', errors.length === 0, errors.join(' | ').slice(0, 300));
 } catch (e) {

@@ -1,5 +1,6 @@
 using AdAstra.Application.Accounts;
 using AdAstra.Application.Assessments;
+using AdAstra.Application.SystemSettings;
 using AdAstra.Domain;
 using AdAstra.IntegrationTests.Academic;
 using Xunit;
@@ -33,7 +34,7 @@ public sealed class AssessmentEditorAccommodationTests : IDisposable
 
     public void Dispose() => _bed.Dispose();
 
-    private AssessmentEditorViewModel NewViewModel() => new(_svc, _questions, _bed.MyClasses, _session, _bed.Clock);
+    private AssessmentEditorViewModel NewViewModel() => new(_svc, _questions, _bed.MyClasses, new SystemSettingsService(_bed.Factory, new Guard(_bed.Factory, _bed.Clock), _bed.Clock), _session, _bed.Clock);
 
     private void SignIn(Actor actor) =>
         _session.SignIn(new SignedInUser(actor.UserId, "someone", "Sample Teacher", actor.Roles, false));

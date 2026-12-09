@@ -1,6 +1,7 @@
 using System.Globalization;
 using AdAstra.Application.Academic;
 using AdAstra.Application.Accounts;
+using AdAstra.Application.SystemSettings;
 using AdAstra.Domain;
 
 namespace AdAstra.Application.Assessments;
@@ -15,7 +16,7 @@ public sealed record PublishCheck(bool Passed, string Text, string? Detail = nul
 /// can't do. Fields are saved with <see cref="SaveAsync"/>; adding, re-pointing and removing a question are their own service
 /// calls and happen at once. One instance per visit (registered transient).
 /// </summary>
-public sealed class AssessmentEditorViewModel(AssessmentService service, QuestionService questions, MyClassesService classes, ICurrentSession session, TimeProvider clock)
+public sealed class AssessmentEditorViewModel(AssessmentService service, QuestionService questions, MyClassesService classes, SystemSettingsService settings, ICurrentSession session, TimeProvider clock)
 {
     public const string NotAllowedMessage = "You are not allowed to edit assessments.";
     public const decimal DefaultPoints = 10m;
@@ -23,6 +24,9 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
     private sealed record Fields(string Title, string Instructions, AssessmentMode Mode, decimal? MaxSubmissions, decimal? PenaltyPercent, FeedbackRelease FeedbackRelease, decimal? MaxRunsPerQuestion);
 
     private static readonly Fields NewFields = new("", "", AssessmentMode.Assignment, null, 0m, FeedbackRelease.Immediately, null);
+
+    /// <summary>What each mode suggests (P05-F12: set by an administrator in System settings, built-in values otherwise). Read on load.</summary>
+    private AssessmentDefaults defaults = AssessmentDefaults.BuiltIn;
 
     private Fields saved = NewFields;
     private readonly Dictionary<AssessmentField, string> errors = [];
@@ -76,8 +80,8 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
         ModeNote = null;
         if (IsReadOnly || mode == Mode) return;
 
-        var old = ModeDefaults.For(Mode);
-        var next = ModeDefaults.For(mode);
+        var old = defaults.For(Mode);
+        var next = defaults.For(mode);
         Mode = mode;
 
         // A rule the teacher has changed by hand no longer equals the old suggestion, so it is left alone.
@@ -159,6 +163,7 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
         PublishProblems = [];
         try
         {
+            defaults = await settings.AssessmentDefaultsAsync();   // open read: what each mode suggests (P05-F12)
             if (id is null)
             {
                 await service.ListAsync(session.Actor);   // the permission check: the service refuses a student here
@@ -167,7 +172,9 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
                 Questions = [];
                 Bank = [];
                 TotalPoints = 0m;
-                SetFields(NewFields);
+                var start = defaults.For(NewFields.Mode);
+                saved = NewFields with { MaxSubmissions = start.MaxSubmissions, PenaltyPercent = start.PenaltyPercent, FeedbackRelease = start.FeedbackRelease };
+                SetFields(saved);
             }
             else if (!await RefreshAsync(resetFields: true))
             {
