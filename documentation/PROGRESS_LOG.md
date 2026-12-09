@@ -878,3 +878,9 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; new tests 15/19 and 6/7 red against stubs, then green; 11 mutations red; `admin-system-settings` pass No Mismatch 24/24; app-settings 17/17; app-smoke 53 PASS; app-contrast 236, 0 failures; `dotnet test` 1835/1835.
 - **Decisions:** 7 in the Close Report (awaiting the owner), plus the agent-approved target (6 states).
 - **Next steps:** the phase close CLOSE-01..06 (Opus 5.5).
+
+## 2026-12-09 — P05 s86
+- **Done:** phase close, part 1. **P05-CLOSE-01 ticked** (full Playwright regression 35/35 No Mismatch; one hover false alarm re-run). `/security-review` on the phase diff `f16c926..HEAD`: one real hole fixed (Markdown autolinks `<javascript:...>` became live links in statements; `StatementRenderer` now filters `AutolinkInline` too). `/code-review medium`: 4 real bugs + 3 small ones, left for s87 by the owner's choice. Owner confirmed s85 decisions 1–7 and s84 decision 1. **P5 36/41.**
+- **Build/tests run:** build 0 warnings; 5 new renderer test cases red first, then green; `dotnet test` 1841/1841 (log beside the Closing Report); app-smoke APP SMOKE OK 53 PASS.
+- **Decisions:** 4 in the Close Report (owner reviews).
+- **Next steps:** s87: fix code-review bugs 1–4 test first (student placeholder at `/` approved by the owner), then CLOSE-02..05 (Opus 5.5).
