@@ -1,9 +1,9 @@
 {
-  "date": "2026-12-07",
-  "session": "s77",
+  "date": "2026-12-09",
+  "session": "s86-regress",
   "result": "No Mismatch",
   "rehearsal": false,
-  "report": "design/captures/phase-02/2026-12-07_s77/shared-toolchain-status/PASS_REPORT.md",
+  "report": "design/captures/phase-02/2026-12-09_s86-regress/shared-toolchain-status/PASS_REPORT.md",
   "counts": {
     "match": 4,
     "acceptable": 0,
