@@ -6,3 +6,6 @@
   `AdAstra.Application.Dashboard.DashboardText` (unit-tested). Used by `Pages/TeacherDashboard.razor` (real data) and the
   `teacher-dashboard` specimen (fixed data).
 - *To review* says "None yet": there are no submissions before the student workspace (P07), which will wire a real count here.
+- `StudentPlaceholder.razor` — what a student-only account sees on `/` until the P07 student workspace (s87, code review #1, owner
+  approved): the empty-state template in a card. The service still refuses the student; `TeacherDashboardViewModel.IsStudent` picks this
+  instead of the red notice. Used by `Pages/TeacherDashboard.razor` and the `teacher-dashboard` specimen (state `student`).

@@ -352,8 +352,9 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
 
     /// <summary>
     /// F-TCH-09: replaces the classes the assessment is given to, with their windows and time limits, in one transaction with one
-    /// audit row. Own sections only (another teacher's or a missing one answers NotFound); a class in an archived term may be kept
-    /// unchanged but not added or changed; a draft or a published assessment may be scheduled (moving a deadline), a closed one not.
+    /// audit row. Own sections only (another teacher's or a missing one answers NotFound); a class in an archived term, or one already
+    /// given that the administrator has since moved to another teacher, may be kept unchanged (to the minute) but not added or changed;
+    /// a draft or a published assessment may be scheduled (moving a deadline), a closed one not.
     /// </summary>
     public async Task<AssessmentResult> SetScheduleAsync(Actor? actor, long assessmentId, IReadOnlyList<ScheduleEntry> schedule)
     {
@@ -367,27 +368,40 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
         if (assessment is null) return AssessmentResult.Refused(AssessmentError.NotFound);
         if (assessment.Status == AssessmentStatus.Closed) return AssessmentResult.Refused(AssessmentError.Closed);
 
-        var wanted = schedule.Select(e => e.SectionId).Distinct().ToList();
-        var mine = await (from st in db.SectionTeachers
-                          where st.TeacherUserId == actor!.UserId && wanted.Contains(st.SectionId)
-                          join s in db.Sections on st.SectionId equals s.Id
-                          join t in db.Terms on s.TermId equals t.Id
-                          select new { s.Id, t.Status }).ToDictionaryAsync(x => x.Id, x => x.Status);
-        if (wanted.Any(id => !mine.ContainsKey(id))) return AssessmentResult.Refused(AssessmentError.NotFound);
-
         var existing = await db.AssessmentSections.Where(w => w.AssessmentId == assessmentId).ToListAsync();
         var before = existing.ToDictionary(w => w.SectionId);
+
+        // A class already given keeps its row even when the administrator has since moved it to another teacher (s87, code review #3):
+        // it may come back unchanged, like an archived one. Any other class must be the actor's own, or it is "not found".
+        var wanted = schedule.Select(e => e.SectionId).Distinct().ToList();
+        var mine = (await db.SectionTeachers
+            .Where(st => st.TeacherUserId == actor!.UserId && wanted.Contains(st.SectionId))
+            .Select(st => st.SectionId).ToListAsync()).ToHashSet();
+        if (wanted.Any(id => !mine.Contains(id) && !before.ContainsKey(id))) return AssessmentResult.Refused(AssessmentError.NotFound);
+        var termStatus = await (from s in db.Sections
+                                where wanted.Contains(s.Id)
+                                join t in db.Terms on s.TermId equals t.Id
+                                select new { s.Id, t.Status }).ToDictionaryAsync(x => x.Id, x => x.Status);
+
         var problems = ValidateSchedule(schedule, entry =>
-            mine[entry.SectionId] == TermStatus.Archived
-            && !(before.TryGetValue(entry.SectionId, out var old) && Same(old, entry)));
+            before.TryGetValue(entry.SectionId, out var old) && Same(old, entry) ? null
+            : !mine.Contains(entry.SectionId) ? "You no longer teach this class, so its schedule can't change."
+            : termStatus[entry.SectionId] == TermStatus.Archived ? "This class's term is archived, so its schedule can't change."
+            : null);
         if (problems.Count > 0) return AssessmentResult.Invalid(problems);
 
         db.AssessmentSections.RemoveRange(existing);
         await db.SaveChangesAsync();   // removed first, so a class kept in the list is re-added without a key clash
-        db.AssessmentSections.AddRange(schedule.Select(e => new AssessmentSection
-        {
-            AssessmentId = assessmentId, SectionId = e.SectionId, OpensUtc = e.OpensUtc, ClosesUtc = e.ClosesUtc, TimeLimitMinutes = e.TimeLimitMinutes,
-        }));
+        // A row sent back unchanged (to the minute, all the editor shows) keeps its exact stored times (s87, code review #4).
+        db.AssessmentSections.AddRange(schedule.Select(e => before.TryGetValue(e.SectionId, out var old) && Same(old, e)
+            ? new AssessmentSection
+            {
+                AssessmentId = assessmentId, SectionId = e.SectionId, OpensUtc = old.OpensUtc, ClosesUtc = old.ClosesUtc, TimeLimitMinutes = old.TimeLimitMinutes,
+            }
+            : new AssessmentSection
+            {
+                AssessmentId = assessmentId, SectionId = e.SectionId, OpensUtc = e.OpensUtc, ClosesUtc = e.ClosesUtc, TimeLimitMinutes = e.TimeLimitMinutes,
+            }));
         assessment.UpdatedUtc = Now();
         db.AuditEvents.Add(Audit(actor!, "AssessmentScheduled", assessmentId, $"{assessment.Title} ({Count(schedule.Count, "class", "classes")})"));
         await db.SaveChangesAsync();
@@ -451,10 +465,16 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
 
         db.Accommodations.RemoveRange(existing);
         await db.SaveChangesAsync();   // removed first, so a student kept in the list is re-added without a key clash
-        db.Accommodations.AddRange(accommodations.Select(e => new Accommodation
-        {
-            AssessmentId = assessmentId, StudentUserId = e.StudentUserId, ExtraMinutes = e.ExtraMinutes, OpensUtc = e.OpensUtc, ClosesUtc = e.ClosesUtc,
-        }));
+        // A row sent back unchanged (to the minute, all the editor shows) keeps its exact stored times (s87, code review #4).
+        db.Accommodations.AddRange(accommodations.Select(e => before.TryGetValue(e.StudentUserId, out var old) && Same(old, e)
+            ? new Accommodation
+            {
+                AssessmentId = assessmentId, StudentUserId = e.StudentUserId, ExtraMinutes = old.ExtraMinutes, OpensUtc = old.OpensUtc, ClosesUtc = old.ClosesUtc,
+            }
+            : new Accommodation
+            {
+                AssessmentId = assessmentId, StudentUserId = e.StudentUserId, ExtraMinutes = e.ExtraMinutes, OpensUtc = e.OpensUtc, ClosesUtc = e.ClosesUtc,
+            }));
         assessment.UpdatedUtc = Now();
         db.AuditEvents.Add(Audit(actor!, "AssessmentAccommodationsSet", assessmentId, $"{assessment.Title} ({Count(accommodations.Count, "student", "students")})"));
         await db.SaveChangesAsync();
@@ -514,8 +534,9 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
         return problems;
     }
 
-    /// <summary>Per class: listed once, not frozen by an archived term, opens before closes, time limit in range. Messages name the class.</summary>
-    private static List<AssessmentProblem> ValidateSchedule(IReadOnlyList<ScheduleEntry> schedule, Func<ScheduleEntry, bool> frozen)
+    /// <summary>Per class: listed once, not frozen (an archived term, or a class the actor no longer teaches: <paramref name="frozen"/>
+    /// gives the reason, or null), opens before closes, time limit in range. Messages name the class.</summary>
+    private static List<AssessmentProblem> ValidateSchedule(IReadOnlyList<ScheduleEntry> schedule, Func<ScheduleEntry, string?> frozen)
     {
         var problems = new List<AssessmentProblem>();
         var seen = new HashSet<long>();
@@ -526,8 +547,8 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
                 problems.Add(new(AssessmentField.Schedule, "A class is listed twice; give each class the assessment once.", SectionId: e.SectionId));
                 continue;
             }
-            if (frozen(e))
-                problems.Add(new(AssessmentField.Schedule, "This class's term is archived, so its schedule can't change.", SectionId: e.SectionId));
+            if (frozen(e) is { } reason)
+                problems.Add(new(AssessmentField.Schedule, reason, SectionId: e.SectionId));
             if (e.OpensUtc is { } opens && e.ClosesUtc is { } closes && closes <= opens)
                 problems.Add(new(AssessmentField.Window, "The closing time must be after the opening time.", SectionId: e.SectionId));
             if (e.TimeLimitMinutes is < 1 or > AssessmentRules.MaxTimeLimitMinutes)
@@ -564,11 +585,16 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
         return problems;
     }
 
+    // "Unchanged" compares times to the minute: the editor's date-time field shows no seconds, so a stored time with seconds comes
+    // back without them (s87, code review #4). The kept row then keeps the stored value, so nothing is lost.
     private static bool Same(Accommodation old, AccommodationEntry e) =>
-        old.ExtraMinutes == e.ExtraMinutes && AsUtc(old.OpensUtc) == AsUtc(e.OpensUtc) && AsUtc(old.ClosesUtc) == AsUtc(e.ClosesUtc);
+        old.ExtraMinutes == e.ExtraMinutes && ToMinute(old.OpensUtc) == ToMinute(e.OpensUtc) && ToMinute(old.ClosesUtc) == ToMinute(e.ClosesUtc);
 
     private static bool Same(AssessmentSection old, ScheduleEntry e) =>
-        AsUtc(old.OpensUtc) == AsUtc(e.OpensUtc) && AsUtc(old.ClosesUtc) == AsUtc(e.ClosesUtc) && old.TimeLimitMinutes == e.TimeLimitMinutes;
+        ToMinute(old.OpensUtc) == ToMinute(e.OpensUtc) && ToMinute(old.ClosesUtc) == ToMinute(e.ClosesUtc) && old.TimeLimitMinutes == e.TimeLimitMinutes;
+
+    private static DateTime? ToMinute(DateTime? t) =>
+        AsUtc(t) is { } v ? new DateTime(v.Ticks - v.Ticks % TimeSpan.TicksPerMinute, DateTimeKind.Utc) : null;
 
     /// <summary>SQLite gives the times back without a kind; they were stored as UTC.</summary>
     private static DateTime? AsUtc(DateTime? t) => t is { } v ? DateTime.SpecifyKind(v, DateTimeKind.Utc) : null;

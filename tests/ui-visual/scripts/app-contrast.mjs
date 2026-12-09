@@ -74,6 +74,7 @@ try {
     { name: 'Academic structure (form dialog with a refusal)', route: '/visual/admin-academic-structure/year-form', ready: '[data-pass-ready]' },
     { name: 'Teacher dashboard (Open now / Upcoming badges, small secondary text)', route: '/visual/teacher-dashboard/default', ready: '[data-pass-ready]' },
     { name: 'Teacher dashboard (empty states)', route: '/visual/teacher-dashboard/empty', ready: '[data-pass-ready]' },
+    { name: 'Teacher dashboard (student placeholder, s87)', route: '/visual/teacher-dashboard/student', ready: '[data-pass-ready]' },
     { name: 'Assessment list (Draft / Published / Closed badges, small secondary text, Open links)', route: '/visual/teacher-assessment-list/default', ready: '[data-pass-ready]' },
     { name: 'Assessment list (empty state)', route: '/visual/teacher-assessment-list/empty', ready: '[data-pass-ready]' },
     { name: 'Assessment list (filtered: Clear filters link)', route: '/visual/teacher-assessment-list/filtered', ready: '[data-pass-ready]' },

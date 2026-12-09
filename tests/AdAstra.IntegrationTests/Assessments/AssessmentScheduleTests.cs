@@ -206,6 +206,58 @@ public sealed class AssessmentScheduleTests : IDisposable
     }
 
     [Fact]
+    public async Task A_class_the_teacher_no_longer_teaches_can_be_kept_as_it_is_but_not_changed()
+    {
+        // s86 code review #3: the administrator moved one of the given classes to another teacher. The row is still the assessment's
+        // (GetScheduleAsync lists it), so the editor sends it back with every save; that used to answer NotFound for the whole save.
+        var (admin, me, _, _, a, b) = await ClassesAsync();
+        var quiz = await DraftAsync(me);
+        Assert.True((await _svc.SetScheduleAsync(me, quiz, [new(a, At(9, 8), At(9, 10), 60), new(b, null, null, null)])).Succeeded);
+        Assert.True((await _bed.Service.RemoveTeacherAsync(admin, a, me.UserId)).Succeeded);
+        Assert.True((await _bed.Service.AssignTeacherAsync(admin, a, _bed.Teacher().UserId)).Succeeded);
+
+        // Kept unchanged while the teacher changes their own class: saved.
+        var kept = await _svc.SetScheduleAsync(me, quiz, [new(a, At(9, 8), At(9, 10), 60), new(b, null, At(12, 17), null)]);
+        // Changed: refused beside that class, nothing saved.
+        var changed = await _svc.SetScheduleAsync(me, quiz, [new(a, At(9, 8), At(9, 11), 60), new(b, null, At(12, 17), null)]);
+
+        Assert.True(kept.Succeeded, kept.Error?.ToString());
+        Assert.Equal(AssessmentError.Invalid, changed.Error);
+        var problem = Assert.Single(changed.Problems);
+        Assert.Equal((AssessmentField.Schedule, (long?)a), (problem.Field, problem.SectionId));
+        Assert.Equal("You no longer teach this class, so its schedule can't change.", problem.Message);
+        var schedule = (await _svc.GetScheduleAsync(me, quiz))!;
+        Assert.Equal(At(9, 10), schedule.Single(s => s.SectionId == a).ClosesUtc);
+        Assert.Equal(At(12, 17), schedule.Single(s => s.SectionId == b).ClosesUtc);
+        // Taking it off the assessment is still allowed, and once it is gone it can't come back.
+        Assert.True((await _svc.SetScheduleAsync(me, quiz, [new(b, null, At(12, 17), null)])).Succeeded);
+        Assert.Equal(AssessmentError.NotFound, (await _svc.SetScheduleAsync(me, quiz, [new(a, At(9, 8), At(9, 10), 60)])).Error);
+    }
+
+    [Fact]
+    public async Task A_locked_class_sent_back_as_the_editor_shows_it_to_the_minute_is_kept_with_its_exact_stored_time()
+    {
+        // s86 code review #4: the date-time field shows minutes only, so a stored time with seconds came back without them and the
+        // exact comparison called the archived class "changed": every schedule save was refused. Kept rows keep the stored value.
+        var (admin, me, term, _, a, _) = await ClassesAsync();
+        var quiz = await DraftAsync(me);
+        var opens = new DateTime(2026, 12, 9, 8, 0, 30, DateTimeKind.Utc).AddTicks(1234);
+        using (var db = _bed.Factory.Create())
+        {
+            db.AssessmentSections.Add(new AssessmentSection { AssessmentId = quiz, SectionId = a, OpensUtc = opens, ClosesUtc = At(9, 10) });
+            db.SaveChanges();
+        }
+        Assert.True((await _bed.Service.SetTermStatusAsync(admin, term, TermStatus.Archived)).Succeeded);
+
+        var kept = await _svc.SetScheduleAsync(me, quiz, [new(a, At(9, 8), At(9, 10), null)]);
+        var changed = await _svc.SetScheduleAsync(me, quiz, [new(a, At(9, 8).AddMinutes(1), At(9, 10), null)]);
+
+        Assert.True(kept.Succeeded, kept.Error?.ToString());
+        Assert.Equal(AssessmentError.Invalid, changed.Error);
+        Assert.Equal(opens, Assert.Single((await _svc.GetScheduleAsync(me, quiz))!).OpensUtc);
+    }
+
+    [Fact]
     public async Task A_published_assessment_can_still_be_rescheduled_but_a_closed_one_cannot()
     {
         var (_, me, _, _, a, _) = await ClassesAsync();

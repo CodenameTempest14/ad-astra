@@ -1,15 +1,22 @@
 @* Specimen for the `teacher-dashboard` targets (design/targets/teacher-dashboard/<state>.html): the whole shell as a teacher ("Dashboard"
    row active) with the real TeacherDashboardView and fixed, made-up data, so the pass is the same on every PC (times shown in UTC).
-   States: default (three classes, two open windows and one upcoming), empty (a new teacher: nothing yet). The real page is
+   States: default (three classes, two open windows and one upcoming), empty (a new teacher: nothing yet), student (a student-only account: the neutral placeholder, s87). The real page is
    Pages/TeacherDashboard.razor, which feeds the same component from TeacherDashboardViewModel. *@
 @using AdAstra.Application.Academic
 @using AdAstra.Application.Dashboard
 @using AdAstra.Domain
-<AppShell Role="ShellRole.Teacher" UserName="Sample Teacher" UserRole="Teacher"
+<AppShell Role="ShellRole.Teacher" UserName="@(State == "student" ? "Sample Student" : "Sample Teacher")" UserRole="@(State == "student" ? "Student" : "Teacher")"
           Current="@NavCatalog.Find(NavCatalog.For(ShellRole.Teacher), "")">
     <PageHeader Pretitle="Teaching" Title="Dashboard" />
     <PageBody>
-        <TeacherDashboardView Data="@(State == "empty" ? TeacherDashboard.Empty : Sample)" Name="Sample Teacher" Zone="TimeZoneInfo.Utc" />
+        @if (State == "student")
+        {
+            <StudentPlaceholder />
+        }
+        else
+        {
+            <TeacherDashboardView Data="@(State == "empty" ? TeacherDashboard.Empty : Sample)" Name="Sample Teacher" Zone="TimeZoneInfo.Utc" />
+        }
     </PageBody>
 </AppShell>
 

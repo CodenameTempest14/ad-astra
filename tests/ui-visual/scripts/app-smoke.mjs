@@ -848,6 +848,31 @@ try {
   const after = await again.page.waitForFunction((w) => document.documentElement.getAttribute('data-theme') === w, savedId, { timeout: 10000 })
     .then(() => savedId).catch(() => again.page.evaluate(() => document.documentElement.getAttribute('data-theme')));
   check('theme choice survives an app restart', savedId !== themesCfg.default && after === savedId, `saved "${savedId}", after restart "${after}"`);
+
+  // s87 (s86 code review #1): a student who signs in lands on "/" and sees the neutral placeholder, not the red refusal. A made-up
+  // student-only account is written into this run's throwaway database with the seeded administrator's password hash (so it signs in
+  // with the same placeholder password; never a real account), then the administrator signs out and the student signs in like a person.
+  {
+    const p = again.page;
+    const db = new DatabaseSync(path.join(dataFolder, 'adastra.db'));
+    const hash = db.prepare('SELECT PasswordHash FROM Users WHERE Username = ?').get(ACCOUNT.user).PasswordHash;
+    const learnerId = Number(db.prepare("INSERT INTO Users (Username, DisplayName, PasswordHash, MustChangePassword, Status, FailedSignIns, CreatedUtc) VALUES ('smoke.learner', 'Smoke Learner', ?, 0, 'Active', 0, '2026-12-01 00:00:00')").run(hash).lastInsertRowid);
+    db.prepare("INSERT INTO UserRoles (UserId, Role) VALUES (?, 'Student')").run(learnerId);
+    db.close();
+    await p.click('button[aria-label="Sign out"]');
+    const atLogin = await p.waitForSelector('#login-username', { timeout: 8000 }).then(() => true).catch(() => false);
+    if (atLogin) {
+      await p.fill('#login-username', 'smoke.learner');
+      await p.fill('#login-password', ACCOUNT.password);
+      await p.press('#login-password', 'Enter');
+    }
+    const placeholder = await p.waitForFunction(() => document.querySelector('.empty-title')?.textContent.trim() === 'Your assessments are not here yet', null, { timeout: 20000 })
+      .then(() => true).catch(() => false);
+    const refusals = await p.locator('.alert-danger').count();
+    check('Student sign-in: "/" shows the neutral student placeholder, not the red "not allowed" notice, and no dashboard figures',
+      atLogin && placeholder && refusals === 0 && (await p.locator('.card .h1, table').count()) === 0,
+      `login ${atLogin}, placeholder ${placeholder}, red notices ${refusals}`);
+  }
   await again.browser.close();
   } // end of the attach branch
   if (results.some((r) => !r.ok)) failed = new Error(results.filter((r) => !r.ok).map((r) => r.name).join('; '));

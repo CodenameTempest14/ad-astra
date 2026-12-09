@@ -1,11 +1,11 @@
 {
   "date": "2026-12-09",
-  "session": "s86-regress",
+  "session": "s87",
   "result": "No Mismatch",
   "rehearsal": false,
-  "report": "design/captures/phase-02/2026-12-09_s86-regress/teacher-dashboard/PASS_REPORT.md",
+  "report": "design/captures/phase-02/2026-12-09_s87/teacher-dashboard/PASS_REPORT.md",
   "counts": {
-    "match": 8,
+    "match": 12,
     "acceptable": 0,
     "mismatch": 0
   }

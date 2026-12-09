@@ -144,6 +144,26 @@ public sealed class AssessmentAccommodationTests : IDisposable
     }
 
     [Fact]
+    public async Task A_leavers_row_sent_back_as_the_editor_shows_it_to_the_minute_is_kept_with_its_exact_stored_time()
+    {
+        // s86 code review #4, same cause in the accommodations: the editor shows minutes only, so a stored own closing time with
+        // seconds came back without them and the leaver's row counted as "changed". Kept rows keep the stored value.
+        var s = await SetupAsync();
+        var closes = new DateTime(2026, 12, 10, 16, 0, 45, DateTimeKind.Utc);
+        using (var db = _bed.Factory.Create())
+        {
+            db.Accommodations.Add(new Accommodation { AssessmentId = s.Quiz, StudentUserId = s.Ana, ExtraMinutes = 0, ClosesUtc = closes });
+            db.SaveChanges();
+        }
+        Assert.True((await _bed.Service.UnenrolAsync(s.Admin, s.A, s.Ana)).Succeeded);
+
+        var kept = await _svc.SetAccommodationsAsync(s.Teacher, s.Quiz, [new(s.Ana, 0, null, At(10, 16)), new(s.Ben, 10, null, null)]);
+
+        Assert.True(kept.Succeeded, kept.Error?.ToString());
+        Assert.Equal(closes, (await _svc.GetAccommodationsAsync(s.Teacher, s.Quiz))!.Accommodations.Single(r => r.StudentUserId == s.Ana).ClosesUtc);
+    }
+
+    [Fact]
     public async Task A_student_in_a_class_added_to_the_schedule_later_can_then_be_given_an_accommodation()
     {
         var s = await SetupAsync();

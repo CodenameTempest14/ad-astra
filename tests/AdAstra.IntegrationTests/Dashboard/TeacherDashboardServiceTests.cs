@@ -69,6 +69,30 @@ public sealed class TeacherDashboardServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task A_window_of_a_class_whose_term_was_archived_is_left_out_like_the_class_itself()
+    {
+        // s86 code review #2: the classes were filtered to active terms but the windows were not, so a published assessment given to
+        // a class with no closing time stayed "Running" on the dashboard for ever after the term was archived.
+        var admin = _bed.Admin();
+        var me = _bed.Teacher();
+        var ids = await _bed.BuildBasicAsync(admin);                                     // CS101 BSCS 1-A, active term
+        var nextTerm = (await _bed.Service.CreateTermAsync(admin, ids.Year, "2nd Semester", D(2027, 1, 5), D(2027, 5, 20))).Id!.Value;
+        var later = (await _bed.Service.CreateSectionAsync(admin, nextTerm, ids.Subject, "BSCS 1-A")).Id!.Value;
+        foreach (var s in new[] { ids.Section, later }) Assert.True((await _bed.Service.AssignTeacherAsync(admin, s, me.UserId)).Succeeded);
+        var exam = await PublishedAsync(me, "Loops lab");
+        Window(exam, ids.Section, null, null);                                           // open, no end
+        Window(exam, later, null, null);                                                 // the same assessment, a class in a term still active
+
+        Assert.True((await _bed.Service.SetTermStatusAsync(admin, ids.Term, TermStatus.Archived)).Succeeded);
+        var board = await _svc.GetAsync(me);
+
+        Assert.Equal(later, Assert.Single(board.Classes).Id);
+        var window = Assert.Single(board.Windows);
+        Assert.Equal(later, window.SectionId);
+        Assert.Equal(1, board.PublishedCount);                                              // the assessment itself is still counted
+    }
+
+    [Fact]
     public async Task A_teacher_sees_only_their_own_active_classes_and_assessments_with_open_and_upcoming_windows()
     {
         var admin = _bed.Admin();

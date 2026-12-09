@@ -13,6 +13,8 @@ namespace AdAstra.Application.Dashboard;
 /// <list type="bullet">
 /// <item>classes = the sections the actor teaches in an <b>active</b> term, read through <see cref="MyClassesService"/> so the
 /// "own sections only" rule lives in one place; the student count is their sum (a student in two sections counts twice);</item>
+/// <item>windows are only those of classes in an <b>active</b> term, like the classes (s87, code review #2: an archived class's
+/// window without a closing time stayed Running for ever);</item>
 /// <item>counts and windows cover the actor's <b>own</b> assessments only; Closed ones are in neither;</item>
 /// <item>a window (one published assessment given to one section) is Running from <c>OpensUtc</c> (null = already open) up to,
 /// not including, <c>ClosesUtc</c> (null = no end); Upcoming when it opens later; an ended window is left out;</item>
@@ -40,6 +42,8 @@ public sealed class TeacherDashboardService(IAppDbContextFactory factory, Guard 
                           where a.OwnerUserId == me && a.Status == AssessmentStatus.Published
                           join w in db.AssessmentSections on a.Id equals w.AssessmentId
                           join s in db.Sections on w.SectionId equals s.Id
+                          join t in db.Terms on s.TermId equals t.Id
+                          where t.Status == TermStatus.Active
                           join sub in db.Subjects on s.SubjectId equals sub.Id
                           select new { a.Id, a.Title, a.Mode, w.SectionId, sub.Code, Section = s.Name, w.OpensUtc, w.ClosesUtc }).ToListAsync();
 
