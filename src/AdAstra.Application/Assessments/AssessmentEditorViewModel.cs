@@ -54,12 +54,51 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
     public AssessmentMode Mode { get; set; } = NewFields.Mode;
 
     /// <summary>Empty = unlimited.</summary>
-    public decimal? MaxSubmissions { get; set; } = NewFields.MaxSubmissions;
+    public decimal? MaxSubmissions { get => maxSubmissions; set { maxSubmissions = value; ModeNote = null; } }
+    private decimal? maxSubmissions = NewFields.MaxSubmissions;
 
     /// <summary>Empty is read as 0.</summary>
-    public decimal? PenaltyPercent { get; set; } = NewFields.PenaltyPercent;
+    public decimal? PenaltyPercent { get => penaltyPercent; set { penaltyPercent = value; ModeNote = null; } }
+    private decimal? penaltyPercent = NewFields.PenaltyPercent;
 
-    public FeedbackRelease FeedbackRelease { get; set; } = NewFields.FeedbackRelease;
+    public FeedbackRelease FeedbackRelease { get => feedbackRelease; set { feedbackRelease = value; ModeNote = null; } }
+    private FeedbackRelease feedbackRelease = NewFields.FeedbackRelease;
+
+    /// <summary>One sentence naming the rules the last mode pick filled in, or null.</summary>
+    public string? ModeNote { get; private set; }
+
+    /// <summary>The teacher picked a mode: suggest its defaults for the rules they have not changed by hand (drafts only).</summary>
+    public void ChooseMode(AssessmentMode mode)
+    {
+        ModeNote = null;
+        if (IsReadOnly || mode == Mode) return;
+
+        var old = ModeDefaults.For(Mode);
+        var next = ModeDefaults.For(mode);
+        Mode = mode;
+
+        // A rule the teacher has changed by hand no longer equals the old suggestion, so it is left alone.
+        var changed = new List<string>();
+        if (maxSubmissions == old.MaxSubmissions && next.MaxSubmissions != old.MaxSubmissions)
+        {
+            maxSubmissions = next.MaxSubmissions;
+            changed.Add(AssessmentEditorText.SubmissionsPhrase(next.MaxSubmissions));
+        }
+        if ((penaltyPercent ?? 0m) == old.PenaltyPercent && next.PenaltyPercent != old.PenaltyPercent)
+        {
+            penaltyPercent = next.PenaltyPercent;
+            changed.Add(AssessmentEditorText.PenaltyPhrase(next.PenaltyPercent));
+        }
+        if (feedbackRelease == old.FeedbackRelease && next.FeedbackRelease != old.FeedbackRelease)
+        {
+            feedbackRelease = next.FeedbackRelease;
+            changed.Add(AssessmentEditorText.FeedbackPhrase(next.FeedbackRelease));
+        }
+        if (changed.Count > 0)
+            ModeNote = $"Suggested for {AssessmentEditorText.Mode(mode)}: {string.Join(", ", changed)}. Change any rule on the Submission rules tab.";
+    }
+
+    public void ClearModeNote() => ModeNote = null;
 
     private Fields Current => new(Title, Instructions, Mode, MaxSubmissions, PenaltyPercent, FeedbackRelease);
 

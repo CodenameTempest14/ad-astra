@@ -847,3 +847,9 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; `dotnet test` 1737/1737; schedule view-model tests red against a stub first (19/22); 16 mutations red; pass No Mismatch (24 Match + 8 Acceptable deviation, the native calendar glyph); app-smoke 49 PASS; app-contrast 220, 0 failures.
 - **Decisions:** 11 in the Close Report (awaiting the owner): own schedule save, which classes are listed, the native date-time field, the published wording.
 - **Next steps:** owner confirms s80; P05-F06 (defaults per mode, Sonnet 5.5), then F08 / F12.
+
+## 2026-12-09 — P05 s81
+- **Done:** P05-F06 (a mode suggests rules in the editor; the teacher can change every one; the service forces nothing). P5 30/40.
+- **Build/tests run:** build 0 warnings; `dotnet test` 1747/1747 (load test flake under parallel load, passes alone); new tests red against a stub (5/10), 3 mutations red; editor pass No Mismatch; app-smoke OK.
+- **Decisions:** 8 in the Close Report (awaiting the owner); the s80 decisions 1–11 were confirmed.
+- **Next steps:** P05-F08 (Opus 5.5), F12, F02 / F03, CLOSE-01..06.

@@ -56,7 +56,7 @@
                                Feedback="@Error(AssessmentField.Instructions)" Hint="@AssessmentEditorText.InstructionsHint" />
                     <div class="mb-0">
                         <SegmentedControl TValue="AssessmentMode" Id="editor-mode" Label="Mode" Options="Modes" Value="Mode" ValueChanged="ModeChanged"
-                                          Disabled="ReadOnly" Hint="@AssessmentEditorText.ModeHint(Mode)" />
+                                          Disabled="ReadOnly" Hint="@(AssessmentEditorText.ModeHint(Mode) + (ModeNote is null ? "" : " " + ModeNote))" />
                     </div>
                 </div>
             }
@@ -192,6 +192,8 @@
     [Parameter] public EventCallback<string?> InstructionsChanged { get; set; }
     [Parameter] public AssessmentMode Mode { get; set; }
     [Parameter] public EventCallback<AssessmentMode> ModeChanged { get; set; }
+    /// <summary>P05-F06: which rules the last mode pick filled in (null = none).</summary>
+    [Parameter] public string? ModeNote { get; set; }
     [Parameter] public decimal? MaxSubmissions { get; set; }
     [Parameter] public EventCallback<decimal?> MaxSubmissionsChanged { get; set; }
     [Parameter] public decimal? PenaltyPercent { get; set; }

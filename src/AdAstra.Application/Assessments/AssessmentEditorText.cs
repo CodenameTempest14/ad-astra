@@ -68,6 +68,12 @@ public static class AssessmentEditorText
         _ => "",
     };
 
+    public static string SubmissionsPhrase(decimal? max) => max is { } m ? $"{m:0} submissions" : "unlimited submissions";
+
+    public static string PenaltyPhrase(decimal percent) => percent == 0m ? "no penalty" : $"{percent:0.##} % penalty per extra submission";
+
+    public static string FeedbackPhrase(FeedbackRelease release) => "feedback " + Feedback(release).ToLowerInvariant();
+
     public static string Feedback(FeedbackRelease release) => release switch
     {
         FeedbackRelease.Immediately => "Immediately",

@@ -207,12 +207,12 @@ try {
     const penaltyShown = await page.waitForSelector('#editor-rules .invalid-feedback', { timeout: 6000 }).then((e) => e.textContent()).catch(() => null);
     check('Editor: a refused penalty opens the Submission rules tab with its message, and nothing is saved',
       penaltyShown?.trim() === 'A penalty needs more than one submission allowed; set it to 0 or allow more submissions.'
-        && db.prepare('SELECT MaxSubmissions FROM Assessments').get().MaxSubmissions === null,
+        && db.prepare('SELECT MaxSubmissions FROM Assessments').get().MaxSubmissions === 3,   // the Exam suggestion (P05-F06) saved with the first draft
       `message "${penaltyShown?.trim()}"`);
 
     await page.click('#editor-discard');
     const discarded = await page.waitForFunction(() => document.querySelector('#assessment-editor')?.dataset.changed === 'false'
-      && document.querySelector('#editor-max-submissions')?.value === '', null, { timeout: 4000 }).then(() => true).catch(() => false);
+      && document.querySelector('#editor-max-submissions')?.value === '3', null, { timeout: 4000 }).then(() => true).catch(() => false);
     check('Editor: Discard changes puts the saved values back', discarded, `discarded ${discarded}`);
 
     await page.click('#editor-publish');

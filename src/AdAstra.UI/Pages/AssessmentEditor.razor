@@ -43,7 +43,7 @@
                               Error="Model.Error"
                               Title="@Model.Title" TitleChanged="v => Model.Title = v ?? string.Empty"
                               Instructions="@Model.Instructions" InstructionsChanged="v => Model.Instructions = v ?? string.Empty"
-                              Mode="Model.Mode" ModeChanged="v => Model.Mode = v"
+                              Mode="Model.Mode" ModeChanged="Model.ChooseMode" ModeNote="@Model.ModeNote"
                               MaxSubmissions="Model.MaxSubmissions" MaxSubmissionsChanged="v => Model.MaxSubmissions = v"
                               PenaltyPercent="Model.PenaltyPercent" PenaltyPercentChanged="v => Model.PenaltyPercent = v"
                               FeedbackRelease="Model.FeedbackRelease" FeedbackReleaseChanged="v => Model.FeedbackRelease = v"
