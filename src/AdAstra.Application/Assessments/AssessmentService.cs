@@ -84,7 +84,7 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
         }
 
         return new AssessmentView(a.Id, a.Title, a.Instructions, a.Mode, a.Status, a.MaxSubmissions, a.PenaltyPercent, a.FeedbackRelease,
-            questions, questions.Sum(q => q.Points), a.CreatedUtc, a.UpdatedUtc, a.PublishedUtc);
+            questions, questions.Sum(q => q.Points), a.CreatedUtc, a.UpdatedUtc, a.PublishedUtc, a.MaxRunsPerQuestion);
     }
 
     /// <summary>
@@ -119,7 +119,7 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
         }
 
         return new AssessmentPreview(a.Id, a.Title, a.Instructions, a.Mode, a.Status, a.MaxSubmissions, a.PenaltyPercent, a.FeedbackRelease,
-            questions.Sum(q => q.Points), questions);
+            questions.Sum(q => q.Points), questions, a.MaxRunsPerQuestion);
     }
 
     // ---- the draft -------------------------------------------------------------------------------------------
@@ -428,6 +428,9 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
         if (input.MaxSubmissions is < 1 or > AssessmentRules.MaxSubmissionsLimit)
             problems.Add(new(AssessmentField.MaxSubmissions, $"Allow from 1 to {AssessmentRules.MaxSubmissionsLimit} submissions, or leave it unlimited."));
 
+        if (input.MaxRunsPerQuestion is < 1 or > AssessmentRules.MaxRunsLimit)
+            problems.Add(new(AssessmentField.MaxRuns, $"Allow from 1 to {AssessmentRules.MaxRunsLimit} runs per question, or leave it unlimited."));
+
         if (input.PenaltyPercent is < 0 or > 100) problems.Add(new(AssessmentField.Penalty, "The penalty must be from 0 to 100 percent."));
         else if (input.PenaltyPercent > 0 && input.MaxSubmissions == 1)
             problems.Add(new(AssessmentField.Penalty, "A penalty needs more than one submission allowed; set it to 0 or allow more submissions."));
@@ -477,6 +480,7 @@ public sealed class AssessmentService(IAppDbContextFactory factory, Guard guard,
         a.Instructions = input.Instructions ?? "";
         a.Mode = input.Mode;
         a.MaxSubmissions = input.MaxSubmissions;
+        a.MaxRunsPerQuestion = input.MaxRunsPerQuestion;
         a.PenaltyPercent = input.PenaltyPercent;
         a.FeedbackRelease = input.FeedbackRelease;
     }

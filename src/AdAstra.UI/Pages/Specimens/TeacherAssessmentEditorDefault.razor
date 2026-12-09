@@ -26,6 +26,7 @@
                               Instructions="@(IsNew ? "" : Instructions)"
                               Mode="@(IsNew ? AssessmentMode.Assignment : AssessmentMode.Exam)"
                               MaxSubmissions="@(State == "new" ? null : State is "invalid" or "rules" ? 1m : 3m)"
+                              MaxRunsPerQuestion="@(State == "rules" ? 10m : null)"
                               PenaltyPercent="@(State == "new" ? 0m : State is "invalid" or "rules" ? 5m : 10m)"
                               FeedbackRelease="@(IsNew ? FeedbackRelease.Immediately : FeedbackRelease.AfterClose)"
                               Questions="Rows" TotalPoints="@Rows.Sum(q => q.Points)" Bank="@(Published ? [] : Bank)" AddPoints="10m" />

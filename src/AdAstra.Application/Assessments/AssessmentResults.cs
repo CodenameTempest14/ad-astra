@@ -12,10 +12,11 @@ public sealed record AssessmentInput(
     AssessmentMode Mode,
     int? MaxSubmissions,
     decimal PenaltyPercent,
-    FeedbackRelease FeedbackRelease);
+    FeedbackRelease FeedbackRelease,
+    int? MaxRunsPerQuestion = null);
 
 /// <summary>Which field (or part) a message belongs to, so the screen can put it in the right place.</summary>
-public enum AssessmentField { Title, Instructions, Mode, MaxSubmissions, Penalty, FeedbackRelease, Points, Questions, Schedule, Window, TimeLimit }
+public enum AssessmentField { Title, Instructions, Mode, MaxSubmissions, Penalty, FeedbackRelease, MaxRuns, Points, Questions, Schedule, Window, TimeLimit }
 
 /// <summary>One message, written for the teacher. <see cref="QuestionId"/> names the bank question a publish problem is about;
 /// <see cref="SectionId"/> the class a schedule problem is about (F-TCH-09).</summary>
@@ -99,7 +100,8 @@ public sealed record AssessmentView(
     decimal TotalPoints,
     DateTime CreatedUtc,
     DateTime UpdatedUtc,
-    DateTime? PublishedUtc);
+    DateTime? PublishedUtc,
+    int? MaxRunsPerQuestion = null);
 
 /// <summary>A row of the teacher's assessment list. <paramref name="Languages"/>: the toolchain ids of its questions, each once, in
 /// the order of <see cref="QuestionRules.Languages"/>; a draft reads the live bank questions, a published one its frozen copy (D-044).</summary>
@@ -121,6 +123,7 @@ public static class AssessmentRules
     public const int MaxInstructionsLength = 20_000;
     public const int MaxQuestions = 100;
     public const int MaxSubmissionsLimit = 100;
+    public const int MaxRunsLimit = 500;
     public const decimal MaxPoints = 1000m;
 
     /// <summary>The longest time limit: one day (F-TCH-09, s79 decision).</summary>

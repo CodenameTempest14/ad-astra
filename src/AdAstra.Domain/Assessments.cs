@@ -103,6 +103,9 @@ public sealed class Assessment
     /// <summary>Most submissions per question a student may make; null = unlimited (D-044).</summary>
     public int? MaxSubmissions { get; set; }
 
+    /// <summary>Most runs a student may make on each question; null = unlimited (F-TCH-11b, owner s81). The P07 run service enforces it.</summary>
+    public int? MaxRunsPerQuestion { get; set; }
+
     /// <summary>Percent taken off the score for each submission after the first, never below 0 (D-044). 0 = no penalty.</summary>
     public decimal PenaltyPercent { get; set; }
 

@@ -215,6 +215,20 @@ try {
       && document.querySelector('#editor-max-submissions')?.value === '3', null, { timeout: 4000 }).then(() => true).catch(() => false);
     check('Editor: Discard changes puts the saved values back', discarded, `discarded ${discarded}`);
 
+    // F-TCH-11b (s81): a run limit typed on the Submission rules tab is saved with the draft.
+    await page.click('#editor-form [data-tab="rules"]');
+    await page.waitForSelector('#editor-max-runs', { timeout: 4000 });
+    await page.fill('#editor-max-runs', '12');
+    await page.press('#editor-max-runs', 'Tab');
+    await page.waitForFunction(() => document.querySelector('#assessment-editor')?.dataset.changed === 'true', null, { timeout: 4000 }).catch(() => {});
+    await page.click('#editor-save');
+    const runsSaved = await page.waitForFunction(() => document.querySelector('#assessment-editor')?.dataset.changed === 'false', null, { timeout: 6000 })
+      .then(() => true).catch(() => false);
+    const storedRuns = db.prepare('SELECT MaxRunsPerQuestion FROM Assessments').get().MaxRunsPerQuestion;
+    check('Editor (F-TCH-11b): a run limit typed on the rules tab is saved with the draft', runsSaved && storedRuns === 12,
+      `saved ${runsSaved}, stored ${storedRuns}`);
+    await page.click('#editor-form [data-tab="details"]');
+
     await page.click('#editor-publish');
     const blocked = await page.waitForSelector('.modal.d-block #publish-checks', { timeout: 4000 }).then(() => true).catch(() => false);
     const modalTitle = await text('.modal.d-block .modal-title');

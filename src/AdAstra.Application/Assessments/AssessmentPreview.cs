@@ -23,4 +23,5 @@ public sealed record AssessmentPreview(
     decimal PenaltyPercent,
     FeedbackRelease FeedbackRelease,
     decimal TotalPoints,
-    IReadOnlyList<PreviewQuestion> Questions);
+    IReadOnlyList<PreviewQuestion> Questions,
+    int? MaxRunsPerQuestion = null);

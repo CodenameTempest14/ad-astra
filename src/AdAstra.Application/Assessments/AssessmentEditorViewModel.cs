@@ -20,9 +20,9 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
     public const string NotAllowedMessage = "You are not allowed to edit assessments.";
     public const decimal DefaultPoints = 10m;
 
-    private sealed record Fields(string Title, string Instructions, AssessmentMode Mode, decimal? MaxSubmissions, decimal? PenaltyPercent, FeedbackRelease FeedbackRelease);
+    private sealed record Fields(string Title, string Instructions, AssessmentMode Mode, decimal? MaxSubmissions, decimal? PenaltyPercent, FeedbackRelease FeedbackRelease, decimal? MaxRunsPerQuestion);
 
-    private static readonly Fields NewFields = new("", "", AssessmentMode.Assignment, null, 0m, FeedbackRelease.Immediately);
+    private static readonly Fields NewFields = new("", "", AssessmentMode.Assignment, null, 0m, FeedbackRelease.Immediately, null);
 
     private Fields saved = NewFields;
     private readonly Dictionary<AssessmentField, string> errors = [];
@@ -56,6 +56,9 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
     /// <summary>Empty = unlimited.</summary>
     public decimal? MaxSubmissions { get => maxSubmissions; set { maxSubmissions = value; ModeNote = null; } }
     private decimal? maxSubmissions = NewFields.MaxSubmissions;
+
+    /// <summary>F-TCH-11b: runs a student may make on each question. Empty = unlimited.</summary>
+    public decimal? MaxRunsPerQuestion { get; set; } = NewFields.MaxRunsPerQuestion;
 
     /// <summary>Empty is read as 0.</summary>
     public decimal? PenaltyPercent { get => penaltyPercent; set { penaltyPercent = value; ModeNote = null; } }
@@ -100,7 +103,7 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
 
     public void ClearModeNote() => ModeNote = null;
 
-    private Fields Current => new(Title, Instructions, Mode, MaxSubmissions, PenaltyPercent, FeedbackRelease);
+    private Fields Current => new(Title, Instructions, Mode, MaxSubmissions, PenaltyPercent, FeedbackRelease, MaxRunsPerQuestion);
 
     /// <summary>The form differs from what was last loaded or saved.</summary>
     public bool IsChanged => Current != saved;
@@ -126,7 +129,7 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
     public string Tab { get; set; } = DetailsTab;
 
     /// <summary>True when a field on the Submission rules tab has a message (the tab is marked).</summary>
-    public bool RulesHaveErrors => errors.Keys.Any(f => f is AssessmentField.MaxSubmissions or AssessmentField.Penalty or AssessmentField.FeedbackRelease);
+    public bool RulesHaveErrors => errors.Keys.Any(f => f is AssessmentField.MaxSubmissions or AssessmentField.MaxRuns or AssessmentField.Penalty or AssessmentField.FeedbackRelease);
 
     private bool DetailsHaveErrors => errors.Keys.Any(f => f is AssessmentField.Title or AssessmentField.Instructions or AssessmentField.Mode);
 
@@ -198,7 +201,7 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
         Busy = true;
         try
         {
-            var input = new AssessmentInput(Title ?? "", Instructions ?? "", Mode, MaxSubmissions is { } m ? (int)m : null, PenaltyPercent ?? 0m, FeedbackRelease);
+            var input = new AssessmentInput(Title ?? "", Instructions ?? "", Mode, MaxSubmissions is { } m ? (int)m : null, PenaltyPercent ?? 0m, FeedbackRelease, MaxRunsPerQuestion is { } r ? (int)r : null);
             var creating = IsNew;
             var result = creating ? await service.CreateAsync(session.Actor, input) : await service.UpdateAsync(session.Actor, Id!.Value, input);
             errors.Clear();
@@ -520,7 +523,7 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
         PublishedUtc = view.PublishedUtc;
         Questions = view.Questions;
         TotalPoints = view.TotalPoints;
-        var loaded = new Fields(view.Title, view.Instructions, view.Mode, view.MaxSubmissions, view.PenaltyPercent, view.FeedbackRelease);
+        var loaded = new Fields(view.Title, view.Instructions, view.Mode, view.MaxSubmissions, view.PenaltyPercent, view.FeedbackRelease, view.MaxRunsPerQuestion);
         if (resetFields) SetFields(loaded);
         saved = loaded;
 
@@ -570,6 +573,7 @@ public sealed class AssessmentEditorViewModel(AssessmentService service, Questio
         MaxSubmissions = f.MaxSubmissions;
         PenaltyPercent = f.PenaltyPercent;
         FeedbackRelease = f.FeedbackRelease;
+        MaxRunsPerQuestion = f.MaxRunsPerQuestion;
         saved = f;
     }
 

@@ -21,6 +21,7 @@ public static class AssessmentEditorText
     public const string TitleHint = "Students see this title. Up to 200 characters.";
     public const string InstructionsHint = "Shown to students before they start. Optional.";
     public const string SubmissionsHint = "From 1 to 100. Leave it empty for unlimited.";
+    public const string RunsHint = "From 1 to 500 on each question. Leave it empty for unlimited.";
     public const string PenaltyHint = "Taken off the score for each submission after the first. 0 means no penalty.";
     public const string SaveFirstTitle = "Save the draft first";
     public const string SaveFirstSubtitle = "Questions are added from your bank once the draft has a title and is saved.";

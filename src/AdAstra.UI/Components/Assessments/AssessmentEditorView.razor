@@ -31,10 +31,20 @@
             else if (Tab == AssessmentEditorViewModel.RulesTab)
             {
                 <div id="editor-rules">
-                    <NumberInput Id="editor-max-submissions" Label="Submissions allowed" Value="MaxSubmissions" ValueChanged="MaxSubmissionsChanged"
-                                 Min="1" Max="AssessmentRules.MaxSubmissionsLimit" Step="1" Disabled="ReadOnly"
-                                 Invalid="@(Error(AssessmentField.MaxSubmissions) is not null)" Feedback="@Error(AssessmentField.MaxSubmissions)"
-                                 Hint="@AssessmentEditorText.SubmissionsHint" />
+                    <div class="d-flex gap-4">
+                        <div style="width: 16.5rem">
+                        <NumberInput Id="editor-max-submissions" Label="Submissions allowed" Value="MaxSubmissions" ValueChanged="MaxSubmissionsChanged"
+                                     Min="1" Max="AssessmentRules.MaxSubmissionsLimit" Step="1" Disabled="ReadOnly"
+                                     Invalid="@(Error(AssessmentField.MaxSubmissions) is not null)" Feedback="@Error(AssessmentField.MaxSubmissions)"
+                                     Hint="@AssessmentEditorText.SubmissionsHint" />
+                        </div>
+                        <div style="width: 16.5rem">
+                        <NumberInput Id="editor-max-runs" Label="Runs allowed per question" Value="MaxRunsPerQuestion" ValueChanged="MaxRunsPerQuestionChanged"
+                                     Min="1" Max="AssessmentRules.MaxRunsLimit" Step="1" Disabled="ReadOnly"
+                                     Invalid="@(Error(AssessmentField.MaxRuns) is not null)" Feedback="@Error(AssessmentField.MaxRuns)"
+                                     Hint="@AssessmentEditorText.RunsHint" />
+                        </div>
+                    </div>
                     <NumberInput Id="editor-penalty" Label="Penalty per extra submission (%)" Value="PenaltyPercent" ValueChanged="PenaltyPercentChanged"
                                  Min="0" Max="100" Step="0.5m" Disabled="ReadOnly"
                                  Invalid="@(Error(AssessmentField.Penalty) is not null)" Feedback="@Error(AssessmentField.Penalty)"
@@ -196,6 +206,9 @@
     [Parameter] public string? ModeNote { get; set; }
     [Parameter] public decimal? MaxSubmissions { get; set; }
     [Parameter] public EventCallback<decimal?> MaxSubmissionsChanged { get; set; }
+    /// <summary>F-TCH-11b: runs per question; null = unlimited.</summary>
+    [Parameter] public decimal? MaxRunsPerQuestion { get; set; }
+    [Parameter] public EventCallback<decimal?> MaxRunsPerQuestionChanged { get; set; }
     [Parameter] public decimal? PenaltyPercent { get; set; }
     [Parameter] public EventCallback<decimal?> PenaltyPercentChanged { get; set; }
     [Parameter] public FeedbackRelease FeedbackRelease { get; set; }
@@ -231,7 +244,7 @@
         new(AssessmentEditorViewModel.DetailsTab, "Details",
             Icon: Marked(AssessmentField.Title, AssessmentField.Instructions, AssessmentField.Mode) ? "alert-circle" : null),
         new(AssessmentEditorViewModel.RulesTab, "Submission rules",
-            Icon: Marked(AssessmentField.MaxSubmissions, AssessmentField.Penalty, AssessmentField.FeedbackRelease) ? "alert-circle" : null),
+            Icon: Marked(AssessmentField.MaxSubmissions, AssessmentField.MaxRuns, AssessmentField.Penalty, AssessmentField.FeedbackRelease) ? "alert-circle" : null),
         new(AssessmentEditorViewModel.ScheduleTab, "Classes and schedule", Icon: ScheduleHasErrors ? "alert-circle" : null),
     ];
 
