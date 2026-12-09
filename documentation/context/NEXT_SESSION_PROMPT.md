@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P05 · Teacher Assessment Builder · 32/41 done · 0 blocked · templates 84/84 · unverified 0]
+[P05 · Teacher Assessment Builder · 34/41 done · 0 blocked · templates 84/84 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -24,17 +24,21 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
 | P4 Accounts and Persistence | 42 / 42 | ██████████ | 100% |
-| P5 Teacher Assessment Builder | 32 / 41 | ████████░░ | 78% |
+| P5 Teacher Assessment Builder | 34 / 41 | ████████░░ | 83% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 42 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 235 / 402 | ██████░░░░ | **58%** |
+| **Whole project** | 237 / 402 | ██████░░░░ | **59%** |
 
 ### Recommended model for this session
-**Sonnet 5.5** for P05-F12 (default policies in settings: ask the owner first which defaults and where) or F02 / F03 (no proof their acceptance test came first: decide how to settle them); Opus 5.5 if the owner wants the phase close (CLOSE-01..06) in the same session. **First reply: ask auto-pilot or step-by-step (HARD RULE 5) and who builds the phase; ask the owner to confirm the s83 decisions (1–12) and the agent-approved `teacher-assessment-editor` target (10 states).**
+**Sonnet 5.5** for P05-F12 (default policies in settings: ask the owner first which defaults and where); Opus 5.5 if the owner wants the phase close (CLOSE-01..06) in the same session.
 
 ### Next concrete step
+**s84 done:** P05-F02 and P05-F03 ticked (**34/41**), settled retrospectively: s66's tests were red first (did not compile), s67's passed on the first run, so F03's order is not provable. New `Acceptance/QuestionBankAcceptanceTests` (F-TCH-03 and F-TCH-04 stories, no product change); 4 mutations red (M2 survived once, assertion added). `dotnet test` 1808/1808. Owner to review decision 1 in the [s84 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-09_s84_CLOSE.md).
+
+**Next:** P05-F12 (default policies in settings: ask the owner which defaults and where, test first), then CLOSE-01..06. **P07 must call `AccommodationRules.Effective` per student and count runs per question.**
+
 **s83 done:** P05-F08 ticked (**32/41**). The screen half: a fourth tab **Accommodations** in the assessment editor (`Components/Assessments/AssessmentAccommodationsTab.razor`, template `assessment-settings-panel`) fed by `AssessmentEditorViewModel` (`Accommodations` of `AccommodationRow`, `AddableStudents`, `AddAccommodation` / `RemoveAccommodation`, `SaveAccommodationsAsync` / `DiscardAccommodations`, local time ↔ UTC with the schedule's helpers): an Add student row (students of the given classes not yet listed), per student Extra minutes / Own opening / Own closing and Remove, a student who left badged "No longer in class" and locked, its own Save / Discard (also once published, never closed); a schedule save refreshes who can be added. `AssessmentEditorAccommodationTests` 14, 13/14 red against a stub first; 17 mutations red (M8 survived first: test added). `teacher-assessment-editor` 10 states re-dumped (new `accommodations`, `accommodations-invalid`), pass **No Mismatch 40/40** (24 Match + 16 Acceptable deviation: calendar glyphs, cap 320 for the new states); app-smoke 53 PASS (3 new real-window checks: local 15:00 stored as 07:00 UTC on this UTC+8 PC); app-contrast 228, 0 failures; `dotnet test` 1806/1806. 12 decisions in the [s83 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-09_s83_CLOSE.md). Pushed at the start: `31235fd`; not pushed: `e3bfc06`, `a645cda` and the closing notes.
 
 **Next:** P05-F12 (default policies in settings), F02 / F03 (no proof their acceptance test came first), then CLOSE-01..06. **P07 must call `AccommodationRules.Effective` for each student** (no caller yet).
