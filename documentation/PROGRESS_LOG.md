@@ -884,3 +884,8 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** build 0 warnings; 5 new renderer test cases red first, then green; `dotnet test` 1841/1841 (log beside the Closing Report); app-smoke APP SMOKE OK 53 PASS.
 - **Decisions:** 4 in the Close Report (owner reviews).
 - **Next steps:** s87: fix code-review bugs 1–4 test first (student placeholder at `/` approved by the owner), then CLOSE-02..05 (Opus 5.5).
+## 2026-12-09 — P05 s87
+- **Done:** phase close, part 2. Owner confirmed s86 decisions 1–4 and s83 decisions 1–12. Code-review fixes 1–4 test first (student placeholder on `/`; archived-term windows off the dashboard; a moved class kept unchanged; "unchanged" to the minute, exact times kept); nits 5–7 carried to P08; `QuestionService` wording. **P05-CLOSE-02..05 ticked; Phase Closing Report written. P5 40/41** (CLOSE-06 = owner sign-off + PR).
+- **Build/tests run:** build 0 warnings; 6 new tests red first; 4 mutations red; `dotnet test` 1846/1846; `teacher-dashboard` pass 12/12 Match; app-smoke 54 PASS; app-contrast 240, 0 failures.
+- **Decisions:** 6 in the Close Report (owner reviews).
+- **Next steps:** s88: Phase 5 sign-off, PR for Shem, merge + tag on the owner's yes (Sonnet 5.5).
