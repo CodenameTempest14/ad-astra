@@ -1,4 +1,4 @@
-# Phase 05 — Teacher Assessment Builder — Closing Report — 2026-12-09 (written s87; **signed off by the owner 2026-12-09**, s87; merge and tag pending)
+# Phase 05 — Teacher Assessment Builder — Closing Report — 2026-12-09 (written s87; **signed off by the owner 2026-12-09**, s87; merged into `main` by PR #11 as `364a17a`, tag `phase-05-complete`)
 
 [P05 · Teacher Assessment Builder · 40/41 done · 0 blocked · templates 84/84 · unverified 0]
 
@@ -41,7 +41,7 @@ Written for: the owner, who reviews and signs off the phase, and Shem, who revie
 - **Owner walkthrough:** not done before the sign-off (the owner signed off on the reports). Suggested: sign in as a teacher, build a question with a hidden test, check its solution, put it in an assessment, give it to a class with a window, add an accommodation, preview, publish; then sign in as a student and see the placeholder.
 - **Decisions still open for the owner's review:** none. The s87 decisions 1–6 (in the [s87 Close Report](sessions/2026-12-09_s87_CLOSE.md)), including the `teacher-dashboard` `student` state and nits 5–7 carried to P08, were confirmed by the owner on 2026-12-09 with the sign-off.
 - **Owner sign-off:** **approved by the owner, 2026-12-09 (s87)**, with the s87 decisions 1–6 confirmed. Branch `codenametempest14` pushed at `9cd91a2` on the owner's yes.
-- **Git tag:** `phase-05-complete` — after the merge into `main` through the pull request Shem reviews (CLOSE-06 is ticked then). Description: [PR_DESCRIPTION.md](PR_DESCRIPTION.md).
+- **Git tag:** `phase-05-complete` on `364a17a` (merge of PR #11 into `main`, 2026-12-09; part 1 was PR #10, `c561203`). CLOSE-06 ticked. Description: [PR_DESCRIPTION.md](PR_DESCRIPTION.md).
 
 ## Phase report
 ```

@@ -890,3 +890,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 6 in the Close Report (owner reviews).
 - **Next steps:** s88: Phase 5 sign-off, PR for Shem, merge + tag on the owner's yes (Sonnet 5.5).
 - **After the close (owner):** pushed `codenametempest14` (`9cd91a2`); s87 decisions 1–6 confirmed; **Phase 5 signed off** (2026-12-09). PR description rewritten for part 2; merge + tag pending (CLOSE-06).
+
+## 2026-12-09 — P05 s87 (after the close): CLOSE-06, Phase 5 closed
+
+- **Status:** Completed (Phase 5 41/41)
+- **Changes made:** PR #11 (s77–s87) merged into `main` by the owner on GitHub as `364a17a`; annotated tag `phase-05-complete` on it; P05-CLOSE-06 ticked; PHASE_CLOSING, PHASE_INDEX, CURRENT_STATE updated.
+- **Build/tests run:** none (git only). `git ls-remote origin` (main = `364a17a`, `refs/pull/11/head` = `dc46e94`), `git merge-base --is-ancestor dc46e94 origin/main`, `git diff --stat dc46e94 origin/main` (empty).
+- **Problems:** the first two "merged" reports found no part-2 PR on GitHub (no `refs/pull/11`); the tag was created only after the merge was visible.
+- **Next steps:** push the tick commit and the tag (owner's yes); open Phase 6 in plan mode.

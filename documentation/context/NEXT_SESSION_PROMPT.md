@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P05 · Teacher Assessment Builder · 40/41 done · 0 blocked · templates 84/84 · unverified 0]
+[P05 · Teacher Assessment Builder · 41/41 done · 0 blocked · templates 84/84 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -24,17 +24,21 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P2 Foundation and App Shell | 50 / 50 | ██████████ | 100% |
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
 | P4 Accounts and Persistence | 42 / 42 | ██████████ | 100% |
-| P5 Teacher Assessment Builder | 40 / 41 | ██████████ | 98% |
+| P5 Teacher Assessment Builder | 41 / 41 | ██████████ | 100% |
 | P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 42 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 243 / 402 | ██████░░░░ | **60%** |
+| **Whole project** | 244 / 402 | ██████░░░░ | **61%** |
 
 ### Recommended model for this session
-**Sonnet 5.5** for s88: the push, the PR (on GitHub, by the owner), the merge and the tag (each on the owner's yes) are git steps. Switch to **Opus 5.5** when Phase 6 planning starts (network and host architecture).
+**Opus 5.5** for the next session: Phase 6 (Classroom Network and Host Service) opens with planning in plan mode, which is architecture work (host service, discovery, lab-PC connection, trust boundary).
 
 ### Next concrete step
+**After s87 (2026-12-09): P05-CLOSE-06 ticked, Phase 5 closed 41/41.** The owner opened PR #11 (part 2, s77–s87) and merged it into `main` as `364a17a` (checked against GitHub with `git ls-remote`: `dc46e94` is in `main`, trees identical). Annotated tag `phase-05-complete` created on `364a17a`; its push waits for the owner's yes.
+
+**Next:** push the CLOSE-06 commit to `codenametempest14` and the tag `phase-05-complete` (**ask first**, if not already done: check `git status -sb` and `git ls-remote origin refs/tags/phase-05-complete`). Then **open Phase 6 in plan mode**: read `documentation/phases/phase-06-*.md` and write the phase brief/plan; the owner approves the plan before any building.
+
 **s87 done:** phase close, part 2. Owner confirmed s86 decisions 1–4 and s83 decisions 1–12 (with the `teacher-assessment-editor` target). Code-review fixes 1–4, test first (each red for the reviewed reason; 4 mutations red): **1** a student who signs in sees a neutral placeholder on `/` (`StudentPlaceholder`, `TeacherDashboardViewModel.IsStudent`; `teacher-dashboard` state `student` 12/12 Match, agent-approved; app-smoke 54 PASS with a real-window student sign-in); **2** dashboard leaves out archived-term windows; **3** a class moved to another teacher can come back unchanged (changing it is refused beside it); **4** "unchanged" compares to the minute and kept rows keep their exact times (schedule and accommodations). Nits 5–7 carried to P08. `QuestionService` summary says clones copy the solution (s66 #3). **CLOSE-02** (`dotnet test` 1846/1846), **CLOSE-03**, **CLOSE-04** (SECURITY.md §11), **CLOSE-05** ([Phase Closing Report](../phase-reports/phase-05-teacher-builder/PHASE_CLOSING.md)) ticked: **P5 40/41**. app-contrast 240, 0 failures. 6 decisions in the [s87 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-09_s87_CLOSE.md).
 
 **Owner after the s87 close (2026-12-09):** pushed `codenametempest14` (`9cd91a2`), confirmed s87 decisions 1–6, **signed off Phase 5**. `PR_DESCRIPTION.md` rewritten for part 2 (s77–s87, since PR #10 `c561203`).
