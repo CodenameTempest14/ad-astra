@@ -1,54 +1,40 @@
-## Phase 5 (part 1): Teacher Assessment Builder, sessions s63–s76
+## Phase 5 (part 2, complete): Teacher Assessment Builder, sessions s77–s87
 
-Merges `codenametempest14` into `main`. **This is a checkpoint in the middle of the phase, not the end of it.** Phase 5 stands at 23 of 40 checklist items. The owner confirmed the decisions of every session in this range (s63–s76) on 2026-12-07. This pull request is the review step before the merge. It follows COLLABORATION.md, which allows "a phase (or a piece of it)".
+Merges `codenametempest14` into `main`. This completes Phase 5. Part 1 (s63–s76) was merged as PR #10 (`c561203`); this pull request carries everything since then. **The owner signed off Phase 5 on 2026-12-09** and confirmed the decisions of every session in this range. After the merge the tag `phase-05-complete` is created (on the owner's yes).
 
 ### What this part delivers
-- **Data:** the migration `Assessments` adds 7 tables: questions, test cases, assessments, their questions and their frozen test cases.
-- **Services:**
-  - `QuestionService` (create, edit, clone, delete; Markdown statements cleaned through Markdig).
-  - `TestCaseService` (visible and hidden tests).
-  - `AssessmentService` (draft → published, with a frozen copy of the questions and tests, D-044).
-  - `ReferenceSolutionService` (checks the reference solution against the tests and generates expected outputs).
-  - `TeacherDashboardService`.
-- **Hidden tests:** they never reach a student view. There is one filter, `TestCaseVisibility.ForStudent`, and the preview goes through the same filter.
-- **Execution engine:** wired into the app once, as one shared `ICodeExecutor` (D-036).
-- **Screens, each with a Playwright target and no Mismatch in 4 themes:**
-  - teacher dashboard (`/`)
-  - assessment list (`/assessments`)
-  - assessment editor (`/assessments/new`, `/assessments/{id}`)
-  - question editor (`/question-bank/new`, `/question-bank/{id}`), with Monaco editing in both directions
-  - assessment preview (`/assessments/{id}/preview`)
-- **Components:** `AppTabs`, `SegmentedControl`, `NumberInput`.
-- **Templates:** five new wireframe templates. The registry has 84 of 84.
+- **Question bank page** (`/question-bank`, P05-UI-07): personal and shared questions, filters (show / difficulty / language / tags), Open / Clone / Delete. It replaces the stand-in.
+- **Assessment rules** (pure rules plus stored settings; nothing calls them for students until P07):
+  - modes that only *suggest* rules (owner ruling s80); the teacher can change every one;
+  - submission limit with a percentage penalty, and feedback release (`SubmissionRules`, `FeedbackRules`);
+  - run limit per question (F-TCH-11b, new migration `AssessmentRunLimit`);
+  - default rules per mode in System settings (F-ADM-12).
+- **Scheduling** (F-TCH-09): an assessment is given to the teacher's classes, each with an opening / closing time (stored in UTC, typed in local time) and a time limit. New editor tab *Classes and schedule*.
+- **Accommodations** (F-TCH-10): extra minutes or an own window per student; `AccommodationRules.Effective` gives P07 one answer. New editor tab *Accommodations*.
+- **Phase close fixes (s86–s87):**
+  - **Security:** Markdown autolinks (`<javascript:...>`) became live links in statements. Fixed in `StatementRenderer`; see `documentation/SECURITY.md` §11.
+  - **Code review:** a student who signs in now sees a neutral placeholder on `/` instead of an error; the dashboard leaves out archived-term windows; a class the admin moved to another teacher no longer blocks schedule saves; a stored time with seconds no longer blocks saving a locked row.
 
 ### Evidence
-- The build is clean (warnings count as errors). In the last full run (s76), **1635 of 1635 tests passed**.
-- Each screen passed its own Playwright comparison with no Mismatch when it was built (dashboard 8/8, list 16/16, editor 24/24, question editor 32/32, preview 12/12). Components passed 4/4 per element.
-- `app-smoke` real-window checks cover creating, saving, editing and previewing an assessment. They also check that code typed into Monaco reaches the database and that hidden test text appears nowhere in the preview.
-- In `app-contrast`, the last run checked 196 combinations with 0 failures.
-- Mutation checks: for each session, deliberately broken code was seen to turn the tests red. The counts are in each Close Report.
+- Build clean (warnings are errors). **`dotnet test`: 1846 of 1846 passed** (s87, log in `documentation/phase-reports/phase-05-teacher-builder/2026-12-09_s87_DOTNET_TEST.log`).
+- **Full Playwright regression (s86): 35 of 35 elements, every state, 4 themes, no Mismatch.** The dashboard's new `student` state passed 12/12 (s87).
+- `app-smoke` (real window): 54 PASS. `app-contrast`: 240 combinations, 0 failures.
+- `/security-review` and `/code-review medium` on the whole Phase 5 diff (`f16c926..HEAD`), with fixes tested first. Mutation checks per session in each Close Report.
 
 ### Where to start reading
-1. The Close Reports of sessions s63–s76 (`documentation/phase-reports/phase-05-teacher-builder/sessions/`). Each lists what was built, the decisions taken and what was run.
-2. `documentation/phases/phase-05-teacher-builder.md`: the checklist, with evidence for each ticked item.
-3. `src/AdAstra.Application/Assessments/`: the assessment, question and test-case services, and `TestCaseVisibility` (in `TestCaseResults.cs`). This is where hidden tests are kept from students.
+1. `documentation/phase-reports/phase-05-teacher-builder/PHASE_CLOSING.md`: what was built, the reviews, known limits, what P07 must do.
+2. `documentation/phases/phase-05-teacher-builder.md`: every item with its evidence.
+3. `src/AdAstra.Application/Assessments/`: `AssessmentService` (schedule, accommodations), `SubmissionRules.cs`, `ModeDefaults.cs`, `StatementRenderer.cs`.
 
 ### Known limits (read these before approving)
-- **The phase is not finished.** Still to do:
-  - the question bank page (P05-UI-07); `/question-bank` is still a stand-in page
-  - modes, scheduling, accommodations, attempt limits and penalty, feedback release (P05-F06–F10)
-  - P05-21, P05-22, and all of the phase closing items
-- **Not run for this pull request:**
-  - the full Playwright regression across every element (P05-CLOSE-01)
-  - `/code-review` and `/security-review` on the whole diff (P05-CLOSE-03)
-  These come at the phase close.
-- Student code is still **not sandboxed** (`documentation/SECURITY.md` section 1).
-- The preview's Run button is disabled until the P07 run service exists.
-- **For Shem:** a database created by an earlier build of this branch, before s68, may still have the old decimal CHECKs. Delete your development database if you ran this branch before s68.
-- Most UI targets were approved by the agent under auto-pilot (`approvedBy` in `design/targets/approved.json`). The owner confirmed them in review.
-- The diff is large (about 870 files). Most of it is design captures and targets (`design/captures`, `design/targets`). The code is in `src/` and `tests/`.
+- **Nothing in Phase 5 has a student caller yet.** P07 must call `AccommodationRules.Effective`, count runs per question, and call `SubmissionRules`, `FeedbackRules` and `TestCaseVisibility.ForStudent`.
+- Three small review findings are carried to P08 (settings messages over two saves, "5.0" counted as a change, a rare crash in the question editor). None harms data.
+- A clone of a shared question copies its reference solution and hidden tests, on purpose (owner decision s66 #3).
+- Student code is still **not sandboxed** (`documentation/SECURITY.md` §1).
+- Most UI targets were approved by the agent under auto-pilot; the owner confirmed them all.
+- The diff is large, mostly design captures and targets (`design/captures`, `design/targets`, including the s86 regression images). The code is in `src/` and `tests/`.
 
 ### After the review
-The merge needs the owner's yes, naming `main`. No phase tag is created: `phase-05-complete` comes only when the whole phase is signed off.
+The merge needs the owner's yes, naming `main`. Then the tag `phase-05-complete` on the merge commit, pushed only on the owner's yes.
 
 🤖 Generated with [Claude Code](https://claude.com/claude-code)

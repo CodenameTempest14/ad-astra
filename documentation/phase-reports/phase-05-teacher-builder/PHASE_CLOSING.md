@@ -1,4 +1,4 @@
-# Phase 05 — Teacher Assessment Builder — Closing Report — 2026-12-09 (written s87; owner sign-off pending)
+# Phase 05 — Teacher Assessment Builder — Closing Report — 2026-12-09 (written s87; **signed off by the owner 2026-12-09**, s87; merge and tag pending)
 
 [P05 · Teacher Assessment Builder · 40/41 done · 0 blocked · templates 84/84 · unverified 0]
 
@@ -38,10 +38,10 @@ Written for: the owner, who reviews and signs off the phase, and Shem, who revie
   - Code-review nits 5–7 above.
 - **Carried into the next phases:** **P07 must** call `AccommodationRules.Effective` per student, count runs per student per question and refuse the one over the limit, call `SubmissionRules` (limit and penalty), `FeedbackRules.MayShow` and `TestCaseVisibility.ForStudent`, and replace the student placeholder on `/`. **P08:** nits 5–7; a CSP; the long-standing load-test flake. **P06:** the host builds an `Actor` per request, so the same Guard and refusal table apply.
 - **Which parts were actually run, and what is uncertain:** **Run:** build (0 warnings), the full `dotnet test`, the 35-element regression (s86) and the dashboard re-pass (s87), app-smoke and app-contrast (s87), the security and code reviews (s86), the four fixes' tests red first and their mutations. **Uncertain:** (1) code-review bugs 3 and 4 were reproduced only in tests (no real-window run with a moved class or a time with seconds: the screen cannot make such a time); (2) the real-window student check was not seen failing against the old code (its view-model test was); (3) Markdig autolink forms beyond the ones tested; (4) the decisions of s86/s87 taken by the agent under auto-pilot until the owner confirms them.
-- **Owner walkthrough:** not yet. Suggested: sign in as a teacher, build a question with a hidden test, check its solution, put it in an assessment, give it to a class with a window, add an accommodation, preview, publish; then sign in as a student and see the placeholder.
-- **Decisions still open for the owner's review:** the s87 decisions (in the [s87 Close Report](sessions/2026-12-09_s87_CLOSE.md)), including the `teacher-dashboard` `student` state and nits 5–7 carried to P08.
-- **Owner sign-off:** pending.
-- **Git tag:** `phase-05-complete` — after the sign-off and the merge into `main` through a pull request Shem reviews (CLOSE-06).
+- **Owner walkthrough:** not done before the sign-off (the owner signed off on the reports). Suggested: sign in as a teacher, build a question with a hidden test, check its solution, put it in an assessment, give it to a class with a window, add an accommodation, preview, publish; then sign in as a student and see the placeholder.
+- **Decisions still open for the owner's review:** none. The s87 decisions 1–6 (in the [s87 Close Report](sessions/2026-12-09_s87_CLOSE.md)), including the `teacher-dashboard` `student` state and nits 5–7 carried to P08, were confirmed by the owner on 2026-12-09 with the sign-off.
+- **Owner sign-off:** **approved by the owner, 2026-12-09 (s87)**, with the s87 decisions 1–6 confirmed. Branch `codenametempest14` pushed at `9cd91a2` on the owner's yes.
+- **Git tag:** `phase-05-complete` — after the merge into `main` through the pull request Shem reviews (CLOSE-06 is ticked then). Description: [PR_DESCRIPTION.md](PR_DESCRIPTION.md).
 
 ## Phase report
 ```
