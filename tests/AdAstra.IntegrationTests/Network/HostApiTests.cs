@@ -781,4 +781,231 @@ public sealed class HostApiTests : IAsyncLifetime
         Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
         Assert.Empty(Drafts());
     }
+
+    // ---- submit (s97): one question's code handed in, idempotent per attempt (D-048) ---------------------------
+
+    private Task<HttpResponseMessage> PostSubmit(string? token, long attemptId, int position, string code, Guid key, string? labPc = Pc) =>
+        PostSubmitRaw(token, JsonSerializer.Serialize(new SubmitRequest(attemptId, position, code, key), JsonSerializerOptions.Web), labPc);
+
+    private Task<HttpResponseMessage> PostSubmitRaw(string? token, string body, string? labPc = Pc)
+    {
+        var request = HostTestServer.WithSession(HttpMethod.Post, HostApi.Submissions, token, labPc);
+        request.Content = new StringContent(body, Encoding.UTF8, "application/json");
+        return _host.Client.SendAsync(request, Ct);
+    }
+
+    private List<Submission> Submissions()
+    {
+        using var db = _bed.Factory.Create();
+        return db.Submissions.ToList();
+    }
+
+    private void LimitSubmissionsTo(long attemptId, int max)
+    {
+        using var db = _bed.Factory.Create();
+        var assessment = db.Attempts.Single(a => a.Id == attemptId).AssessmentId;
+        db.Assessments.Single(a => a.Id == assessment).MaxSubmissions = max;
+        db.SaveChanges();
+    }
+
+    [Fact]
+    public async Task Submit_answers_200_with_a_receipt_never_cached_and_the_same_key_again_gets_the_same_receipt()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        _bed.Clock.Advance(TimeSpan.FromMinutes(2));
+        var key = Guid.NewGuid();
+
+        using var response = await PostSubmit(token, attempt, 1, "print(1)", key);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("no-store", response.Headers.CacheControl?.ToString() ?? "");
+        var row = Assert.Single(Submissions());
+        var t0 = AcademicTestBed.T0.UtcDateTime;
+        Assert.Equal(new SubmissionReceipt(row.Id, 1, t0.AddMinutes(2)), await response.Content.ReadFromJsonAsync<SubmissionReceipt>(JsonSerializerOptions.Web, Ct));
+        Assert.Equal((attempt, "print(1)", key, SubmissionStatus.Queued), (row.AttemptId, row.Code, row.IdempotencyKey, row.Status));
+
+        _bed.Clock.Advance(TimeSpan.FromMinutes(1));
+        using var again = await PostSubmit(token, attempt, 1, "print(1)", key);
+        Assert.Equal(HttpStatusCode.OK, again.StatusCode);
+        Assert.Equal(await response.Content.ReadAsStringAsync(Ct), await again.Content.ReadAsStringAsync(Ct));
+        Assert.Single(Submissions());
+    }
+
+    [Fact]
+    public async Task Submit_to_another_students_attempt_or_an_unknown_question_gets_one_404_AttemptNotFound()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        AddAccount("student2", UserStatus.Active, Role.Student);
+        using var signIn = await _host.SignInAsync("student2", Password);
+        var otherToken = (await signIn.Content.ReadFromJsonAsync<SignInResponse>(JsonSerializerOptions.Web, Ct))!.Token;
+
+        using var unknownQuestion = await PostSubmit(token, attempt, 2, "x", Guid.NewGuid());
+        using var unknownAttempt = await PostSubmit(token, attempt + 1000, 1, "x", Guid.NewGuid());
+        using var notYours = await PostSubmit(otherToken, attempt, 1, "x", Guid.NewGuid());
+
+        Assert.Equal(HttpStatusCode.NotFound, unknownQuestion.StatusCode);
+        Assert.Equal(new HostRefusal(HostRefusalCodes.AttemptNotFound, "This attempt is not available to you."), await RefusalOf(unknownQuestion));
+        var body = await unknownQuestion.Content.ReadAsStringAsync(Ct);
+        Assert.Equal((HttpStatusCode.NotFound, body), (unknownAttempt.StatusCode, await unknownAttempt.Content.ReadAsStringAsync(Ct)));
+        Assert.Equal((HttpStatusCode.NotFound, body), (notYours.StatusCode, await notYours.Content.ReadAsStringAsync(Ct)));
+        Assert.Empty(Submissions());
+    }
+
+    [Fact]
+    public async Task Submit_at_the_deadline_gets_409_AssessmentEnded()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        _bed.Clock.Advance(TimeSpan.FromMinutes(45));
+
+        using var response = await PostSubmit(token, attempt, 1, "too late", Guid.NewGuid());
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(new HostRefusal(HostRefusalCodes.AssessmentEnded, "This assessment has ended."), await RefusalOf(response));
+        Assert.Empty(Submissions());
+    }
+
+    [Fact]
+    public async Task Submit_over_the_limit_gets_409_SubmissionLimitReached()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        LimitSubmissionsTo(attempt, 1);
+        using var first = await PostSubmit(token, attempt, 1, "a", Guid.NewGuid());
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+
+        using var response = await PostSubmit(token, attempt, 1, "b", Guid.NewGuid());
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(new HostRefusal(HostRefusalCodes.SubmissionLimitReached, "You have used all your submissions for this question."), await RefusalOf(response));
+        Assert.Single(Submissions());
+    }
+
+    [Fact]
+    public async Task Submit_with_a_used_key_for_other_code_gets_409_IdempotencyKeyReused()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        var key = Guid.NewGuid();
+        using var first = await PostSubmit(token, attempt, 1, "a", key);
+        Assert.Equal(HttpStatusCode.OK, first.StatusCode);
+
+        using var response = await PostSubmit(token, attempt, 1, "b", key);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(new HostRefusal(HostRefusalCodes.IdempotencyKeyReused, "This submission does not match the one sent before it. Submit again."), await RefusalOf(response));
+        Assert.Equal("a", Assert.Single(Submissions()).Code);
+    }
+
+    [Fact]
+    public async Task Submit_with_code_one_character_over_the_limit_gets_413_CodeTooLong()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+
+        using var response = await PostSubmit(token, attempt, 1, new string('a', 50_001), Guid.NewGuid());
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.Equal(new HostRefusal(HostRefusalCodes.CodeTooLong, "Your code is too long: at most 50,000 characters."), await RefusalOf(response));
+        Assert.Empty(Submissions());
+    }
+
+    [Fact]
+    public async Task Submit_receives_a_full_length_program_even_when_every_character_is_escaped_in_json()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        var code = new string('\u0001', 50_000);                              // sent as \u0001: six bytes each
+        var body = JsonSerializer.Serialize(new SubmitRequest(attempt, 1, code, Guid.NewGuid()), JsonSerializerOptions.Web);
+        Assert.True(Encoding.UTF8.GetByteCount(body) > 300_000);
+
+        using var response = await PostSubmitRaw(token, body);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(code, Assert.Single(Submissions()).Code);
+    }
+
+    [Fact]
+    public async Task Submit_with_a_body_over_its_limit_gets_413_TooLarge_and_writes_nothing()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        // A valid submission padded with spaces past the limit: only the size can refuse it.
+        var body = JsonSerializer.Serialize(new SubmitRequest(attempt, 1, "x", Guid.NewGuid()), JsonSerializerOptions.Web) + new string(' ', HostApi.MaxSubmitBodyBytes);
+
+        using var response = await PostSubmitRaw(token, body);
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.TooLarge, (await RefusalOf(response)).Code);
+        Assert.Empty(Submissions());
+    }
+
+    [Theory]
+    [MemberData(nameof(BadSessions))]
+    public async Task Submit_without_its_own_session_gets_401_SignedOut_and_writes_nothing(string how)
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        var body = JsonSerializer.Serialize(new SubmitRequest(attempt, 1, "x", Guid.NewGuid()), JsonSerializerOptions.Web);
+        using var request = how switch
+        {
+            "no token" => HostTestServer.WithSession(HttpMethod.Post, HostApi.Submissions, null),
+            "unknown token" => HostTestServer.WithSession(HttpMethod.Post, HostApi.Submissions, token[..^1] + (token[^1] == 'A' ? 'B' : 'A')),
+            "other lab PC" => HostTestServer.WithSession(HttpMethod.Post, HostApi.Submissions, token, "LAB-08"),
+            "no lab PC header" => HostTestServer.WithSession(HttpMethod.Post, HostApi.Submissions, token, labPc: null),
+            _ => HostTestServer.WithSession(HttpMethod.Post, HostApi.Submissions, null),
+        };
+        if (how == "not Bearer") request.Headers.TryAddWithoutValidation("Authorization", "Digest " + token);
+        request.Content = new StringContent(body, Encoding.UTF8, "application/json");
+
+        using var response = await _host.Client.SendAsync(request, Ct);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("Bearer", Assert.Single(response.Headers.WwwAuthenticate).Scheme);
+        Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
+        Assert.Empty(Submissions());
+        // Refused at the session check: the service was never asked (it would audit a refusal of its own).
+        using var db = _bed.Factory.Create();
+        Assert.DoesNotContain(db.AuditEvents.ToList(), e => e.Action == AttemptService.SubmitAction);
+    }
+
+    [Fact]
+    public async Task Submit_checks_the_session_before_it_reads_the_body()
+    {
+        using var response = await PostSubmitRaw(null, "not json");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("not json")]
+    [InlineData("[]")]
+    [InlineData("{\"attemptId\": 1, \"questionPosition\": 1, \"idempotencyKey\": \"6f1c2a52-8a43-4f55-9d0e-2f4b8f0f3c11\"}")]
+    [InlineData("{\"attemptId\": 1, \"questionPosition\": 1, \"code\": null, \"idempotencyKey\": \"6f1c2a52-8a43-4f55-9d0e-2f4b8f0f3c11\"}")]
+    [InlineData("{\"attemptId\": 1, \"questionPosition\": 1, \"code\": \"x\"}")]
+    [InlineData("{\"attemptId\": 1, \"questionPosition\": 1, \"code\": \"x\", \"idempotencyKey\": \"00000000-0000-0000-0000-000000000000\"}")]
+    [InlineData("{\"attemptId\": 1, \"questionPosition\": 1, \"code\": \"x\", \"idempotencyKey\": \"not a key\"}")]
+    public async Task Submit_with_a_body_that_is_not_a_submission_gets_400_and_writes_nothing(string body)
+    {
+        var (token, _) = await StartedAttemptAsync();
+
+        using var response = await PostSubmitRaw(token, body);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.BadRequest, (await RefusalOf(response)).Code);
+        Assert.Empty(Submissions());
+    }
+
+    [Fact]
+    public async Task Submit_of_a_student_deactivated_after_sign_in_gets_401()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        using (var db = _bed.Factory.Create())
+        {
+            db.Users.Single(u => u.Id == _student).Status = UserStatus.Deactivated;
+            db.SaveChanges();
+        }
+
+        using var response = await PostSubmit(token, attempt, 1, "x", Guid.NewGuid());
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
+        Assert.Empty(Submissions());
+    }
 }

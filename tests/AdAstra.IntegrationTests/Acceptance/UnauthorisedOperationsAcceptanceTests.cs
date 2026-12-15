@@ -130,6 +130,7 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
         ["MyAssessmentsService.ListAsync"] = new(Allowed.StudentsOnly, (t, a) => t._bed.MyAssessments.ListAsync(a)),
         ["AttemptService.StartAsync"] = new(Allowed.StudentsOnly, (t, a) => t._bed.Attempts.StartAsync(a, 1)),
         ["AttemptService.SaveDraftAsync"] = new(Allowed.StudentsOnly, (t, a) => t._bed.Attempts.SaveDraftAsync(a, new AdAstra.Application.Network.SaveDraftRequest(1, 1, "x"))),
+        ["AttemptService.SubmitAsync"] = new(Allowed.StudentsOnly, (t, a) => t._bed.Attempts.SubmitAsync(a, new AdAstra.Application.Network.SubmitRequest(1, 1, "x", Guid.NewGuid()))),
 
         // ---- own password (ChangeOwnPassword; every role has it, nobody signed in does not)
         ["AuthenticationService.ChangePasswordAsync"] = new(Allowed.AnyoneSignedIn, (t, a) => t._bed.Auth.ChangePasswordAsync(a, StudentPassword, NewPassword)),

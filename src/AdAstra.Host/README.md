@@ -8,6 +8,6 @@ the SQLite database. References Application only; endpoints call Application ser
 - `HostServer` — starts and stops Kestrel on a given address and port with a given certificate. It always serves
   `GET /api/ping`; given `HostServices`, it also serves the student API.
 - `HostEndpoints` — the student API (P06-08), added endpoint by endpoint, each one inside the hidden-data contract
-  test (D-049). So far: `POST /api/sign-in`, `POST /api/sign-out` (s93), `GET /api/my-assessments` (s94) `POST /api/attempts` (s95: start or resume an attempt) and `PUT /api/drafts` (s96: save a draft). Each endpoint reads the request, calls one
+  test (D-049). So far: `POST /api/sign-in`, `POST /api/sign-out` (s93), `GET /api/my-assessments` (s94) `POST /api/attempts` (s95: start or resume an attempt), `PUT /api/drafts` (s96: save a draft) and `POST /api/submissions` (s97: submit, idempotent per attempt). Each endpoint reads the request, calls one
   Application service and writes its answer; every refusal is one `HostRefusal` with a fixed sentence per code;
   session calls read `Authorization: Bearer` + `X-AdAstra-Lab-Pc` (SECURITY.md §12).

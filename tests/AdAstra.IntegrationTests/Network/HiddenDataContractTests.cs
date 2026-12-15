@@ -185,6 +185,12 @@ public sealed class HiddenDataContractTests : IDisposable
         save.Content = JsonContent.Create(new SaveDraftRequest(started.AttemptId, started.Questions[0].Position, "print(1)"), options: JsonSerializerOptions.Web);
         var saved = await ReadAsync<DraftSavedResponse>(await host.Client.SendAsync(save, TestContext.Current.CancellationToken));
         Assert.Equal(now, saved.SavedUtc);
+
+        // s97: submit over the link, into the sentinel attempt; its audit row is searched too.
+        using var submit = HostTestServer.WithSession(HttpMethod.Post, HostApi.Submissions, signIn.Token);
+        submit.Content = JsonContent.Create(new SubmitRequest(started.AttemptId, started.Questions[0].Position, "print(1)", Guid.NewGuid()), options: JsonSerializerOptions.Web);
+        var receipt = await ReadAsync<SubmissionReceipt>(await host.Client.SendAsync(submit, TestContext.Current.CancellationToken));
+        Assert.Equal((1, now), (receipt.SubmissionNumber, receipt.ReceivedUtc));
         AssertNoSentinelInAudit();
 
         return new Dictionary<Type, (string, IHostResponse)>
@@ -195,7 +201,7 @@ public sealed class HiddenDataContractTests : IDisposable
             [typeof(HostRefusal)] = ("Endpoint", refusal),
             [typeof(MyAssessmentsResponse)] = ("Endpoint", myAssessments),
             [typeof(DraftSavedResponse)] = ("Endpoint", saved),
-            [typeof(SubmissionReceipt)] = ("PendingEndpoint", new SubmissionReceipt(1, 1, now)),
+            [typeof(SubmissionReceipt)] = ("Endpoint", receipt),
             [typeof(ResultsResponse)] = ("PendingEndpoint", new ResultsResponse(attempt.AttemptId, [new(1, 5m, null, 1, 1, null, 2)])),
         };
     }

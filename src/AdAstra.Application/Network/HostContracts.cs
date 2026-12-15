@@ -29,6 +29,8 @@ public static class HostApi
     public const string Attempts = "/api/attempts";
     /// <summary>PUT a <see cref="SaveDraftRequest"/>: keeps (overwrites) one question's code of the student's attempt (s96).</summary>
     public const string Drafts = "/api/drafts";
+    /// <summary>POST a <see cref="SubmitRequest"/>: hands in one question's code; the same key again returns the first receipt (s97, D-048).</summary>
+    public const string Submissions = "/api/submissions";
 
     /// <summary>The lab PC's name (<see cref="LabPcName"/>) on every call that carries a token; the session is bound to it.</summary>
     public const string LabPcHeader = "X-AdAstra-Lab-Pc";
@@ -45,6 +47,9 @@ public static class HostApi
     /// (<c>\u0001</c>), plus the other fields: the code's own limit is then checked by the service (CodeTooLong).
     /// </summary>
     public const int MaxDraftBodyBytes = 6 * QuestionRules.MaxCodeLength + 4096;
+
+    /// <summary>A submission body larger than this is refused unread (413): the draft's room, for the same code.</summary>
+    public const int MaxSubmitBodyBytes = MaxDraftBodyBytes;
 }
 
 /// <summary>The code words of <see cref="HostRefusal"/>. A lab PC acts on the code; the message is for the student.</summary>
@@ -74,6 +79,10 @@ public static class HostRefusalCodes
     public const string AttemptNotFound = "AttemptNotFound";
     /// <summary>413. The code is longer than <see cref="QuestionRules.MaxCodeLength"/> characters.</summary>
     public const string CodeTooLong = "CodeTooLong";
+    /// <summary>409. Every submission the assessment allows for this question has been made.</summary>
+    public const string SubmissionLimitReached = "SubmissionLimitReached";
+    /// <summary>409. The idempotency key was used in this attempt for another question or other code: send it with a new key.</summary>
+    public const string IdempotencyKeyReused = "IdempotencyKeyReused";
 }
 
 // ---- requests (lab PC → host) --------------------------------------------------------------------------------

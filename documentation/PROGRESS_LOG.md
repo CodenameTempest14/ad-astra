@@ -988,3 +988,13 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems:** the first mutation run took ~5 min per mutation; stopping it left mutation D16 in the source, found by a marker check and restored by hand before any build or commit; runner fixed.
 - **Decisions:** 10 in the Close Report (owner reviews).
 - **Next steps:** s97: push question; spike 3 result (owner re-run); submit, test first, Opus 5.5. Close Report: [s96](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s96_CLOSE.md).
+
+## 2026-12-15 — P06 s97: submit service and endpoint
+[P06 · Classroom Network and Host Service · 7/48 done · 0 blocked · templates 84/84 · unverified 0]
+
+- **Status:** Completed (plan step 5 fifth slice; no tick, P6 7/48). Auto-pilot; owner-only phase.
+- **Changes made:** `AttemptService.SubmitAsync` (ownership first; a re-sent key returns the first receipt before deadline / Closed / limit, else `KeyReused` for other code or question; `Ended`, `CodeTooLong`, `LimitReached` per question via `SubmissionRules.CheckNext`; numbered from 1 per question; Queued + `Submit` audit row in one transaction; Ended / LimitReached audited Refused; races settled by the unique indexes and a read-again loop); `Submissions` in `IAppDbContext`; `POST /api/submissions` (session before body, 200 for new and re-sent, `SubmissionLimitReached`, `IdempotencyKeyReused`, 400 for missing code or key); hidden-data contract case now a real call; refusal table; docs.
+- **Build/tests run:** red first (30/36 service, 23/23 endpoint); 43 mutation runs (41 red, 0 survived, 2 did not build, covered by S27); clean build 0 warnings; `dotnet test` 2236/2238 (2 P3 timing tests under load, 9/9 alone); app-smoke OK.
+- **Problems:** the Stop hook's build collided with the background mutation runner (MSB3027, no result affected); a shell-escaped edit of the runner broke a string (fixed with the editor).
+- **Decisions:** 11 in the Close Report (owner reviews).
+- **Next steps:** s98: push question; results, test first, Opus 5.5. Close Report: [s97](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s97_CLOSE.md).

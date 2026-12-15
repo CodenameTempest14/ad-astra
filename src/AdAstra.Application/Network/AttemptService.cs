@@ -49,6 +49,33 @@ public sealed record SaveDraftResult(DraftSavedResponse? Saved, SaveDraftError? 
     internal static readonly SaveDraftResult CodeTooLong = new(null, SaveDraftError.CodeTooLong);
 }
 
+/// <summary>Why a submission was not received (s97).</summary>
+public enum SubmitError
+{
+    /// <summary>Not this student's attempt (unknown, another student's, no longer given to them) or no such question in it.</summary>
+    NotFound,
+    /// <summary>The attempt is over: its stored deadline is reached, it is no longer in progress, or the assessment was closed.</summary>
+    Ended,
+    /// <summary>The code is longer than <see cref="QuestionRules.MaxCodeLength"/> characters.</summary>
+    CodeTooLong,
+    /// <summary>Every submission the assessment allows for this question has been made (<see cref="SubmissionRules.CheckNext"/>).</summary>
+    LimitReached,
+    /// <summary>The idempotency key was already used in this attempt for another question or other code: a lab PC fault.</summary>
+    KeyReused,
+}
+
+/// <summary>The receipt (a new submission, or the first one again for a re-sent key), or why not.</summary>
+public sealed record SubmitResult(SubmissionReceipt? Receipt, SubmitError? Error)
+{
+    public bool Succeeded => Error is null;
+
+    internal static readonly SubmitResult NotFound = new(null, SubmitError.NotFound);
+    internal static readonly SubmitResult Ended = new(null, SubmitError.Ended);
+    internal static readonly SubmitResult CodeTooLong = new(null, SubmitError.CodeTooLong);
+    internal static readonly SubmitResult LimitReached = new(null, SubmitError.LimitReached);
+    internal static readonly SubmitResult KeyReused = new(null, SubmitError.KeyReused);
+}
+
 /// <summary>
 /// P6 plan step 5 (s95): a student starts, or comes back to, their attempt at an assessment (<c>POST /api/attempts</c>,
 /// P06-08). The first student data the host writes. The rules:
@@ -74,6 +101,137 @@ public sealed class AttemptService(IAppDbContextFactory factory, Guard guard, Ti
 {
     public const string StartAction = "StartAttempt";
     public const string SaveDraftAction = "SaveDraft";
+    public const string SubmitAction = "Submit";
+
+    /// <summary>How often a submission that lost its number to another one reads again before giving up (one student's own requests).</summary>
+    private const int SubmitRounds = 10;
+
+    /// <summary>
+    /// s97: hand in one question's code of the student's own attempt (D-048). The rules, in order:
+    /// <list type="bullet">
+    /// <item>Students only (<see cref="Permission.TakeAssessments"/>). A null code or an empty key is a programming error:
+    /// a lab PC that forgot the key would otherwise fold all its submissions into one.</item>
+    /// <item>The same lookup as a draft: the caller's own attempt, still given to them, a question it has; else NotFound.
+    /// It comes first, so a key never answers for anyone else's attempt.</item>
+    /// <item>A key already used in this attempt returns the FIRST receipt, before the deadline and the limit are looked
+    /// at: a retry of a submission made in time is never refused because the link came back late. The same key for
+    /// another question or other code is a lab PC fault: KeyReused.</item>
+    /// <item>A Closed assessment, an attempt no longer in progress, or the STORED deadline reached = Ended.</item>
+    /// <item>At most <see cref="QuestionRules.MaxCodeLength"/> characters, else CodeTooLong.</item>
+    /// <item>The number is the submissions made for this question + 1; the assessment's frozen <c>MaxSubmissions</c>
+    /// through <see cref="SubmissionRules.CheckNext"/>, else LimitReached.</item>
+    /// <item>The row (Queued, host time) and one Succeeded audit row in one transaction. Ended and LimitReached write a
+    /// Refused audit row: a hand-in that did not count is something a teacher may be asked about.</item>
+    /// </list>
+    /// Two requests at once: the database's unique keys decide. One that loses on the key returns the winner's receipt;
+    /// one that loses its number reads again and takes the next one, the limit checked again.
+    /// </summary>
+    public async Task<SubmitResult> SubmitAsync(Actor? actor, SubmitRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        await guard.RequireAsync(actor, Permission.TakeAssessments, SubmitAction);
+        ArgumentNullException.ThrowIfNull(request.Code);
+        if (request.IdempotencyKey == Guid.Empty)
+            throw new ArgumentException("A submission needs an idempotency key chosen by the lab PC.", nameof(request));
+        var me = actor!.UserId;
+        var now = clock.GetUtcNow().UtcDateTime;
+
+        for (var round = 1; round <= SubmitRounds; round++)
+        {
+            Submission row;
+            using (var db = factory.Create())
+            {
+                var attempt = await db.Attempts.AsNoTracking().SingleOrDefaultAsync(a => a.Id == request.AttemptId && a.StudentUserId == me);
+                if (attempt is null) return SubmitResult.NotFound;
+                var window = (await StudentWindows.ForAsync(db, me, now, Takeable, attempt.AssessmentId)).SingleOrDefault();
+                if (window is null) return SubmitResult.NotFound;
+                var question = await db.AssessmentQuestions.AsNoTracking()
+                    .Where(q => q.AssessmentId == attempt.AssessmentId && q.Position == request.QuestionPosition)
+                    .Select(q => (long?)q.Id).SingleOrDefaultAsync();
+                if (question is null) return SubmitResult.NotFound;
+
+                var earlier = await db.Submissions.AsNoTracking()
+                    .SingleOrDefaultAsync(s => s.AttemptId == attempt.Id && s.IdempotencyKey == request.IdempotencyKey);
+                if (earlier is not null) return Resent(earlier, question.Value, request.Code);
+
+                if (window.Status == AssessmentStatus.Closed || !IsRunning(attempt, now))
+                    return await RefusedAsync(db, me, attempt.Id, now, $"question {request.QuestionPosition}: ended", SubmitResult.Ended);
+                if (request.Code.Length > QuestionRules.MaxCodeLength) return SubmitResult.CodeTooLong;
+
+                var made = await db.Submissions.CountAsync(s => s.AttemptId == attempt.Id && s.AssessmentQuestionId == question.Value);
+                var max = await db.Assessments.Where(a => a.Id == attempt.AssessmentId).Select(a => a.MaxSubmissions).SingleAsync();
+                var next = SubmissionRules.CheckNext(max, made);
+                if (!next.Allowed)
+                    return await RefusedAsync(db, me, attempt.Id, now, $"question {request.QuestionPosition}: limit reached", SubmitResult.LimitReached);
+
+                row = new Submission
+                {
+                    AttemptId = attempt.Id,
+                    AssessmentQuestionId = question.Value,
+                    Number = next.SubmissionNumber,
+                    Code = request.Code,
+                    IdempotencyKey = request.IdempotencyKey,
+                    ReceivedUtc = now,
+                };
+            }
+
+            using (var db = factory.Create())
+            {
+                // One transaction: the submission and its audit row are kept together or not at all.
+                using var transaction = await db.Database.BeginTransactionAsync();
+                db.Submissions.Add(row);
+                try
+                {
+                    await db.SaveChangesAsync();
+                }
+                catch (DbUpdateException)
+                {
+                    // Another request won by a hair: it took this key (the next round finds it and answers with its
+                    // receipt) or this number (the next round counts it and takes the next number, or hits the limit).
+                    continue;
+                }
+
+                db.AuditEvents.Add(new AuditEvent
+                {
+                    OccurredUtc = now,
+                    ActorUserId = me,
+                    Action = SubmitAction,
+                    TargetType = "Submission",
+                    TargetId = row.Id.ToString(CultureInfo.InvariantCulture),
+                    Outcome = AuditOutcome.Succeeded,
+                    Details = string.Create(CultureInfo.InvariantCulture,
+                        $"attempt {row.AttemptId}, question {request.QuestionPosition}, number {row.Number}"),
+                });
+                await db.SaveChangesAsync();
+                await transaction.CommitAsync();
+                return new SubmitResult(new SubmissionReceipt(row.Id, row.Number, row.ReceivedUtc), null);
+            }
+        }
+
+        throw new InvalidOperationException($"The submission lost its number {SubmitRounds} times in a row.");
+    }
+
+    /// <summary>The first receipt for a re-sent key, if it is the same hand-in (same question, same code).</summary>
+    private static SubmitResult Resent(Submission earlier, long questionRowId, string code) =>
+        earlier.AssessmentQuestionId == questionRowId && string.Equals(earlier.Code, code, StringComparison.Ordinal)
+            ? new SubmitResult(new SubmissionReceipt(earlier.Id, earlier.Number, earlier.ReceivedUtc), null)
+            : SubmitResult.KeyReused;
+
+    private static async Task<SubmitResult> RefusedAsync(IAppDbContext db, long me, long attemptId, DateTime now, string details, SubmitResult answer)
+    {
+        db.AuditEvents.Add(new AuditEvent
+        {
+            OccurredUtc = now,
+            ActorUserId = me,
+            Action = SubmitAction,
+            TargetType = "Attempt",
+            TargetId = attemptId.ToString(CultureInfo.InvariantCulture),
+            Outcome = AuditOutcome.Refused,
+            Details = details,
+        });
+        await db.SaveChangesAsync();
+        return answer;
+    }
 
     /// <summary>
     /// s96: keep the code of one question of the student's own attempt (autosave). The rules, in order:

@@ -13,7 +13,7 @@ namespace AdAstra.Host;
 public sealed record HostServices(NetworkSessionService Sessions, MyAssessmentsService MyAssessments, AttemptService Attempts);
 
 /// <summary>
-/// The student API (P6 plan step 5; s93: sign-in and sign-out; s94: my assessments; s95: start attempt; s96: save draft). Every endpoint is a thin translation: read the
+/// The student API (P6 plan step 5; s93: sign-in and sign-out; s94: my assessments; s95: start attempt; s96: save draft; s97: submit). Every endpoint is a thin translation: read the
 /// request, call ONE Application service (which holds every rule, D-047), write its answer. Rules of the translation:
 /// <list type="bullet">
 /// <item>Bodies are JSON with the web defaults (camelCase). Only <see cref="IHostResponse"/> types are written (D-049).</item>
@@ -44,6 +44,10 @@ public static class HostEndpoints
     private static readonly HostRefusal AttemptNotFound = new(HostRefusalCodes.AttemptNotFound, "This attempt is not available to you.");
     private static readonly HostRefusal CodeTooLong = new(HostRefusalCodes.CodeTooLong,
         string.Create(CultureInfo.InvariantCulture, $"Your code is too long: at most {QuestionRules.MaxCodeLength:N0} characters."));
+    private static readonly HostRefusal SubmissionLimitReached = new(HostRefusalCodes.SubmissionLimitReached,
+        "You have used all your submissions for this question.");
+    private static readonly HostRefusal IdempotencyKeyReused = new(HostRefusalCodes.IdempotencyKeyReused,
+        "This submission does not match the one sent before it. Submit again.");
 
     public static void Map(WebApplication app, HostServices services)
     {
@@ -57,6 +61,43 @@ public static class HostEndpoints
         app.MapGet(HostApi.MyAssessments, (Delegate)((HttpContext http) => MyAssessmentsAsync(http, services)));
         app.MapPost(HostApi.Attempts, (Delegate)((HttpContext http) => StartAttemptAsync(http, services)));
         app.MapPut(HostApi.Drafts, (Delegate)((HttpContext http) => SaveDraftAsync(http, services)));
+        app.MapPost(HostApi.Submissions, (Delegate)((HttpContext http) => SubmitAsync(http, services)));
+    }
+
+    /// <summary>
+    /// s97: hand in one question's code (D-048). POST, because each new key is a new submission; the same key again is
+    /// safe and answers 200 with the FIRST receipt, so a lab PC retries until it has a 200 or a refusal. Session before
+    /// body. 404 for anything that is not the student's own attempt or question (one answer); 409 when the attempt is
+    /// over, the limit is used up, or the key was used for something else; 413 for code or body over its limit. A
+    /// missing code or key (the empty key a missing field would read as) is 400: the service is not asked.
+    /// </summary>
+    private static async Task<IResult> SubmitAsync(HttpContext http, HostServices services)
+    {
+        NoStore(http);
+        var (token, labPc) = SessionOf(http.Request);
+        var actor = await services.Sessions.AuthenticateAsync(token, labPc);
+        if (actor is null) return NotSignedIn(http);
+
+        var (request, problem) = await ReadAsync<SubmitRequest>(http, HostApi.MaxSubmitBodyBytes);
+        if (request is null) return problem!;
+        if (request.Code is null || request.IdempotencyKey == Guid.Empty) return Json(BadRequest, StatusCodes.Status400BadRequest);
+        try
+        {
+            var result = await services.Attempts.SubmitAsync(actor, request);
+            return result.Error switch
+            {
+                null => Json(result.Receipt!, StatusCodes.Status200OK),
+                SubmitError.Ended => Json(AssessmentEnded, StatusCodes.Status409Conflict),
+                SubmitError.LimitReached => Json(SubmissionLimitReached, StatusCodes.Status409Conflict),
+                SubmitError.KeyReused => Json(IdempotencyKeyReused, StatusCodes.Status409Conflict),
+                SubmitError.CodeTooLong => Json(CodeTooLong, StatusCodes.Status413PayloadTooLarge),
+                _ => Json(AttemptNotFound, StatusCodes.Status404NotFound),
+            };
+        }
+        catch (NotAuthorizedException)
+        {
+            return NotSignedIn(http);   // the account changed after the session check (see MyAssessmentsAsync)
+        }
     }
 
     /// <summary>

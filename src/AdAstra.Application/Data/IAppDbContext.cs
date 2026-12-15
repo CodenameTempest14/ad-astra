@@ -43,6 +43,7 @@ public interface IAppDbContext : IDisposable
     DbSet<ClientSession> ClientSessions { get; }
     DbSet<Attempt> Attempts { get; }
     DbSet<Draft> Drafts { get; }
+    DbSet<Submission> Submissions { get; }
 
     /// <summary>Saves every pending change in one transaction.</summary>
     int SaveChanges();
