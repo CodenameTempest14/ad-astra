@@ -1,5 +1,6 @@
 using System.Net;
 using System.Security.Cryptography.X509Certificates;
+using AdAstra.Application.Network;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Hosting;
 using Microsoft.AspNetCore.Hosting.Server;
@@ -66,7 +67,4 @@ public sealed class HostServer : IAsyncDisposable
         await _app.StopAsync().ConfigureAwait(false);
         await _app.DisposeAsync().ConfigureAwait(false);
     }
-
-    /// <summary>Answer of <c>GET /api/ping</c>: lets a lab PC check it reached an Ad Astra host.</summary>
-    private sealed record PingResponse(string Service);
 }

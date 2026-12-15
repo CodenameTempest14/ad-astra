@@ -1,0 +1,178 @@
+using System.Text.Json;
+using AdAstra.Application.Accounts;
+using AdAstra.Application.Assessments;
+using AdAstra.Application.Execution;
+using AdAstra.Application.Network;
+using AdAstra.Domain;
+using AdAstra.IntegrationTests.Academic;
+using Microsoft.EntityFrameworkCore;
+using Xunit;
+
+namespace AdAstra.IntegrationTests.Network;
+
+/// <summary>
+/// D-049, the sentinel half of the hidden-data contract (P06-09 grows from here). A published assessment is stored with
+/// hidden tests and a reference solution made of sentinel strings; every response type the host can send is built
+/// from that database the way the host builds it, turned into JSON, and searched: no sentinel may appear.
+/// <para>Today the only builder that reads stored tests is <see cref="StudentProjection"/>. The other response types
+/// have no endpoint yet, so their case is a sample built by hand (marked <c>PendingEndpoint</c>); when an endpoint
+/// arrives, its case becomes a real call to it over HTTPS, and the log and audit rows of that call are searched too.</para>
+/// <para>The shape half is <c>HostContractShapeTests</c> (unit tests). Both list the same response types, so a new
+/// one fails until it has a case here.</para>
+/// </summary>
+[Trait("Category", "Integration")]
+public sealed class HiddenDataContractTests : IDisposable
+{
+    // Distinct, unlikely strings: if one shows up in a response, it can only have come from the hidden data.
+    private const string HiddenInput = "SENTINEL-HIDDEN-INPUT-5f1d";
+    private const string HiddenExpected = "SENTINEL-HIDDEN-EXPECTED-c83a";
+    private const string Solution = "print('SENTINEL-SOLUTION-0b77')";
+    private static readonly string[] Sentinels = [HiddenInput, HiddenExpected, "SENTINEL-SOLUTION-0b77"];
+
+    private const string VisibleInput = "visible-in-1 2";
+    private const string VisibleExpected = "visible-out-3";
+
+    private readonly AcademicTestBed _bed = new();
+    private readonly QuestionService _questions;
+    private readonly TestCaseService _tests;
+    private readonly AssessmentService _assessments;
+
+    public HiddenDataContractTests()
+    {
+        var guard = new Guard(_bed.Factory, _bed.Clock);
+        _questions = new QuestionService(_bed.Factory, guard, _bed.Clock);
+        _tests = new TestCaseService(_bed.Factory, guard, _bed.Clock);
+        _assessments = new AssessmentService(_bed.Factory, guard, _bed.Clock);
+    }
+
+    public void Dispose() => _bed.Dispose();
+
+    private static string Json(object value) => JsonSerializer.Serialize(value, value.GetType(), JsonSerializerOptions.Web);
+
+    private static void AssertNoSentinel(string json, string what)
+    {
+        foreach (var s in Sentinels)
+            Assert.False(json.Contains(s, StringComparison.Ordinal), $"{what} leaks hidden data ({s}):\n{json}");
+    }
+
+    /// <summary>A published assessment with two questions, each with a visible test and two hidden ones; the bank holds the solution.</summary>
+    private async Task<long> PublishedWithSentinelsAsync(AssessmentStatus status = AssessmentStatus.Published)
+    {
+        var owner = _bed.Teacher();
+        var assessment = (await _assessments.CreateAsync(owner, new("Contract quiz", "Answer all.", AssessmentMode.Exam, 3, 0m, FeedbackRelease.AfterClose))).Id!.Value;
+        for (var n = 1; n <= 2; n++)
+        {
+            var q = (await _questions.CreateAsync(owner, new($"Q{n}", "Add two numbers.", "# starter", "python", QuestionDifficulty.Easy, "", false, ScoringMode.PartialCredit, Solution))).Id!.Value;
+            Assert.True((await _tests.AddAsync(owner, q, new(VisibleInput, VisibleExpected, false, ComparisonKind.IgnoreTrailingWhitespace, 0, 0, 1m))).Succeeded);
+            Assert.True((await _tests.AddAsync(owner, q, new(HiddenInput, HiddenExpected, true, ComparisonKind.Exact, 0, 0, 2m))).Succeeded);
+            Assert.True((await _tests.AddAsync(owner, q, new(HiddenInput + "-b", HiddenExpected + "-b", true, ComparisonKind.NumericTolerance, 0.01, 0, 1m))).Succeeded);
+            using (var db = _bed.Factory.Create()) { db.Questions.Single(x => x.Id == q).IsReady = true; db.SaveChanges(); }
+            Assert.True((await _assessments.AddQuestionAsync(owner, assessment, q, 5m)).Succeeded);
+        }
+        Assert.True((await _assessments.PublishAsync(owner, assessment)).Succeeded);
+        if (status != AssessmentStatus.Published)
+        {
+            using var db = _bed.Factory.Create();
+            db.Assessments.Single(a => a.Id == assessment).Status = status;
+            db.SaveChanges();
+        }
+        return assessment;
+    }
+
+    /// <summary>Builds the attempt the way the host will: the stored rows, read fresh, through the one projection.</summary>
+    private AttemptResponse AttemptFromDatabase(long assessmentId)
+    {
+        using var db = _bed.Factory.Create();
+        var a = db.Assessments.AsNoTracking().Single(x => x.Id == assessmentId);
+        var rows = db.AssessmentQuestions.AsNoTracking().Where(r => r.AssessmentId == assessmentId).OrderBy(r => r.Position).ToList();
+        var rowIds = rows.Select(r => r.Id).ToList();
+        var tests = db.AssessmentTestCases.AsNoTracking().Where(t => rowIds.Contains(t.AssessmentQuestionId)).ToList().ToLookup(t => t.AssessmentQuestionId);
+        var started = _bed.Clock.GetUtcNow().UtcDateTime;
+        return StudentProjection.Attempt(a, attemptId: 42, started, started.AddMinutes(60), rows, tests);
+    }
+
+    [Fact]
+    public async Task The_database_really_holds_the_sentinels_so_the_search_below_means_something()
+    {
+        var assessment = await PublishedWithSentinelsAsync();
+
+        using var db = _bed.Factory.Create();
+        var frozen = db.AssessmentTestCases.AsNoTracking().ToList();
+        Assert.Contains(frozen, t => t.IsHidden && t.Input == HiddenInput && t.ExpectedOutput == HiddenExpected);
+        Assert.Contains(db.Questions.AsNoTracking().ToList(), q => q.ReferenceSolution == Solution);
+        Assert.True(db.AssessmentQuestions.Any(r => r.AssessmentId == assessment));
+    }
+
+    [Fact]
+    public async Task An_attempt_shows_the_visible_tests_and_only_the_number_of_hidden_ones()
+    {
+        var attempt = AttemptFromDatabase(await PublishedWithSentinelsAsync());
+
+        Assert.Equal(("Contract quiz", "Answer all.", AssessmentMode.Exam), (attempt.Title, attempt.Instructions, attempt.Mode));
+        Assert.Equal([1, 2], attempt.Questions.Select(q => q.Position));
+        foreach (var q in attempt.Questions)
+        {
+            Assert.Equal(("python", "# starter", 5m), (q.Language, q.StarterCode, q.Points));
+            Assert.Contains("Add two numbers.", q.StatementHtml);
+            var visible = Assert.Single(q.Tests.Visible);
+            Assert.Equal((VisibleInput, VisibleExpected), (visible.Input, visible.ExpectedOutput));
+            Assert.Equal(2, q.Tests.HiddenCount);
+        }
+        AssertNoSentinel(Json(attempt), nameof(AttemptResponse));
+    }
+
+    [Fact]
+    public async Task A_closed_assessment_is_projected_the_same_way()
+    {
+        var attempt = AttemptFromDatabase(await PublishedWithSentinelsAsync(AssessmentStatus.Closed));
+
+        Assert.All(attempt.Questions, q => Assert.Equal(2, q.Tests.HiddenCount));
+        AssertNoSentinel(Json(attempt), nameof(AttemptResponse));
+    }
+
+    [Fact]
+    public async Task A_draft_is_refused_because_it_has_no_frozen_copy()
+    {
+        var owner = _bed.Teacher();
+        var draft = (await _assessments.CreateAsync(owner, new("Draft", "", AssessmentMode.Assignment, null, 0m, FeedbackRelease.Immediately))).Id!.Value;
+
+        Assert.Throws<InvalidOperationException>(() => AttemptFromDatabase(draft));
+    }
+
+    /// <summary>
+    /// One case per response type. <c>PendingEndpoint</c> cases are hand-made samples until the endpoint exists; the
+    /// completeness test below fails when a response type has no case at all.
+    /// </summary>
+    private async Task<IReadOnlyDictionary<Type, (string Kind, IHostResponse Value)>> CasesAsync()
+    {
+        var attempt = AttemptFromDatabase(await PublishedWithSentinelsAsync());
+        var now = _bed.Clock.GetUtcNow().UtcDateTime;
+        return new Dictionary<Type, (string, IHostResponse)>
+        {
+            [typeof(AttemptResponse)] = ("StudentProjection", attempt),
+            [typeof(PingResponse)] = ("PendingEndpoint", new PingResponse("AdAstra.Host")),
+            [typeof(SignInResponse)] = ("PendingEndpoint", new SignInResponse("token", "Student One", now.AddHours(2))),
+            [typeof(MyAssessmentsResponse)] = ("PendingEndpoint", new MyAssessmentsResponse([new(attempt.AssessmentId, attempt.Title, attempt.Mode, null, null, 60)])),
+            [typeof(DraftSavedResponse)] = ("PendingEndpoint", new DraftSavedResponse(now)),
+            [typeof(SubmissionReceipt)] = ("PendingEndpoint", new SubmissionReceipt(1, 1, now)),
+            [typeof(ResultsResponse)] = ("PendingEndpoint", new ResultsResponse(attempt.AttemptId, [new(1, 5m, null, 1, 1, null, 2)])),
+        };
+    }
+
+    [Fact]
+    public async Task Every_response_type_the_host_can_send_has_a_case_and_none_leaks()
+    {
+        var cases = await CasesAsync();
+        var responseTypes = typeof(IHostResponse).Assembly.GetTypes()
+            .Where(t => typeof(IHostResponse).IsAssignableFrom(t) && t is { IsInterface: false, IsAbstract: false }).ToList();
+
+        Assert.NotEmpty(responseTypes);
+        foreach (var t in responseTypes)
+            Assert.True(cases.ContainsKey(t), $"{t.Name} has no case in HiddenDataContractTests (D-049): add one before its endpoint.");
+        foreach (var (type, (_, value)) in cases)
+        {
+            Assert.IsType(type, value);
+            AssertNoSentinel(Json(value), type.Name);
+        }
+    }
+}
