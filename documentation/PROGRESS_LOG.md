@@ -967,3 +967,4 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems:** Stop hook ran tests during a mutation (false red, re-run clean); spike 3 first owner run failed on the account description length (nothing created); an owner-approved elevated launch is refused by auto mode.
 - **Decisions:** 8 in the Close Report (owner reviews).
 - **Next steps:** s95: push question; spike 3 result (owner re-run); start attempt, test first, Opus 5.5. Close Report: [s94](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s94_CLOSE.md).
+- **After the close (owner):** pushed `af0cbf0`, `79045a5`, `2b4d1ca` to `codenametempest14`; s94 decisions 1–8 confirmed.
