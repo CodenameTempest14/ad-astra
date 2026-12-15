@@ -957,3 +957,13 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 9 in the Close Report (owner reviews). Spike 3 can't be run by the agent (needs elevation).
 - **Next steps:** s94: push question; spike 3 result (owner); "my assessments" service + `GET /api/my-assessments`, test first, Opus 5.5. Close Report: [s93](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s93_CLOSE.md).
 - **After the close (owner):** pushed `0bd87cb`, `e249a60`, `e59b60c` to `codenametempest14`; s93 decisions 1–9 confirmed.
+
+## 2026-12-15 — P06 s94: "my assessments" service and endpoint
+[P06 · Classroom Network and Host Service · 7/48 done · 0 blocked · templates 84/84 · unverified 0]
+
+- **Status:** Completed (plan step 5 second slice; no tick, P6 7/48)
+- **Changes made:** `MyAssessmentsService` + `Permission.TakeAssessments` (Student only): Published assessments of the student's active-term classes, with their own window (`AccommodationRules.Effective`), upcoming listed, ended left out, one line per assessment. `GET /api/my-assessments` (401 `SignedOut` for any bad session). Spike 3 script: description shortened to Windows' 48-character limit.
+- **Build/tests run:** red first (24 + 1 service, 10 endpoint); 22 mutation runs (M5b equivalent, E1 closed by a stronger test); clean build 0 warnings; `dotnet test` 2082/2082; app-smoke OK.
+- **Problems:** Stop hook ran tests during a mutation (false red, re-run clean); spike 3 first owner run failed on the account description length (nothing created); an owner-approved elevated launch is refused by auto mode.
+- **Decisions:** 8 in the Close Report (owner reviews).
+- **Next steps:** s95: push question; spike 3 result (owner re-run); start attempt, test first, Opus 5.5. Close Report: [s94](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s94_CLOSE.md).

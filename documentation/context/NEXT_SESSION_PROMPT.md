@@ -32,9 +32,17 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | **Whole project** | 251 / 405 | ██████░░░░ | **62%** |
 
 ### Recommended model for this session
-**Opus 5.5** for s94: "my assessments" decides which assessments and windows a student sees (accommodations, schedule; drafts and closed ones must stay out), and the session check it adds guards every later endpoint. Sonnet 5.5 is fine for the UI pages later in P6.
+**Opus 5.5** for s95: start attempt writes the first student data on the host (attempts) and decides the deadline from the host-recorded start, the time limit and the student's own window; a wrong rule lets a student start early or work past the end. Sonnet 5.5 is fine for the UI pages later in P6.
 
 ### Next concrete step
+**After s94 (2026-12-15): plan step 5, second slice ("my assessments"), no tick (P6 7/48).** Whole project 251/405 (62%).
+
+**Next (s95):** (1) **ask** to push `codenametempest14` (`af0cbf0`, `79045a5` and the closing commit are local); (2) if the owner re-ran spike 3 (script fixed in s94: the account description was 51 characters, Windows allows 48), read `%TEMP%\adastra-spike3-result.txt` and record it under D-035; the agent cannot run it (auto mode refuses even an owner-approved elevated launch); (3) **start attempt**, test first: `POST` with `StartAttemptRequest` → `AttemptResponse` through `StudentProjection`; the host records the start; refuse an assessment that is not open for this student (the same window rule as the list); one attempt per student and assessment, a second call resumes it; deadline = earlier of start + limit and the own closing time; add it to the refusal table (`StudentsOnly`) and replace its case in `HiddenDataContractTests`. Then draft, submit (idempotent), results. Ask the working mode again. **Owner actions:** review s94 decisions 1–8; re-run spike 3; install the .NET 10.0.16 runtime.
+
+**s94 done:** `MyAssessmentsService.ListAsync` (new `Permission.TakeAssessments`, Student only): Published assessments given to a class of an Active term the student is enrolled in; the student's own window through `AccommodationRules.Effective` (its first caller); upcoming listed, ended (own closing time reached) left out; two classes given the same assessment = one line (closes last, opens first, longer limit); open-now-then-upcoming order; no audit row for a listing. `GET /api/my-assessments` in `HostEndpoints` (401 `SignedOut` for every bad session and for a service refusal after the session check; `no-store`); its `HiddenDataContractTests` case is now a real HTTPS call; refusal table kind `StudentsOnly`. Tests red first (24 + 1 service, 10 endpoint); 22 mutation runs (M5b equivalent; E1 closed by asserting no listing audit row on a bad session). `dotnet test` **2082/2082**; app-smoke OK. 8 decisions in the [s94 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-15_s94_CLOSE.md).
+
+Lesson (s94): a hook that runs tests while a mutation is applied reports the mutation: let the runner restore, then re-run. A case-insensitive sort needs titles that sort differently with and without case ("a…"/"B…"). When a later check gives the same answer as an earlier one, assert the side effect only the later one has (its audit row), or removing the earlier one survives.
+
 **After s93 (2026-12-15): s92 decision 12 built; plan step 5, first slice (sign-in, sign-out), no tick (P6 7/48).** Whole project 251/405 (62%).
 
 **Owner after the s93 close (2026-12-15):** pushed `0bd87cb`, `e249a60`, `e59b60c` to `codenametempest14`; **confirmed s93 decisions 1–9**. The confirmation commit is local.
