@@ -35,6 +35,9 @@ public enum Permission
 
     /// <summary>Browse your own questions and the ones other teachers shared (F-TCH-03).</summary>
     ViewQuestionBank,
+
+    /// <summary>See the lab PCs known to the host and block or unblock one (P06, F-ADM-15). Administrators only.</summary>
+    ManageLabPcs,
 }
 
 /// <summary>The role combinations an account may hold (D-007) and the permission each role grants.</summary>
@@ -71,6 +74,7 @@ public static class RoleRules
         Permission.ManageAcademicStructure,
         Permission.ImportClassLists,
         Permission.ViewAuditLog,
+        Permission.ManageLabPcs,
     };
 
     /// <summary>The word the sidebar shows under the name: the highest role the account holds.</summary>

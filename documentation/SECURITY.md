@@ -236,8 +236,8 @@ Each refusal writes one `Refused` audit row saying which of these it was and the
 | `SqliteBackupService.CreateScheduledBackupAsync` | the daily backup; only adds a file (s59) |
 | `SqliteBackupService.ListBackups` | file names, dates and sizes. **Not guarded** (s60 finding); only the administrator's backup screen asks for it. Guarding it would change `IBackupService` (left for the owner to decide) |
 
-**Not covered:** the P6 host will build an `Actor` per network request; the same Guard then applies, but the
-request's identity (how a lab PC proves who it is) is P6 work.
+**Network requests (P6, s92):** a lab PC proves who it is with a session token; `NetworkSessionService.AuthenticateAsync`
+turns it into an `Actor`, and the same Guard then applies (§12). The HTTP endpoints that call it come in plan step 5.
 
 Re-run: `dotnet test --project tests/AdAstra.IntegrationTests -- --filter-class "*UnauthorisedOperationsAcceptanceTests"`.
 
@@ -270,3 +270,31 @@ through `StatementRenderer` and must filter **every** link node type it can prod
 
 **The P5 services are in the refusal table** of §10 (`UnauthorisedOperationsAcceptanceTests`); its reflection check fails on any
 public `Actor` method not listed, so the counts in §10 (written in P4) have grown with every P5 service.
+
+## 12. Lab PCs signing in through the host (P06 plan step 4, s92, 2026-12-15)
+
+D-047 in code: `NetworkSessionService` and `LabPcService` (`Application/Network`), on the s91 tables `ClientSessions` and
+`LabPcs`. Tests: `NetworkSessionServiceTests` (43, real SQLite, all red against a stub first) and the new race test in
+`AuthenticationServiceTests`.
+
+| Rule | How | Proof |
+|---|---|---|
+| The password check is the desktop's: one hash check always, lockout after 5, one generic failure (D-042) | `AuthenticationService.SignInAsync` with a `SignInChannel` | `Every_account_failure_gets_the_same_answer_…` (5 reasons), `Five_wrong_passwords_from_a_lab_pc_lock_…` |
+| **Wrong passwords arriving at the same moment each count.** The P4 code read the count, added 1 in .NET and wrote it back, so two requests could both write "4": twice the guesses before the lock. Harmless on one desktop, real on a host serving a room | the database adds 1 in one `UPDATE` inside a write transaction, then reads the count | `Two_wrong_passwords_at_the_same_moment_both_count_so_the_fifth_still_locks` (two requests held together by a barrier; red against the old code: not locked). **Its limit:** it catches a count read before the password check (the P4 code). A read-then-write placed right after the check races only in a microsecond window, which the test cannot hit on demand (mutation M12b survived); the atomic `UPDATE` and the write transaction each prevent it on their own (M12, M12c: equivalent) |
+| Only Student accounts sign in from a lab PC; a teacher's right password there is refused the same way and not counted as wrong | `SignInChannel.StudentsOnly` | `A_teacher_with_the_right_password_is_refused_…` |
+| Every sign-in audit row names the lab PC | `SignInChannel.Origin` | `Every_sign_in_audit_row_names_the_lab_pc` |
+| The token is 32 random bytes; **only its SHA-256 is stored**, the token is in no table and no audit row | `RandomNumberGenerator`, `HashToken` | `Only_the_sha256_of_the_token_is_stored_…` (searches the raw database file for the token) |
+| A session ends after 60 minutes unused and at the latest 8 hours after sign-in | `IdleTimeout`, `MaxLifetime`, host clock (D-030) | `An_unused_session_expires_…`, `Each_use_moves_the_expiry_…`, `A_session_in_constant_use_still_ends_…` |
+| A token sent from another lab PC is refused **and ended**, and audited (`SessionRefused`) | name compared, letter case ignored | `A_token_sent_from_another_lab_pc_is_refused_burned_and_audited` |
+| One open session per student: a new sign-in ends the earlier one | ended in the sign-in's transaction | `Signing_in_again_ends_the_earlier_session_…`, `Another_students_session_is_left_alone` |
+| A deactivated student or a blocked lab PC is refused at the next request | checked on every `AuthenticateAsync` | `A_student_deactivated_after_signing_in_…`, `A_session_on_a_lab_pc_blocked_directly_in_the_database_…` |
+| A blocked lab PC refuses sign-ins **before** the account is looked up: the answer says nothing about the account and counts no failure | checked first | `A_blocked_lab_pc_refuses_sign_ins_without_touching_the_account` |
+| A lab PC name is 1–63 of A–Z a–z 0–9 `-` `_` `.` (letter or digit first), so it is safe to store, audit and show | `LabPcName.IsValid` | `An_invalid_lab_pc_name_is_refused_…` (7 cases, incl. a line break and `<script>`) |
+| Only administrators list, block and unblock lab PCs | `Permission.ManageLabPcs`, Guard | §10 refusal table (`LabPcService.*`), `RolePermissionTests` |
+
+**Known limits (stated, not hidden):**
+- The lab PC reports its own name. Binding a token to it stops a token carried to another PC; it does not stop someone who
+  copies the token AND sends the right name. The pinned HTTPS link (D-046) is what keeps the token off the wire.
+- A lab PC is registered by any student's first successful sign-in on it, so a student at home with their own password could
+  register a made-up name if they could reach the host. The host is only on the classroom network (D-008).
+- The token travels in a header of every request (plan step 5); the lab PC keeps it in memory only (P06-13).

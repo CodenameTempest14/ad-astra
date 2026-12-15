@@ -27,7 +27,7 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
 
     private readonly PhaseFourBed _bed = new();
     private Actor _admin = null!, _teacher = null!, _student = null!;
-    private long _otherStudent, _year, _term, _subject, _section, _question, _testCase, _assessment, _assessmentQuestion;
+    private long _otherStudent, _year, _term, _subject, _section, _question, _testCase, _assessment, _assessmentQuestion, _labPc;
     private string _backupFile = null!;
 
     /// <summary>Who may call a method. Everyone else is refused.</summary>
@@ -122,6 +122,10 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
         // ---- teacher dashboard (ViewOwnClasses + ManageAssessments, both Teacher permissions; P05-F01)
         ["TeacherDashboardService.GetAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Dashboard.GetAsync(a)),
 
+        // ---- lab PCs known to the host (ManageLabPcs; P6 s92, F-ADM-15)
+        ["LabPcService.ListAsync"] = new(Allowed.AdministratorsOnly, (t, a) => t._bed.LabPcs.ListAsync(a)),
+        ["LabPcService.SetBlockedAsync"] = new(Allowed.AdministratorsOnly, (t, a) => t._bed.LabPcs.SetBlockedAsync(a, t._labPc, true)),
+
         // ---- own password (ChangeOwnPassword; every role has it, nobody signed in does not)
         ["AuthenticationService.ChangePasswordAsync"] = new(Allowed.AnyoneSignedIn, (t, a) => t._bed.Auth.ChangePasswordAsync(a, StudentPassword, NewPassword)),
         ["AuthenticationService.ChooseNewPasswordAsync"] = new(Allowed.AnyoneSignedIn, (t, a) => t._bed.Auth.ChooseNewPasswordAsync(a, NewPassword)),
@@ -171,6 +175,14 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
         _assessment = (await _bed.Assessments.CreateAsync(_teacher, SampleAssessment("Quiz 1"))).Id!.Value;
         var otherQuestion = (await _bed.Questions.CreateAsync(_teacher, SampleQuestion("Product"))).Id!.Value;
         _assessmentQuestion = (await _bed.Assessments.AddQuestionAsync(_teacher, _assessment, otherQuestion, 1m)).Id!.Value;
+
+        using (var db = _bed.Factory.Create())   // a lab PC, as its first network sign-in would register it
+        {
+            var pc = new LabPc { Name = "LAB-01", RegisteredUtc = PhaseFourBed.T0.UtcDateTime };
+            db.LabPcs.Add(pc);
+            db.SaveChanges();
+            _labPc = pc.Id;
+        }
 
         var backup = await _bed.Backup.CreateBackupAsync(_admin);
         Assert.True(backup.Succeeded, backup.Problem?.What);

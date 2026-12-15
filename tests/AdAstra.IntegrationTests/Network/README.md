@@ -7,3 +7,8 @@ live here as `HostTransportTests`.
 `HiddenDataContractTests` is the sentinel half of the hidden-data contract (D-049, P06-09): hidden tests and a
 reference solution made of sentinel strings go through the host's projection; no response may contain one.
 Each new endpoint replaces its `PendingEndpoint` case with a real call.
+
+`NetworkSessionServiceTests` is the security core (plan step 4, s92; SECURITY.md §12): network sign-in through the P04
+rules, the token (only its SHA-256 stored), sliding and maximum expiry, the lab-PC binding, one session per student,
+lab-PC registration and blocking. Two tests hold two requests together with a `Barrier` in a fake password hasher, so
+a race happens on every run instead of by chance.

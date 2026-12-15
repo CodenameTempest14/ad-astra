@@ -9,5 +9,11 @@ socket code (D-045..D-049).
   implements `IHostResponse`; the hidden-data contract test (D-049) checks every one of them.
 - `IHostClient` — the lab PC's way to the host; each call answers a `HostCallResult<T>` (a response, or
   unreachable / wrong host / signed out / refused). The HTTPS implementation comes with the first endpoint.
+- `NetworkSessionService` — a student signs in from a lab PC (the P04 password rules through a `SignInChannel`:
+  students only, lab PC named in the audit row) and gets a random token; only its SHA-256 is stored. Each request's
+  token becomes an `Actor` (`AuthenticateAsync`): sliding 60-minute expiry, 8 hours at most, bound to its lab PC,
+  one open session per student. `LabPcName` is the rule for a lab PC's name (D-047, SECURITY.md §12).
+- `LabPcService` — an administrator lists, blocks and unblocks lab PCs (`Permission.ManageLabPcs`, F-ADM-15);
+  blocking ends the PC's open sessions.
 - `StudentProjection` — the one way stored assessment rows become what a student receives: frozen copy
   only, tests through `TestCaseVisibility.ForStudent` (hidden tests only counted), no reference solution.

@@ -56,12 +56,15 @@ public sealed class AuthenticationServiceTests : IDisposable
         public int VerifyCalls;
         public int HashCalls;
         public bool AskForRehash;
+        /// <summary>When set, every Verify waits here until the other request arrives (both have read the account).</summary>
+        public Barrier? Gate;
 
         public string Hash(string password) => $"FAKE{++HashCalls}${Hex(password)}";
 
         public PasswordVerification Verify(string password, string storedHash)
         {
-            VerifyCalls++;
+            Interlocked.Increment(ref VerifyCalls);
+            Gate?.SignalAndWait(TimeSpan.FromSeconds(10));
             var dollar = storedHash.IndexOf('$');
             if (dollar < 0 || storedHash[(dollar + 1)..] != Hex(password)) return PasswordVerification.Failed;
             return AskForRehash ? PasswordVerification.SucceededButRehash : PasswordVerification.Succeeded;
@@ -294,6 +297,29 @@ public sealed class AuthenticationServiceTests : IDisposable
         Assert.Equal(4, user.FailedSignIns);
         Assert.Null(user.LockedUntilUtc);
         Assert.True((await _service.SignInAsync("teacher1", GoodPassword)).Succeeded);
+    }
+
+    /// <summary>
+    /// P06 host (s92): many requests arrive at once. Two wrong passwords that both read the account before either writes
+    /// must still count twice; a read-then-write count would lose one, and an attacker sending in pairs would get
+    /// twice the guesses before the lock.
+    /// </summary>
+    [Fact]
+    public async Task Two_wrong_passwords_at_the_same_moment_both_count_so_the_fifth_still_locks()
+    {
+        var id = AddUser("teacher1", GoodPassword);
+        Wrong("teacher1", 3);
+        _hasher.Gate = new Barrier(2);
+
+        var results = await Task.WhenAll(
+            Task.Run(() => _service.SignInAsync("teacher1", "Wrong-pass1")),
+            Task.Run(() => _service.SignInAsync("teacher1", "Wrong-pass1")));
+
+        Assert.All(results, r => Assert.Same(SignInResult.Failed, r));
+        var user = Load(id);
+        Assert.Equal(T0.UtcDateTime + AuthenticationService.LockoutDuration, user.LockedUntilUtc);
+        Assert.Equal(0, user.FailedSignIns);   // the lock starts the next round from 0
+        Assert.Single(Audit(), a => a.Action == "AccountLocked");
     }
 
     [Fact]

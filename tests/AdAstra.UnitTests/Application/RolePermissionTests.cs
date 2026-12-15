@@ -53,6 +53,7 @@ public class RolePermissionTests
     [InlineData(Permission.ManageAcademicStructure)]
     [InlineData(Permission.ImportClassLists)]
     [InlineData(Permission.ViewAuditLog)]
+    [InlineData(Permission.ManageLabPcs)]
     public void Administrator_permissions_belong_to_the_administrator_role_only(Permission permission)
     {
         Assert.False(ActorWith(Role.Student).Can(permission));

@@ -39,6 +39,8 @@ public interface IAppDbContext : IDisposable
     DbSet<AssessmentTestCase> AssessmentTestCases { get; }
     DbSet<AssessmentSection> AssessmentSections { get; }
     DbSet<Accommodation> Accommodations { get; }
+    DbSet<LabPc> LabPcs { get; }
+    DbSet<ClientSession> ClientSessions { get; }
 
     /// <summary>Saves every pending change in one transaction.</summary>
     int SaveChanges();

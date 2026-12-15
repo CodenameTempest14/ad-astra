@@ -937,3 +937,12 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 10 in the Close Report (owner reviews).
 - **Next steps:** s92: push question; spike 3 result (owner); plan step 4 security core (tokens, sign-in with lockout and audit, lab-PC registration), Opus 5.5. Close Report: [s91](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s91_CLOSE.md).
 - **After the close (owner):** pushed `e20d202`, `b2e89e7` to `codenametempest14`; s91 decisions 1–10 confirmed.
+
+## 2026-12-15 — P06 s92: security core (network sign-in, session tokens, lab PCs)
+
+- **Status:** Completed (plan step 4 finished; no tick, P6 7/48)
+- **Changes made:** `NetworkSessionService` (sign-in through `AuthenticationService` + `SignInChannel`: students only, lab PC in the audit row; 32-byte token, only SHA-256 stored; 60-minute sliding expiry, 8-hour maximum; bound to the lab PC, a token from another PC refused and ended; one open session per student; lab PC registered at first successful sign-in; blocked PC refused before the account is looked up) and `LabPcService` (list, block / unblock, `Permission.ManageLabPcs`). Lockout count made atomic (one `UPDATE` in a write transaction). SECURITY.md §12, D-047 details.
+- **Build/tests run:** red first (43 network tests against stubs; the race test against the old P4 count); 25 mutations (21 red, M12/M12c equivalent, M12b a stated blind spot); clean build 0 warnings; `dotnet test` 2013/2013; app-smoke OK (first run: one flaky Monaco Discard check, passed on re-run).
+- **Problems:** two mutations did not run as meant (no build, text not found), reported and redone; the M12 survivor explained (the transaction alone serialises the count).
+- **Decisions:** 12 in the Close Report (owner reviews; decision 12 needs an answer before step 5).
+- **Next steps:** s93: push question; decision 12; spike 3 result (owner); plan step 5 API (sign-in, my assessments first), Opus 5.5. Close Report: [s92](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s92_CLOSE.md).

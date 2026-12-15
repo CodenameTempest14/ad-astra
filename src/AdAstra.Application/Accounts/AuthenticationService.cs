@@ -17,9 +17,10 @@ namespace AdAstra.Application.Accounts;
 /// <item>D-038: the first administrator can be created only while no account exists. It gets Teacher + Administrator (D-007).</item>
 /// <item>D-041: new passwords must pass <see cref="PasswordPolicy"/>; usernames must pass <see cref="UsernameRule"/>.</item>
 /// <item>Audit rows never hold a password, a hash, or text typed as an unknown username (it may be a mistyped password).</item>
+/// <item>A <see cref="SignInChannel"/> (the P06 host) adds its origin to every audit row and may admit students only.</item>
 /// </list>
-/// Known limit: two sign-ins for the same account at the same moment can lose one failure count (read, then write).
-/// Harmless on one desktop; the P06 host, which serves many requests at once, must revisit it.
+/// Wrong passwords are counted by the database in one statement, so requests arriving at the same moment each count
+/// (P06 host, s92; the P04 read-then-write count could lose one).
 /// </summary>
 public sealed class AuthenticationService(IAppDbContextFactory factory, IPasswordHasher hasher, TimeProvider clock, Guard guard)
 {
@@ -79,7 +80,10 @@ public sealed class AuthenticationService(IAppDbContextFactory factory, IPasswor
         return AccountResult.Ok;
     }
 
-    public async Task<SignInResult> SignInAsync(string username, string password)
+    public Task<SignInResult> SignInAsync(string username, string password) => SignInAsync(username, password, null);
+
+    /// <summary>A sign-in through another channel (the P06 host): the same rules, plus <see cref="SignInChannel"/>.</summary>
+    public async Task<SignInResult> SignInAsync(string username, string password, SignInChannel? channel)
     {
         username = username?.Trim() ?? "";
         password ??= "";
@@ -88,35 +92,33 @@ public sealed class AuthenticationService(IAppDbContextFactory factory, IPasswor
         // Username has NOCASE collation, so this comparison ignores letter case (A-Z) inside SQLite.
         var user = await db.Users.Include(u => u.Roles).SingleOrDefaultAsync(u => u.Username == username);
 
+        var origin = channel?.Origin;
         if (user is null)
         {
             hasher.Verify(password, _dummyHash.Value);   // same work as a real check; result ignored
-            return await FailAsync(db, null, "unknown username");
+            return await FailAsync(db, null, With("unknown username", origin));
         }
 
         var check = hasher.Verify(password, user.PasswordHash);   // always exactly one check, whatever happens next
 
-        if (user.Status != UserStatus.Active) return await FailAsync(db, user, "deactivated");
-        if (user.LockedUntilUtc is { } until && until > Now) return await FailAsync(db, user, "locked");
+        if (user.Status != UserStatus.Active) return await FailAsync(db, user, With("deactivated", origin));
+        if (user.LockedUntilUtc is { } until && until > Now) return await FailAsync(db, user, With("locked", origin));
 
         if (check == PasswordVerification.Failed)
         {
-            user.FailedSignIns++;
-            if (user.FailedSignIns >= MaxFailedSignIns)
-            {
-                user.LockedUntilUtc = Now + LockoutDuration;
-                user.FailedSignIns = 0;   // after the lock runs out, the next round starts from 0
-                db.AuditEvents.Add(Audit(AccountLockedAction, AuditOutcome.Succeeded, null, user.Id,
-                    $"{MaxFailedSignIns} wrong passwords; locked until {user.LockedUntilUtc:yyyy-MM-dd HH:mm} UTC"));
-            }
-            return await FailAsync(db, user, "wrong password");
+            await CountWrongPasswordAsync(db, user.Id);
+            return await FailAsync(db, user, With("wrong password", origin));
         }
+
+        // The right password, but this channel serves students only (D-047): not a wrong password, so nothing is counted.
+        if (channel is { StudentsOnly: true } && user.Roles.All(r => r.Role != Role.Student))
+            return await FailAsync(db, user, With("not a student account", origin));
 
         if (check == PasswordVerification.SucceededButRehash) user.PasswordHash = hasher.Hash(password);
         user.FailedSignIns = 0;
         user.LockedUntilUtc = null;
         user.LastSignInUtc = Now;
-        db.AuditEvents.Add(Audit(SignInAction, AuditOutcome.Succeeded, user.Id, user.Id, null));
+        db.AuditEvents.Add(Audit(SignInAction, AuditOutcome.Succeeded, user.Id, user.Id, origin));
         await db.SaveChangesAsync();
 
         return SignInResult.Success(new SignedInUser(
@@ -180,6 +182,33 @@ public sealed class AuthenticationService(IAppDbContextFactory factory, IPasswor
         await db.SaveChangesAsync();
         return AccountResult.Ok;
     }
+
+    /// <summary>
+    /// One more wrong password, safe when several requests arrive at once (the P06 host). The database adds 1 in ONE
+    /// statement (<c>UPDATE … SET FailedSignIns = FailedSignIns + 1</c>) inside a write transaction, then reads the new
+    /// count in the same transaction; a second request waits for the first to commit. A read-then-write count in .NET
+    /// would let two requests both write "4" and lose a guess (s92 test). The lock decision uses the counted value.
+    /// </summary>
+    private async Task CountWrongPasswordAsync(IAppDbContext db, long userId)
+    {
+        using var transaction = await db.Database.BeginTransactionAsync();
+        await db.Users.Where(u => u.Id == userId)
+            .ExecuteUpdateAsync(s => s.SetProperty(u => u.FailedSignIns, u => u.FailedSignIns + 1));
+        var count = await db.Users.Where(u => u.Id == userId).Select(u => u.FailedSignIns).SingleAsync();
+        if (count >= MaxFailedSignIns)
+        {
+            var lockedUntil = Now + LockoutDuration;
+            // After the lock runs out, the next round starts from 0.
+            await db.Users.Where(u => u.Id == userId)
+                .ExecuteUpdateAsync(s => s.SetProperty(u => u.LockedUntilUtc, lockedUntil).SetProperty(u => u.FailedSignIns, 0));
+            db.AuditEvents.Add(Audit(AccountLockedAction, AuditOutcome.Succeeded, null, userId,
+                $"{MaxFailedSignIns} wrong passwords; locked until {lockedUntil:yyyy-MM-dd HH:mm} UTC"));
+            await db.SaveChangesAsync();
+        }
+        await transaction.CommitAsync();
+    }
+
+    private static string With(string reason, string? origin) => origin is null ? reason : $"{reason}; {origin}";
 
     private async Task<SignInResult> FailAsync(IAppDbContext db, User? user, string reason)
     {

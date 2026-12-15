@@ -2,17 +2,25 @@
 
 > Overwritten at every session close. The first file read in every session (CLAUDE.md).
 
-**Current phase:** P06 — Classroom Network and Host Service, **OPEN since 2026-12-15** (7/48: Opening done, P06-02 transport proven in s89, contracts + hidden-data contract test in s90, data model in s91; plan approved by the owner in plan mode, s88: [PHASE_PLAN.md](../phase-reports/phase-06-classroom-network/PHASE_PLAN.md), [Opening Report](../phase-reports/phase-06-classroom-network/PHASE_OPENING.md), [brief](phase-06-brief.md); decisions D-045..D-050; ARCHITECTURE.md "Classroom network"). Phase 5 is closed (41/41, tag `phase-05-complete`, PR #11 in `main` as `364a17a`).
-**Last session:** 2026-12-15 s91 — [close report](../phase-reports/phase-06-classroom-network/sessions/2026-12-15_s91_CLOSE.md) · previous: s90 — [close report](../phase-reports/phase-06-classroom-network/sessions/2026-12-15_s90_CLOSE.md)
+**Current phase:** P06 — Classroom Network and Host Service, **OPEN since 2026-12-15** (7/48: Opening done, P06-02 transport proven in s89, contracts + hidden-data contract test in s90, data model in s91, security core in s92; plan approved by the owner in plan mode, s88: [PHASE_PLAN.md](../phase-reports/phase-06-classroom-network/PHASE_PLAN.md), [Opening Report](../phase-reports/phase-06-classroom-network/PHASE_OPENING.md), [brief](phase-06-brief.md); decisions D-045..D-050; ARCHITECTURE.md "Classroom network"). Phase 5 is closed (41/41, tag `phase-05-complete`, PR #11 in `main` as `364a17a`).
+**Last session:** 2026-12-15 s92 — [close report](../phase-reports/phase-06-classroom-network/sessions/2026-12-15_s92_CLOSE.md) · previous: s91 — [close report](../phase-reports/phase-06-classroom-network/sessions/2026-12-15_s91_CLOSE.md)
 **Branches:** owner works on `codenametempest14`, Shem Dumpor on `shem-dumpor`. `origin/main` = `364a17a` (PR #11, 2026-12-09: P5 s77–s87, on top of PR #10 `c561203`). `codenametempest14` is level with `main` apart from the CLOSE-06 tick commit. See `git log -1`.
 **Status line:** run `node tools/phase-report.mjs` · progress table: `node tools/phase-report.mjs --md`
 **Phase builder:** Phase 6 is built by the owner only (s88; Shem reviews).
-**Working mode (CLAUDE.md, owner 2026-12-01):** HARD RULE 5 asks auto-pilot vs step-by-step every session (s63: step-by-step; s64–s91: auto-pilot). Pushes, merges to `main`, new features and scope changes always need the owner's yes.
+**Working mode (CLAUDE.md, owner 2026-12-01):** HARD RULE 5 asks auto-pilot vs step-by-step every session (s63: step-by-step; s64–s92: auto-pilot). Pushes, merges to `main`, new features and scope changes always need the owner's yes.
 
 ## Recommended model for the next session (MDL-1)
-**Opus 5.5** for s92: the security core is authentication (session tokens, lockout, audit, lab-PC binding); a mistake there is a security bug. Sonnet 5.5 is fine for the UI pages later in P6.
+**Opus 5.5** for s93: plan step 5 puts the hidden-data boundary (D-049) on real endpoints and makes submit idempotent; a leak or a double submission is a security and correctness bug. Sonnet 5.5 is fine for the UI pages later in P6.
 
 ## Next concrete step
+**After s92 (2026-12-15): plan step 4 (security core) finished, no tick (P6 7/48).** Whole project 251/405 (62%).
+
+**Next (s93):** (1) **ask** to push `codenametempest14` (the s92 commit); (2) get the owner's answer to **s92 decision 12** (a student with a reset password signing in from a lab PC: refuse with its own answer, or add a change-password endpoint); (3) if the owner ran spike 3, record it under D-035; (4) plan step 5, the API, test first: `POST /api/sign-in` → `NetworkSessionService.SignInAsync`, then every endpoint reads `Authorization: Bearer` + a lab PC name header → `AuthenticateAsync` (401 on null) → a guarded service; "my assessments" first; each endpoint replaces its `PendingEndpoint` case in `HiddenDataContractTests`. Ask the working mode again. **Owner actions:** review s92 decisions 1–12; run spike 3; install the .NET 10.0.16 runtime.
+
+**s92 done:** `NetworkSessionService` (network sign-in through `AuthenticationService` with a `SignInChannel`: students only, lab PC in every audit row; token 32 random bytes base64url, only SHA-256 stored; expiry 60 min after last use, 8 h at most; bound to the lab PC, a token from another PC refused and ended; one open session per student; lab PC registered at its first successful sign-in; a blocked PC refused before the account is looked up) and `LabPcService` (list, block / unblock, `Permission.ManageLabPcs`, blocking ends open sessions). **Lockout race fixed:** wrong passwords now counted by one atomic `UPDATE` in a write transaction (the P04 read-then-write count could lose a guess under concurrent requests). `NetworkSessionServiceTests` 43 + 1 race test (red against the old code), all red first; 25 mutations, 21 red, M12/M12c equivalent, M12b a stated blind spot (SECURITY.md §12). `dotnet test` **2013/2013**; app-smoke OK (one flaky Monaco Discard failure, passed on re-run). 12 decisions in the [s92 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-15_s92_CLOSE.md).
+
+Lesson (s92): a barrier in a fake hasher makes a race reproducible only for a value read BEFORE the barrier; a read placed after it races in a microsecond window no test hits on demand, so say which race the test proves. A mutation runner must report "target found 0 times" and "build failed" as their own results, never as survivors or kills.
+
 **After s91 (2026-12-15): plan step 3 (data model) finished, no tick (P6 7/48).** Whole project 251/405 (62%).
 
 **Owner after the s91 close (2026-12-15):** pushed `e20d202` and `b2e89e7` to `codenametempest14`; the push-notes commit is local.

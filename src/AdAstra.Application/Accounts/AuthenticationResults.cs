@@ -24,6 +24,14 @@ public sealed class SignInResult
     public bool Succeeded => User is not null;
 }
 
+/// <summary>
+/// Where a sign-in comes from, when it is not the desktop app's own login page (P06, D-047). <paramref name="Origin"/>
+/// goes into the audit row of every outcome (for example "lab PC LAB-07"); it must not hold anything the person typed
+/// except an already-checked lab PC name. <paramref name="StudentsOnly"/>: a right password for an account without
+/// the Student role is still refused, with the same generic failure (D-042), and is not counted as a wrong password.
+/// </summary>
+public sealed record SignInChannel(string Origin, bool StudentsOnly);
+
 /// <summary>Why an account change was refused. Shown to the person making the change (never on the login page).</summary>
 public enum AccountError
 {
