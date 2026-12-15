@@ -916,3 +916,4 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 9 in the Close Report (owner reviews).
 - **Next steps:** s90: push question; `Role` setting, DTOs, `IHostClient`, hidden-data contract test (D-049); owner-run script for spike 3 (Opus 5.5).
 - **After the close (owner):** pushed `976616a` to `codenametempest14`; s89 decisions 1–9 confirmed.
+- **After the close (owner), later:** pushed `3090259`; s88 decisions 1–9 confirmed (D-045..D-050, UI-05..07, run sheet, pinning wording).
