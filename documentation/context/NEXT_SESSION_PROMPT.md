@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P06 · Classroom Network and Host Service · 6/48 done · 0 blocked · templates 84/84 · unverified 0]
+[P06 · Classroom Network and Host Service · 7/48 done · 0 blocked · templates 84/84 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -25,19 +25,23 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
 | P4 Accounts and Persistence | 42 / 42 | ██████████ | 100% |
 | P5 Teacher Assessment Builder | 41 / 41 | ██████████ | 100% |
-| P6 Classroom Network and Host Service | 6 / 48 | █░░░░░░░░░ | 13% |
+| P6 Classroom Network and Host Service | 7 / 48 | ██░░░░░░░░ | 15% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 42 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 250 / 405 | ██████░░░░ | **62%** |
+| **Whole project** | 251 / 405 | ██████░░░░ | **62%** |
 
 ### Recommended model for this session
-**Opus 5.5** for s89: the security core (certificate, pinning, tokens) and the low-privilege runner spike are architecture and security work; Sonnet 5.5 is fine for the UI pages later in P6.
+**Opus 5.5** for s90: the hidden-data contract test (D-049) is the core of the hidden-test boundary and shapes every endpoint after it; Sonnet 5.5 is fine for the UI pages later in P6.
 
 ### Next concrete step
-**After s88 (2026-12-15): Phase 6 opened, 6/48, no code.** Whole project 250/405 (62%).
+**After s89 (2026-12-15): spikes 1 and 2 done, P06-02 ticked, 7/48.** Whole project 251/405 (62%).
 
-**Next (s89):** (1) **ask** to push `codenametempest14` (the CLOSE-06 commit `2030730`, the s88 commit) and the tag `phase-05-complete` (local only; check `git ls-remote origin refs/tags/phase-05-complete`); (2) plan step 2: three spikes as tests first (Kestrel with our own certificate inside a WPF-hosted process reached from a second process; fingerprint pinning, right and wrong code; a low-privilege runner), then the `AdAstra.Host` project, `Role = Host | Student` in settings, DTOs and `IHostClient`, and the hidden-data contract test (D-049) before the first endpoint. Ask the working mode again.
+**Next (s90):** (1) **ask** to push `codenametempest14` (the s89 commit); (2) plan step 2, rest: `Role = Host | Student` in settings, request/response DTOs and `IHostClient` in `Application/Network`, the hidden-data contract test (D-049) before the first real endpoint; (3) an owner-run `.ps1` for spike 3 (low-privilege local account starts a process with no access to the data folder). Ask the working mode again. **Owner action:** install the .NET 10.0.16 runtime on this PC (ASP.NET Core 10.0.14 is in the range of CVE-2026-136568); P9 must ship or require ≥ 10.0.16.
+
+**s89 done:** new project `AdAstra.Host` (`HostServer`: Kestrel, HTTPS only, empty builder, `GET /api/ping`; references Application only, layer test); `ConnectionCode` (Application/Network: first 80 bits of the certificate SHA-256, Crockford base32 `XXXX-XXXX-XXXX-XXXX`); `HostCertificate` (ECDSA P-256, 10 years, re-imported as PKCS#12 so Schannel can serve it) and `PinnedHostHandler` (`Accepts` ignores Windows' verdict both ways, no proxy) in Infrastructure/Network. Tests red first (15 + 8 + 4), then green; `PinnedHostHandlerTests` 8 added after mutation M2 survived; mutations M1–M6 all red. `dotnet test` 1881/1882 (the known P3 load test); app-smoke 54 PASS. **Security update:** NuGet audit failed a fresh restore (GHSA-rqwp-67g9-2w53, `Microsoft.Extensions.Validation` 10.0.15): every Microsoft 10.0.15 package moved to 10.0.16. P06-01 waits for the host inside the real app (P06-07). 9 decisions in the [s89 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-15_s89_CLOSE.md).
+
+Lesson (s89): a mutation that loosens a pin can survive integration tests whose server never has a trusted certificate: test the accept rule directly with every `SslPolicyErrors` value. NuGet audit only re-checks on a fresh restore, so a new advisory stays hidden locally and breaks a fresh clone: force a restore (`dotnet restore --force`) when the build is touched.
 
 **s88 done:** Opening only. Owner answered in plan mode: Q-A (P6 adds minimal attempt/draft/submission persistence, P7 builds the rules on it), Q-B (UI-05..07 for the live monitor, lab PCs and clarifications inbox; templates already Approved), Q-C (the owner runs the real-hardware dry run, P06-23). Decisions for the owner to review in the [s88 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-15_s88_CLOSE.md). Unproven points: Kestrel inside WPF, the low-privilege runner, the PBKDF2 figure from secondary sources.
 

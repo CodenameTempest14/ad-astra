@@ -15,6 +15,7 @@
     <ProjectReference Include="..\..\src\AdAstra.Infrastructure\AdAstra.Infrastructure.csproj" />
     <ProjectReference Include="..\..\src\AdAstra.Execution\AdAstra.Execution.csproj" />
     <ProjectReference Include="..\..\src\AdAstra.UI\AdAstra.UI.csproj" />
+    <ProjectReference Include="..\..\src\AdAstra.Host\AdAstra.Host.csproj" />   <!-- P06: classroom host (D-045) -->
   </ItemGroup>
 
 </Project>

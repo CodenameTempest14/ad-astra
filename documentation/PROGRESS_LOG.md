@@ -906,3 +906,12 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** none (documents only); `phase-report`, `check-readmes`.
 - **Problems:** web searches did not cover Kestrel inside WPF or DPAPI/AES-GCM: marked unproven, spikes planned. A copy from the plan file was refused by auto mode; the plan was written with the editor.
 - **Next steps:** s89: ask the push question (CLOSE-06 commit, tag `phase-05-complete`), spikes first, then `AdAstra.Host`, mode in settings, DTOs and the hidden-data contract test (Opus 5.5). Close Report: [s88](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s88_CLOSE.md).
+
+## 2026-12-15 — P06 s89: spikes 1 and 2 (Kestrel with our certificate, pinning), P06-02
+
+- **Status:** Completed (P6 7/48)
+- **Changes made:** new project `AdAstra.Host` (`HostServer`, HTTPS only, `/api/ping`); `ConnectionCode` (Application/Network); `HostCertificate`, `PinnedHostHandler` (Infrastructure/Network); unit and integration tests incl. `curl.exe` as a second process; host layer rule; D-046 details; P06-02 ticked; every Microsoft 10.0.15 package → 10.0.16 (GHSA-rqwp-67g9-2w53).
+- **Build/tests run:** build 0 warnings; 27 new tests red against stubs first, then green; 8 pin tests after a surviving mutation; mutations M1–M6 red; `dotnet test` 1881/1882 (known P3 load test); app-smoke 54 PASS.
+- **Problems:** NU1903 on a fresh restore (new advisory, not caused by the new project); this PC's ASP.NET Core runtime 10.0.14 is affected (owner installs 10.0.16); M2 survived the integration tests.
+- **Decisions:** 9 in the Close Report (owner reviews).
+- **Next steps:** s90: push question; `Role` setting, DTOs, `IHostClient`, hidden-data contract test (D-049); owner-run script for spike 3 (Opus 5.5).

@@ -1,27 +1,30 @@
 <Project>
   <!-- Central package management (P02-01): every package version lives here and nowhere else.
        Pinned exactly, no wildcards. Newest 10.x for .NET 10 (the 11.x packages target .NET 11).
-       Versions looked up on NuGet 2026-12-01; see the Phase 2 Opening Report. -->
+       Versions looked up on NuGet 2026-12-01; see the Phase 2 Opening Report.
+       s89 (2026-12-15): every 10.0.15 package moved to 10.0.16 together: GHSA-rqwp-67g9-2w53 / CVE-2026-136568
+       (ASP.NET Core denial of service, published 2026-12-10) flags Microsoft.Extensions.Validation < 10.0.16,
+       which Components.Web brings in; NuGet audit made a fresh restore fail. -->
   <PropertyGroup>
     <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
   </PropertyGroup>
   <ItemGroup>
     <!-- Desktop / UI -->
     <PackageVersion Include="Microsoft.AspNetCore.Components.WebView.Wpf" Version="10.0.130" />
-    <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.AspNetCore.Components.Web" Version="10.0.16" />
     <!-- Hosting, configuration, logging -->
-    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.Extensions.Hosting" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Logging" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Options" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.Extensions.Configuration.Json" Version="10.0.16" />
     <PackageVersion Include="Serilog" Version="4.4.1" />
     <PackageVersion Include="Serilog.Extensions.Logging" Version="10.0.0" />
     <PackageVersion Include="Serilog.Sinks.File" Version="7.0.0" />
     <PackageVersion Include="Serilog.Formatting.Compact" Version="3.0.0" />
     <!-- Database -->
-    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.15" />   <!-- P04-05: IAppDbContext in Application; same version as the provider -->
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.15" />
-    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.15" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore" Version="10.0.16" />   <!-- P04-05: IAppDbContext in Application; same version as the provider -->
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Sqlite" Version="10.0.16" />
+    <PackageVersion Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.16" />
     <!-- Import / export (D-039: MIT, offline; .xlsx class lists now, .xlsx exports later). Looked up on NuGet 2026-12-04 (s55). -->
     <PackageVersion Include="ClosedXML" Version="0.105.1" />
     <!-- Question statements are Markdown shown to students (P05-02): BSD-2, offline. Looked up on NuGet 2026-12-07 (s66). -->

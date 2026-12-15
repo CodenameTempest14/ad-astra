@@ -31,4 +31,14 @@ public class SolutionWiringTests
     [Fact]
     public void Application_layer_references_only_the_domain_project()
         => Assert.Equal(["AdAstra.Domain"], AdAstraReferencesOf(typeof(AdAstra.Application.AssemblyMarker)));
+
+    /// <summary>D-045: the host exposes Application services only; it never reaches the database code directly
+    /// (Infrastructure is wired in by the desktop app's composition root).</summary>
+    [Fact]
+    public void Host_project_references_only_application_and_domain()
+    {
+        Assert.Equal("AdAstra.Host", typeof(AdAstra.Host.AssemblyMarker).Assembly.GetName().Name);
+        Assert.Empty(AdAstraReferencesOf(typeof(AdAstra.Host.AssemblyMarker))
+            .Except(["AdAstra.Application", "AdAstra.Domain"]));
+    }
 }

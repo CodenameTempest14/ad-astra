@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- D-045: the classroom host. ASP.NET Core / Kestrel minimal APIs run inside the teacher app's process; this
+       project only exposes the Application services over HTTPS. The ASP.NET Core shared framework comes with the
+       .NET runtime (FrameworkReference), so no NuGet package is added. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AdAstra.Host</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <FrameworkReference Include="Microsoft.AspNetCore.App" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\AdAstra.Application\AdAstra.Application.csproj" />
+  </ItemGroup>
+
+</Project>

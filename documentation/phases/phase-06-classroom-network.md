@@ -19,7 +19,7 @@ documentation/guides/CLASSROOM-SETUP.md.
 
 ## Design decisions (record each in DECISIONS.md)
 - [ ] P06-01 Host technology (recommended: ASP.NET Core/Kestrel hosted inside the teacher app; same domain and application layers)
-- [ ] P06-02 Transport security on a LAN without internet (e.g. HTTPS with a host certificate pinned through the lab connection code)
+- [x] P06-02 Transport security on a LAN without internet (e.g. HTTPS with a host certificate pinned through the lab connection code) — D-046 (+ s89 details); `HostTransportTests` 8/8 (right code 200 over HTTPS; another certificate's code, a malformed code and an impostor server refused; no plain HTTP; `curl.exe` in a second process reaches the host and, without `-k`, refuses the certificate), `ConnectionCodeTests` 15/15, `HostCertificateTests` 4/4, all seen red against stubs first; `PinnedHostHandlerTests` 8/8 written after (M2 survived the integration tests), proven by M2; mutations M1–M6 all red (s89)
 - [ ] P06-03 How lab PCs find the host (typed address + connection code; optional discovery later)
 - [ ] P06-04 Client authentication and sessions (student signs in through the host; tokens expire; no passwords stored on lab PCs)
 - [ ] P06-05 Where code runs: visible tests on the lab PC (Run); all tests on the host at Submit (grading)
