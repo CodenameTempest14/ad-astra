@@ -17,6 +17,7 @@ public sealed class JsonSettingsStoreTests : IDisposable
     {
         Assert.Equal("astra-dark", settings.ThemeId);
         Assert.Empty(settings.ToolchainOverrides);
+        Assert.Equal(AppRole.Host, settings.Role);
     }
 
     [Fact]
@@ -82,5 +83,57 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.NotNull(result.Problem);
         Assert.Empty(Directory.GetFiles(_folder, "settings.json.corrupt-*"));
         Assert.Contains("astra-light", File.ReadAllText(SettingsFile));      // the good file was not moved away
+    }
+
+    // ---- Role (D-048): one executable, the teacher's PC hosts, a lab PC is a student client ---------------------
+
+    [Fact]
+    public void A_settings_file_from_before_the_role_existed_reads_as_Host_without_a_problem()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(SettingsFile, "{ \"ThemeId\": \"astra-light\", \"ToolchainOverrides\": {} }");   // every install so far is a teacher's PC
+
+        var result = new JsonSettingsStore(SettingsFile).Load();
+
+        Assert.Null(result.Problem);
+        Assert.Equal(AppRole.Host, result.Settings.Role);
+        Assert.Equal("astra-light", result.Settings.ThemeId);
+    }
+
+    [Fact]
+    public void Student_role_is_saved_as_readable_text_and_comes_back()
+    {
+        new JsonSettingsStore(SettingsFile).Save(new AppSettings { Role = AppRole.Student });
+
+        Assert.Contains("\"Role\": \"Student\"", File.ReadAllText(SettingsFile));   // a technician can read and set it by hand
+        Assert.Equal(AppRole.Student, new JsonSettingsStore(SettingsFile).Load().Settings.Role);
+    }
+
+    [Fact]
+    public void A_role_written_in_lower_case_is_still_read()
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(SettingsFile, "{ \"Role\": \"student\" }");
+
+        var result = new JsonSettingsStore(SettingsFile).Load();
+
+        Assert.Null(result.Problem);
+        Assert.Equal(AppRole.Student, result.Settings.Role);
+    }
+
+    [Theory]
+    [InlineData("\"Teacher\"")]   // not a role
+    [InlineData("1")]             // a number is not a role, even one that happens to match
+    [InlineData("7")]             // an undefined number must never become a role
+    public void An_unknown_role_is_a_broken_file_the_defaults_are_used_and_the_file_is_kept(string role)
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(SettingsFile, "{ \"Role\": " + role + " }");
+
+        var result = new JsonSettingsStore(SettingsFile).Load();
+
+        Assert.NotNull(result.Problem);
+        Assert.Equal(AppRole.Host, result.Settings.Role);
+        Assert.Single(Directory.GetFiles(_folder, "settings.json.corrupt-*"));
     }
 }

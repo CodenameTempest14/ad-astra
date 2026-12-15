@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Serialization;
 using AdAstra.Application.Settings;
 
 namespace AdAstra.Infrastructure.Settings;
@@ -10,7 +11,13 @@ namespace AdAstra.Infrastructure.Settings;
 /// </summary>
 public sealed class JsonSettingsStore(string settingsFile) : ISettingsStore
 {
-    private static readonly JsonSerializerOptions Options = new() { WriteIndented = true };
+    // Enums as text (`"Role": "Student"`), read in any case. Numbers are refused: `"Role": 7` would otherwise become a
+    // role that does not exist; a refused value makes the file "broken" (kept aside, defaults used).
+    private static readonly JsonSerializerOptions Options = new()
+    {
+        WriteIndented = true,
+        Converters = { new JsonStringEnumConverter(namingPolicy: null, allowIntegerValues: false) },
+    };
 
     public SettingsLoadResult Load()
     {
