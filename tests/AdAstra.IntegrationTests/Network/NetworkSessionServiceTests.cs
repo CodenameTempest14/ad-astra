@@ -450,6 +450,109 @@ public sealed class NetworkSessionServiceTests : IDisposable
         Assert.Equal(("SignIn", (long?)_student), (rows[1].Action, rows[1].ActorUserId));
     }
 
+    // ---- a reset password (s92 decision 12, owner 2026-12-15): change it at the teacher's PC first ------------
+
+    private void MustChangePassword(long userId, int failedSignIns = 0)
+    {
+        using var db = _factory.Create();
+        var user = db.Users.Single(u => u.Id == userId);
+        user.MustChangePassword = true;
+        user.FailedSignIns = failedSignIns;
+        db.SaveChanges();
+    }
+
+    [Fact]
+    public async Task A_student_whose_password_was_reset_gets_its_own_answer_after_the_right_password_and_no_session()
+    {
+        MustChangePassword(_student);
+
+        var result = await SignIn();
+
+        Assert.Same(NetworkSignInResult.PasswordChangeRequired, result);
+        Assert.False(result.Succeeded);
+        Assert.Null(result.Token);
+        Assert.Empty(SessionRows());
+        Assert.Empty(LabPcRows());   // a lab PC is registered only at a sign-in that succeeds
+    }
+
+    [Fact]
+    public async Task The_reset_refusal_is_audited_with_the_lab_pc_and_leaves_the_account_as_it_was()
+    {
+        MustChangePassword(_student, failedSignIns: 2);
+
+        await SignIn();
+
+        var user = LoadUser(_student);
+        Assert.Equal(2, user.FailedSignIns);      // a right password is not a guess: nothing counted ...
+        Assert.Null(user.LastSignInUtc);          // ... and it is not a sign-in either: nothing reset or stamped
+        Assert.True(user.MustChangePassword);
+        var row = Assert.Single(Audit(), a => a.Action is "SignIn" or "SignInFailed");
+        Assert.Equal(("SignInFailed", AuditOutcome.Refused, (long?)null, _student.ToString(System.Globalization.CultureInfo.InvariantCulture)),
+            (row.Action, row.Outcome, row.ActorUserId, row.TargetId));
+        Assert.Contains("password change required", row.Details);
+        Assert.Contains("lab PC " + Pc, row.Details);
+    }
+
+    /// <summary>The reset answer must not tell a guesser anything: every other reason still gets the one generic answer.</summary>
+    [Theory]
+    [MemberData(nameof(AccountFailures))]
+    public async Task A_reset_account_still_gets_the_generic_answer_for_every_other_reason(string reason)
+    {
+        var teacher = AddUser("teacher1", "Teacher-2026a", Role.Teacher);
+        MustChangePassword(_student);
+        MustChangePassword(teacher);
+        var (username, password) = reason switch
+        {
+            "unknown username" => ("nobody1", StudentPassword),
+            "wrong password" => ("student1", "Wrong-2026z"),
+            "teacher account" => ("teacher1", "Teacher-2026a"),
+            _ => ("student1", StudentPassword),
+        };
+        if (reason == "deactivated") Deactivate(_student);
+        if (reason == "locked")
+        {
+            using var db = _factory.Create();
+            db.Users.Single(u => u.Id == _student).LockedUntilUtc = T0.UtcDateTime + TimeSpan.FromMinutes(10);
+            db.SaveChanges();
+        }
+
+        Assert.Same(NetworkSignInResult.Failed, await SignIn(username, password));
+    }
+
+    [Fact]
+    public async Task A_wrong_password_on_a_reset_account_is_still_counted()
+    {
+        MustChangePassword(_student);
+
+        await SignIn(password: "Wrong-2026z");
+
+        Assert.Equal(1, LoadUser(_student).FailedSignIns);
+    }
+
+    [Fact]
+    public async Task Once_the_password_is_changed_the_lab_sign_in_works()
+    {
+        MustChangePassword(_student);
+        Assert.Same(NetworkSignInResult.PasswordChangeRequired, await SignIn());
+
+        var auth = new AuthenticationService(_factory, _hasher, _clock, _guard);
+        Assert.True((await auth.ChooseNewPasswordAsync(Self(_student), "Changed-2026b")).Succeeded);   // at the teacher's PC
+
+        Assert.True((await SignIn(password: "Changed-2026b")).Succeeded);
+    }
+
+    [Fact]
+    public async Task The_desktop_sign_in_of_a_reset_account_is_unchanged()
+    {
+        MustChangePassword(_student);
+        var auth = new AuthenticationService(_factory, _hasher, _clock, _guard);
+
+        var result = await auth.SignInAsync("student1", StudentPassword);
+
+        Assert.True(result.Succeeded);   // the desktop then shows the forced change dialog (P04)
+        Assert.True(result.User!.MustChangePassword);
+    }
+
     // ---- lab PCs: name rule, registration, blocking -----------------------------------------------------
 
     [Theory]

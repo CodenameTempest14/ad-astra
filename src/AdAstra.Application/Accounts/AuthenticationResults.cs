@@ -12,16 +12,29 @@ public sealed record SignedInUser(long UserId, string Username, string DisplayNa
 /// </summary>
 public sealed class SignInResult
 {
-    public static readonly SignInResult Failed = new(null);
+    public static readonly SignInResult Failed = new(null, false);
 
-    private SignInResult(SignedInUser? user) => User = user;
+    /// <summary>
+    /// Only through a <see cref="SignInChannel"/> with <see cref="SignInChannel.RefuseWhilePasswordMustChange"/>: the right
+    /// password of an account whose password was reset. Never returned to the desktop login page, which shows the forced
+    /// change instead (s92 decision 12).
+    /// </summary>
+    public static readonly SignInResult PasswordChangeRequired = new(null, true);
 
-    public static SignInResult Success(SignedInUser user) => new(user);
+    private SignInResult(SignedInUser? user, bool passwordChangeRequired)
+    {
+        User = user;
+        IsPasswordChangeRequired = passwordChangeRequired;
+    }
+
+    public static SignInResult Success(SignedInUser user) => new(user, false);
 
     /// <summary>Null when the sign-in failed.</summary>
     public SignedInUser? User { get; }
 
     public bool Succeeded => User is not null;
+
+    public bool IsPasswordChangeRequired { get; }
 }
 
 /// <summary>
@@ -29,8 +42,11 @@ public sealed class SignInResult
 /// goes into the audit row of every outcome (for example "lab PC LAB-07"); it must not hold anything the person typed
 /// except an already-checked lab PC name. <paramref name="StudentsOnly"/>: a right password for an account without
 /// the Student role is still refused, with the same generic failure (D-042), and is not counted as a wrong password.
+/// <paramref name="RefuseWhilePasswordMustChange"/>: the right password of an account whose password was reset gives
+/// <see cref="SignInResult.PasswordChangeRequired"/>, checked LAST (after the password, lockout, status and role), so
+/// only someone who knows the password learns it; the account is left as it was (s92 decision 12, lab PCs).
 /// </summary>
-public sealed record SignInChannel(string Origin, bool StudentsOnly);
+public sealed record SignInChannel(string Origin, bool StudentsOnly, bool RefuseWhilePasswordMustChange = false);
 
 /// <summary>Why an account change was refused. Shown to the person making the change (never on the login page).</summary>
 public enum AccountError

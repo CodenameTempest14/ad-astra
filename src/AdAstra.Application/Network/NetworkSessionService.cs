@@ -18,6 +18,11 @@ public enum NetworkSignInError
     InvalidLabPc,
     /// <summary>An administrator blocked this lab PC. Says nothing about the account: checked before it is looked up.</summary>
     LabPcBlocked,
+    /// <summary>
+    /// The right password of a student whose password was reset (<c>MustChangePassword</c>): change it at the teacher's
+    /// PC first (s92 decision 12). Given only after the password checked out, so a guesser learns nothing from it.
+    /// </summary>
+    PasswordChangeRequired,
 }
 
 /// <summary>The result of a network sign-in: a token and who signed in, or one refusal.</summary>
@@ -26,6 +31,7 @@ public sealed record NetworkSignInResult(NetworkSignInError? Error, string? Toke
     public static readonly NetworkSignInResult Failed = new(NetworkSignInError.Failed, null, null, null);
     public static readonly NetworkSignInResult InvalidLabPc = new(NetworkSignInError.InvalidLabPc, null, null, null);
     public static readonly NetworkSignInResult LabPcBlocked = new(NetworkSignInError.LabPcBlocked, null, null, null);
+    public static readonly NetworkSignInResult PasswordChangeRequired = new(NetworkSignInError.PasswordChangeRequired, null, null, null);
 
     public bool Succeeded => Error is null;
 }
@@ -76,7 +82,9 @@ public sealed class NetworkSessionService(IAppDbContextFactory factory, Authenti
             }
         }
 
-        var signIn = await authentication.SignInAsync(request.UserName, request.Password, new SignInChannel($"lab PC {name}", StudentsOnly: true));
+        var signIn = await authentication.SignInAsync(request.UserName, request.Password,
+            new SignInChannel($"lab PC {name}", StudentsOnly: true, RefuseWhilePasswordMustChange: true));
+        if (signIn.IsPasswordChangeRequired) return NetworkSignInResult.PasswordChangeRequired;
         if (!signIn.Succeeded) return NetworkSignInResult.Failed;
         var user = signIn.User!;
 

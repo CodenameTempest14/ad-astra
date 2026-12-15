@@ -114,6 +114,15 @@ public sealed class AuthenticationService(IAppDbContextFactory factory, IPasswor
         if (channel is { StudentsOnly: true } && user.Roles.All(r => r.Role != Role.Student))
             return await FailAsync(db, user, With("not a student account", origin));
 
+        // The right password, but it was reset and this channel cannot offer the forced change (s92 decision 12): its own
+        // answer, now that the password is known to be right. Nothing counted, reset or stamped: no sign-in happened.
+        if (channel is { RefuseWhilePasswordMustChange: true } && user.MustChangePassword)
+        {
+            db.AuditEvents.Add(Audit(SignInFailedAction, AuditOutcome.Refused, null, user.Id, With("password change required", origin)));
+            await db.SaveChangesAsync();
+            return SignInResult.PasswordChangeRequired;
+        }
+
         if (check == PasswordVerification.SucceededButRehash) user.PasswordHash = hasher.Hash(password);
         user.FailedSignIns = 0;
         user.LockedUntilUtc = null;
