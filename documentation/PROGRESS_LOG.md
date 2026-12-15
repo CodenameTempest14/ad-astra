@@ -927,3 +927,12 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 8 in the Close Report (owner reviews).
 - **Next steps:** s91: push question; spike 3 result (owner); plan step 3 data model + migration test (Opus 5.5). Close Report: [s90](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s90_CLOSE.md).
 - **After the close (owner):** pushed `12d709b` to `codenametempest14`; s90 decisions 1–8 confirmed.
+
+## 2026-12-15 — P06 s91: classroom-network data model (migration ClassroomNetwork)
+
+- **Status:** Completed (plan step 3 finished; no tick, P6 7/48)
+- **Changes made:** `Domain/Network.cs` (`LabPc`, `ClientSession`, `Attempt`, `Draft`, `Submission`, `SubmissionResult` + `AttemptStatus`, `SubmissionStatus`); mapping in `AdAstraDbContext` (unique pair attempt/student, `(AttemptId, IdempotencyKey)` unique, numbered submissions, one result per frozen test, one draft per question, 64-char unique token hash, NOCASE lab PC names, status/time CHECKs, CASCADE from an attempt, RESTRICT elsewhere); migration `ClassroomNetwork`; `NetworkMigrationTests` (51); P04-22 register extended; DATABASE.md §2.3, D-048 s91 details, READMEs.
+- **Build/tests run:** red first (51/51, after a key fix so the red meant "no tables"); 33 migration mutations (M06, M13 survived weak tests → fixed and red; M17 equivalent; M17b red); clean build 0 warnings; `dotnet test` 1960/1960 (first 1958/1960: the P04-22 register, by design); app-smoke 54 PASS.
+- **Problems:** MSB3027 DLL lock (build started while a test host still ran); auto mode refused a PowerShell process query (`tasklist` used).
+- **Decisions:** 10 in the Close Report (owner reviews).
+- **Next steps:** s92: push question; spike 3 result (owner); plan step 4 security core (tokens, sign-in with lockout and audit, lab-PC registration), Opus 5.5. Close Report: [s91](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s91_CLOSE.md).
