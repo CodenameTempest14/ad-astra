@@ -33,6 +33,12 @@ public sealed class AdAstraDbContext(DbContextOptions<AdAstraDbContext> options)
     public DbSet<AssessmentTestCase> AssessmentTestCases => Set<AssessmentTestCase>();
     public DbSet<AssessmentSection> AssessmentSections => Set<AssessmentSection>();
     public DbSet<Accommodation> Accommodations => Set<Accommodation>();
+    public DbSet<LabPc> LabPcs => Set<LabPc>();
+    public DbSet<ClientSession> ClientSessions => Set<ClientSession>();
+    public DbSet<Attempt> Attempts => Set<Attempt>();
+    public DbSet<Draft> Drafts => Set<Draft>();
+    public DbSet<Submission> Submissions => Set<Submission>();
+    public DbSet<SubmissionResult> SubmissionResults => Set<SubmissionResult>();
 
     /// <summary>
     /// SQLite keeps a DateTime as text without a zone, so EF reads it back as "Unspecified". Every time in this
@@ -238,6 +244,85 @@ public sealed class AdAstraDbContext(DbContextOptions<AdAstraDbContext> options)
             e.HasIndex(x => new { x.AssessmentId, x.StudentUserId }).IsUnique();
             e.HasOne<Assessment>().WithMany().HasForeignKey(x => x.AssessmentId).OnDelete(DeleteBehavior.Cascade);
             e.HasOne<User>().WithMany().HasForeignKey(x => x.StudentUserId).OnDelete(DeleteBehavior.Restrict);
+        });
+
+        // P6 plan step 3, classroom network (DATABASE.md §2.3, D-047, D-048; s91). The rules a race between two requests
+        // could break are the DATABASE's job, not only the service's: one attempt per student and assessment (two
+        // starts make one row), a submission key unique inside its attempt (a re-sent submission finds the first;
+        // scoped so another student's key neither collides nor leaks), numbered submissions, one result per frozen
+        // test, one draft per question, unique token hashes. Status words are fenced by CHECKs and each state's time
+        // column must agree with it. An attempt's drafts, submissions and results go with it (CASCADE: only a
+        // deliberate term delete, D-016, removes attempts); everything they point at is RESTRICT, so student work blocks
+        // the delete of its assessment, frozen question, frozen test, student or lab PC.
+        modelBuilder.Entity<LabPc>(e =>
+        {
+            e.ToTable("LabPcs");
+            e.Property(x => x.Name).HasMaxLength(64).UseCollation("NOCASE");
+            e.HasIndex(x => x.Name).IsUnique();
+        });
+        modelBuilder.Entity<ClientSession>(e =>
+        {
+            e.ToTable("ClientSessions", t =>
+            {
+                t.HasCheckConstraint("CK_ClientSessions_TokenHash", "length(\"TokenHash\") = 64");
+                t.HasCheckConstraint("CK_ClientSessions_Expiry", "\"ExpiresUtc\" > \"CreatedUtc\"");
+            });
+            e.Property(x => x.TokenHash).HasMaxLength(64);
+            e.HasIndex(x => x.TokenHash).IsUnique();
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.UserId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<LabPc>().WithMany().HasForeignKey(x => x.LabPcId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<Attempt>(e =>
+        {
+            e.ToTable("Attempts", t =>
+            {
+                t.HasCheckConstraint("CK_Attempts_Status", OneOf<AttemptStatus>("Status"));
+                t.HasCheckConstraint("CK_Attempts_Deadline", "\"DeadlineUtc\" IS NULL OR \"DeadlineUtc\" > \"StartedUtc\"");
+                t.HasCheckConstraint("CK_Attempts_Finished",
+                    "(\"Status\" = 'InProgress') = (\"FinishedUtc\" IS NULL) AND (\"FinishedUtc\" IS NULL OR \"FinishedUtc\" >= \"StartedUtc\")");
+            });
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.HasIndex(x => new { x.AssessmentId, x.StudentUserId }).IsUnique();
+            e.HasIndex(x => x.StudentUserId);
+            e.HasOne<Assessment>().WithMany().HasForeignKey(x => x.AssessmentId).OnDelete(DeleteBehavior.Restrict);
+            e.HasOne<User>().WithMany().HasForeignKey(x => x.StudentUserId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<Draft>(e =>
+        {
+            e.ToTable("Drafts");
+            e.HasKey(x => new { x.AttemptId, x.AssessmentQuestionId });
+            e.HasOne<Attempt>().WithMany().HasForeignKey(x => x.AttemptId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<AssessmentQuestion>().WithMany().HasForeignKey(x => x.AssessmentQuestionId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<Submission>(e =>
+        {
+            e.ToTable("Submissions", t =>
+            {
+                t.HasCheckConstraint("CK_Submissions_Status", OneOf<SubmissionStatus>("Status"));
+                t.HasCheckConstraint("CK_Submissions_Number", "\"Number\" >= 1");
+                t.HasCheckConstraint("CK_Submissions_Graded",
+                    "(\"Status\" = 'Graded') = (\"GradedUtc\" IS NOT NULL) AND (\"Status\" = 'Graded') = (\"Score\" IS NOT NULL)");
+                t.HasCheckConstraint("CK_Submissions_Score", "\"Score\" IS NULL OR CAST(\"Score\" AS REAL) >= 0");
+            });
+            e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
+            e.HasIndex(x => new { x.AttemptId, x.IdempotencyKey }).IsUnique();
+            e.HasIndex(x => new { x.AttemptId, x.AssessmentQuestionId, x.Number }).IsUnique();
+            e.HasIndex(x => x.Status);   // the grading worker reads the Queued rows
+            e.HasOne<Attempt>().WithMany().HasForeignKey(x => x.AttemptId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<AssessmentQuestion>().WithMany().HasForeignKey(x => x.AssessmentQuestionId).OnDelete(DeleteBehavior.Restrict);
+        });
+        modelBuilder.Entity<SubmissionResult>(e =>
+        {
+            e.ToTable("SubmissionResults", t =>
+            {
+                t.HasCheckConstraint("CK_SubmissionResults_Outcome", OneOf<ExecutionOutcome>("Outcome"));
+                t.HasCheckConstraint("CK_SubmissionResults_Verdict", OneOf<TestVerdict>("Verdict"));
+            });
+            e.Property(x => x.Outcome).HasMaxLength(30);
+            e.Property(x => x.Verdict).HasMaxLength(20);
+            e.HasIndex(x => new { x.SubmissionId, x.AssessmentTestCaseId }).IsUnique();
+            e.HasOne<Submission>().WithMany().HasForeignKey(x => x.SubmissionId).OnDelete(DeleteBehavior.Cascade);
+            e.HasOne<AssessmentTestCase>().WithMany().HasForeignKey(x => x.AssessmentTestCaseId).OnDelete(DeleteBehavior.Restrict);
         });
 
         modelBuilder.Entity<SchemaInfo>(e =>

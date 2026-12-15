@@ -7,3 +7,5 @@ Core concepts and rules with no I/O: entities (accounts, academic structure, lat
 - `SystemRecords.cs` — `SchemaInfo`, `AppEvent` (moved from Infrastructure in s38).
 - `Accounts.cs` — `User`, `UserRole`, `AuditEvent`, `SystemSetting` and the enums `Role`, `UserStatus`, `AuditOutcome` (P04-01, s39; tables in migration `Accounts`).
 - `AcademicStructure.cs` — `SchoolYear`, `Term` (+ `TermStatus`), `Subject`, `Section`, `SectionTeacher`, `Enrolment` (F-ADM-04, s52; tables in migration `AcademicStructure`; keys and delete rules in DATABASE.md §2.1).
+- `Assessments.cs` — `Question`, `TestCase`, `Assessment`, `AssessmentQuestion`, `AssessmentTestCase`, `AssessmentSection`, `Accommodation` and their enums (P05-01, s65; migrations `Assessments`, `AssessmentRunLimit`).
+- `Network.cs` — `LabPc`, `ClientSession`, `Attempt` (+ `AttemptStatus`), `Draft`, `Submission` (+ `SubmissionStatus`), `SubmissionResult` (P6 plan step 3, s91; migration `ClassroomNetwork`; rules in DATABASE.md §2.3).

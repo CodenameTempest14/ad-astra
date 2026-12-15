@@ -121,7 +121,8 @@ public sealed class DatabaseIntegrityAcceptanceTests : IAsyncLifetime
             .SelectMany(t => Rows(_bed.DbFile, $"SELECT \"table\", \"from\", \"to\", on_delete FROM pragma_foreign_key_list('{t}')").Select(r => $"{t}.{r}"))
             .Order(StringComparer.Ordinal);
 
-        // People and the school structure are never deleted by a cascade. Only a section's own link rows go with it (s52).
+        // People and the school structure are never deleted by a cascade. Only a section's own link rows go with it (s52),
+        // an assessment's own parts (s65), and an attempt's drafts, submissions and their results (s91, DATABASE.md §2.3).
         Assert.Equal(
         [
             "Accommodations.Assessments|AssessmentId|Id|CASCADE",
@@ -132,7 +133,13 @@ public sealed class DatabaseIntegrityAcceptanceTests : IAsyncLifetime
             "AssessmentSections.Sections|SectionId|Id|RESTRICT",
             "AssessmentTestCases.AssessmentQuestions|AssessmentQuestionId|Id|CASCADE",
             "Assessments.Users|OwnerUserId|Id|RESTRICT",
+            "Attempts.Assessments|AssessmentId|Id|RESTRICT",
+            "Attempts.Users|StudentUserId|Id|RESTRICT",
             "AuditEvents.Users|ActorUserId|Id|RESTRICT",
+            "ClientSessions.LabPcs|LabPcId|Id|RESTRICT",
+            "ClientSessions.Users|UserId|Id|RESTRICT",
+            "Drafts.AssessmentQuestions|AssessmentQuestionId|Id|RESTRICT",
+            "Drafts.Attempts|AttemptId|Id|CASCADE",
             "Enrolments.Sections|SectionId|Id|CASCADE",
             "Enrolments.Users|StudentUserId|Id|RESTRICT",
             "Questions.Users|OwnerUserId|Id|RESTRICT",
@@ -140,6 +147,10 @@ public sealed class DatabaseIntegrityAcceptanceTests : IAsyncLifetime
             "SectionTeachers.Users|TeacherUserId|Id|RESTRICT",
             "Sections.Subjects|SubjectId|Id|RESTRICT",
             "Sections.Terms|TermId|Id|RESTRICT",
+            "SubmissionResults.AssessmentTestCases|AssessmentTestCaseId|Id|RESTRICT",
+            "SubmissionResults.Submissions|SubmissionId|Id|CASCADE",
+            "Submissions.AssessmentQuestions|AssessmentQuestionId|Id|RESTRICT",
+            "Submissions.Attempts|AttemptId|Id|CASCADE",
             "Terms.SchoolYears|SchoolYearId|Id|RESTRICT",
             "TestCases.Questions|QuestionId|Id|CASCADE",
             "UserRoles.Users|UserId|Id|RESTRICT",
@@ -150,12 +161,12 @@ public sealed class DatabaseIntegrityAcceptanceTests : IAsyncLifetime
     public void Every_unique_rule_and_every_check_is_in_the_file()
     {
         var unique = Rows(_bed.DbFile, "SELECT name FROM sqlite_master WHERE type = 'index' AND sql LIKE 'CREATE UNIQUE INDEX%' ORDER BY name");
-        Assert.Equal(["IX_Accommodations_AssessmentId_StudentUserId", "IX_AssessmentQuestions_AssessmentId_Position", "IX_AssessmentQuestions_AssessmentId_QuestionId", "IX_AssessmentTestCases_AssessmentQuestionId_Position", "IX_SchoolYears_Name", "IX_Sections_TermId_SubjectId_Name", "IX_Subjects_Code", "IX_Terms_SchoolYearId_Name", "IX_TestCases_QuestionId_Position", "IX_Users_Username"], unique.Order(StringComparer.Ordinal));
+        Assert.Equal(["IX_Accommodations_AssessmentId_StudentUserId", "IX_AssessmentQuestions_AssessmentId_Position", "IX_AssessmentQuestions_AssessmentId_QuestionId", "IX_AssessmentTestCases_AssessmentQuestionId_Position", "IX_Attempts_AssessmentId_StudentUserId", "IX_ClientSessions_TokenHash", "IX_LabPcs_Name", "IX_SchoolYears_Name", "IX_Sections_TermId_SubjectId_Name", "IX_Subjects_Code", "IX_SubmissionResults_SubmissionId_AssessmentTestCaseId", "IX_Submissions_AttemptId_AssessmentQuestionId_Number", "IX_Submissions_AttemptId_IdempotencyKey", "IX_Terms_SchoolYearId_Name", "IX_TestCases_QuestionId_Position", "IX_Users_Username"], unique.Order(StringComparer.Ordinal));
 
         var checks = Rows(_bed.DbFile, "SELECT sql FROM sqlite_master WHERE type = 'table'")
             .SelectMany(sql => Regex.Matches(sql, "CONSTRAINT \"(CK_[A-Za-z_]+)\" CHECK").Select(m => m.Groups[1].Value))
             .Order(StringComparer.Ordinal);
-        Assert.Equal(["CK_Accommodations_ExtraMinutes", "CK_Accommodations_Window", "CK_AssessmentQuestions_Points", "CK_AssessmentSections_TimeLimit", "CK_AssessmentSections_Window", "CK_AssessmentTestCases_ComparisonKind", "CK_AssessmentTestCases_Weight", "CK_Assessments_FeedbackRelease", "CK_Assessments_MaxSubmissions", "CK_Assessments_Mode", "CK_Assessments_Penalty", "CK_Assessments_Status", "CK_AuditEvents_Outcome", "CK_Questions_Difficulty", "CK_Questions_ScoringMode", "CK_SchoolYears_Dates", "CK_Terms_Dates", "CK_Terms_Status", "CK_TestCases_ComparisonKind", "CK_TestCases_Weight", "CK_UserRoles_Role", "CK_Users_Status"], checks);
+        Assert.Equal(["CK_Accommodations_ExtraMinutes", "CK_Accommodations_Window", "CK_AssessmentQuestions_Points", "CK_AssessmentSections_TimeLimit", "CK_AssessmentSections_Window", "CK_AssessmentTestCases_ComparisonKind", "CK_AssessmentTestCases_Weight", "CK_Assessments_FeedbackRelease", "CK_Assessments_MaxSubmissions", "CK_Assessments_Mode", "CK_Assessments_Penalty", "CK_Assessments_Status", "CK_Attempts_Deadline", "CK_Attempts_Finished", "CK_Attempts_Status", "CK_AuditEvents_Outcome", "CK_ClientSessions_Expiry", "CK_ClientSessions_TokenHash", "CK_Questions_Difficulty", "CK_Questions_ScoringMode", "CK_SchoolYears_Dates", "CK_SubmissionResults_Outcome", "CK_SubmissionResults_Verdict", "CK_Submissions_Graded", "CK_Submissions_Number", "CK_Submissions_Score", "CK_Submissions_Status", "CK_Terms_Dates", "CK_Terms_Status", "CK_TestCases_ComparisonKind", "CK_TestCases_Weight", "CK_UserRoles_Role", "CK_Users_Status"], checks);
 
         // Every connection the app opens enforces the foreign keys above (SQLite's default is OFF).
         using var db = _bed.Factory.Create();

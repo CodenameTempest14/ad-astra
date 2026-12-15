@@ -140,13 +140,14 @@ erDiagram
     Sections ||--o{ AssessmentSections : "receives"
     Assessments ||--o{ Accommodations : "allows"
     Users ||--o{ Accommodations : "for student"
-    Assessments ||--o{ AssessmentAttempts : "taken as"
-    Users ||--o{ AssessmentAttempts : "student"
-    AssessmentAttempts ||--o{ Submissions : "contains"
+    Assessments ||--o{ Attempts : "taken as"
+    Users ||--o{ Attempts : "student"
+    Attempts ||--o{ Submissions : "contains"
     AssessmentQuestions ||--o{ Submissions : "answers"
-    Submissions ||--o{ TestResults : "graded by"
-    TestCases ||--o{ TestResults : "checked"
+    Submissions ||--o{ SubmissionResults : "graded by"
+    AssessmentTestCases ||--o{ SubmissionResults : "checked"
 ```
+(The P4 concept names `AssessmentAttempts` and `TestResults` were built in s91 as `Attempts` and `SubmissionResults`; results point at the **frozen** tests, D-044, not the bank's `TestCases`. Details in §2.3.)
 
 | Entity | Phase | Purpose (MASTER-PLAN §11) | Notes for its phase |
 |---|---|---|---|
@@ -156,9 +157,26 @@ erDiagram
 | AssessmentQuestions | P5 | order and points of a question inside an assessment | **decided D-044, schema built s65:** publish freezes a copy: `Frozen*` columns on `AssessmentQuestions` and the tests in `AssessmentTestCases` (filled by P05-04, s68: one transaction, Draft re-checked inside it); a bank question used by an assessment cannot be deleted (RESTRICT). **Decimal columns** (`PenaltyPercent`, `Points`, `Weight`) are stored as TEXT by EF Core, so their CHECKs compare `CAST(… AS REAL)` (s68 finding: a plain `<= 100` compared text and refused 5 %) |
 | AssessmentSections | P5 | which classes get it, open/close window, time limit (F-TCH-09) | **written by `AssessmentService.SetScheduleAsync` (s79):** the whole list replaced in one transaction; own sections only; a class in an archived term, or one already given that the administrator has since moved to another teacher (s87), kept but not added or changed ("unchanged" = to the minute, and a kept row keeps its exact stored times, s87); editable while Draft or Published, not Closed. A section with a row cannot be deleted (RESTRICT; `DeleteSectionAsync` answers NotEmpty) |
 | Accommodations | P5 | per-student extra time or own window (F-TCH-10) | |
-| AssessmentAttempts | P7 | student, assessment, `StartedUtc`, `DeadlineUtc` (persisted, §10 reliability), status, final score | one active attempt per student and assessment (unique) |
-| Submissions | P7 | source code, time, attempt, question, execution status | duplicate submit = same idempotency key, one row |
-| TestResults | P7 | per-test outcome (`ExecutionOutcome`), passed, awarded weight | `InternalError` is the app's fault and is not scored as a fail (P03-14) |
+| Attempts | **P6 schema (s91)**, P7 rules | student, assessment, `StartedUtc`, `DeadlineUtc` (persisted, §10 reliability), status | see §2.3; final score left for P7 (a nullable column is a cheap `ADD COLUMN`) |
+| Submissions | **P6 schema (s91)**, P7 rules | source code, time, attempt, question, grading status, score | see §2.3: duplicate submit = same idempotency key in the same attempt, one row |
+| SubmissionResults | **P6 schema (s91)** | per-test outcome (`ExecutionOutcome`) and verdict (`TestVerdict`) | `InternalError` → `NotGraded`: the app's fault, not scored as a fail (P03-14) |
+
+### 2.3 Phase 6: classroom network (built s91, migration `ClassroomNetwork`)
+
+Minimal persistence for the host (D-047, D-048; plan Q-A): P6 writes these rows, P7 builds the attempt rules on them. Every time comes from the **host's** `TimeProvider`; a lab PC's clock is never stored. The rules that two racing requests could break are enforced by the database (unique index or CHECK), not only by a service. Proven by `NetworkMigrationTests` and 32 mutations of the migration.
+
+| Table | Columns | Database rules |
+|---|---|---|
+| `LabPcs` | `Name` (64, NOCASE), `RegisteredUtc`, `LastSeenUtc?`, `IsBlocked` | `Name` unique, letter case ignored |
+| `ClientSessions` | `UserId`, `LabPcId`, `TokenHash` (SHA-256 hex), `CreatedUtc`, `LastUsedUtc`, `ExpiresUtc`, `EndedUtc?` | `TokenHash` unique and exactly 64 characters; `ExpiresUtc > CreatedUtc`. The token itself is never stored. |
+| `Attempts` | `AssessmentId`, `StudentUserId`, `StartedUtc`, `DeadlineUtc?`, `Status` (`InProgress` / `Finished` / `TimedOut`), `FinishedUtc?` | **one attempt per student and assessment** (unique pair: two racing starts make one row, the second resumes it); `DeadlineUtc > StartedUtc`; `FinishedUtc` set exactly when the status leaves `InProgress`, and not before the start |
+| `Drafts` | key (`AttemptId`, `AssessmentQuestionId`), `Code`, `SavedUtc` | one draft per question per attempt (overwritten) |
+| `Submissions` | `AttemptId`, `AssessmentQuestionId`, `Number`, `Code`, `IdempotencyKey`, `ReceivedUtc`, `Status` (`Queued` / `Grading` / `Graded`), `GradedUtc?`, `Score?` | **(`AttemptId`, `IdempotencyKey`) unique**: a re-sent submission finds the first; the key is scoped to the attempt, so another student's key neither collides nor tells anything. (`AttemptId`, `AssessmentQuestionId`, `Number`) unique, `Number >= 1`. `GradedUtc` and `Score` set exactly when `Graded`; `Score >= 0` compared as a number. Index on `Status` for the grading worker. |
+| `SubmissionResults` | `SubmissionId`, `AssessmentTestCaseId`, `Outcome`, `Verdict` | one result per submission and frozen test; `Outcome` and `Verdict` fenced by CHECKs built from the engine's enums |
+
+**Delete rules.** An attempt's drafts and submissions, and a submission's results, go with it (CASCADE). Attempts are removed only by a deliberate term delete (D-016, F-ADM-17). Everything the new rows point at is RESTRICT, so student work blocks the delete of its assessment, frozen question, frozen test or student, and a session blocks the delete of its lab PC and student.
+
+**Left for later on purpose** (each is a nullable `ADD COLUMN` or a new index, cheap in SQLite): an attempt's final score (P7), program output per result (teacher review), `LastSeenUtc` writes and lab-PC registration rules (security core, plan step 4), the code size limit (a service rule, with the API). **Expensive to change later:** the status word lists and the time CHECKs (changing a CHECK rebuilds the table).
 
 ## 3. Workflow walkthroughs
 Each walk names the rows written and the rule that protects them. **(P4)** = built this phase.
@@ -171,9 +189,9 @@ Each walk names the rows written and the rule that protects them. **(P4)** = bui
 5. **Backup and restore (P4, F-ADM-10).** Backup: `BackupDatabase` to a `.partial` file → `integrity_check` on the copy → renamed to `adastra-<UTC stamp>.db` → `AuditEvents(BackupCreated)`. **Daily (s59):** while the app is open a backup is made a day after the last one (manual or scheduled; a safety copy does not count), named `-scheduled`, audited without an actor; if the last one is a day old or more (or there is none) it runs at start; a failure is retried after an hour. One lock keeps a backup and a restore apart. Restore: check the file (integrity, migration history, not newer than this app) → safety copy `-before-restore` of the current database → release all connections → swap the file → migrate → sign out → `AuditEvents(BackupRestored)` in the restored database. The history is the folder (no `BackupRecords` table, see above).
 6. **Create a question (P5).** Teacher → `Questions` + `TestCases`. The reference-solution check (F-TCH-05) runs the engine; nothing is saved as "ready" until every test passes.
 7. **Publish an assessment (P5).** Draft → Published; `AssessmentSections` rows (window, time limit) are set before or after publishing (s79), not by the publish itself. Freezes question copies here (D-044, see 2.2).
-8. **Start an attempt (P7).** Student in an enrolled section, inside the window → `AssessmentAttempts` with `StartedUtc` and `DeadlineUtc` (+ accommodation) stored at once. The timer reads these, not a UI countdown (§10).
-9. **Submit code (P7).** `Submissions` row first (status Queued), then the run through the single `ConcurrencyLimitedExecutor` (D-036), then `TestResults`. A duplicate submit reuses the row. If the app closes mid-run, the row stays Queued and is re-run on start (P8 recovery).
-10. **Calculate a score (P7).** `ScoreCalculator` (D-012) over `TestResults` → attempt final score. Timer expiry auto-submits the saved code (D-013).
+8. **Start an attempt (P7).** Student in an enrolled section, inside the window → `Attempts` with `StartedUtc` and `DeadlineUtc` (+ accommodation) stored at once. The timer reads these, not a UI countdown (§10).
+9. **Submit code (P7).** `Submissions` row first (status Queued), then the run through the single `ConcurrencyLimitedExecutor` (D-036), then `SubmissionResults`. A duplicate submit (same key, same attempt) reuses the row. If the app closes mid-run, the row stays Queued and is re-run on start (P8 recovery).
+10. **Calculate a score (P7).** `ScoreCalculator` (D-012) over `SubmissionResults` → attempt final score. Timer expiry auto-submits the saved code (D-013).
 11. **Reopen a previous result (P7/P8).** Read the attempt with its submissions and results. Hidden test inputs and expected outputs are never sent to the student; only the summary that F-TCH-13 allows.
 
 ## 4. Deletion and retention

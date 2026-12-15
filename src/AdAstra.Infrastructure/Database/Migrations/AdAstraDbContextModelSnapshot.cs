@@ -15,7 +15,7 @@ namespace AdAstra.Infrastructure.Database.Migrations
         protected override void BuildModel(ModelBuilder modelBuilder)
         {
 #pragma warning disable 612, 618
-            modelBuilder.HasAnnotation("ProductVersion", "10.0.15");
+            modelBuilder.HasAnnotation("ProductVersion", "10.0.16");
 
             modelBuilder.Entity("AdAstra.Domain.Accommodation", b =>
                 {
@@ -276,6 +276,49 @@ namespace AdAstra.Infrastructure.Database.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AdAstra.Domain.Attempt", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("AssessmentId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("DeadlineUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("FinishedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("StartedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("StudentUserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("StudentUserId");
+
+                    b.HasIndex("AssessmentId", "StudentUserId")
+                        .IsUnique();
+
+                    b.ToTable("Attempts", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Attempts_Deadline", "\"DeadlineUtc\" IS NULL OR \"DeadlineUtc\" > \"StartedUtc\"");
+
+                            t.HasCheckConstraint("CK_Attempts_Finished", "(\"Status\" = 'InProgress') = (\"FinishedUtc\" IS NULL) AND (\"FinishedUtc\" IS NULL OR \"FinishedUtc\" >= \"StartedUtc\")");
+
+                            t.HasCheckConstraint("CK_Attempts_Status", "\"Status\" IN ('InProgress', 'Finished', 'TimedOut')");
+                        });
+                });
+
             modelBuilder.Entity("AdAstra.Domain.AuditEvent", b =>
                 {
                     b.Property<long>("Id")
@@ -322,6 +365,74 @@ namespace AdAstra.Infrastructure.Database.Migrations
                         });
                 });
 
+            modelBuilder.Entity("AdAstra.Domain.ClientSession", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("CreatedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("EndedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("ExpiresUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("LabPcId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("LastUsedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("TokenHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("UserId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("LabPcId");
+
+                    b.HasIndex("TokenHash")
+                        .IsUnique();
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("ClientSessions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_ClientSessions_Expiry", "\"ExpiresUtc\" > \"CreatedUtc\"");
+
+                            t.HasCheckConstraint("CK_ClientSessions_TokenHash", "length(\"TokenHash\") = 64");
+                        });
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.Draft", b =>
+                {
+                    b.Property<long>("AttemptId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("AssessmentQuestionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("SavedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("AttemptId", "AssessmentQuestionId");
+
+                    b.HasIndex("AssessmentQuestionId");
+
+                    b.ToTable("Drafts", (string)null);
+                });
+
             modelBuilder.Entity("AdAstra.Domain.Enrolment", b =>
                 {
                     b.Property<long>("SectionId")
@@ -338,6 +449,35 @@ namespace AdAstra.Infrastructure.Database.Migrations
                     b.HasIndex("StudentUserId");
 
                     b.ToTable("Enrolments", (string)null);
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.LabPc", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("IsBlocked")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime?>("LastSeenUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Name")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("TEXT")
+                        .UseCollation("NOCASE");
+
+                    b.Property<DateTime>("RegisteredUtc")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("Name")
+                        .IsUnique();
+
+                    b.ToTable("LabPcs", (string)null);
                 });
 
             modelBuilder.Entity("AdAstra.Domain.Question", b =>
@@ -520,6 +660,103 @@ namespace AdAstra.Infrastructure.Database.Migrations
                         .IsUnique();
 
                     b.ToTable("Subjects", (string)null);
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.Submission", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("AssessmentQuestionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("AttemptId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Code")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("GradedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<Guid>("IdempotencyKey")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Number")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("ReceivedUtc")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("Score")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentQuestionId");
+
+                    b.HasIndex("Status");
+
+                    b.HasIndex("AttemptId", "IdempotencyKey")
+                        .IsUnique();
+
+                    b.HasIndex("AttemptId", "AssessmentQuestionId", "Number")
+                        .IsUnique();
+
+                    b.ToTable("Submissions", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_Submissions_Graded", "(\"Status\" = 'Graded') = (\"GradedUtc\" IS NOT NULL) AND (\"Status\" = 'Graded') = (\"Score\" IS NOT NULL)");
+
+                            t.HasCheckConstraint("CK_Submissions_Number", "\"Number\" >= 1");
+
+                            t.HasCheckConstraint("CK_Submissions_Score", "\"Score\" IS NULL OR CAST(\"Score\" AS REAL) >= 0");
+
+                            t.HasCheckConstraint("CK_Submissions_Status", "\"Status\" IN ('Queued', 'Grading', 'Graded')");
+                        });
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.SubmissionResult", b =>
+                {
+                    b.Property<long>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<long>("AssessmentTestCaseId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Outcome")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("TEXT");
+
+                    b.Property<long>("SubmissionId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Verdict")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("AssessmentTestCaseId");
+
+                    b.HasIndex("SubmissionId", "AssessmentTestCaseId")
+                        .IsUnique();
+
+                    b.ToTable("SubmissionResults", null, t =>
+                        {
+                            t.HasCheckConstraint("CK_SubmissionResults_Outcome", "\"Outcome\" IN ('Success', 'CompileError', 'RuntimeError', 'TimedOut', 'OutputLimitExceeded', 'Cancelled', 'InternalError')");
+
+                            t.HasCheckConstraint("CK_SubmissionResults_Verdict", "\"Verdict\" IN ('Passed', 'Failed', 'NotGraded')");
+                        });
                 });
 
             modelBuilder.Entity("AdAstra.Domain.SystemSetting", b =>
@@ -763,12 +1000,57 @@ namespace AdAstra.Infrastructure.Database.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("AdAstra.Domain.Attempt", b =>
+                {
+                    b.HasOne("AdAstra.Domain.Assessment", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AdAstra.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("StudentUserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("AdAstra.Domain.AuditEvent", b =>
                 {
                     b.HasOne("AdAstra.Domain.User", null)
                         .WithMany()
                         .HasForeignKey("ActorUserId")
                         .OnDelete(DeleteBehavior.Restrict);
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.ClientSession", b =>
+                {
+                    b.HasOne("AdAstra.Domain.LabPc", null)
+                        .WithMany()
+                        .HasForeignKey("LabPcId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AdAstra.Domain.User", null)
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.Draft", b =>
+                {
+                    b.HasOne("AdAstra.Domain.AssessmentQuestion", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentQuestionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AdAstra.Domain.Attempt", null)
+                        .WithMany()
+                        .HasForeignKey("AttemptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("AdAstra.Domain.Enrolment", b =>
@@ -822,6 +1104,36 @@ namespace AdAstra.Infrastructure.Database.Migrations
                         .WithMany()
                         .HasForeignKey("TeacherUserId")
                         .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.Submission", b =>
+                {
+                    b.HasOne("AdAstra.Domain.AssessmentQuestion", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentQuestionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AdAstra.Domain.Attempt", null)
+                        .WithMany()
+                        .HasForeignKey("AttemptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
+            modelBuilder.Entity("AdAstra.Domain.SubmissionResult", b =>
+                {
+                    b.HasOne("AdAstra.Domain.AssessmentTestCase", null)
+                        .WithMany()
+                        .HasForeignKey("AssessmentTestCaseId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("AdAstra.Domain.Submission", null)
+                        .WithMany()
+                        .HasForeignKey("SubmissionId")
+                        .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
                 });
 
