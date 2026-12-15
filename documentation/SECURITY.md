@@ -309,3 +309,13 @@ D-047 in code: `NetworkSessionService` and `LabPcService` (`Application/Network`
 | A call that needs a session reads `Authorization: Bearer` (the scheme checked, not just its length) and `X-AdAstra-Lab-Pc`, each exactly once; anything else is 401 `SignedOut` with `WWW-Authenticate: Bearer`, and a bad call leaves the real session alone | `HostEndpoints.SessionOf` | `Sign_out_without_its_own_session_gets_401_…` (5 cases); E5, E6, E7, E10 red |
 | No answer is cached (`Cache-Control: no-store`): it can hold a token | `NoStore` | `A_student_signs_in_over_https_…`; E2 red |
 | An unexpected exception is a 500 with an empty body (the empty builder adds no error page) | `WebApplication.CreateEmptyBuilder` | not tested by a forced fault (stated) |
+
+**s94 additions (2026-12-15):**
+
+| Rule | How | Proof |
+|---|---|---|
+| A student sees only assessments **Published** and given to a class of an **Active** term they are **enrolled** in: no draft, no closed assessment, no other class's work, no archived term | `MyAssessmentsService.ListAsync`, one query joined from the student's own enrolments | `MyAssessmentsServiceTests` (draft, closed, other class, no class, left class, archived term, classmate); mutations M2a, M2b, M3, M4 red |
+| The window shown is the student's own: their accommodation only, never another student's or another assessment's | `AccommodationRules.Effective` with the row of (this student, this assessment) | `Another_students_accommodation_is_not_applied`, `An_accommodation_on_another_assessment_is_not_applied`, the extra-minutes and own-window tests; M5, M6 red |
+| Only students may list (`Permission.TakeAssessments`), checked by the service even behind a student-only session; a refusal is audited | `Guard.RequireAsync` | `A_teacher_or_administrator_is_refused`, `Nobody_signed_in_is_refused`, `A_deactivated_student_is_refused`, `RolePermissionTests.Only_students_may_take_assessments`, the refusal table (`StudentsOnly`); M1, M15 red |
+| `GET /api/my-assessments` answers 401 `SignedOut` for any session that does not count (no token, unknown, other lab PC, no lab PC header, not Bearer, signed out, account deactivated) and never reaches the service then; a service refusal after the session check is the same 401 | `HostEndpoints.MyAssessmentsAsync` | `HostApiTests.My_assessments_*` (8 cases, incl. no listing audit row on a bad session); E1–E4 red |
+| The list holds no hidden test, solution or question text | only `StudentAssessmentSummary` fields (id, title, mode, window, limit) | `HiddenDataContractTests` now calls the endpoint for real from the sentinel database (`PendingEndpoint` removed for `MyAssessmentsResponse`); E4 red |

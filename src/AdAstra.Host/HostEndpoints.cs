@@ -1,4 +1,5 @@
 using System.Text.Json;
+using AdAstra.Application.Accounts;
 using AdAstra.Application.Network;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -7,10 +8,10 @@ using Microsoft.AspNetCore.Http.Features;
 namespace AdAstra.Host;
 
 /// <summary>The Application services the host serves to lab PCs. Each endpoint only translates HTTP to one service call.</summary>
-public sealed record HostServices(NetworkSessionService Sessions);
+public sealed record HostServices(NetworkSessionService Sessions, MyAssessmentsService MyAssessments);
 
 /// <summary>
-/// The student API (P6 plan step 5; s93: sign-in and sign-out). Every endpoint is a thin translation: read the
+/// The student API (P6 plan step 5; s93: sign-in and sign-out; s94: my assessments). Every endpoint is a thin translation: read the
 /// request, call ONE Application service (which holds every rule, D-047), write its answer. Rules of the translation:
 /// <list type="bullet">
 /// <item>Bodies are JSON with the web defaults (camelCase). Only <see cref="IHostResponse"/> types are written (D-049).</item>
@@ -45,6 +46,25 @@ public static class HostEndpoints
         // returned IResult away (analyzer ASP0016) and every answer would be an empty 200.
         app.MapPost(HostApi.SignIn, (Delegate)((HttpContext http) => SignInAsync(http, services)));
         app.MapPost(HostApi.SignOut, (Delegate)((HttpContext http) => SignOutAsync(http, services)));
+        app.MapGet(HostApi.MyAssessments, (Delegate)((HttpContext http) => MyAssessmentsAsync(http, services)));
+    }
+
+    private static async Task<IResult> MyAssessmentsAsync(HttpContext http, HostServices services)
+    {
+        NoStore(http);
+        var (token, labPc) = SessionOf(http.Request);
+        var actor = await services.Sessions.AuthenticateAsync(token, labPc);
+        if (actor is null) return NotSignedIn(http);
+        try
+        {
+            return Json(await services.MyAssessments.ListAsync(actor), StatusCodes.Status200OK);
+        }
+        catch (NotAuthorizedException)
+        {
+            // The account changed between the session check and the service's own (deactivated in that instant):
+            // the same answer as a session that no longer counts, so the lab PC asks the student to sign in again.
+            return NotSignedIn(http);
+        }
     }
 
     private static async Task<IResult> SignInAsync(HttpContext http, HostServices services)

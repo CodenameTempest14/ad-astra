@@ -24,6 +24,7 @@ public static class HostApi
     public const string Ping = "/api/ping";
     public const string SignIn = "/api/sign-in";
     public const string SignOut = "/api/sign-out";
+    public const string MyAssessments = "/api/my-assessments";
 
     /// <summary>The lab PC's name (<see cref="LabPcName"/>) on every call that carries a token; the session is bound to it.</summary>
     public const string LabPcHeader = "X-AdAstra-Lab-Pc";

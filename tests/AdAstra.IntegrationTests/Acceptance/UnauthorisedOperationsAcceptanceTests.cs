@@ -31,7 +31,7 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
     private string _backupFile = null!;
 
     /// <summary>Who may call a method. Everyone else is refused.</summary>
-    private enum Allowed { AdministratorsOnly, TeachersAndAdministrators, AnyoneSignedIn }
+    private enum Allowed { AdministratorsOnly, TeachersAndAdministrators, StudentsOnly, AnyoneSignedIn }
 
     private sealed record Call(Allowed Allowed, Func<UnauthorisedOperationsAcceptanceTests, Actor?, Task> Invoke);
 
@@ -126,6 +126,9 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
         ["LabPcService.ListAsync"] = new(Allowed.AdministratorsOnly, (t, a) => t._bed.LabPcs.ListAsync(a)),
         ["LabPcService.SetBlockedAsync"] = new(Allowed.AdministratorsOnly, (t, a) => t._bed.LabPcs.SetBlockedAsync(a, t._labPc, true)),
 
+        // ---- a student's own assessments on a lab PC (TakeAssessments, Students only; P6 s94)
+        ["MyAssessmentsService.ListAsync"] = new(Allowed.StudentsOnly, (t, a) => t._bed.MyAssessments.ListAsync(a)),
+
         // ---- own password (ChangeOwnPassword; every role has it, nobody signed in does not)
         ["AuthenticationService.ChangePasswordAsync"] = new(Allowed.AnyoneSignedIn, (t, a) => t._bed.Auth.ChangePasswordAsync(a, StudentPassword, NewPassword)),
         ["AuthenticationService.ChooseNewPasswordAsync"] = new(Allowed.AnyoneSignedIn, (t, a) => t._bed.Auth.ChooseNewPasswordAsync(a, NewPassword)),
@@ -207,6 +210,7 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
     {
         Allowed.AdministratorsOnly => ["nobody", "Student", "Teacher"],
         Allowed.TeachersAndAdministrators => ["nobody", "Student"],
+        Allowed.StudentsOnly => ["nobody", "Teacher"],
         _ => ["nobody"],
     };
 

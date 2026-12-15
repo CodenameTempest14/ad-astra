@@ -47,7 +47,8 @@ internal sealed class HostTestServer : IAsyncDisposable
         var certificate = HostCertificate.Create("teacher-pc", DateTimeOffset.UtcNow);
         var authentication = new AuthenticationService(factory, Hasher, clock, new Guard(factory, clock));
         var sessions = new NetworkSessionService(factory, authentication, clock);
-        var server = await HostServer.StartAsync(certificate, IPAddress.Loopback, 0, new HostServices(sessions), TestContext.Current.CancellationToken);
+        var services = new HostServices(sessions, new MyAssessmentsService(factory, new Guard(factory, clock), clock));
+        var server = await HostServer.StartAsync(certificate, IPAddress.Loopback, 0, services, TestContext.Current.CancellationToken);
         return new HostTestServer(certificate, server, sessions);
     }
 

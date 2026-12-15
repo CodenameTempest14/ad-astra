@@ -266,4 +266,123 @@ public sealed class HostApiTests : IAsyncLifetime
         Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
         Assert.Equal(_student, (await _host.Sessions.AuthenticateAsync(token, Pc))?.UserId);
     }
+
+    // ---- my assessments (s94): the first endpoint behind the session check that returns a student's data ---------
+
+    /// <summary>The student in a class of an active term, given one published assessment with a window; returns its id.</summary>
+    private async Task<long> GiveStudentAnAssessmentAsync(string title, long? studentUserId = null)
+    {
+        var admin = _bed.Admin();
+        var teacher = _bed.Teacher();
+        var ids = await _bed.BuildBasicAsync(admin);
+        Assert.True((await _bed.Service.EnrolAsync(admin, ids.Section, studentUserId ?? _student)).Succeeded);
+        using var db = _bed.Factory.Create();
+        var assessment = new Assessment
+        {
+            OwnerUserId = teacher.UserId, Title = title, Mode = AssessmentMode.Exam, Status = AssessmentStatus.Published,
+            CreatedUtc = AcademicTestBed.T0.UtcDateTime, UpdatedUtc = AcademicTestBed.T0.UtcDateTime, PublishedUtc = AcademicTestBed.T0.UtcDateTime,
+        };
+        db.Assessments.Add(assessment);
+        db.SaveChanges();
+        db.AssessmentSections.Add(new AssessmentSection
+        {
+            AssessmentId = assessment.Id, SectionId = ids.Section,
+            OpensUtc = AcademicTestBed.T0.UtcDateTime.AddHours(-1), ClosesUtc = AcademicTestBed.T0.UtcDateTime.AddHours(2), TimeLimitMinutes = 45,
+        });
+        db.SaveChanges();
+        return assessment.Id;
+    }
+
+    private Task<HttpResponseMessage> GetMyAssessments(string? token, string? labPc = Pc) =>
+        _host.Client.SendAsync(HostTestServer.WithSession(HttpMethod.Get, HostApi.MyAssessments, token, labPc), Ct);
+
+    [Fact]
+    public async Task My_assessments_answers_200_with_the_students_own_list_never_cached()
+    {
+        var exam = await GiveStudentAnAssessmentAsync("Loops lab");
+        var token = await SignedInToken();
+
+        using var response = await GetMyAssessments(token);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("no-store", response.Headers.CacheControl?.ToString() ?? "");
+        var body = await response.Content.ReadFromJsonAsync<MyAssessmentsResponse>(JsonSerializerOptions.Web, Ct);
+        Assert.NotNull(body);
+        var t0 = AcademicTestBed.T0.UtcDateTime;
+        Assert.Equal(new StudentAssessmentSummary(exam, "Loops lab", AssessmentMode.Exam, t0.AddHours(-1), t0.AddHours(2), 45),
+            Assert.Single(body.Assessments));
+    }
+
+    [Fact]
+    public async Task My_assessments_lists_only_the_signed_in_students_own_classes()
+    {
+        var classmate = AddAccount("student2", UserStatus.Active, Role.Student);
+        await GiveStudentAnAssessmentAsync("Their lab", classmate);
+        var token = await SignedInToken();                                   // student1, in no class
+
+        using var response = await GetMyAssessments(token);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<MyAssessmentsResponse>(JsonSerializerOptions.Web, Ct);
+        Assert.Empty(body!.Assessments);
+    }
+
+    [Theory]
+    [MemberData(nameof(BadSessions))]
+    public async Task My_assessments_without_its_own_session_gets_401_SignedOut_and_no_list(string how)
+    {
+        await GiveStudentAnAssessmentAsync("Loops lab");
+        var token = await SignedInToken();
+        using var request = how switch
+        {
+            "no token" => HostTestServer.WithSession(HttpMethod.Get, HostApi.MyAssessments, null),
+            "unknown token" => HostTestServer.WithSession(HttpMethod.Get, HostApi.MyAssessments, token[..^1] + (token[^1] == 'A' ? 'B' : 'A')),
+            "other lab PC" => HostTestServer.WithSession(HttpMethod.Get, HostApi.MyAssessments, token, "LAB-08"),
+            "no lab PC header" => HostTestServer.WithSession(HttpMethod.Get, HostApi.MyAssessments, token, labPc: null),
+            _ => HostTestServer.WithSession(HttpMethod.Get, HostApi.MyAssessments, null),
+        };
+        if (how == "not Bearer") request.Headers.TryAddWithoutValidation("Authorization", "Digest " + token);
+
+        using var response = await _host.Client.SendAsync(request, Ct);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("Bearer", Assert.Single(response.Headers.WwwAuthenticate).Scheme);
+        Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
+        Assert.DoesNotContain("Loops lab", await response.Content.ReadAsStringAsync(Ct));
+        // Refused at the session check: the listing service was never asked (it would audit a refusal of its own).
+        using var db = _bed.Factory.Create();
+        Assert.DoesNotContain(db.AuditEvents.ToList(), e => e.Action == MyAssessmentsService.Action);
+    }
+
+    [Fact]
+    public async Task My_assessments_after_sign_out_gets_401()
+    {
+        await GiveStudentAnAssessmentAsync("Loops lab");
+        var token = await SignedInToken();
+        using (var signOut = await _host.Client.SendAsync(HostTestServer.WithSession(HttpMethod.Post, HostApi.SignOut, token), Ct))
+            Assert.Equal(HttpStatusCode.NoContent, signOut.StatusCode);
+
+        using var response = await GetMyAssessments(token);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
+    }
+
+    [Fact]
+    public async Task My_assessments_of_a_student_deactivated_after_sign_in_gets_401()
+    {
+        await GiveStudentAnAssessmentAsync("Loops lab");
+        var token = await SignedInToken();
+        using (var db = _bed.Factory.Create())
+        {
+            db.Users.Single(u => u.Id == _student).Status = UserStatus.Deactivated;
+            db.SaveChanges();
+        }
+
+        using var response = await GetMyAssessments(token);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
+    }
 }

@@ -14,5 +14,7 @@ lab-PC registration and blocking. Two tests hold two requests together with a `B
 a race happens on every run instead of by chance.
 
 `HostApiTests` (s93) call the student API over the real pinned HTTPS link: sign-in (status codes, one refusal body for
-every account reason, body limits) and sign-out (the session headers). `HostTestServer` starts a host on a test
+every account reason, body limits), sign-out (the session headers) and my assessments (s94: 200 with the own list,
+401 for every session that does not count). `MyAssessmentsServiceTests` (s94) hold the listing rules: which
+assessments, whose window, one line per assessment, order, students only. `HostTestServer` starts a host on a test
 database with a fast stand-in for PBKDF2 and gives a pinned client; `HiddenDataContractTests` uses it too.

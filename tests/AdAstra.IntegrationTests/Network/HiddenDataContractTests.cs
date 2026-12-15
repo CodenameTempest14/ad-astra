@@ -15,7 +15,8 @@ namespace AdAstra.IntegrationTests.Network;
 /// hidden tests and a reference solution made of sentinel strings; every response type the host can send is built
 /// from that database the way the host builds it, turned into JSON, and searched: no sentinel may appear.
 /// <para>Today the only builder that reads stored tests is <see cref="StudentProjection"/>. Ping, sign-in and the
-/// refusal body are real calls over the pinned HTTPS link (s93): the raw text as sent and the audit rows are searched.
+/// refusal body (s93) and my assessments (s94) are real calls over the pinned HTTPS link: the raw text as sent and the
+/// audit rows are searched.
 /// The other response types have no endpoint yet, so their case is a sample built by hand (marked <c>PendingEndpoint</c>);
 /// when an endpoint arrives, its case becomes a real call the same way.</para>
 /// <para>The shape half is <c>HostContractShapeTests</c> (unit tests). Both list the same response types, so a new
@@ -157,6 +158,19 @@ public sealed class HiddenDataContractTests : IDisposable
         var ping = await ReadAsync<PingResponse>(await host.Client.GetAsync(HostApi.Ping, TestContext.Current.CancellationToken));
         var signIn = await ReadAsync<SignInResponse>(await host.SignInAsync(username, "Student-2026a"));
         var refusal = await ReadAsync<HostRefusal>(await host.SignInAsync(username, "Wrong-2026z"));
+
+        // s94: the student's class is given the sentinel assessment, so the list really holds it while it is searched.
+        var admin = _bed.Admin();
+        var ids = await _bed.BuildBasicAsync(admin);
+        Assert.True((await _bed.Service.EnrolAsync(admin, ids.Section, student)).Succeeded);
+        using (var db = _bed.Factory.Create())
+        {
+            db.AssessmentSections.Add(new AssessmentSection { AssessmentId = attempt.AssessmentId, SectionId = ids.Section, TimeLimitMinutes = 60 });
+            db.SaveChanges();
+        }
+        var myAssessments = await ReadAsync<MyAssessmentsResponse>(await host.Client.SendAsync(
+            HostTestServer.WithSession(HttpMethod.Get, HostApi.MyAssessments, signIn.Token), TestContext.Current.CancellationToken));
+        Assert.Equal(attempt.AssessmentId, Assert.Single(myAssessments.Assessments).AssessmentId);
         AssertNoSentinelInAudit();
 
         return new Dictionary<Type, (string, IHostResponse)>
@@ -165,7 +179,7 @@ public sealed class HiddenDataContractTests : IDisposable
             [typeof(PingResponse)] = ("Endpoint", ping),
             [typeof(SignInResponse)] = ("Endpoint", signIn),
             [typeof(HostRefusal)] = ("Endpoint", refusal),
-            [typeof(MyAssessmentsResponse)] = ("PendingEndpoint", new MyAssessmentsResponse([new(attempt.AssessmentId, attempt.Title, attempt.Mode, null, null, 60)])),
+            [typeof(MyAssessmentsResponse)] = ("Endpoint", myAssessments),
             [typeof(DraftSavedResponse)] = ("PendingEndpoint", new DraftSavedResponse(now)),
             [typeof(SubmissionReceipt)] = ("PendingEndpoint", new SubmissionReceipt(1, 1, now)),
             [typeof(ResultsResponse)] = ("PendingEndpoint", new ResultsResponse(attempt.AttemptId, [new(1, 5m, null, 1, 1, null, 2)])),

@@ -10,6 +10,9 @@ socket code (D-045..D-049).
   paths and the lab PC header, `HostRefusal` + `HostRefusalCodes` the one refusal body (s93).
 - `IHostClient` — the lab PC's way to the host; each call answers a `HostCallResult<T>` (a response, or
   unreachable / wrong host / signed out / refused). The HTTPS implementation comes with the first endpoint.
+- `MyAssessmentsService` (s94) — the assessments a student sees on a lab PC: Published, given to a class of an
+  active term they are enrolled in, with their own window (`AccommodationRules.Effective`); students only
+  (`Permission.TakeAssessments`).
 - `NetworkSessionService` — a student signs in from a lab PC (the P04 password rules through a `SignInChannel`:
   students only, lab PC named in the audit row) and gets a random token; only its SHA-256 is stored. Each request's
   token becomes an `Actor` (`AuthenticateAsync`): sliding 60-minute expiry, 8 hours at most, bound to its lab PC,
