@@ -915,3 +915,4 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems:** NU1903 on a fresh restore (new advisory, not caused by the new project); this PC's ASP.NET Core runtime 10.0.14 is affected (owner installs 10.0.16); M2 survived the integration tests.
 - **Decisions:** 9 in the Close Report (owner reviews).
 - **Next steps:** s90: push question; `Role` setting, DTOs, `IHostClient`, hidden-data contract test (D-049); owner-run script for spike 3 (Opus 5.5).
+- **After the close (owner):** pushed `976616a` to `codenametempest14`; s89 decisions 1–9 confirmed.
