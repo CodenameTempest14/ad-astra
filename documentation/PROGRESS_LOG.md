@@ -926,3 +926,4 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems:** two build errors in the new tests (enum name, xUnit2008); auto mode refused the PowerShell parse check of the spike script (left to the owner's run).
 - **Decisions:** 8 in the Close Report (owner reviews).
 - **Next steps:** s91: push question; spike 3 result (owner); plan step 3 data model + migration test (Opus 5.5). Close Report: [s90](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s90_CLOSE.md).
+- **After the close (owner):** pushed `12d709b` to `codenametempest14`; s90 decisions 1–8 confirmed.
