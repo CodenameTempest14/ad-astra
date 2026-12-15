@@ -113,6 +113,9 @@ Building any of this is an **architecture change** (CLAUDE.md "Ask the owner bef
    hidden-test runs, with no access to the Ad Astra data folder (§6: works on Home, uses plain file permissions a
    teacher can understand), plus a **firewall rule** blocking that account's network (G3). Second choice to evaluate
    with a small spike: **AppContainer**. Windows Sandbox is ruled out as the base design (no Home support).
+   **Spike 3 (2026-12-15, owner, Windows 11 Home):** the separate account ran, could not read a secret in the owner's
+   profile nor list the real data folder (Access is denied), and could write its own work folder: the account route
+   works (D-035). Still to build and prove: the firewall rule, a compiled program, the installer setup (P09).
 3. **Until 2 is built, honest wording:** the host must not be described as protecting hidden tests or marks from a
    student's code. Add this to CLASSROOM-SETUP.md when P06 writes the host instructions.
 
