@@ -53,7 +53,7 @@ try {
     $plain = [Convert]::ToBase64String($bytes) + 'aA1!'
     $secure = ConvertTo-SecureString $plain -AsPlainText -Force
     $account = New-LocalUser -Name $user -Password $secure -AccountNeverExpires -PasswordNeverExpires `
-        -UserMayNotChangePassword -Description 'Ad Astra spike 3 (temporary, removed by the script)'
+        -UserMayNotChangePassword -Description 'Ad Astra spike 3 (temporary)'   # Windows allows at most 48 characters (first run, s94)
     $sid = $account.SID.Value
     Add-LocalGroupMember -SID 'S-1-5-32-545' -Member $user   # Users (by SID: the name differs per Windows language)
     Say "Created account $user ($sid), member of Users only."

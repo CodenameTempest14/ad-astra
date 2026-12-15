@@ -38,6 +38,12 @@ public enum Permission
 
     /// <summary>See the lab PCs known to the host and block or unblock one (P06, F-ADM-15). Administrators only.</summary>
     ManageLabPcs,
+
+    /// <summary>
+    /// See and take the assessments given to your own classes from a lab PC (P06, F-PLT-04). Students only: a teacher
+    /// tries an assessment through the preview (P05-UI-06), never as a student.
+    /// </summary>
+    TakeAssessments,
 }
 
 /// <summary>The role combinations an account may hold (D-007) and the permission each role grants.</summary>
@@ -52,7 +58,11 @@ public static class RoleRules
             || set.SetEquals([Role.Teacher, Role.Administrator]);
     }
 
-    private static readonly IReadOnlySet<Permission> StudentPermissions = new HashSet<Permission> { Permission.ChangeOwnPassword };
+    private static readonly IReadOnlySet<Permission> StudentPermissions = new HashSet<Permission>
+    {
+        Permission.ChangeOwnPassword,
+        Permission.TakeAssessments,
+    };
 
     // Marking permissions arrive with the phase that builds them.
     private static readonly IReadOnlySet<Permission> TeacherPermissions = new HashSet<Permission>

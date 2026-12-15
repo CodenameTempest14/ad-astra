@@ -71,6 +71,15 @@ public class RolePermissionTests
     }
 
     [Fact]
+    public void Only_students_may_take_assessments()
+    {
+        Assert.True(ActorWith(Role.Student).Can(Permission.TakeAssessments));
+        Assert.False(ActorWith(Role.Teacher).Can(Permission.TakeAssessments));
+        Assert.False(ActorWith(Role.Teacher, Role.Administrator).Can(Permission.TakeAssessments));
+        Assert.False(ActorWith(Role.Administrator).Can(Permission.TakeAssessments));
+    }
+
+    [Fact]
     public void An_actor_with_no_roles_can_do_nothing() =>
         Assert.All(Enum.GetValues<Permission>(), p => Assert.False(ActorWith().Can(p)));
 
