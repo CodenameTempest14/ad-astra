@@ -946,3 +946,13 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems:** two mutations did not run as meant (no build, text not found), reported and redone; the M12 survivor explained (the transaction alone serialises the count).
 - **Decisions:** 12 in the Close Report (owner reviews; decision 12 needs an answer before step 5).
 - **Next steps:** s93: push question; decision 12; spike 3 result (owner); plan step 5 API (sign-in, my assessments first), Opus 5.5. Close Report: [s92](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s92_CLOSE.md).
+
+## 2026-12-15 — P06 s93: reset-password refusal; host sign-in and sign-out endpoints
+[P06 · Classroom Network and Host Service · 7/48 done · 0 blocked · templates 84/84 · unverified 0]
+
+- **Status:** Completed (s92 decision 12 built; plan step 5 first slice; no tick, P6 7/48)
+- **Changes made:** a lab sign-in of a student whose password was reset answers `PasswordChangeRequired`, only after the right password and every other check, audited as Refused, account untouched (owner's s92 decision 12). Host API in `AdAstra.Host/HostEndpoints.cs`: `POST /api/sign-in`, `POST /api/sign-out`; one `HostRefusal(Code, Message)` body with fixed sentences; `Authorization: Bearer` + `X-AdAstra-Lab-Pc`; 4 KB body limit (Kestrel, chunked too); `no-store`. Ping, sign-in and refusal are real HTTPS calls in `HiddenDataContractTests`. SECURITY.md §12, D-047 details.
+- **Build/tests run:** red first (3/7 decision-12 tests, 21/21 API tests); 22 mutation runs, all survivors explained and closed (E3a: dead Content-Length check removed; E10: better test); clean build 0 warnings; `dotnet test` 2045/2045; app-smoke OK.
+- **Problems:** ASP0016 caught a discarded `IResult` at build time; two weak tests found by mutations and fixed.
+- **Decisions:** 9 in the Close Report (owner reviews). Spike 3 can't be run by the agent (needs elevation).
+- **Next steps:** s94: push question; spike 3 result (owner); "my assessments" service + `GET /api/my-assessments`, test first, Opus 5.5. Close Report: [s93](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s93_CLOSE.md).
