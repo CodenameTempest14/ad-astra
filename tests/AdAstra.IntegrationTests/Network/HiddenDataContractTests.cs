@@ -1,3 +1,4 @@
+using System.Net.Http.Json;
 using System.Text.Json;
 using AdAstra.Application.Accounts;
 using AdAstra.Application.Assessments;
@@ -15,8 +16,8 @@ namespace AdAstra.IntegrationTests.Network;
 /// hidden tests and a reference solution made of sentinel strings; every response type the host can send is built
 /// from that database the way the host builds it, turned into JSON, and searched: no sentinel may appear.
 /// <para>Today the only builder that reads stored tests is <see cref="StudentProjection"/>. Ping, sign-in and the
-/// refusal body (s93) and my assessments (s94) are real calls over the pinned HTTPS link: the raw text as sent and the
-/// audit rows are searched.
+/// refusal body (s93), my assessments (s94) and start attempt (s95) are real calls over the pinned HTTPS link: the raw
+/// text as sent and the audit rows are searched.
 /// The other response types have no endpoint yet, so their case is a sample built by hand (marked <c>PendingEndpoint</c>);
 /// when an endpoint arrives, its case becomes a real call the same way.</para>
 /// <para>The shape half is <c>HostContractShapeTests</c> (unit tests). Both list the same response types, so a new
@@ -171,11 +172,18 @@ public sealed class HiddenDataContractTests : IDisposable
         var myAssessments = await ReadAsync<MyAssessmentsResponse>(await host.Client.SendAsync(
             HostTestServer.WithSession(HttpMethod.Get, HostApi.MyAssessments, signIn.Token), TestContext.Current.CancellationToken));
         Assert.Equal(attempt.AssessmentId, Assert.Single(myAssessments.Assessments).AssessmentId);
+
+        // s95: start attempt over the link, from the same sentinel database; its audit row is searched too.
+        using var start = HostTestServer.WithSession(HttpMethod.Post, HostApi.Attempts, signIn.Token);
+        start.Content = JsonContent.Create(new StartAttemptRequest(attempt.AssessmentId), options: JsonSerializerOptions.Web);
+        var started = await ReadAsync<AttemptResponse>(await host.Client.SendAsync(start, TestContext.Current.CancellationToken));
+        Assert.Equal(2, started.Questions.Count);
+        Assert.All(started.Questions, q => Assert.Equal(2, q.Tests.HiddenCount));
         AssertNoSentinelInAudit();
 
         return new Dictionary<Type, (string, IHostResponse)>
         {
-            [typeof(AttemptResponse)] = ("StudentProjection", attempt),
+            [typeof(AttemptResponse)] = ("Endpoint", started),
             [typeof(PingResponse)] = ("Endpoint", ping),
             [typeof(SignInResponse)] = ("Endpoint", signIn),
             [typeof(HostRefusal)] = ("Endpoint", refusal),

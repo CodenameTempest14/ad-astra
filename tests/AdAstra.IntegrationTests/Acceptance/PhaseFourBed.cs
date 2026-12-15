@@ -48,6 +48,7 @@ public sealed class PhaseFourBed : IDisposable
     public SqliteBackupService Backup { get; private set; } = null!;
     public AdAstra.Application.Network.LabPcService LabPcs { get; private set; } = null!;
     public AdAstra.Application.Network.MyAssessmentsService MyAssessments { get; private set; } = null!;
+    public AdAstra.Application.Network.AttemptService Attempts { get; private set; } = null!;
 
     public PhaseFourBed() => Open();
 
@@ -81,6 +82,7 @@ public sealed class PhaseFourBed : IDisposable
         Backup = new SqliteBackupService(DbFile, BackupFolder, Guard, Factory, Session, Initializer, Clock, NullLogger<SqliteBackupService>.Instance);
         LabPcs = new AdAstra.Application.Network.LabPcService(Factory, Guard, Clock);   // P6 (s92), F-ADM-15
         MyAssessments = new AdAstra.Application.Network.MyAssessmentsService(Factory, Guard, Clock);   // P6 (s94)
+        Attempts = new AdAstra.Application.Network.AttemptService(Factory, Guard, Clock);              // P6 (s95)
     }
 
     public void Dispose()

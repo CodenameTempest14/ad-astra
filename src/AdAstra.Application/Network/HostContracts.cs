@@ -25,12 +25,17 @@ public static class HostApi
     public const string SignIn = "/api/sign-in";
     public const string SignOut = "/api/sign-out";
     public const string MyAssessments = "/api/my-assessments";
+    /// <summary>POST a <see cref="StartAttemptRequest"/>: starts the student's attempt, or resumes it (s95).</summary>
+    public const string Attempts = "/api/attempts";
 
     /// <summary>The lab PC's name (<see cref="LabPcName"/>) on every call that carries a token; the session is bound to it.</summary>
     public const string LabPcHeader = "X-AdAstra-Lab-Pc";
 
     /// <summary>A sign-in body larger than this is refused unread (413): a name and a password need far less.</summary>
     public const int MaxSignInBodyBytes = 4096;
+
+    /// <summary>A start-attempt body larger than this is refused unread (413): it holds one number.</summary>
+    public const int MaxStartAttemptBodyBytes = 1024;
 }
 
 /// <summary>The code words of <see cref="HostRefusal"/>. A lab PC acts on the code; the message is for the student.</summary>
@@ -50,6 +55,12 @@ public static class HostRefusalCodes
     public const string TooLarge = "TooLarge";
     /// <summary>401. No session: the token is missing, unknown, ended, expired or from another lab PC (D-047). Sign in again.</summary>
     public const string SignedOut = "SignedOut";
+    /// <summary>404. The assessment is not given to this student (unknown, draft, another class: one answer for all).</summary>
+    public const string AssessmentNotFound = "AssessmentNotFound";
+    /// <summary>409. Given to the student, but their own window has not opened yet.</summary>
+    public const string NotOpenYet = "NotOpenYet";
+    /// <summary>409. The window has ended, the assessment was closed, or the attempt is over.</summary>
+    public const string AssessmentEnded = "AssessmentEnded";
 }
 
 // ---- requests (lab PC → host) --------------------------------------------------------------------------------

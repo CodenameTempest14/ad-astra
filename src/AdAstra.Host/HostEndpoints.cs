@@ -8,10 +8,10 @@ using Microsoft.AspNetCore.Http.Features;
 namespace AdAstra.Host;
 
 /// <summary>The Application services the host serves to lab PCs. Each endpoint only translates HTTP to one service call.</summary>
-public sealed record HostServices(NetworkSessionService Sessions, MyAssessmentsService MyAssessments);
+public sealed record HostServices(NetworkSessionService Sessions, MyAssessmentsService MyAssessments, AttemptService Attempts);
 
 /// <summary>
-/// The student API (P6 plan step 5; s93: sign-in and sign-out; s94: my assessments). Every endpoint is a thin translation: read the
+/// The student API (P6 plan step 5; s93: sign-in and sign-out; s94: my assessments; s95: start attempt). Every endpoint is a thin translation: read the
 /// request, call ONE Application service (which holds every rule, D-047), write its answer. Rules of the translation:
 /// <list type="bullet">
 /// <item>Bodies are JSON with the web defaults (camelCase). Only <see cref="IHostResponse"/> types are written (D-049).</item>
@@ -36,6 +36,9 @@ public static class HostEndpoints
     private static readonly HostRefusal BadRequest = new(HostRefusalCodes.BadRequest, "The request could not be read.");
     private static readonly HostRefusal TooLarge = new(HostRefusalCodes.TooLarge, "The request is too large.");
     private static readonly HostRefusal SignedOut = new(HostRefusalCodes.SignedOut, "You are signed out. Sign in again.");
+    private static readonly HostRefusal AssessmentNotFound = new(HostRefusalCodes.AssessmentNotFound, "This assessment is not available to you.");
+    private static readonly HostRefusal NotOpenYet = new(HostRefusalCodes.NotOpenYet, "This assessment has not opened yet.");
+    private static readonly HostRefusal AssessmentEnded = new(HostRefusalCodes.AssessmentEnded, "This assessment has ended.");
 
     public static void Map(WebApplication app, HostServices services)
     {
@@ -47,6 +50,38 @@ public static class HostEndpoints
         app.MapPost(HostApi.SignIn, (Delegate)((HttpContext http) => SignInAsync(http, services)));
         app.MapPost(HostApi.SignOut, (Delegate)((HttpContext http) => SignOutAsync(http, services)));
         app.MapGet(HostApi.MyAssessments, (Delegate)((HttpContext http) => MyAssessmentsAsync(http, services)));
+        app.MapPost(HostApi.Attempts, (Delegate)((HttpContext http) => StartAttemptAsync(http, services)));
+    }
+
+    /// <summary>
+    /// s95: start or resume the student's attempt. The session is checked BEFORE the body is read, so a caller without one
+    /// learns nothing about what the body would have done. 200 for a new and a resumed attempt alike (the call is safe to
+    /// repeat); 404 for anything not given to this student; 409 for a window that is not open.
+    /// </summary>
+    private static async Task<IResult> StartAttemptAsync(HttpContext http, HostServices services)
+    {
+        NoStore(http);
+        var (token, labPc) = SessionOf(http.Request);
+        var actor = await services.Sessions.AuthenticateAsync(token, labPc);
+        if (actor is null) return NotSignedIn(http);
+
+        var (request, problem) = await ReadAsync<StartAttemptRequest>(http, HostApi.MaxStartAttemptBodyBytes);
+        if (request is null) return problem!;
+        try
+        {
+            var result = await services.Attempts.StartAsync(actor, request.AssessmentId);
+            return result.Error switch
+            {
+                null => Json(result.Attempt!, StatusCodes.Status200OK),
+                StartAttemptError.NotOpenYet => Json(NotOpenYet, StatusCodes.Status409Conflict),
+                StartAttemptError.Ended => Json(AssessmentEnded, StatusCodes.Status409Conflict),
+                _ => Json(AssessmentNotFound, StatusCodes.Status404NotFound),
+            };
+        }
+        catch (NotAuthorizedException)
+        {
+            return NotSignedIn(http);   // the account changed after the session check (see MyAssessmentsAsync)
+        }
     }
 
     private static async Task<IResult> MyAssessmentsAsync(HttpContext http, HostServices services)

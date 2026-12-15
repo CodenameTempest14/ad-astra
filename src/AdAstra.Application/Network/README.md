@@ -3,6 +3,9 @@
 Phase 6 classroom network: rules and contracts shared by the host and the lab client, with no server or
 socket code (D-045..D-049).
 
+- `AttemptService` (s95) — a student starts or resumes their attempt (`StartAsync`): only an assessment they are
+  given (else `NotFound`), inside their own window (`NotOpenYet` / `Ended`); the host records the start and the
+  deadline once (the earlier of start + own limit and own closing time); one attempt per student and assessment.
 - `ConnectionCode` — the code a lab PC types to trust the host: the first 80 bits of the SHA-256 of the host
   certificate, in Crockford base32 (`XXXX-XXXX-XXXX-XXXX`). The client accepts a server only on an exact match.
 - `HostContracts` — the requests a lab PC sends and the responses the host sends back. Every response
@@ -19,5 +22,7 @@ socket code (D-045..D-049).
   one open session per student. `LabPcName` is the rule for a lab PC's name (D-047, SECURITY.md §12).
 - `LabPcService` — an administrator lists, blocks and unblocks lab PCs (`Permission.ManageLabPcs`, F-ADM-15);
   blocking ends the PC's open sessions.
+- `StudentWindows` (s95, internal) — the one rule for "which assessments is this student given, and with which
+  window", shared by `MyAssessmentsService` and `AttemptService` so they cannot disagree.
 - `StudentProjection` — the one way stored assessment rows become what a student receives: frozen copy
   only, tests through `TestCaseVisibility.ForStudent` (hidden tests only counted), no reference solution.

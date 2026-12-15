@@ -270,7 +270,7 @@ public sealed class HostApiTests : IAsyncLifetime
     // ---- my assessments (s94): the first endpoint behind the session check that returns a student's data ---------
 
     /// <summary>The student in a class of an active term, given one published assessment with a window; returns its id.</summary>
-    private async Task<long> GiveStudentAnAssessmentAsync(string title, long? studentUserId = null)
+    private async Task<long> GiveStudentAnAssessmentAsync(string title, long? studentUserId = null, double opensInHours = -1, double closesInHours = 2)
     {
         var admin = _bed.Admin();
         var teacher = _bed.Teacher();
@@ -287,7 +287,7 @@ public sealed class HostApiTests : IAsyncLifetime
         db.AssessmentSections.Add(new AssessmentSection
         {
             AssessmentId = assessment.Id, SectionId = ids.Section,
-            OpensUtc = AcademicTestBed.T0.UtcDateTime.AddHours(-1), ClosesUtc = AcademicTestBed.T0.UtcDateTime.AddHours(2), TimeLimitMinutes = 45,
+            OpensUtc = AcademicTestBed.T0.UtcDateTime.AddHours(opensInHours), ClosesUtc = AcademicTestBed.T0.UtcDateTime.AddHours(closesInHours), TimeLimitMinutes = 45,
         });
         db.SaveChanges();
         return assessment.Id;
@@ -384,5 +384,179 @@ public sealed class HostApiTests : IAsyncLifetime
 
         Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
         Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
+    }
+
+    // ---- start attempt (s95): the first endpoint that writes a student's data ----------------------------------
+
+    private Task<HttpResponseMessage> PostStart(string? token, long assessmentId, string? labPc = Pc) =>
+        PostStartRaw(token, JsonSerializer.Serialize(new StartAttemptRequest(assessmentId), JsonSerializerOptions.Web), labPc);
+
+    private Task<HttpResponseMessage> PostStartRaw(string? token, string body, string? labPc = Pc)
+    {
+        var request = HostTestServer.WithSession(HttpMethod.Post, HostApi.Attempts, token, labPc);
+        request.Content = new StringContent(body, Encoding.UTF8, "application/json");
+        return _host.Client.SendAsync(request, Ct);
+    }
+
+    private int Attempts()
+    {
+        using var db = _bed.Factory.Create();
+        return db.Attempts.Count();
+    }
+
+    [Fact]
+    public async Task Start_attempt_answers_200_with_the_attempt_never_cached_and_a_second_call_resumes_it()
+    {
+        var exam = await GiveStudentAnAssessmentAsync("Loops lab");
+        var token = await SignedInToken();
+
+        using var response = await PostStart(token, exam);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("no-store", response.Headers.CacheControl?.ToString() ?? "");
+        var body = await response.Content.ReadFromJsonAsync<AttemptResponse>(JsonSerializerOptions.Web, Ct);
+        Assert.NotNull(body);
+        var t0 = AcademicTestBed.T0.UtcDateTime;
+        Assert.Equal((exam, "Loops lab", t0, t0.AddMinutes(45)), (body.AssessmentId, body.Title, body.StartedUtc, body.DeadlineUtc));
+
+        _bed.Clock.Advance(TimeSpan.FromMinutes(5));
+        using var again = await PostStart(token, exam);
+        Assert.Equal(HttpStatusCode.OK, again.StatusCode);
+        var resumed = await again.Content.ReadFromJsonAsync<AttemptResponse>(JsonSerializerOptions.Web, Ct);
+        Assert.Equal((body.AttemptId, t0), (resumed!.AttemptId, resumed.StartedUtc));
+        Assert.Equal(1, Attempts());
+    }
+
+    [Fact]
+    public async Task Start_attempt_of_an_assessment_not_given_to_the_student_gets_404_AssessmentNotFound()
+    {
+        var classmate = AddAccount("student2", UserStatus.Active, Role.Student);
+        var theirs = await GiveStudentAnAssessmentAsync("Their lab", classmate);
+        var token = await SignedInToken();
+
+        using var notMine = await PostStart(token, theirs);
+        using var unknown = await PostStart(token, 999_999);
+
+        Assert.Equal(HttpStatusCode.NotFound, notMine.StatusCode);
+        Assert.Equal(new HostRefusal(HostRefusalCodes.AssessmentNotFound, "This assessment is not available to you."), await RefusalOf(notMine));
+        // One answer for both: a student cannot tell another class's assessment from one that does not exist.
+        Assert.Equal(await notMine.Content.ReadAsStringAsync(Ct), await unknown.Content.ReadAsStringAsync(Ct));
+        Assert.Equal(HttpStatusCode.NotFound, unknown.StatusCode);
+        Assert.Equal(0, Attempts());
+    }
+
+    [Fact]
+    public async Task Start_attempt_before_the_window_opens_gets_409_NotOpenYet()
+    {
+        var later = await GiveStudentAnAssessmentAsync("Later lab", opensInHours: 1, closesInHours: 3);
+        var token = await SignedInToken();
+
+        using var response = await PostStart(token, later);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(new HostRefusal(HostRefusalCodes.NotOpenYet, "This assessment has not opened yet."), await RefusalOf(response));
+        Assert.Equal(0, Attempts());
+    }
+
+    [Fact]
+    public async Task Start_attempt_after_the_window_ended_gets_409_AssessmentEnded()
+    {
+        var ended = await GiveStudentAnAssessmentAsync("Ended lab", opensInHours: -3, closesInHours: -1);
+        var token = await SignedInToken();
+
+        using var response = await PostStart(token, ended);
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(new HostRefusal(HostRefusalCodes.AssessmentEnded, "This assessment has ended."), await RefusalOf(response));
+        Assert.Equal(0, Attempts());
+    }
+
+    [Theory]
+    [MemberData(nameof(BadSessions))]
+    public async Task Start_attempt_without_its_own_session_gets_401_SignedOut_and_writes_nothing(string how)
+    {
+        var exam = await GiveStudentAnAssessmentAsync("Loops lab");
+        var token = await SignedInToken();
+        var body = JsonSerializer.Serialize(new StartAttemptRequest(exam), JsonSerializerOptions.Web);
+        using var request = how switch
+        {
+            "no token" => HostTestServer.WithSession(HttpMethod.Post, HostApi.Attempts, null),
+            "unknown token" => HostTestServer.WithSession(HttpMethod.Post, HostApi.Attempts, token[..^1] + (token[^1] == 'A' ? 'B' : 'A')),
+            "other lab PC" => HostTestServer.WithSession(HttpMethod.Post, HostApi.Attempts, token, "LAB-08"),
+            "no lab PC header" => HostTestServer.WithSession(HttpMethod.Post, HostApi.Attempts, token, labPc: null),
+            _ => HostTestServer.WithSession(HttpMethod.Post, HostApi.Attempts, null),
+        };
+        if (how == "not Bearer") request.Headers.TryAddWithoutValidation("Authorization", "Digest " + token);
+        request.Content = new StringContent(body, Encoding.UTF8, "application/json");
+
+        using var response = await _host.Client.SendAsync(request, Ct);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("Bearer", Assert.Single(response.Headers.WwwAuthenticate).Scheme);
+        Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
+        Assert.Equal(0, Attempts());
+        // Refused at the session check: the service was never asked (it would audit a refusal of its own).
+        using var db = _bed.Factory.Create();
+        Assert.DoesNotContain(db.AuditEvents.ToList(), e => e.Action == AttemptService.StartAction);
+    }
+
+    [Fact]
+    public async Task Start_attempt_checks_the_session_before_it_reads_the_body()
+    {
+        using var response = await PostStartRaw(null, "not json");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("not json")]
+    [InlineData("[]")]
+    [InlineData("{\"assessmentId\": \"one\"}")]
+    public async Task Start_attempt_with_a_body_that_is_not_a_start_gets_400_and_writes_nothing(string body)
+    {
+        await GiveStudentAnAssessmentAsync("Loops lab");
+        var token = await SignedInToken();
+
+        using var response = await PostStartRaw(token, body);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.BadRequest, (await RefusalOf(response)).Code);
+        Assert.Equal(0, Attempts());
+    }
+
+    [Fact]
+    public async Task Start_attempt_with_a_body_over_its_limit_gets_413_and_writes_nothing()
+    {
+        var exam = await GiveStudentAnAssessmentAsync("Loops lab");
+        var token = await SignedInToken();
+        // A valid start padded with spaces past the limit: only the size can refuse it.
+        var body = JsonSerializer.Serialize(new StartAttemptRequest(exam), JsonSerializerOptions.Web) + new string(' ', HostApi.MaxStartAttemptBodyBytes);
+
+        using var response = await PostStartRaw(token, body);
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.TooLarge, (await RefusalOf(response)).Code);
+        Assert.Equal(0, Attempts());
+    }
+
+    [Fact]
+    public async Task Start_attempt_of_a_student_deactivated_after_sign_in_gets_401()
+    {
+        var exam = await GiveStudentAnAssessmentAsync("Loops lab");
+        var token = await SignedInToken();
+        using (var db = _bed.Factory.Create())
+        {
+            db.Users.Single(u => u.Id == _student).Status = UserStatus.Deactivated;
+            db.SaveChanges();
+        }
+
+        using var response = await PostStart(token, exam);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
+        Assert.Equal(0, Attempts());
     }
 }

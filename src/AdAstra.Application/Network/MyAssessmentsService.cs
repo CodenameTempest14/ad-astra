@@ -35,37 +35,10 @@ public sealed class MyAssessmentsService(IAppDbContextFactory factory, Guard gua
         var me = actor!.UserId;
 
         using var db = factory.Create();
-        var windows = await (from e in db.Enrolments.AsNoTracking()
-                             where e.StudentUserId == me
-                             join s in db.Sections on e.SectionId equals s.Id
-                             join t in db.Terms on s.TermId equals t.Id
-                             where t.Status == TermStatus.Active
-                             join w in db.AssessmentSections on s.Id equals w.SectionId
-                             join a in db.Assessments on w.AssessmentId equals a.Id
-                             where a.Status == AssessmentStatus.Published
-                             select new { a.Id, a.Title, a.Mode, w.OpensUtc, w.ClosesUtc, w.TimeLimitMinutes }).ToListAsync();
-
-        var ids = windows.Select(w => w.Id).Distinct().ToList();
-        var accommodations = await db.Accommodations.AsNoTracking()
-            .Where(x => x.StudentUserId == me && ids.Contains(x.AssessmentId))
-            .ToDictionaryAsync(x => x.AssessmentId, x => new AccommodationEntry(x.StudentUserId, x.ExtraMinutes, x.OpensUtc, x.ClosesUtc));
-
         var now = clock.GetUtcNow().UtcDateTime;
-        var lines = windows
-            .Select(w => new
-            {
-                w.Id, w.Title, w.Mode,
-                Window = AccommodationRules.Effective(new ScheduleEntry(0, w.OpensUtc, w.ClosesUtc, w.TimeLimitMinutes),
-                    accommodations.GetValueOrDefault(w.Id)),
-            })
-            .Where(w => w.Window.ClosesUtc is null || now < w.Window.ClosesUtc)
-            .GroupBy(w => w.Id)
-            .Select(g => g
-                .OrderByDescending(w => w.Window.ClosesUtc ?? DateTime.MaxValue)
-                .ThenBy(w => w.Window.OpensUtc ?? DateTime.MinValue)
-                .ThenByDescending(w => w.Window.TimeLimitMinutes ?? int.MaxValue)
-                .First())
-            .Select(w => new StudentAssessmentSummary(w.Id, w.Title, w.Mode, w.Window.OpensUtc, w.Window.ClosesUtc, w.Window.TimeLimitMinutes))
+        var lines = (await StudentWindows.ForAsync(db, me, now, [AssessmentStatus.Published]))
+            .Where(w => !w.Ended)
+            .Select(w => new StudentAssessmentSummary(w.AssessmentId, w.Title, w.Mode, w.Window.OpensUtc, w.Window.ClosesUtc, w.Window.TimeLimitMinutes))
             .ToList();
 
         bool IsOpen(StudentAssessmentSummary a) => a.OpensUtc is null || a.OpensUtc <= now;
