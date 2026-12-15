@@ -76,3 +76,36 @@ Execution: practical isolation D-014 · runner hardening D-034 · host plan D-03
 ## Known gaps (carried to later phases)
 
 Accounts, the host service and the network: Phases 4, 6. The execution engine is not yet wired into the app (P05/P07); hidden-test runs need the host plan in SECURITY.md §7 (D-035) before P06. The six `/code-review` findings carried from Phase 3 are in its Closing Report. `AppModal` has no full focus trap. Review findings not fixed in Phase 2 are listed in the Phase 2 Closing Report.
+
+## Classroom network (Phase 6 design, s88, not built yet)
+
+Decisions D-045..D-050; plan `phase-reports/phase-06-classroom-network/PHASE_PLAN.md`.
+
+```
+Lab PC (Student mode)                                   Teacher PC (Host mode)
+  Blazor UI + IHostClient  --- HTTPS, pinned cert --->  AdAstra.Host (Kestrel, minimal APIs)
+  local engine: Run on visible tests                      |  guarded service methods (Guard.Require)
+  encrypted drafts + submission queue                     |  SQLite (only copy), audit
+  no database, no password, no token on disk              |  student-view projection (no hidden data)
+                                                          |  submission queue -> grading worker
+                                                          |     -> ConcurrencyLimitedExecutor -> IHiddenTestRunner (low-privilege account, D-035)
+                                                          +  Admin / Teacher console (same process)
+```
+
+**Messages (all JSON over HTTPS, bearer token):** `POST /sign-in` (username, password, lab PC id) → token · `GET /assessments` (mine, with effective window and time limit) · `POST /attempts` (start; the host records the start time) · `PUT /attempts/{id}/draft` · `POST /attempts/{id}/submissions` (idempotency key; answers 202 with a submission id) · `GET /submissions/{id}` (permitted result only) · `POST /clarifications` · `GET /clarifications` · `GET /ping` (no token; used by the status indicator). Nothing returns hidden test data (D-049).
+
+**Failure cases the design must answer (P06-22):**
+
+| Case | What happens |
+|---|---|
+| Wrong connection code or another server | pinning fails closed; "Could not verify the host"; nothing is sent |
+| Host unreachable / cable pulled | status "reconnecting"; typing and Run keep working; draft saved encrypted locally; Submit goes to the queue |
+| Link returns | queued submissions are sent in order; the same idempotency key never makes a second submission |
+| Host restarted mid-exam | the token store is in the database, so sessions survive; submissions in "Grading" go back to "Queued" at start |
+| Token expired | the student signs in again; the draft is still there |
+| Lab PC clock wrong | ignored: the host's start time and server clock decide the timer |
+| Two submissions at once | one transaction per attempt; the second returns the first |
+| 40 students submit in one minute | queue grows, worker drains it at N runs at once (N from the load test); the student sees "Queued" |
+| Host closed by the teacher | lab PCs show "offline"; USB packages remain the fallback |
+
+**Mode:** `Role = Host | Student` in settings.json; Student mode registers no `AppDbContext`, no admin pages, no `AdAstra.Host`.

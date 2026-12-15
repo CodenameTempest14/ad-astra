@@ -243,3 +243,40 @@ a reversed decision gets a new entry that references the old one.
 - **Decision:** (1) Publishing an assessment stores a **copy** of each question and its tests; later edits to a bank question change only new assessments. (2) Attempt penalties (F-TCH-11, left open in D-012): the teacher sets a maximum number of submissions (or unlimited) and an optional flat percentage taken off the score for each submission after the first, never below 0. No other penalty types in V1. Scoring stays as in D-012 (partial credit by weight, or all-or-nothing).
 - **Why:** a running exam must not change under the students; a flat percentage is the approved example (-10 % per extra submission) and is easy to explain and test.
 - **Rejected:** a live link to the bank question that is only locked while running (a teacher would have to unpublish to fix a test); attempt limit only (leaves F-TCH-11's penalty half unbuilt); a score floor (extra setting nobody asked for).
+
+## D-045 — The host is Kestrel inside the teacher app — 2026-12-15
+- **Decided by:** owner (s88, plan approved in plan mode, on the agent's recommendation).
+- **Decision:** the Ad Astra Host is an ASP.NET Core (Kestrel, minimal APIs) server started by the teacher app in Host mode, in a new project `AdAstra.Host` that uses the same Application services and the same SQLite file. Only the host process opens the database. It is stopped before a restore. The port comes from settings.
+- **Why:** one install and one process on the teacher PC, no extra service to set up, the domain and application layers are reused unchanged, and a client never sees the database file (MASTER-PLAN §12).
+- **Rejected:** a separate Windows service (needs administrator rights and the installer, and the console would then also be a client); sharing the SQLite file over the network (corruption and locking, MASTER-PLAN §12).
+- **Unproven:** Kestrel started inside a WPF process: a spike test comes first.
+
+## D-046 — Transport: HTTPS with a self-signed certificate pinned through the connection code — 2026-12-15
+- **Decided by:** owner (s88, plan approved, on the agent's recommendation).
+- **Decision:** the host makes one self-signed certificate at first run (key protected with DPAPI, kept in the data folder). The lab connection code carries a truncated SHA-256 fingerprint of it; the lab client accepts a server only if its certificate's fingerprint matches exactly, and fails closed otherwise. Lab PCs find the host by a typed address and the code; there is no discovery in V1. Replacing the certificate means a new code for every lab PC.
+- **Why:** the classroom has no internet and no certificate authority; a typed code already exists in CLASSROOM-SETUP.md; pinning stops a man-in-the-middle and a wrong host.
+- **Rejected:** plain HTTP (passwords and source code in the clear); trusting any certificate; installing our certificate into every lab PC's Windows store (administrator step per PC); broadcast discovery (a feature nobody asked for).
+
+## D-047 — Network sessions: sign in through the host, opaque token, nothing stored on the lab PC — 2026-12-15
+- **Decided by:** owner (s88, plan approved, on the agent's recommendation).
+- **Decision:** a student signs in through the host with the P04 account rules (hashing, lockout, generic failure message D-042, audit). The host returns a random opaque token, stored hashed, with a sliding expiry, bound to the registered lab PC. The lab PC stores no password and no token on disk. Every endpoint calls a service method guarded by `Guard.Require`; the token only identifies the actor.
+- **Why:** the service layer stays authoritative (a hidden button or a forged request gets the same refusal); a stolen lab PC disk holds no credential.
+- **Rejected:** JWT (nothing to verify offline, harder to revoke); a client certificate per lab PC (setup cost); storing a refresh token on the lab PC.
+
+## D-048 — One program, two modes; run visible tests on the lab PC, grade on the host; offline queue — 2026-12-15
+- **Decided by:** owner (s88, plan approved, on the agent's recommendation).
+- **Decision:** one executable with `Role = Host | Student` in settings.json. Student mode registers no database and no admin pages. Run (visible tests) uses the lab PC's own engine; Submit sends source only, and the host grades it against all tests through the one shared `ConcurrencyLimitedExecutor` (D-036). The lab PC keeps DPAPI-encrypted drafts and a queue of submissions, each with an idempotency key, sent again when the link returns; a repeated key returns the first submission. The timer runs from the host-recorded start time. P6 adds the minimal persistence (lab PCs, client sessions, attempts, drafts, submissions, results) and the API calls; P7 builds the attempt rules on top.
+- **Why:** half the build and test cost of two programs; the lab PC never holds hidden tests (D-008); a cable pull does not lose work.
+- **Rejected:** two executables; trusting the lab PC's clock; moving P07-01/02 into P6.
+
+## D-049 — Hidden-test boundary: one projection, a contract test, one runner seam — 2026-12-15
+- **Decided by:** owner (s88, plan approved, on the agent's recommendation).
+- **Decision:** every student-facing response is built from one projection (extending `TestCaseVisibility.ForStudent`). A contract test reflects over all response types for forbidden members and calls every endpoint with hidden-test sentinel strings in the database, asserting they appear in no response, log line or audit row; each new endpoint is added to it first. Student code on the host runs only through `IHiddenTestRunner`; the low-privilege account and firewall rule of D-035 are built behind that seam (spike in P6, installer in P9). Until that is proven on real hardware, no document says the host protects hidden tests or marks (SECURITY.md §7.3).
+- **Why:** a rule that is tested once per endpoint cannot be forgotten at the next endpoint; the seam lets D-035 land without touching the grading code.
+- **Rejected:** trusting each endpoint's author; running hidden tests on the lab PC.
+
+## D-050 — USB fallback packages — 2026-12-15
+- **Decided by:** owner (s88, plan approved, on the agent's recommendation).
+- **Decision:** a package is a zip with a manifest. The assessment package is encrypted with a passphrase the teacher chooses (AES-GCM, key from PBKDF2-SHA256, 600,000 iterations stored in the package) and contains **no hidden tests**. Each lab PC's results package is encrypted and HMAC-signed; the teacher's PC imports it and grades it with the hidden tests like a network submission. Honest limit: a lab PC that holds the signing key can forge its own results, so the teacher's review stays the control (D-010).
+- **Why:** F-PLT-03 asks for an encrypted package that works when the network fails; the hidden tests stay on the teacher's PC in both routes.
+- **Rejected:** hidden tests inside the package (would put them on every lab PC); public-key signatures per lab PC (key registration needs the network that failed).

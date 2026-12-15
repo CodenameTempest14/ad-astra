@@ -1,4 +1,4 @@
-# Continue Ad Astra (prompt generated 2026-12-09)
+# Continue Ad Astra (prompt generated 2026-12-15)
 
 You are continuing **Ad Astra**, a Windows programming-assessment desktop app (teachers build coding assessments, students solve them in C, C++, Java, Python or C#). Repo: https://github.com/CodenameTempest14/ad-astra.git. Your branch: `codenametempest14` (work and push only there; see `git log -1` for the latest commit). Start with `git checkout codenametempest14` and `git pull`.
 
@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P05 · Teacher Assessment Builder · 41/41 done · 0 blocked · templates 84/84 · unverified 0]
+[P06 · Classroom Network and Host Service · 6/48 done · 0 blocked · templates 84/84 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -25,19 +25,23 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
 | P4 Accounts and Persistence | 42 / 42 | ██████████ | 100% |
 | P5 Teacher Assessment Builder | 41 / 41 | ██████████ | 100% |
-| P6 Classroom Network and Host Service | 0 / 45 | ░░░░░░░░░░ | 0% |
+| P6 Classroom Network and Host Service | 6 / 48 | █░░░░░░░░░ | 13% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 42 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 244 / 402 | ██████░░░░ | **61%** |
+| **Whole project** | 250 / 405 | ██████░░░░ | **62%** |
 
 ### Recommended model for this session
-**Opus 5.5** for the next session: Phase 6 (Classroom Network and Host Service) opens with planning in plan mode, which is architecture work (host service, discovery, lab-PC connection, trust boundary).
+**Opus 5.5** for s89: the security core (certificate, pinning, tokens) and the low-privilege runner spike are architecture and security work; Sonnet 5.5 is fine for the UI pages later in P6.
 
 ### Next concrete step
-**After s87 (2026-12-09): P05-CLOSE-06 ticked, Phase 5 closed 41/41.** The owner opened PR #11 (part 2, s77–s87) and merged it into `main` as `364a17a` (checked against GitHub with `git ls-remote`: `dc46e94` is in `main`, trees identical). Annotated tag `phase-05-complete` created on `364a17a`; its push waits for the owner's yes.
+**After s88 (2026-12-15): Phase 6 opened, 6/48, no code.** Whole project 250/405 (62%).
 
-**Next:** push the CLOSE-06 commit to `codenametempest14` and the tag `phase-05-complete` (**ask first**, if not already done: check `git status -sb` and `git ls-remote origin refs/tags/phase-05-complete`). Then **open Phase 6 in plan mode**: read `documentation/phases/phase-06-*.md` and write the phase brief/plan; the owner approves the plan before any building.
+**Next (s89):** (1) **ask** to push `codenametempest14` (the CLOSE-06 commit `2030730`, the s88 commit) and the tag `phase-05-complete` (local only; check `git ls-remote origin refs/tags/phase-05-complete`); (2) plan step 2: three spikes as tests first (Kestrel with our own certificate inside a WPF-hosted process reached from a second process; fingerprint pinning, right and wrong code; a low-privilege runner), then the `AdAstra.Host` project, `Role = Host | Student` in settings, DTOs and `IHostClient`, and the hidden-data contract test (D-049) before the first endpoint. Ask the working mode again.
+
+**s88 done:** Opening only. Owner answered in plan mode: Q-A (P6 adds minimal attempt/draft/submission persistence, P7 builds the rules on it), Q-B (UI-05..07 for the live monitor, lab PCs and clarifications inbox; templates already Approved), Q-C (the owner runs the real-hardware dry run, P06-23). Decisions for the owner to review in the [s88 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-15_s88_CLOSE.md). Unproven points: Kestrel inside WPF, the low-privilege runner, the PBKDF2 figure from secondary sources.
+
+Lesson (s88): auto mode refused a `cp` out of `~/.claude/plans`; write project files with the editor tool instead. Web searches did not cover Kestrel inside a desktop process or DPAPI: do not record such points as facts, plan a spike.
 
 **s87 done:** phase close, part 2. Owner confirmed s86 decisions 1–4 and s83 decisions 1–12 (with the `teacher-assessment-editor` target). Code-review fixes 1–4, test first (each red for the reviewed reason; 4 mutations red): **1** a student who signs in sees a neutral placeholder on `/` (`StudentPlaceholder`, `TeacherDashboardViewModel.IsStudent`; `teacher-dashboard` state `student` 12/12 Match, agent-approved; app-smoke 54 PASS with a real-window student sign-in); **2** dashboard leaves out archived-term windows; **3** a class moved to another teacher can come back unchanged (changing it is refused beside it); **4** "unchanged" compares to the minute and kept rows keep their exact times (schedule and accommodations). Nits 5–7 carried to P08. `QuestionService` summary says clones copy the solution (s66 #3). **CLOSE-02** (`dotnet test` 1846/1846), **CLOSE-03**, **CLOSE-04** (SECURITY.md §11), **CLOSE-05** ([Phase Closing Report](../phase-reports/phase-05-teacher-builder/PHASE_CLOSING.md)) ticked: **P5 40/41**. app-contrast 240, 0 failures. 6 decisions in the [s87 Close Report](../phase-reports/phase-05-teacher-builder/sessions/2026-12-09_s87_CLOSE.md).
 

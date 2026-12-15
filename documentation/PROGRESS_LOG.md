@@ -898,3 +898,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Build/tests run:** none (git only). `git ls-remote origin` (main = `364a17a`, `refs/pull/11/head` = `dc46e94`), `git merge-base --is-ancestor dc46e94 origin/main`, `git diff --stat dc46e94 origin/main` (empty).
 - **Problems:** the first two "merged" reports found no part-2 PR on GitHub (no `refs/pull/11`); the tag was created only after the merge was visible.
 - **Next steps:** push the tick commit and the tag (owner's yes); open Phase 6 in plan mode.
+
+## 2026-12-15 — P06 s88: Phase 6 opened (plan mode, Opening done)
+
+- **Status:** Completed (P6 6/48; no code)
+- **Changes made:** Phase 6 plan approved by the owner in plan mode (owner only, auto-pilot); Opening Report, brief, `PHASE_PLAN.md`; D-045..D-050 (Kestrel in the teacher app, pinned self-signed HTTPS, sessions, one executable with two modes, hidden-test boundary, USB packages); ARCHITECTURE.md network design with failure cases; P06-UI-05..07 added to the checklist; P06-OPEN-01..06 ticked.
+- **Build/tests run:** none (documents only); `phase-report`, `check-readmes`.
+- **Problems:** web searches did not cover Kestrel inside WPF or DPAPI/AES-GCM: marked unproven, spikes planned. A copy from the plan file was refused by auto mode; the plan was written with the editor.
+- **Next steps:** s89: ask the push question (CLOSE-06 commit, tag `phase-05-complete`), spikes first, then `AdAstra.Host`, mode in settings, DTOs and the hidden-data contract test (Opus 5.5). Close Report: [s88](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s88_CLOSE.md).

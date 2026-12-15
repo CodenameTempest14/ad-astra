@@ -10,12 +10,12 @@ on the teacher's PC, and students use lab PCs.
 documentation/guides/CLASSROOM-SETUP.md.
 
 ## Opening
-- [ ] P06-OPEN-01 Phase 5 signed off; tag exists
-- [ ] P06-OPEN-02 Phase Opening Report written
-- [ ] P06-OPEN-03 Phase brief written
-- [ ] P06-OPEN-04 Best-practice sources re-checked (incl. current ASP.NET Core / Kestrel guidance for local-network hosting)
-- [ ] P06-OPEN-05 Repo-derived state table in the Opening Report
-- [ ] P06-OPEN-06 Network design explained to the owner before code (host, client, messages, failure cases), then recorded in ARCHITECTURE.md
+- [x] P06-OPEN-01 Phase 5 signed off; tag exists — `git rev-parse phase-05-complete^{commit}` = 364a17a (the merge of PR #11 into main); tag is local, push waits for the owner (s88)
+- [x] P06-OPEN-02 Phase Opening Report written — phase-reports/phase-06-classroom-network/PHASE_OPENING.md (s88)
+- [x] P06-OPEN-03 Phase brief written — documentation/context/phase-06-brief.md (s88)
+- [x] P06-OPEN-04 Best-practice sources re-checked (incl. current ASP.NET Core / Kestrel guidance for local-network hosting) — checked on the web 2026-12-15 (Kestrel endpoints and HTTPS, certificate pinning in HttpClient, PBKDF2 iteration counts); recorded in the Opening Report (s88)
+- [x] P06-OPEN-05 Repo-derived state table in the Opening Report — state table in the Opening Report (s88)
+- [x] P06-OPEN-06 Network design explained to the owner before code (host, client, messages, failure cases), then recorded in ARCHITECTURE.md — design explained and approved in plan mode (s88, PHASE_PLAN.md); recorded in ARCHITECTURE.md "Classroom network (Phase 6 design)" and D-045 to D-050
 
 ## Design decisions (record each in DECISIONS.md)
 - [ ] P06-01 Host technology (recommended: ASP.NET Core/Kestrel hosted inside the teacher app; same domain and application layers)
@@ -45,10 +45,13 @@ documentation/guides/CLASSROOM-SETUP.md.
 - [ ] P06-19 Import results packages on the teacher's PC; host grades with hidden tests
 
 ## UI pages (one at a time — UI-GATE; templates must be Approved first)
-- [ ] P06-UI-01 `lab-connect-to-host` (address + connection code; connected / failed states) — template needed
-- [ ] P06-UI-02 `connection-status-indicator` component (online / reconnecting / offline-queued) — template needed
-- [ ] P06-UI-03 `host-network-settings` section (address, connection code, port, firewall status) — template needed
-- [ ] P06-UI-04 Package export/import dialogs — template needed
+- [ ] P06-UI-01 `lab-connect-to-host` (address + connection code; connected / failed states; template Approved)
+- [ ] P06-UI-02 `connection-status-indicator` component (online / reconnecting / offline-queued; template Approved)
+- [ ] P06-UI-03 `host-network-settings` section (address, connection code, port, firewall status; template Approved)
+- [ ] P06-UI-04 Package export/import dialogs (`package-transfer-dialog`, template Approved)
+- [ ] P06-UI-05 `admin-live-monitor` (F-ADM-14; template Approved) — added s88 (plan Q-B)
+- [ ] P06-UI-06 `admin-lab-pcs` (F-ADM-15; template Approved) — added s88 (plan Q-B)
+- [ ] P06-UI-07 `teacher-clarifications-inbox` (F-TCH-17; template Approved) — added s88 (plan Q-B)
 
 ## Tests and evidence
 - [ ] P06-20 Integration test: host + 3 simulated lab clients complete an exam end to end
