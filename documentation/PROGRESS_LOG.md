@@ -968,3 +968,13 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 8 in the Close Report (owner reviews).
 - **Next steps:** s95: push question; spike 3 result (owner re-run); start attempt, test first, Opus 5.5. Close Report: [s94](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s94_CLOSE.md).
 - **After the close (owner):** pushed `af0cbf0`, `79045a5`, `2b4d1ca` to `codenametempest14`; s94 decisions 1–8 confirmed.
+
+## 2026-12-15 — P06 s95: start attempt service and endpoint
+[P06 · Classroom Network and Host Service · 7/48 done · 0 blocked · templates 84/84 · unverified 0]
+
+- **Status:** Completed (plan step 5 third slice; no tick, P6 7/48). Auto-pilot; owner-only phase.
+- **Changes made:** `StudentWindows` (shared "given to this student, own window" rule); `AttemptService.StartAsync` (one NotFound answer, NotOpenYet / Ended, start + deadline recorded once by the host, one attempt resumed, lost race returns the winner, audit row with the attempt in one transaction); `POST /api/attempts` (session before body, 1 KB, 200 / 404 / 409 / 400 / 413 / 401); `AttemptResponse` contract case is a real HTTPS call.
+- **Build/tests run:** red first (26/28 service, 16/16 endpoint); 29 mutation runs, all red in the end (3 survivors closed by new tests, incl. a forced race); clean build 0 warnings; `dotnet test` 2132/2132; app-smoke OK.
+- **Problems:** the parallel-start test never hit the race (M13 survived); a mutation by occurrence landed in the wrong method (E1).
+- **Decisions:** 10 in the Close Report (owner reviews).
+- **Next steps:** s96: push question; spike 3 result (owner re-run); save draft, test first, Opus 5.5. Close Report: [s95](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s95_CLOSE.md).
