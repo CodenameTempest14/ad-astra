@@ -12,3 +12,7 @@ Each new endpoint replaces its `PendingEndpoint` case with a real call.
 rules, the token (only its SHA-256 stored), sliding and maximum expiry, the lab-PC binding, one session per student,
 lab-PC registration and blocking. Two tests hold two requests together with a `Barrier` in a fake password hasher, so
 a race happens on every run instead of by chance.
+
+`HostApiTests` (s93) call the student API over the real pinned HTTPS link: sign-in (status codes, one refusal body for
+every account reason, body limits) and sign-out (the session headers). `HostTestServer` starts a host on a test
+database with a fast stand-in for PBKDF2 and gives a pinned client; `HiddenDataContractTests` uses it too.

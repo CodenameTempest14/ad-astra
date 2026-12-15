@@ -1,0 +1,124 @@
+using System.Text.Json;
+using AdAstra.Application.Network;
+using Microsoft.AspNetCore.Builder;
+using Microsoft.AspNetCore.Http;
+using Microsoft.AspNetCore.Http.Features;
+
+namespace AdAstra.Host;
+
+/// <summary>The Application services the host serves to lab PCs. Each endpoint only translates HTTP to one service call.</summary>
+public sealed record HostServices(NetworkSessionService Sessions);
+
+/// <summary>
+/// The student API (P6 plan step 5; s93: sign-in and sign-out). Every endpoint is a thin translation: read the
+/// request, call ONE Application service (which holds every rule, D-047), write its answer. Rules of the translation:
+/// <list type="bullet">
+/// <item>Bodies are JSON with the web defaults (camelCase). Only <see cref="IHostResponse"/> types are written (D-049).</item>
+/// <item>Every refusal is one <see cref="HostRefusal"/> with a fixed sentence per code, so no endpoint can put an
+/// account detail, a typed value or an exception text into an answer (D-042). Every account reason is the same 401.</item>
+/// <item>A body that cannot be read is 400 and one over its limit 413, before any service is called.</item>
+/// <item>A call that needs a session reads <c>Authorization: Bearer</c> and <see cref="HostApi.LabPcHeader"/>; anything
+/// missing or wrong is 401 <c>SignedOut</c> with <c>WWW-Authenticate: Bearer</c>.</item>
+/// <item>No answer may be cached (<c>Cache-Control: no-store</c>): it can hold a token or a student's work.</item>
+/// </list>
+/// An unexpected exception is a 500 with an empty body (the empty builder adds no error page), never a stack trace.
+/// </summary>
+public static class HostEndpoints
+{
+    // The fixed sentences of each refusal: what a student reads on the lab PC.
+    private static readonly HostRefusal SignInFailed = new(HostRefusalCodes.SignInFailed, "Sign-in failed. Check your username and password.");
+    private static readonly HostRefusal PasswordChangeRequired = new(HostRefusalCodes.PasswordChangeRequired,
+        "Your password was reset. Change it at the teacher's PC first, then sign in here.");
+    private static readonly HostRefusal LabPcBlocked = new(HostRefusalCodes.LabPcBlocked, "This lab PC is blocked. Ask your teacher.");
+    private static readonly HostRefusal InvalidLabPc = new(HostRefusalCodes.InvalidLabPc,
+        "This lab PC's name cannot be used. Ask your teacher to check its setup.");
+    private static readonly HostRefusal BadRequest = new(HostRefusalCodes.BadRequest, "The request could not be read.");
+    private static readonly HostRefusal TooLarge = new(HostRefusalCodes.TooLarge, "The request is too large.");
+    private static readonly HostRefusal SignedOut = new(HostRefusalCodes.SignedOut, "You are signed out. Sign in again.");
+
+    public static void Map(WebApplication app, HostServices services)
+    {
+        ArgumentNullException.ThrowIfNull(app);
+        ArgumentNullException.ThrowIfNull(services);
+
+        // Cast to Delegate: a lambda taking only HttpContext would otherwise bind to RequestDelegate, which throws the
+        // returned IResult away (analyzer ASP0016) and every answer would be an empty 200.
+        app.MapPost(HostApi.SignIn, (Delegate)((HttpContext http) => SignInAsync(http, services)));
+        app.MapPost(HostApi.SignOut, (Delegate)((HttpContext http) => SignOutAsync(http, services)));
+    }
+
+    private static async Task<IResult> SignInAsync(HttpContext http, HostServices services)
+    {
+        NoStore(http);
+        var (request, problem) = await ReadAsync<SignInRequest>(http, HostApi.MaxSignInBodyBytes);
+        if (request is null) return problem!;
+
+        var result = await services.Sessions.SignInAsync(request);
+        return result.Error switch
+        {
+            null => Json(new SignInResponse(result.Token!, result.User!.DisplayName, result.ExpiresUtc!.Value), StatusCodes.Status200OK),
+            NetworkSignInError.PasswordChangeRequired => Json(PasswordChangeRequired, StatusCodes.Status403Forbidden),
+            NetworkSignInError.LabPcBlocked => Json(LabPcBlocked, StatusCodes.Status403Forbidden),
+            NetworkSignInError.InvalidLabPc => Json(InvalidLabPc, StatusCodes.Status400BadRequest),
+            _ => Json(SignInFailed, StatusCodes.Status401Unauthorized),
+        };
+    }
+
+    private static async Task<IResult> SignOutAsync(HttpContext http, HostServices services)
+    {
+        NoStore(http);
+        var (token, labPc) = SessionOf(http.Request);
+        if (!await services.Sessions.SignOutAsync(token, labPc)) return NotSignedIn(http);
+        return Results.NoContent();
+    }
+
+    /// <summary>
+    /// The token and lab PC name a request carries, or nulls. Only <c>Authorization: Bearer &lt;token&gt;</c> counts (the
+    /// scheme in any letter case, RFC 9110), and each header must be sent exactly once.
+    /// </summary>
+    internal static (string? Token, string? LabPc) SessionOf(HttpRequest request)
+    {
+        string? token = null;
+        var authorization = request.Headers.Authorization;
+        if (authorization.Count == 1 && authorization[0] is { } value && value.StartsWith("Bearer ", StringComparison.OrdinalIgnoreCase))
+            token = value["Bearer ".Length..].Trim();
+        var labPc = request.Headers[HostApi.LabPcHeader];
+        return (string.IsNullOrEmpty(token) ? null : token, labPc.Count == 1 ? labPc[0] : null);
+    }
+
+    private static IResult NotSignedIn(HttpContext http)
+    {
+        http.Response.Headers.WWWAuthenticate = "Bearer";
+        return Json(SignedOut, StatusCodes.Status401Unauthorized);
+    }
+
+    /// <summary>Reads a JSON body of at most <paramref name="maxBytes"/>; on failure the refusal to send instead.</summary>
+    private static async Task<(T? Value, IResult? Problem)> ReadAsync<T>(HttpContext http, int maxBytes) where T : class
+    {
+        // Kestrel's own limit, so it holds for a body with a Content-Length and for a chunked one alike (both tested).
+        // Read-only only once the body has been read, which nothing does before an endpoint.
+        var limit = http.Features.Get<IHttpMaxRequestBodySizeFeature>();
+        if (limit is not { IsReadOnly: false }) return (null, Json(BadRequest, StatusCodes.Status400BadRequest));
+        limit.MaxRequestBodySize = maxBytes;
+
+        try
+        {
+            var value = await http.Request.ReadFromJsonAsync<T>(JsonSerializerOptions.Web, http.RequestAborted);
+            return value is null ? (null, Json(BadRequest, StatusCodes.Status400BadRequest)) : (value, null);
+        }
+        catch (BadHttpRequestException e) when (e.StatusCode == StatusCodes.Status413PayloadTooLarge)
+        {
+            return (null, Json(TooLarge, StatusCodes.Status413PayloadTooLarge));
+        }
+        catch (Exception e) when (e is JsonException or BadHttpRequestException or InvalidOperationException)
+        {
+            // Not JSON, the wrong shape, not sent as JSON, or cut short. The exception text is never sent back.
+            return (null, Json(BadRequest, StatusCodes.Status400BadRequest));
+        }
+    }
+
+    private static void NoStore(HttpContext http) => http.Response.Headers.CacheControl = "no-store";
+
+    private static IResult Json<T>(T body, int status) where T : IHostResponse =>
+        Results.Json(body, JsonSerializerOptions.Web, contentType: null, statusCode: status);
+}

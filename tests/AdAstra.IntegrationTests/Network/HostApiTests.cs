@@ -1,0 +1,269 @@
+using System.Net;
+using System.Net.Http.Json;
+using System.Text;
+using System.Text.Json;
+using AdAstra.Application.Network;
+using AdAstra.Domain;
+using AdAstra.IntegrationTests.Academic;
+using Xunit;
+
+namespace AdAstra.IntegrationTests.Network;
+
+/// <summary>
+/// P6 plan step 5, first slice (s93): sign-in and sign-out over the real HTTPS host, called the way a lab PC calls it
+/// (pinned certificate). Rules under test:
+/// <list type="bullet">
+/// <item>Sign-in answers 200 with a <see cref="SignInResponse"/> whose token works on the host; never cached.</item>
+/// <item>Every refusal is one <see cref="HostRefusal"/> body: a code word and a sentence, nothing else. Every account
+/// reason gets the SAME 401 body, byte for byte (D-042); the reset password (403) only after the right password.</item>
+/// <item>A body that is not a sign-in gets 400, one over <see cref="HostApi.MaxSignInBodyBytes"/> gets 413; neither
+/// reaches the account rules (no audit row).</item>
+/// <item>Sign-out reads <c>Authorization: Bearer</c> and <see cref="HostApi.LabPcHeader"/>: 204 for its own session,
+/// 401 <c>SignedOut</c> with <c>WWW-Authenticate: Bearer</c> for anything else, and that leaves the real session alone.</item>
+/// </list>
+/// Placeholder names only: no real student data.
+/// </summary>
+[Trait("Category", "Integration")]
+public sealed class HostApiTests : IAsyncLifetime
+{
+    private const string Password = "Student-2026a";
+    private const string Pc = HostTestServer.LabPc;
+
+    private readonly AcademicTestBed _bed = new();
+    private HostTestServer _host = null!;
+    private long _student;
+
+    private static CancellationToken Ct => TestContext.Current.CancellationToken;
+
+    public async ValueTask InitializeAsync()
+    {
+        _host = await HostTestServer.StartAsync(_bed.Factory, _bed.Clock);
+        _student = AddAccount("student1", UserStatus.Active, Role.Student);
+    }
+
+    public async ValueTask DisposeAsync()
+    {
+        await _host.DisposeAsync();
+        _bed.Dispose();
+    }
+
+    private long AddAccount(string username, UserStatus status, params Role[] roles)
+    {
+        var id = _bed.AddUser(username, status, roles);
+        HostTestServer.SetPassword(_bed.Factory, id, Password);
+        return id;
+    }
+
+    private static async Task<HostRefusal> RefusalOf(HttpResponseMessage response)
+    {
+        Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
+        var refusal = await response.Content.ReadFromJsonAsync<HostRefusal>(JsonSerializerOptions.Web, Ct);
+        Assert.NotNull(refusal);
+        return refusal;
+    }
+
+    private Task<HttpResponseMessage> PostRaw(string path, string body) =>
+        _host.Client.PostAsync(path, new StringContent(body, Encoding.UTF8, "application/json"), Ct);
+
+    private int AuditRows()
+    {
+        using var db = _bed.Factory.Create();
+        return db.AuditEvents.Count();
+    }
+
+    private void MustChangePassword(long userId)
+    {
+        using var db = _bed.Factory.Create();
+        db.Users.Single(u => u.Id == userId).MustChangePassword = true;
+        db.SaveChanges();
+    }
+
+    private async Task<string> SignedInToken()
+    {
+        using var response = await _host.SignInAsync("student1", Password);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (await response.Content.ReadFromJsonAsync<SignInResponse>(JsonSerializerOptions.Web, Ct))!.Token;
+    }
+
+    // ---- sign-in -----------------------------------------------------------------------------------------
+
+    [Fact]
+    public async Task A_student_signs_in_over_https_and_the_token_works_on_the_host()
+    {
+        using var response = await _host.SignInAsync("student1", Password);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("no-store", response.Headers.CacheControl?.ToString() ?? "");   // a token must not sit in a cache
+        var body = await response.Content.ReadFromJsonAsync<SignInResponse>(JsonSerializerOptions.Web, Ct);
+        Assert.NotNull(body);
+        Assert.Equal("Sample student1", body.DisplayName);
+        Assert.Equal(AcademicTestBed.T0.UtcDateTime + NetworkSessionService.IdleTimeout, body.ExpiresUtc);
+
+        var actor = await _host.Sessions.AuthenticateAsync(body.Token, Pc);
+        Assert.Equal(_student, actor?.UserId);
+    }
+
+    public static TheoryData<string> AccountFailures() => ["unknown username", "deactivated", "locked", "teacher account"];
+
+    [Theory]
+    [MemberData(nameof(AccountFailures))]
+    public async Task Every_account_failure_gets_401_and_the_same_body_as_a_wrong_password(string reason)
+    {
+        AddAccount("gone1", UserStatus.Deactivated, Role.Student);
+        AddAccount("teacher1", UserStatus.Active, Role.Teacher);
+        if (reason == "locked")
+        {
+            using var db = _bed.Factory.Create();
+            db.Users.Single(u => u.Id == _student).LockedUntilUtc = AcademicTestBed.T0.UtcDateTime.AddMinutes(10);
+            db.SaveChanges();
+        }
+        var username = reason switch
+        {
+            "unknown username" => "nobody1",
+            "deactivated" => "gone1",
+            "teacher account" => "teacher1",
+            _ => "student1",
+        };
+
+        using var wrong = await _host.SignInAsync("student1", "Wrong-2026z");
+        using var other = await _host.SignInAsync(username, Password);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, wrong.StatusCode);
+        Assert.Equal(HttpStatusCode.Unauthorized, other.StatusCode);
+        var wrongBody = await wrong.Content.ReadAsStringAsync(Ct);
+        Assert.Equal(wrongBody, await other.Content.ReadAsStringAsync(Ct));   // byte for byte: nothing tells them apart
+        var refusal = JsonSerializer.Deserialize<HostRefusal>(wrongBody, JsonSerializerOptions.Web)!;
+        Assert.Equal(HostRefusalCodes.SignInFailed, refusal.Code);
+        Assert.Equal("Sign-in failed. Check your username and password.", refusal.Message);   // the desktop's words (D-042)
+        Assert.Equal(["code", "message"], JsonDocument.Parse(wrongBody).RootElement.EnumerateObject().Select(p => p.Name));
+    }
+
+    [Fact]
+    public async Task A_blocked_lab_pc_gets_403_LabPcBlocked()
+    {
+        using (var db = _bed.Factory.Create())
+        {
+            db.LabPcs.Add(new LabPc { Name = Pc, RegisteredUtc = AcademicTestBed.T0.UtcDateTime, IsBlocked = true });
+            db.SaveChanges();
+        }
+
+        using var response = await _host.SignInAsync("student1", Password);
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        var refusal = await RefusalOf(response);
+        Assert.Equal(HostRefusalCodes.LabPcBlocked, refusal.Code);
+        Assert.Contains("teacher", refusal.Message);
+    }
+
+    [Fact]
+    public async Task An_invalid_lab_pc_name_gets_400_InvalidLabPc()
+    {
+        using var response = await _host.SignInAsync("student1", Password, labPc: "LAB 07");
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.InvalidLabPc, (await RefusalOf(response)).Code);
+    }
+
+    [Fact]
+    public async Task A_reset_password_gets_403_PasswordChangeRequired_but_only_with_the_right_password()
+    {
+        MustChangePassword(_student);
+
+        using var wrong = await _host.SignInAsync("student1", "Wrong-2026z");
+        using var right = await _host.SignInAsync("student1", Password);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, wrong.StatusCode);
+        Assert.Equal(HostRefusalCodes.SignInFailed, (await RefusalOf(wrong)).Code);
+        Assert.Equal(HttpStatusCode.Forbidden, right.StatusCode);
+        var refusal = await RefusalOf(right);
+        Assert.Equal(HostRefusalCodes.PasswordChangeRequired, refusal.Code);
+        Assert.Contains("teacher's PC", refusal.Message);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("not json")]
+    [InlineData("[]")]
+    [InlineData("{\"userName\": 5, \"password\": \"x\", \"labPcName\": \"LAB-07\"}")]
+    [InlineData("{\"userName\": \"student1\", \"password\": \"Student-2026a\", \"labPcName\": \"LAB-07\"")]
+    public async Task A_body_that_is_not_a_sign_in_gets_400_and_reaches_no_account_rule(string body)
+    {
+        using var response = await PostRaw(HostApi.SignIn, body);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.BadRequest, (await RefusalOf(response)).Code);
+        Assert.Equal(0, AuditRows());
+    }
+
+    [Fact]
+    public async Task A_body_over_the_limit_gets_413_and_reaches_no_account_rule()
+    {
+        var json = JsonSerializer.Serialize(new SignInRequest(new string('a', HostApi.MaxSignInBodyBytes), Password, Pc), JsonSerializerOptions.Web);
+        using var content = new StringContent(json, Encoding.UTF8, "application/json");   // sends a Content-Length
+
+        using var response = await _host.Client.PostAsync(HostApi.SignIn, content, Ct);
+
+        Assert.NotNull(content.Headers.ContentLength);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.TooLarge, (await RefusalOf(response)).Code);
+        Assert.Equal(0, AuditRows());
+    }
+
+    [Fact]
+    public async Task A_body_over_the_limit_sent_without_a_length_also_gets_413()
+    {
+        // A chunked body has no Content-Length to check up front: the body limit must stop it while it is read.
+        var json = JsonSerializer.Serialize(new SignInRequest(new string('a', HostApi.MaxSignInBodyBytes), Password, Pc), JsonSerializerOptions.Web);
+        using var content = new StreamContent(new MemoryStream(Encoding.UTF8.GetBytes(json)));
+        content.Headers.ContentType = new("application/json");
+        using var request = new HttpRequestMessage(HttpMethod.Post, HostApi.SignIn) { Content = content };
+        request.Headers.TransferEncodingChunked = true;
+
+        using var response = await _host.Client.SendAsync(request, Ct);
+
+        Assert.Null(request.Content.Headers.ContentLength);
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.TooLarge, (await RefusalOf(response)).Code);
+        Assert.Equal(0, AuditRows());
+    }
+
+    // ---- sign-out: the first endpoint that reads the session headers -------------------------------------------
+
+    [Fact]
+    public async Task Sign_out_with_its_own_session_answers_204_and_ends_it()
+    {
+        var token = await SignedInToken();
+
+        using var response = await _host.Client.SendAsync(HostTestServer.WithSession(HttpMethod.Post, HostApi.SignOut, token), Ct);
+
+        Assert.Equal(HttpStatusCode.NoContent, response.StatusCode);
+        Assert.Null(await _host.Sessions.AuthenticateAsync(token, Pc));
+    }
+
+    public static TheoryData<string> BadSessions() => ["no token", "unknown token", "other lab PC", "no lab PC header", "not Bearer"];
+
+    [Theory]
+    [MemberData(nameof(BadSessions))]
+    public async Task Sign_out_without_its_own_session_gets_401_SignedOut_and_leaves_the_session_alone(string how)
+    {
+        var token = await SignedInToken();
+        using var request = how switch
+        {
+            "no token" => HostTestServer.WithSession(HttpMethod.Post, HostApi.SignOut, null),
+            "unknown token" => HostTestServer.WithSession(HttpMethod.Post, HostApi.SignOut, token[..^1] + (token[^1] == 'A' ? 'B' : 'A')),
+            "other lab PC" => HostTestServer.WithSession(HttpMethod.Post, HostApi.SignOut, token, "LAB-08"),
+            "no lab PC header" => HostTestServer.WithSession(HttpMethod.Post, HostApi.SignOut, token, labPc: null),
+            _ => HostTestServer.WithSession(HttpMethod.Post, HostApi.SignOut, null),
+        };
+        // "Digest " has the length of "Bearer ": only a check of the scheme itself, not of its length, refuses it (E10).
+        if (how == "not Bearer") request.Headers.TryAddWithoutValidation("Authorization", "Digest " + token);
+
+        using var response = await _host.Client.SendAsync(request, Ct);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("Bearer", Assert.Single(response.Headers.WwwAuthenticate).Scheme);
+        Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
+        Assert.Equal(_student, (await _host.Sessions.AuthenticateAsync(token, Pc))?.UserId);
+    }
+}

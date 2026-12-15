@@ -298,3 +298,14 @@ D-047 in code: `NetworkSessionService` and `LabPcService` (`Application/Network`
 - A lab PC is registered by any student's first successful sign-in on it, so a student at home with their own password could
   register a made-up name if they could reach the host. The host is only on the classroom network (D-008).
 - The token travels in a header of every request (plan step 5); the lab PC keeps it in memory only (P06-13).
+
+**s93 additions (2026-12-15):**
+
+| Rule | How | Proof |
+|---|---|---|
+| **A reset password (`MustChangePassword`) refuses the lab sign-in** with its own answer (owner, s92 decision 12): the change happens at the teacher's PC; the host has no change-password endpoint | `SignInChannel.RefuseWhilePasswordMustChange`, checked **last** (after the password, lockout, status and the student check), so only someone who knows the password learns it; audited `SignInFailed` / `Refused`; the account is left as it was (no count, no reset, no last-sign-in) | `A_student_whose_password_was_reset_gets_its_own_answer_…`, `A_reset_account_still_gets_the_generic_answer_for_every_other_reason` (5 reasons), `The_reset_refusal_is_audited_…_leaves_the_account_as_it_was`, `The_desktop_sign_in_of_a_reset_account_is_unchanged`; mutations D12-M1..M6 red (M1: the answer given before the password check, 6 tests red) |
+| The host API (`HostEndpoints`): every refusal is one `HostRefusal` body with a **fixed sentence per code**, so an answer cannot carry a typed value, an account detail or an exception text; every account reason is the same 401 **byte for byte** | thin endpoints over `NetworkSessionService` | `HostApiTests.Every_account_failure_gets_401_and_the_same_body_…` (4 reasons; E11: the typed name added to the message, red) |
+| A body that cannot be read is 400, one over 4 KB is 413, both before any account rule (no audit row); the limit holds with a Content-Length and for a chunked body | Kestrel's `IHttpMaxRequestBodySizeFeature`, set per endpoint | `A_body_that_is_not_a_sign_in_gets_400_…` (5 bodies), `A_body_over_the_limit_gets_413_…`, `…_sent_without_a_length_also_gets_413`; E3d/E3e red |
+| A call that needs a session reads `Authorization: Bearer` (the scheme checked, not just its length) and `X-AdAstra-Lab-Pc`, each exactly once; anything else is 401 `SignedOut` with `WWW-Authenticate: Bearer`, and a bad call leaves the real session alone | `HostEndpoints.SessionOf` | `Sign_out_without_its_own_session_gets_401_…` (5 cases); E5, E6, E7, E10 red |
+| No answer is cached (`Cache-Control: no-store`): it can hold a token | `NoStore` | `A_student_signs_in_over_https_…`; E2 red |
+| An unexpected exception is a 500 with an empty body (the empty builder adds no error page) | `WebApplication.CreateEmptyBuilder` | not tested by a forced fault (stated) |

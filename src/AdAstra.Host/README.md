@@ -5,6 +5,9 @@ only, with the host's own certificate (D-046). Lab PCs reach it over the classro
 the SQLite database. References Application only; endpoints call Application services (each starts with
 `Guard.Require`).
 
-- `HostServer` — starts and stops Kestrel on a given address and port with a given certificate. Today it serves
-  only `GET /api/ping`; the API (P06-08) is added endpoint by endpoint, each one inside the hidden-data contract
-  test (D-049).
+- `HostServer` — starts and stops Kestrel on a given address and port with a given certificate. It always serves
+  `GET /api/ping`; given `HostServices`, it also serves the student API.
+- `HostEndpoints` — the student API (P06-08), added endpoint by endpoint, each one inside the hidden-data contract
+  test (D-049). So far (s93): `POST /api/sign-in` and `POST /api/sign-out`. Each endpoint reads the request, calls one
+  Application service and writes its answer; every refusal is one `HostRefusal` with a fixed sentence per code;
+  session calls read `Authorization: Bearer` + `X-AdAstra-Lab-Pc` (SECURITY.md §12).

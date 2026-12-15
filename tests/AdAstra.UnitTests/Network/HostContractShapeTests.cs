@@ -52,7 +52,7 @@ public sealed class HostContractShapeTests
     {
         // A new response type must be added here on purpose, together with its sentinel case in HiddenDataContractTests.
         Assert.Equal(
-            ["AttemptResponse", "DraftSavedResponse", "MyAssessmentsResponse", "PingResponse", "ResultsResponse", "SignInResponse", "SubmissionReceipt"],
+            ["AttemptResponse", "DraftSavedResponse", "HostRefusal", "MyAssessmentsResponse", "PingResponse", "ResultsResponse", "SignInResponse", "SubmissionReceipt"],
             AllResponseTypes().Select(t => t.Name));
     }
 

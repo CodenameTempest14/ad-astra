@@ -29,8 +29,15 @@ public sealed class HostServer : IAsyncDisposable
     /// <summary>The port actually listened on (useful when 0 was asked for: the system picks a free one).</summary>
     public int Port { get; }
 
-    /// <summary>Starts listening on <paramref name="address"/>:<paramref name="port"/> with HTTPS only.</summary>
-    public static async Task<HostServer> StartAsync(X509Certificate2 certificate, IPAddress address, int port, CancellationToken cancellationToken)
+    /// <summary>Starts listening with ping only (the transport tests, s89).</summary>
+    public static Task<HostServer> StartAsync(X509Certificate2 certificate, IPAddress address, int port, CancellationToken cancellationToken)
+        => StartAsync(certificate, address, port, services: null, cancellationToken);
+
+    /// <summary>
+    /// Starts listening on <paramref name="address"/>:<paramref name="port"/> with HTTPS only. With
+    /// <paramref name="services"/>, the student API is served too (<see cref="HostEndpoints"/>).
+    /// </summary>
+    public static async Task<HostServer> StartAsync(X509Certificate2 certificate, IPAddress address, int port, HostServices? services, CancellationToken cancellationToken)
     {
         ArgumentNullException.ThrowIfNull(certificate);
         ArgumentNullException.ThrowIfNull(address);
@@ -51,7 +58,8 @@ public sealed class HostServer : IAsyncDisposable
 
         var app = builder.Build();
         app.UseRouting();
-        app.MapGet("/api/ping", () => Results.Json(new PingResponse("AdAstra.Host")));
+        app.MapGet(HostApi.Ping, () => Results.Json(new PingResponse("AdAstra.Host")));
+        if (services is not null) HostEndpoints.Map(app, services);
 
         await app.StartAsync(cancellationToken).ConfigureAwait(false);
 

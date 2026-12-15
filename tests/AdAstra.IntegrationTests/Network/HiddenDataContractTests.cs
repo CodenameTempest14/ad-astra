@@ -14,9 +14,10 @@ namespace AdAstra.IntegrationTests.Network;
 /// D-049, the sentinel half of the hidden-data contract (P06-09 grows from here). A published assessment is stored with
 /// hidden tests and a reference solution made of sentinel strings; every response type the host can send is built
 /// from that database the way the host builds it, turned into JSON, and searched: no sentinel may appear.
-/// <para>Today the only builder that reads stored tests is <see cref="StudentProjection"/>. The other response types
-/// have no endpoint yet, so their case is a sample built by hand (marked <c>PendingEndpoint</c>); when an endpoint
-/// arrives, its case becomes a real call to it over HTTPS, and the log and audit rows of that call are searched too.</para>
+/// <para>Today the only builder that reads stored tests is <see cref="StudentProjection"/>. Ping, sign-in and the
+/// refusal body are real calls over the pinned HTTPS link (s93): the raw text as sent and the audit rows are searched.
+/// The other response types have no endpoint yet, so their case is a sample built by hand (marked <c>PendingEndpoint</c>);
+/// when an endpoint arrives, its case becomes a real call the same way.</para>
 /// <para>The shape half is <c>HostContractShapeTests</c> (unit tests). Both list the same response types, so a new
 /// one fails until it has a case here.</para>
 /// </summary>
@@ -147,16 +148,52 @@ public sealed class HiddenDataContractTests : IDisposable
     {
         var attempt = AttemptFromDatabase(await PublishedWithSentinelsAsync());
         var now = _bed.Clock.GetUtcNow().UtcDateTime;
+
+        // Real endpoints (s93): called over the pinned HTTPS link from a database full of sentinels.
+        var student = _bed.Student().UserId;
+        HostTestServer.SetPassword(_bed.Factory, student, "Student-2026a");
+        var username = UsernameOf(student);
+        await using var host = await HostTestServer.StartAsync(_bed.Factory, _bed.Clock);
+        var ping = await ReadAsync<PingResponse>(await host.Client.GetAsync(HostApi.Ping, TestContext.Current.CancellationToken));
+        var signIn = await ReadAsync<SignInResponse>(await host.SignInAsync(username, "Student-2026a"));
+        var refusal = await ReadAsync<HostRefusal>(await host.SignInAsync(username, "Wrong-2026z"));
+        AssertNoSentinelInAudit();
+
         return new Dictionary<Type, (string, IHostResponse)>
         {
             [typeof(AttemptResponse)] = ("StudentProjection", attempt),
-            [typeof(PingResponse)] = ("PendingEndpoint", new PingResponse("AdAstra.Host")),
-            [typeof(SignInResponse)] = ("PendingEndpoint", new SignInResponse("token", "Student One", now.AddHours(2))),
+            [typeof(PingResponse)] = ("Endpoint", ping),
+            [typeof(SignInResponse)] = ("Endpoint", signIn),
+            [typeof(HostRefusal)] = ("Endpoint", refusal),
             [typeof(MyAssessmentsResponse)] = ("PendingEndpoint", new MyAssessmentsResponse([new(attempt.AssessmentId, attempt.Title, attempt.Mode, null, null, 60)])),
             [typeof(DraftSavedResponse)] = ("PendingEndpoint", new DraftSavedResponse(now)),
             [typeof(SubmissionReceipt)] = ("PendingEndpoint", new SubmissionReceipt(1, 1, now)),
             [typeof(ResultsResponse)] = ("PendingEndpoint", new ResultsResponse(attempt.AttemptId, [new(1, 5m, null, 1, 1, null, 2)])),
         };
+    }
+
+    private string UsernameOf(long userId)
+    {
+        using var db = _bed.Factory.Create();
+        return db.Users.Single(u => u.Id == userId).Username;
+    }
+
+    /// <summary>Reads a real host answer as the lab PC would; the raw text is searched before it is turned into a record.</summary>
+    private static async Task<T> ReadAsync<T>(HttpResponseMessage response) where T : class, IHostResponse
+    {
+        using (response)
+        {
+            var raw = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
+            AssertNoSentinel(raw, $"{typeof(T).Name} ({(int)response.StatusCode}) as sent");
+            return JsonSerializer.Deserialize<T>(raw, JsonSerializerOptions.Web)!;
+        }
+    }
+
+    private void AssertNoSentinelInAudit()
+    {
+        using var db = _bed.Factory.Create();
+        foreach (var row in db.AuditEvents.AsNoTracking().ToList())
+            AssertNoSentinel($"{row.Action} {row.Details}", "audit row");
     }
 
     [Fact]

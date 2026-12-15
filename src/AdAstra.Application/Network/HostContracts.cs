@@ -15,6 +15,42 @@ namespace AdAstra.Application.Network;
 /// <summary>Marker for a body the host sends to a lab PC. Only these may travel back (D-049).</summary>
 public interface IHostResponse;
 
+/// <summary>
+/// The host's addresses and headers, shared by the host and the lab client so neither spells them on its own.
+/// Every call except ping and sign-in sends <c>Authorization: Bearer &lt;token&gt;</c> and <see cref="LabPcHeader"/>.
+/// </summary>
+public static class HostApi
+{
+    public const string Ping = "/api/ping";
+    public const string SignIn = "/api/sign-in";
+    public const string SignOut = "/api/sign-out";
+
+    /// <summary>The lab PC's name (<see cref="LabPcName"/>) on every call that carries a token; the session is bound to it.</summary>
+    public const string LabPcHeader = "X-AdAstra-Lab-Pc";
+
+    /// <summary>A sign-in body larger than this is refused unread (413): a name and a password need far less.</summary>
+    public const int MaxSignInBodyBytes = 4096;
+}
+
+/// <summary>The code words of <see cref="HostRefusal"/>. A lab PC acts on the code; the message is for the student.</summary>
+public static class HostRefusalCodes
+{
+    /// <summary>401. Every account reason alike: wrong username or password, locked, deactivated, not a student (D-042).</summary>
+    public const string SignInFailed = "SignInFailed";
+    /// <summary>403. The right password, but it was reset: change it at the teacher's PC (s92 decision 12).</summary>
+    public const string PasswordChangeRequired = "PasswordChangeRequired";
+    /// <summary>403. An administrator blocked this lab PC.</summary>
+    public const string LabPcBlocked = "LabPcBlocked";
+    /// <summary>400. The lab PC sent a name that breaks <see cref="LabPcName"/>.</summary>
+    public const string InvalidLabPc = "InvalidLabPc";
+    /// <summary>400. The body is not the JSON the endpoint expects.</summary>
+    public const string BadRequest = "BadRequest";
+    /// <summary>413. The body is larger than the endpoint accepts.</summary>
+    public const string TooLarge = "TooLarge";
+    /// <summary>401. No session: the token is missing, unknown, ended, expired or from another lab PC (D-047). Sign in again.</summary>
+    public const string SignedOut = "SignedOut";
+}
+
 // ---- requests (lab PC → host) --------------------------------------------------------------------------------
 
 /// <summary>A student signs in through the host with their own account (D-047). The lab PC stores no password.</summary>
@@ -34,6 +70,12 @@ public sealed record SubmitRequest(long AttemptId, int QuestionPosition, string 
 
 /// <summary>Answer of <c>GET /api/ping</c>: lets a lab PC check it reached an Ad Astra host.</summary>
 public sealed record PingResponse(string Service) : IHostResponse;
+
+/// <summary>
+/// Why the host said no: a code word from <see cref="HostRefusalCodes"/> and a plain sentence for the student. Every
+/// refusal of every endpoint is this one body, so it never carries more than the code allows (D-042, D-049).
+/// </summary>
+public sealed record HostRefusal(string Code, string Message) : IHostResponse;
 
 /// <summary>A signed-in session. The token is opaque and random; the host keeps only its hash (D-047).</summary>
 public sealed record SignInResponse(string Token, string DisplayName, DateTime ExpiresUtc) : IHostResponse;
