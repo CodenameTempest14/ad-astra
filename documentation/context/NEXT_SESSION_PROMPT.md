@@ -32,9 +32,17 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | **Whole project** | 251 / 405 | ██████░░░░ | **62%** |
 
 ### Recommended model for this session
-**Opus 5.5** for s90: the hidden-data contract test (D-049) is the core of the hidden-test boundary and shapes every endpoint after it; Sonnet 5.5 is fine for the UI pages later in P6.
+**Opus 5.5** for s91: the data model fixes the duplicate-submission rule (P06-11), the hashed session token and the host-recorded attempt start the timer trusts; a schema mistake is costly to migrate later. Sonnet 5.5 is fine for the UI pages later in P6.
 
 ### Next concrete step
+**After s90 (2026-12-15): plan step 2 finished, no tick (P6 7/48).** Whole project 251/405 (62%).
+
+**Next (s91):** (1) **ask** to push `codenametempest14` (`e628944`, `881972f` and the closing notes are local); (2) if the owner ran spike 3 (`tools/spikes/spike3-low-privilege-runner.ps1`, elevated), record the result under D-035; (3) plan step 3, the data model: `LabPc`, `ClientSession` (token hash, sliding expiry, bound lab PC), `Attempt` (host-recorded start), `Draft`, `Submission` (unique idempotency key: a re-sent submission returns the first), `SubmissionResult`; migration + test on a previous-era database with rows (`AccountsMigrationTests` pattern). Ask the working mode again. **Owner actions:** run spike 3 and paste the output; install the .NET 10.0.16 runtime (still open from s89).
+
+**s90 done:** `AppSettings.Role` (`AppRole.Host` | `Student`; text, any case, missing = Host, numbers and unknown words = broken file). Contracts in `Application/Network`: `IHostResponse` marker on every response (`PingResponse` moved here from the host, `SignInResponse`, `MyAssessmentsResponse`, `AttemptResponse`, `DraftSavedResponse`, `SubmissionReceipt`, `ResultsResponse`), requests, `IHostClient` with `HostCallResult<T> where T : IHostResponse` and `HostCallError`; `StudentProjection` (frozen copy only, draft refused, tests through `TestCaseVisibility.ForStudent`, no solution). Hidden-data contract test (D-049): `HostContractShapeTests` (unit, 16: allowed member types, forbidden names, fixed list of response types, the walk proven on 6 leaky samples) and `HiddenDataContractTests` (integration, 5: sentinel hidden tests and solution through the projection; one case per response type, six marked `PendingEndpoint` until their endpoint exists, so **P06-09 not ticked**). Red first (settings 4, sentinels 4/5); mutations M1–M6 all red. `dotnet test` **1909/1909**; app-smoke 54 PASS. Spike 3 script for the owner (not run, not parsed: auto mode refused the parse check). 8 decisions for the owner in the [s90 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-15_s90_CLOSE.md).
+
+Lesson (s90): a shape rule over response types needs its own leaky samples, or a loosened walk passes every real type (M6). A test that searches for sentinels is only as wide as its cases: a hand-made `PendingEndpoint` sample proves the type, not the endpoint; replace it with the real call when the endpoint lands.
+
 **After s89 (2026-12-15): spikes 1 and 2 done, P06-02 ticked, 7/48.** Whole project 251/405 (62%).
 
 **Owner after the s89 close (2026-12-15):** pushed `976616a` to `codenametempest14`; **confirmed s89 decisions 1–9** (pushed `3090259`), then **confirmed s88 decisions 1–9** (D-045..D-050, UI-05..07, run sheet, pinning wording). The s88-confirmation commit is local (ask to push).

@@ -917,3 +917,12 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Next steps:** s90: push question; `Role` setting, DTOs, `IHostClient`, hidden-data contract test (D-049); owner-run script for spike 3 (Opus 5.5).
 - **After the close (owner):** pushed `976616a` to `codenametempest14`; s89 decisions 1–9 confirmed.
 - **After the close (owner), later:** pushed `3090259`; s88 decisions 1–9 confirmed (D-045..D-050, UI-05..07, run sheet, pinning wording).
+
+## 2026-12-15 — P06 s90: role setting, host contracts, hidden-data contract test (D-049), spike 3 script
+
+- **Status:** Completed (plan step 2 finished; no tick, P6 7/48)
+- **Changes made:** `AppSettings.Role` (Host | Student, text only); `HostContracts` (`IHostResponse` + requests/responses), `IHostClient` + `HostCallResult<T>`, `StudentProjection` in Application/Network; host ping uses the shared `PingResponse`; `HostContractShapeTests` (unit) and `HiddenDataContractTests` (integration); `tools/spikes/spike3-low-privilege-runner.ps1`; D-048 / D-049 details.
+- **Build/tests run:** red first (settings 4, sentinels 4/5); mutations M1–M6 red; forced restore + clean build 0 warnings; `dotnet test` 1909/1909; app-smoke 54 PASS.
+- **Problems:** two build errors in the new tests (enum name, xUnit2008); auto mode refused the PowerShell parse check of the spike script (left to the owner's run).
+- **Decisions:** 8 in the Close Report (owner reviews).
+- **Next steps:** s91: push question; spike 3 result (owner); plan step 3 data model + migration test (Opus 5.5). Close Report: [s90](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s90_CLOSE.md).
