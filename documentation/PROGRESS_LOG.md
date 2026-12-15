@@ -978,3 +978,13 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems:** the parallel-start test never hit the race (M13 survived); a mutation by occurrence landed in the wrong method (E1).
 - **Decisions:** 10 in the Close Report (owner reviews).
 - **Next steps:** s96: push question; spike 3 result (owner re-run); save draft, test first, Opus 5.5. Close Report: [s95](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s95_CLOSE.md).
+
+## 2026-12-15 — P06 s96: save draft service and endpoint
+[P06 · Classroom Network and Host Service · 7/48 done · 0 blocked · templates 84/84 · unverified 0]
+
+- **Status:** Completed (plan step 5 fourth slice; no tick, P6 7/48). Auto-pilot; owner-only phase.
+- **Changes made:** `AttemptService.SaveDraftAsync` (own attempt, still given, existing position: else one NotFound; running before the stored deadline: else Ended; 50,000-character code limit; one row per question overwritten with host time, lost insert overwrites; no audit row per save); `IsRunning` shared with the resume; `PUT /api/drafts` (session before body, body limit 304,096 bytes, `AttemptNotFound`, `CodeTooLong`); hidden-data contract case now a real call; refusal table; docs.
+- **Build/tests run:** red first (18/21 service, 20/20 endpoint); 30 mutation runs (D15 survived first, assertion added; D11 equivalent; E8 race-only, as s95); clean build 0 warnings; `dotnet test` 2176/2176; app-smoke OK.
+- **Problems:** the first mutation run took ~5 min per mutation; stopping it left mutation D16 in the source, found by a marker check and restored by hand before any build or commit; runner fixed.
+- **Decisions:** 10 in the Close Report (owner reviews).
+- **Next steps:** s97: push question; spike 3 result (owner re-run); submit, test first, Opus 5.5. Close Report: [s96](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s96_CLOSE.md).

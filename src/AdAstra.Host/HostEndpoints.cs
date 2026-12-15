@@ -1,5 +1,7 @@
+using System.Globalization;
 using System.Text.Json;
 using AdAstra.Application.Accounts;
+using AdAstra.Application.Assessments;
 using AdAstra.Application.Network;
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
@@ -11,7 +13,7 @@ namespace AdAstra.Host;
 public sealed record HostServices(NetworkSessionService Sessions, MyAssessmentsService MyAssessments, AttemptService Attempts);
 
 /// <summary>
-/// The student API (P6 plan step 5; s93: sign-in and sign-out; s94: my assessments; s95: start attempt). Every endpoint is a thin translation: read the
+/// The student API (P6 plan step 5; s93: sign-in and sign-out; s94: my assessments; s95: start attempt; s96: save draft). Every endpoint is a thin translation: read the
 /// request, call ONE Application service (which holds every rule, D-047), write its answer. Rules of the translation:
 /// <list type="bullet">
 /// <item>Bodies are JSON with the web defaults (camelCase). Only <see cref="IHostResponse"/> types are written (D-049).</item>
@@ -39,6 +41,9 @@ public static class HostEndpoints
     private static readonly HostRefusal AssessmentNotFound = new(HostRefusalCodes.AssessmentNotFound, "This assessment is not available to you.");
     private static readonly HostRefusal NotOpenYet = new(HostRefusalCodes.NotOpenYet, "This assessment has not opened yet.");
     private static readonly HostRefusal AssessmentEnded = new(HostRefusalCodes.AssessmentEnded, "This assessment has ended.");
+    private static readonly HostRefusal AttemptNotFound = new(HostRefusalCodes.AttemptNotFound, "This attempt is not available to you.");
+    private static readonly HostRefusal CodeTooLong = new(HostRefusalCodes.CodeTooLong,
+        string.Create(CultureInfo.InvariantCulture, $"Your code is too long: at most {QuestionRules.MaxCodeLength:N0} characters."));
 
     public static void Map(WebApplication app, HostServices services)
     {
@@ -51,6 +56,40 @@ public static class HostEndpoints
         app.MapPost(HostApi.SignOut, (Delegate)((HttpContext http) => SignOutAsync(http, services)));
         app.MapGet(HostApi.MyAssessments, (Delegate)((HttpContext http) => MyAssessmentsAsync(http, services)));
         app.MapPost(HostApi.Attempts, (Delegate)((HttpContext http) => StartAttemptAsync(http, services)));
+        app.MapPut(HostApi.Drafts, (Delegate)((HttpContext http) => SaveDraftAsync(http, services)));
+    }
+
+    /// <summary>
+    /// s96: keep one question's code of the student's own attempt (autosave). PUT, because saving the same code twice
+    /// leaves the same row. Session before body, like start attempt. 200 with the host's time; 404 for anything that
+    /// is not the student's own attempt or question (one answer); 409 when the attempt is over; 413 for code over its
+    /// limit (CodeTooLong) or a body over its limit (TooLarge).
+    /// </summary>
+    private static async Task<IResult> SaveDraftAsync(HttpContext http, HostServices services)
+    {
+        NoStore(http);
+        var (token, labPc) = SessionOf(http.Request);
+        var actor = await services.Sessions.AuthenticateAsync(token, labPc);
+        if (actor is null) return NotSignedIn(http);
+
+        var (request, problem) = await ReadAsync<SaveDraftRequest>(http, HostApi.MaxDraftBodyBytes);
+        if (request is null) return problem!;
+        if (request.Code is null) return Json(BadRequest, StatusCodes.Status400BadRequest);   // "code" missing or null
+        try
+        {
+            var result = await services.Attempts.SaveDraftAsync(actor, request);
+            return result.Error switch
+            {
+                null => Json(result.Saved!, StatusCodes.Status200OK),
+                SaveDraftError.Ended => Json(AssessmentEnded, StatusCodes.Status409Conflict),
+                SaveDraftError.CodeTooLong => Json(CodeTooLong, StatusCodes.Status413PayloadTooLarge),
+                _ => Json(AttemptNotFound, StatusCodes.Status404NotFound),
+            };
+        }
+        catch (NotAuthorizedException)
+        {
+            return NotSignedIn(http);   // the account changed after the session check (see MyAssessmentsAsync)
+        }
     }
 
     /// <summary>

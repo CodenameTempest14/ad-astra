@@ -1,5 +1,6 @@
 using System.Globalization;
 using AdAstra.Application.Accounts;
+using AdAstra.Application.Assessments;
 using AdAstra.Application.Data;
 using AdAstra.Domain;
 using Microsoft.EntityFrameworkCore;
@@ -27,6 +28,27 @@ public sealed record StartAttemptResult(AttemptResponse? Attempt, StartAttemptEr
     internal static readonly StartAttemptResult Ended = new(null, StartAttemptError.Ended);
 }
 
+/// <summary>Why a draft was not kept (s96).</summary>
+public enum SaveDraftError
+{
+    /// <summary>Not this student's attempt (unknown, another student's, no longer given to them) or no such question in it.</summary>
+    NotFound,
+    /// <summary>The attempt is over: its stored deadline is reached, it is no longer in progress, or the assessment was closed.</summary>
+    Ended,
+    /// <summary>The code is longer than <see cref="QuestionRules.MaxCodeLength"/> characters.</summary>
+    CodeTooLong,
+}
+
+/// <summary>The time the host kept the draft, or why not.</summary>
+public sealed record SaveDraftResult(DraftSavedResponse? Saved, SaveDraftError? Error)
+{
+    public bool Succeeded => Error is null;
+
+    internal static readonly SaveDraftResult NotFound = new(null, SaveDraftError.NotFound);
+    internal static readonly SaveDraftResult Ended = new(null, SaveDraftError.Ended);
+    internal static readonly SaveDraftResult CodeTooLong = new(null, SaveDraftError.CodeTooLong);
+}
+
 /// <summary>
 /// P6 plan step 5 (s95): a student starts, or comes back to, their attempt at an assessment (<c>POST /api/attempts</c>,
 /// P06-08). The first student data the host writes. The rules:
@@ -51,6 +73,79 @@ public sealed record StartAttemptResult(AttemptResponse? Attempt, StartAttemptEr
 public sealed class AttemptService(IAppDbContextFactory factory, Guard guard, TimeProvider clock)
 {
     public const string StartAction = "StartAttempt";
+    public const string SaveDraftAction = "SaveDraft";
+
+    /// <summary>
+    /// s96: keep the code of one question of the student's own attempt (autosave). The rules, in order:
+    /// <list type="bullet">
+    /// <item>Students only (<see cref="Permission.TakeAssessments"/>).</item>
+    /// <item>The attempt must be the caller's own AND its assessment still given to them (<see cref="StudentWindows"/>,
+    /// as for a resume); the question position must exist in it. Anything else is one answer, NotFound, so a student
+    /// cannot tell another student's attempt from one that does not exist.</item>
+    /// <item>A Closed assessment, an attempt no longer in progress, or the STORED deadline reached = Ended. The window
+    /// itself is not looked at again: a teacher moving it after the start neither locks the student out nor extends
+    /// the attempt (s95 decision 6).</item>
+    /// <item>At most <see cref="QuestionRules.MaxCodeLength"/> characters (the limit of a question's own code).</item>
+    /// <item>One row per question, overwritten, stamped with the host's clock. No audit row: autosave is ordinary use
+    /// and would flood the log; a Guard refusal writes its own.</item>
+    /// </list>
+    /// </summary>
+    public async Task<SaveDraftResult> SaveDraftAsync(Actor? actor, SaveDraftRequest request)
+    {
+        ArgumentNullException.ThrowIfNull(request);
+        await guard.RequireAsync(actor, Permission.TakeAssessments, SaveDraftAction);
+        ArgumentNullException.ThrowIfNull(request.Code);
+        var me = actor!.UserId;
+        var now = clock.GetUtcNow().UtcDateTime;
+
+        long questionRowId;
+        using (var db = factory.Create())
+        {
+            var attempt = await db.Attempts.AsNoTracking().SingleOrDefaultAsync(a => a.Id == request.AttemptId && a.StudentUserId == me);
+            if (attempt is null) return SaveDraftResult.NotFound;
+            var window = (await StudentWindows.ForAsync(db, me, now, Takeable, attempt.AssessmentId)).SingleOrDefault();
+            if (window is null) return SaveDraftResult.NotFound;
+            var question = await db.AssessmentQuestions.AsNoTracking()
+                .Where(q => q.AssessmentId == attempt.AssessmentId && q.Position == request.QuestionPosition)
+                .Select(q => (long?)q.Id).SingleOrDefaultAsync();
+            if (question is null) return SaveDraftResult.NotFound;
+            if (window.Status == AssessmentStatus.Closed || !IsRunning(attempt, now)) return SaveDraftResult.Ended;
+            if (request.Code.Length > QuestionRules.MaxCodeLength) return SaveDraftResult.CodeTooLong;
+            questionRowId = question.Value;
+
+            // Overwrite the row if there is one (one statement, so it cannot half-happen) ...
+            if (await OverwriteAsync(db, request.AttemptId, questionRowId, request.Code, now))
+                return new SaveDraftResult(new DraftSavedResponse(now), null);
+        }
+
+        // ... else add it. A second save of the same question may add it first (two autosaves crossing on a slow link):
+        // the key refuses this insert, and the code is then written over that row instead.
+        using (var db = factory.Create())
+        {
+            db.Drafts.Add(new Draft { AttemptId = request.AttemptId, AssessmentQuestionId = questionRowId, Code = request.Code, SavedUtc = now });
+            try
+            {
+                await db.SaveChangesAsync();
+                return new SaveDraftResult(new DraftSavedResponse(now), null);
+            }
+            catch (DbUpdateException)
+            {
+                // Lost the insert: overwrite the winner's row below, from a fresh context.
+            }
+        }
+
+        using var again = factory.Create();
+        if (!await OverwriteAsync(again, request.AttemptId, questionRowId, request.Code, now))
+            throw new InvalidOperationException("The draft row was neither added nor found.");
+        return new SaveDraftResult(new DraftSavedResponse(now), null);
+    }
+
+    private static bool IsRunning(Attempt attempt, DateTime now) =>
+        attempt.Status == AttemptStatus.InProgress && (attempt.DeadlineUtc is not { } deadline || now < deadline);
+
+    private static async Task<bool> OverwriteAsync(IAppDbContext db, long attemptId, long questionRowId, string code, DateTime now) =>
+        await db.Drafts.Where(d => d.AttemptId == attemptId && d.AssessmentQuestionId == questionRowId)
+            .ExecuteUpdateAsync(s => s.SetProperty(d => d.Code, code).SetProperty(d => d.SavedUtc, now)) == 1;
 
     private static readonly AssessmentStatus[] Takeable = [AssessmentStatus.Published, AssessmentStatus.Closed];
 
@@ -77,8 +172,7 @@ public sealed class AttemptService(IAppDbContextFactory factory, Guard guard, Ti
             existing = await CreateAsync(me, assessmentId, now, DeadlineOf(now, window));
         }
 
-        if (existing.Status != AttemptStatus.InProgress || existing.DeadlineUtc is { } deadline && now >= deadline)
-            return StartAttemptResult.Ended;
+        if (!IsRunning(existing, now)) return StartAttemptResult.Ended;
         return new StartAttemptResult(await ProjectAsync(existing), null);
     }
 

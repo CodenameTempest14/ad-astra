@@ -16,7 +16,9 @@ a race happens on every run instead of by chance.
 `HostApiTests` (s93) call the student API over the real pinned HTTPS link: sign-in (status codes, one refusal body for
 every account reason, body limits), sign-out (the session headers) and my assessments (s94: 200 with the own list,
 401 for every session that does not count) and start attempt (s95: 200 new or resumed, 404 / 409 refusals, session
-checked before the body). `MyAssessmentsServiceTests` (s94) hold the listing rules: which assessments, whose window,
+checked before the body) and save draft (s96: 200 with the host's time, one 404, 409, the two 413s, a full-length
+escaped program accepted). `SaveDraftTests` (s96) hold the draft rules: own attempt, own question, running attempt,
+size, overwrite (race forced), students only, no audit row. `MyAssessmentsServiceTests` (s94) hold the listing rules: which assessments, whose window,
 one line per assessment, order, students only. `AttemptServiceTests` (s95) hold the start rules: which assessments,
 the own window, the recorded start and deadline, one attempt resumed, students only, audit. `HostTestServer` starts a host on a test
 database with a fast stand-in for PBKDF2 and gives a pinned client; `HiddenDataContractTests` uses it too.

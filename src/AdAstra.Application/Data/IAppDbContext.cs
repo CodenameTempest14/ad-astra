@@ -42,6 +42,7 @@ public interface IAppDbContext : IDisposable
     DbSet<LabPc> LabPcs { get; }
     DbSet<ClientSession> ClientSessions { get; }
     DbSet<Attempt> Attempts { get; }
+    DbSet<Draft> Drafts { get; }
 
     /// <summary>Saves every pending change in one transaction.</summary>
     int SaveChanges();

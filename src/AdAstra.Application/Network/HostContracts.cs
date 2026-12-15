@@ -27,6 +27,8 @@ public static class HostApi
     public const string MyAssessments = "/api/my-assessments";
     /// <summary>POST a <see cref="StartAttemptRequest"/>: starts the student's attempt, or resumes it (s95).</summary>
     public const string Attempts = "/api/attempts";
+    /// <summary>PUT a <see cref="SaveDraftRequest"/>: keeps (overwrites) one question's code of the student's attempt (s96).</summary>
+    public const string Drafts = "/api/drafts";
 
     /// <summary>The lab PC's name (<see cref="LabPcName"/>) on every call that carries a token; the session is bound to it.</summary>
     public const string LabPcHeader = "X-AdAstra-Lab-Pc";
@@ -36,6 +38,13 @@ public static class HostApi
 
     /// <summary>A start-attempt body larger than this is refused unread (413): it holds one number.</summary>
     public const int MaxStartAttemptBodyBytes = 1024;
+
+    /// <summary>
+    /// A draft body larger than this is refused unread (413). Room for a program of the full
+    /// <see cref="QuestionRules.MaxCodeLength"/> even if every character travels as a six-byte JSON escape
+    /// (<c>\u0001</c>), plus the other fields: the code's own limit is then checked by the service (CodeTooLong).
+    /// </summary>
+    public const int MaxDraftBodyBytes = 6 * QuestionRules.MaxCodeLength + 4096;
 }
 
 /// <summary>The code words of <see cref="HostRefusal"/>. A lab PC acts on the code; the message is for the student.</summary>
@@ -61,6 +70,10 @@ public static class HostRefusalCodes
     public const string NotOpenYet = "NotOpenYet";
     /// <summary>409. The window has ended, the assessment was closed, or the attempt is over.</summary>
     public const string AssessmentEnded = "AssessmentEnded";
+    /// <summary>404. Not the student's own attempt (unknown, another student's, no longer given to them) or no such question in it.</summary>
+    public const string AttemptNotFound = "AttemptNotFound";
+    /// <summary>413. The code is longer than <see cref="QuestionRules.MaxCodeLength"/> characters.</summary>
+    public const string CodeTooLong = "CodeTooLong";
 }
 
 // ---- requests (lab PC → host) --------------------------------------------------------------------------------

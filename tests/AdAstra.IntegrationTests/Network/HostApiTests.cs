@@ -559,4 +559,226 @@ public sealed class HostApiTests : IAsyncLifetime
         Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
         Assert.Equal(0, Attempts());
     }
+
+    // ---- save draft (s96): the student's code kept on the host ------------------------------------------------
+
+    /// <summary>Gives the assessment one frozen question at position 1 (written straight into the tables).</summary>
+    private void AddQuestion(long assessmentId)
+    {
+        using var db = _bed.Factory.Create();
+        var owner = db.Assessments.Single(a => a.Id == assessmentId).OwnerUserId;
+        var t0 = AcademicTestBed.T0.UtcDateTime;
+        var question = new Question { OwnerUserId = owner, Title = "Print one", Language = "python", CreatedUtc = t0, UpdatedUtc = t0 };
+        db.Questions.Add(question);
+        db.SaveChanges();
+        db.AssessmentQuestions.Add(new AssessmentQuestion
+        {
+            AssessmentId = assessmentId, QuestionId = question.Id, Position = 1, Points = 1m,
+            FrozenTitle = "Print one", FrozenStatement = "Print 1.", FrozenStarterCode = "", FrozenLanguage = "python", FrozenScoringMode = "PartialCredit",
+        });
+        db.SaveChanges();
+    }
+
+    /// <summary>student1 signed in with a started attempt (45-minute limit) at an assessment with one question.</summary>
+    private async Task<(string Token, long AttemptId)> StartedAttemptAsync()
+    {
+        var exam = await GiveStudentAnAssessmentAsync("Loops lab");
+        AddQuestion(exam);
+        var token = await SignedInToken();
+        using var response = await PostStart(token, exam);
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        return (token, (await response.Content.ReadFromJsonAsync<AttemptResponse>(JsonSerializerOptions.Web, Ct))!.AttemptId);
+    }
+
+    private Task<HttpResponseMessage> PutDraft(string? token, long attemptId, int position, string code, string? labPc = Pc) =>
+        PutDraftRaw(token, JsonSerializer.Serialize(new SaveDraftRequest(attemptId, position, code), JsonSerializerOptions.Web), labPc);
+
+    private Task<HttpResponseMessage> PutDraftRaw(string? token, string body, string? labPc = Pc)
+    {
+        var request = HostTestServer.WithSession(HttpMethod.Put, HostApi.Drafts, token, labPc);
+        request.Content = new StringContent(body, Encoding.UTF8, "application/json");
+        return _host.Client.SendAsync(request, Ct);
+    }
+
+    private List<Draft> Drafts()
+    {
+        using var db = _bed.Factory.Create();
+        return db.Drafts.ToList();
+    }
+
+    [Fact]
+    public async Task Save_draft_answers_200_with_the_hosts_time_never_cached_and_a_second_save_overwrites()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        _bed.Clock.Advance(TimeSpan.FromMinutes(2));
+
+        using var response = await PutDraft(token, attempt, 1, "print(1)");
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("no-store", response.Headers.CacheControl?.ToString() ?? "");
+        var t0 = AcademicTestBed.T0.UtcDateTime;
+        Assert.Equal(new DraftSavedResponse(t0.AddMinutes(2)), await response.Content.ReadFromJsonAsync<DraftSavedResponse>(JsonSerializerOptions.Web, Ct));
+
+        _bed.Clock.Advance(TimeSpan.FromMinutes(1));
+        using var again = await PutDraft(token, attempt, 1, "print(2)");
+        Assert.Equal(HttpStatusCode.OK, again.StatusCode);
+        var row = Assert.Single(Drafts());
+        Assert.Equal((attempt, "print(2)", t0.AddMinutes(3)), (row.AttemptId, row.Code, row.SavedUtc));
+    }
+
+    [Fact]
+    public async Task Save_draft_of_another_students_attempt_or_an_unknown_question_gets_one_404_AttemptNotFound()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+
+        using var unknownQuestion = await PutDraft(token, attempt, 2, "x");
+        using var unknownAttempt = await PutDraft(token, attempt + 1000, 1, "x");
+
+        Assert.Equal(HttpStatusCode.NotFound, unknownQuestion.StatusCode);
+        Assert.Equal(new HostRefusal(HostRefusalCodes.AttemptNotFound, "This attempt is not available to you."), await RefusalOf(unknownQuestion));
+        Assert.Equal(HttpStatusCode.NotFound, unknownAttempt.StatusCode);
+        Assert.Equal(await unknownQuestion.Content.ReadAsStringAsync(Ct), await unknownAttempt.Content.ReadAsStringAsync(Ct));
+        Assert.Empty(Drafts());
+    }
+
+    [Fact]
+    public async Task Save_draft_into_a_classmates_attempt_gets_404_and_leaves_it_alone()
+    {
+        var (_, attempt) = await StartedAttemptAsync();                     // student1's attempt
+        AddAccount("student2", UserStatus.Active, Role.Student);
+        using var signIn = await _host.SignInAsync("student2", Password);
+        var otherToken = (await signIn.Content.ReadFromJsonAsync<SignInResponse>(JsonSerializerOptions.Web, Ct))!.Token;
+
+        using var response = await PutDraft(otherToken, attempt, 1, "not yours");
+
+        Assert.Equal(HttpStatusCode.NotFound, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.AttemptNotFound, (await RefusalOf(response)).Code);
+        Assert.Empty(Drafts());
+    }
+
+    [Fact]
+    public async Task Save_draft_at_the_deadline_gets_409_AssessmentEnded()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        _bed.Clock.Advance(TimeSpan.FromMinutes(45));
+
+        using var response = await PutDraft(token, attempt, 1, "too late");
+
+        Assert.Equal(HttpStatusCode.Conflict, response.StatusCode);
+        Assert.Equal(new HostRefusal(HostRefusalCodes.AssessmentEnded, "This assessment has ended."), await RefusalOf(response));
+        Assert.Empty(Drafts());
+    }
+
+    [Fact]
+    public async Task Save_draft_with_code_one_character_over_the_limit_gets_413_CodeTooLong()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+
+        using var response = await PutDraft(token, attempt, 1, new string('a', 50_001));
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.Equal(new HostRefusal(HostRefusalCodes.CodeTooLong, "Your code is too long: at most 50,000 characters."), await RefusalOf(response));
+        Assert.Empty(Drafts());
+    }
+
+    [Fact]
+    public async Task Save_draft_keeps_a_full_length_program_even_when_every_character_is_escaped_in_json()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        var code = new string('\u0001', 50_000);                              // sent as \u0001: six bytes each
+        var body = JsonSerializer.Serialize(new SaveDraftRequest(attempt, 1, code), JsonSerializerOptions.Web);
+        Assert.True(Encoding.UTF8.GetByteCount(body) > 300_000);
+
+        using var response = await PutDraftRaw(token, body);
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal(code, Assert.Single(Drafts()).Code);
+    }
+
+    [Fact]
+    public async Task Save_draft_with_a_body_over_its_limit_gets_413_TooLarge_and_writes_nothing()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        // A valid save padded with spaces past the limit: only the size can refuse it.
+        var body = JsonSerializer.Serialize(new SaveDraftRequest(attempt, 1, "x"), JsonSerializerOptions.Web) + new string(' ', HostApi.MaxDraftBodyBytes);
+
+        using var response = await PutDraftRaw(token, body);
+
+        Assert.Equal(HttpStatusCode.RequestEntityTooLarge, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.TooLarge, (await RefusalOf(response)).Code);
+        Assert.Empty(Drafts());
+    }
+
+    [Theory]
+    [MemberData(nameof(BadSessions))]
+    public async Task Save_draft_without_its_own_session_gets_401_SignedOut_and_writes_nothing(string how)
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        var body = JsonSerializer.Serialize(new SaveDraftRequest(attempt, 1, "x"), JsonSerializerOptions.Web);
+        using var request = how switch
+        {
+            "no token" => HostTestServer.WithSession(HttpMethod.Put, HostApi.Drafts, null),
+            "unknown token" => HostTestServer.WithSession(HttpMethod.Put, HostApi.Drafts, token[..^1] + (token[^1] == 'A' ? 'B' : 'A')),
+            "other lab PC" => HostTestServer.WithSession(HttpMethod.Put, HostApi.Drafts, token, "LAB-08"),
+            "no lab PC header" => HostTestServer.WithSession(HttpMethod.Put, HostApi.Drafts, token, labPc: null),
+            _ => HostTestServer.WithSession(HttpMethod.Put, HostApi.Drafts, null),
+        };
+        if (how == "not Bearer") request.Headers.TryAddWithoutValidation("Authorization", "Digest " + token);
+        request.Content = new StringContent(body, Encoding.UTF8, "application/json");
+
+        using var response = await _host.Client.SendAsync(request, Ct);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("Bearer", Assert.Single(response.Headers.WwwAuthenticate).Scheme);
+        Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
+        Assert.Empty(Drafts());
+        // Refused at the session check: the service was never asked (it would audit a refusal of its own).
+        using var db = _bed.Factory.Create();
+        Assert.DoesNotContain(db.AuditEvents.ToList(), e => e.Action == AttemptService.SaveDraftAction);
+    }
+
+    [Fact]
+    public async Task Save_draft_checks_the_session_before_it_reads_the_body()
+    {
+        using var response = await PutDraftRaw(null, "not json");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
+    }
+
+    [Theory]
+    [InlineData("")]
+    [InlineData("not json")]
+    [InlineData("[]")]
+    [InlineData("{\"attemptId\": 1, \"questionPosition\": 1}")]
+    [InlineData("{\"attemptId\": 1, \"questionPosition\": 1, \"code\": null}")]
+    [InlineData("{\"attemptId\": 1, \"questionPosition\": \"one\", \"code\": \"x\"}")]
+    public async Task Save_draft_with_a_body_that_is_not_a_draft_gets_400_and_writes_nothing(string body)
+    {
+        var (token, _) = await StartedAttemptAsync();
+
+        using var response = await PutDraftRaw(token, body);
+
+        Assert.Equal(HttpStatusCode.BadRequest, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.BadRequest, (await RefusalOf(response)).Code);
+        Assert.Empty(Drafts());
+    }
+
+    [Fact]
+    public async Task Save_draft_of_a_student_deactivated_after_sign_in_gets_401()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        using (var db = _bed.Factory.Create())
+        {
+            db.Users.Single(u => u.Id == _student).Status = UserStatus.Deactivated;
+            db.SaveChanges();
+        }
+
+        using var response = await PutDraft(token, attempt, 1, "x");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
+        Assert.Empty(Drafts());
+    }
 }

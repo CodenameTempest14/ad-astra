@@ -6,6 +6,8 @@ socket code (D-045..D-049).
 - `AttemptService` (s95) — a student starts or resumes their attempt (`StartAsync`): only an assessment they are
   given (else `NotFound`), inside their own window (`NotOpenYet` / `Ended`); the host records the start and the
   deadline once (the earlier of start + own limit and own closing time); one attempt per student and assessment.
+  `SaveDraftAsync` (s96) keeps one question's code of the student's own running attempt (one row, overwritten;
+  `NotFound` / `Ended` / `CodeTooLong`).
 - `ConnectionCode` — the code a lab PC types to trust the host: the first 80 bits of the SHA-256 of the host
   certificate, in Crockford base32 (`XXXX-XXXX-XXXX-XXXX`). The client accepts a server only on an exact match.
 - `HostContracts` — the requests a lab PC sends and the responses the host sends back. Every response

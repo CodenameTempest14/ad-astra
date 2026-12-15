@@ -16,7 +16,7 @@ namespace AdAstra.IntegrationTests.Network;
 /// hidden tests and a reference solution made of sentinel strings; every response type the host can send is built
 /// from that database the way the host builds it, turned into JSON, and searched: no sentinel may appear.
 /// <para>Today the only builder that reads stored tests is <see cref="StudentProjection"/>. Ping, sign-in and the
-/// refusal body (s93), my assessments (s94) and start attempt (s95) are real calls over the pinned HTTPS link: the raw
+/// refusal body (s93), my assessments (s94), start attempt (s95) and save draft (s96) are real calls over the pinned HTTPS link: the raw
 /// text as sent and the audit rows are searched.
 /// The other response types have no endpoint yet, so their case is a sample built by hand (marked <c>PendingEndpoint</c>);
 /// when an endpoint arrives, its case becomes a real call the same way.</para>
@@ -179,6 +179,12 @@ public sealed class HiddenDataContractTests : IDisposable
         var started = await ReadAsync<AttemptResponse>(await host.Client.SendAsync(start, TestContext.Current.CancellationToken));
         Assert.Equal(2, started.Questions.Count);
         Assert.All(started.Questions, q => Assert.Equal(2, q.Tests.HiddenCount));
+
+        // s96: save draft over the link, into the sentinel attempt.
+        using var save = HostTestServer.WithSession(HttpMethod.Put, HostApi.Drafts, signIn.Token);
+        save.Content = JsonContent.Create(new SaveDraftRequest(started.AttemptId, started.Questions[0].Position, "print(1)"), options: JsonSerializerOptions.Web);
+        var saved = await ReadAsync<DraftSavedResponse>(await host.Client.SendAsync(save, TestContext.Current.CancellationToken));
+        Assert.Equal(now, saved.SavedUtc);
         AssertNoSentinelInAudit();
 
         return new Dictionary<Type, (string, IHostResponse)>
@@ -188,7 +194,7 @@ public sealed class HiddenDataContractTests : IDisposable
             [typeof(SignInResponse)] = ("Endpoint", signIn),
             [typeof(HostRefusal)] = ("Endpoint", refusal),
             [typeof(MyAssessmentsResponse)] = ("Endpoint", myAssessments),
-            [typeof(DraftSavedResponse)] = ("PendingEndpoint", new DraftSavedResponse(now)),
+            [typeof(DraftSavedResponse)] = ("Endpoint", saved),
             [typeof(SubmissionReceipt)] = ("PendingEndpoint", new SubmissionReceipt(1, 1, now)),
             [typeof(ResultsResponse)] = ("PendingEndpoint", new ResultsResponse(attempt.AttemptId, [new(1, 5m, null, 1, 1, null, 2)])),
         };
