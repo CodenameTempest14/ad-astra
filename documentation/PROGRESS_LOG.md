@@ -998,3 +998,13 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems:** the Stop hook's build collided with the background mutation runner (MSB3027, no result affected); a shell-escaped edit of the runner broke a string (fixed with the editor).
 - **Decisions:** 11 in the Close Report (owner reviews).
 - **Next steps:** s98: push question; results, test first, Opus 5.5. Close Report: [s97](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s97_CLOSE.md).
+
+## 2026-12-15 — P06 s98: results service and endpoint
+[P06 · Classroom Network and Host Service · 9/48 done · 0 blocked · templates 84/84 · unverified 0]
+
+- **Status:** Completed (plan step 5 sixth slice; **P06-08 and P06-09 ticked**, P6 9/48). Auto-pilot; owner-only phase; owner chose "latest graded submission".
+- **Changes made:** `AttemptService.ResultsAsync` (own attempt still given, else NotFound; latest Graded submission per question; visible passes always, hidden only counted; score and hidden passes only when `FeedbackRules.MayShow`, after close = Closed or everyone's last end incl. accommodations; no audit row); contract `FeedbackReleased` + `SubmissionNumber`; `SubmissionResults` in `IAppDbContext`; `GET /api/attempts/{id}/results`; hidden-data contract: every response type a real call, samples refused; refusal table; docs.
+- **Build/tests run:** red first (22/26 service, 10/10 endpoint); 27 mutation runs (25 red, M11 equivalent, E5 race-only; M2 rewritten as M2b); clean build 0 warnings; `dotnet test` 2276/2277 (1 P3 timing test under load, 13/13 alone); app-smoke OK.
+- **Problems:** two `QuestionResult` types (P05 bank, P06 contract): alias in tests, rename left for P08.
+- **Decisions:** 11 in the Close Report (owner reviews).
+- **Next steps:** s99: push question; grading worker (P06-10), test first, Opus 5.5. Close Report: [s98](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s98_CLOSE.md).

@@ -6,7 +6,9 @@ live here as `HostTransportTests`.
 
 `HiddenDataContractTests` is the sentinel half of the hidden-data contract (D-049, P06-09): hidden tests and a
 reference solution made of sentinel strings go through the host's projection; no response may contain one.
-Each new endpoint replaces its `PendingEndpoint` case with a real call.
+Since s98 every response type is a real call over the link (results with the feedback released); the completeness
+test fails on a hand-made sample. `ResultsTests` (s98) hold the results rules: own attempt, latest graded submission,
+passes counted apart, the feedback release (after close: Closed or everyone's last end, accommodations included).
 
 `NetworkSessionServiceTests` is the security core (plan step 4, s92; SECURITY.md §12): network sign-in through the P04
 rules, the token (only its SHA-256 stored), sliding and maximum expiry, the lab-PC binding, one session per student,
@@ -18,7 +20,7 @@ every account reason, body limits), sign-out (the session headers) and my assess
 401 for every session that does not count) and start attempt (s95: 200 new or resumed, 404 / 409 refusals, session
 checked before the body) and save draft (s96: 200 with the host's time, one 404, 409, the two 413s, a full-length
 escaped program accepted) and submit (s97: 200 receipt, the same key the same body, one 404, the three 409s, the two
-413s, 8 bodies that are not a submission). `SubmitTests` (s97) hold the submit rules: own attempt first, the re-sent key
+413s, 8 bodies that are not a submission) and results (s98: 200, withheld fields travel as null, one 404 for 4 cases, 401). `SubmitTests` (s97) hold the submit rules: own attempt first, the re-sent key
 (after deadline, close and limit too), running attempt, size, numbering and limit per question, three forced races and
 two parallel runs, students only, audit. `SaveDraftTests` (s96) hold the draft rules: own attempt, own question, running attempt,
 size, overwrite (race forced), students only, no audit row. `MyAssessmentsServiceTests` (s94) hold the listing rules: which assessments, whose window,

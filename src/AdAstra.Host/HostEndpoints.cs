@@ -13,7 +13,7 @@ namespace AdAstra.Host;
 public sealed record HostServices(NetworkSessionService Sessions, MyAssessmentsService MyAssessments, AttemptService Attempts);
 
 /// <summary>
-/// The student API (P6 plan step 5; s93: sign-in and sign-out; s94: my assessments; s95: start attempt; s96: save draft; s97: submit). Every endpoint is a thin translation: read the
+/// The student API (P6 plan step 5; s93: sign-in and sign-out; s94: my assessments; s95: start attempt; s96: save draft; s97: submit; s98: results). Every endpoint is a thin translation: read the
 /// request, call ONE Application service (which holds every rule, D-047), write its answer. Rules of the translation:
 /// <list type="bullet">
 /// <item>Bodies are JSON with the web defaults (camelCase). Only <see cref="IHostResponse"/> types are written (D-049).</item>
@@ -62,6 +62,34 @@ public static class HostEndpoints
         app.MapPost(HostApi.Attempts, (Delegate)((HttpContext http) => StartAttemptAsync(http, services)));
         app.MapPut(HostApi.Drafts, (Delegate)((HttpContext http) => SaveDraftAsync(http, services)));
         app.MapPost(HostApi.Submissions, (Delegate)((HttpContext http) => SubmitAsync(http, services)));
+        app.MapGet(HostApi.ResultsRoute, (Delegate)((HttpContext http) => ResultsAsync(http, services)));
+    }
+
+    /// <summary>
+    /// s98: the student's permitted results for their own attempt. GET, no body. Session first; the id in the path is
+    /// read only after it, and one that is not a whole number is the same 404 as an attempt that is not theirs (no route
+    /// constraint, whose own 404 would answer before the session check and with another body).
+    /// </summary>
+    private static async Task<IResult> ResultsAsync(HttpContext http, HostServices services)
+    {
+        NoStore(http);
+        var (token, labPc) = SessionOf(http.Request);
+        var actor = await services.Sessions.AuthenticateAsync(token, labPc);
+        if (actor is null) return NotSignedIn(http);
+
+        if (!long.TryParse(http.Request.RouteValues["attemptId"] as string, NumberStyles.None, CultureInfo.InvariantCulture, out var attemptId))
+            return Json(AttemptNotFound, StatusCodes.Status404NotFound);
+        try
+        {
+            var result = await services.Attempts.ResultsAsync(actor, attemptId);
+            return result.Error is null
+                ? Json(result.Results!, StatusCodes.Status200OK)
+                : Json(AttemptNotFound, StatusCodes.Status404NotFound);
+        }
+        catch (NotAuthorizedException)
+        {
+            return NotSignedIn(http);   // the account changed after the session check (see MyAssessmentsAsync)
+        }
     }
 
     /// <summary>

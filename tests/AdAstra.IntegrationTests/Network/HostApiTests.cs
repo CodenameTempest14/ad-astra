@@ -1008,4 +1008,132 @@ public sealed class HostApiTests : IAsyncLifetime
         Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
         Assert.Empty(Submissions());
     }
+
+    // ---- results (s98): the student's permitted marks for their own attempt ------------------------------------
+
+    private Task<HttpResponseMessage> GetResults(string? token, string path, string? labPc = Pc) =>
+        _host.Client.SendAsync(HostTestServer.WithSession(HttpMethod.Get, path, token, labPc), Ct);
+
+    /// <summary>A visible and a hidden frozen test on question 1, and one graded submission: visible passed, hidden failed, score 0.5.</summary>
+    private async Task GradedOneAsync(string token, long attempt)
+    {
+        using (var submitted = await PostSubmit(token, attempt, 1, "print(1)", Guid.NewGuid()))
+            Assert.Equal(HttpStatusCode.OK, submitted.StatusCode);
+        using var db = _bed.Factory.Create();
+        var submission = db.Submissions.Single();
+        var visible = new AssessmentTestCase { AssessmentQuestionId = submission.AssessmentQuestionId, Position = 1, Input = "", ExpectedOutput = "1" };
+        var hidden = new AssessmentTestCase { AssessmentQuestionId = submission.AssessmentQuestionId, Position = 2, Input = "h", ExpectedOutput = "2", IsHidden = true };
+        db.AssessmentTestCases.AddRange(visible, hidden);
+        db.SaveChanges();
+        db.SubmissionResults.AddRange(
+            new SubmissionResult { SubmissionId = submission.Id, AssessmentTestCaseId = visible.Id, Outcome = "Success", Verdict = "Passed" },
+            new SubmissionResult { SubmissionId = submission.Id, AssessmentTestCaseId = hidden.Id, Outcome = "Success", Verdict = "Failed" });
+        submission.Status = SubmissionStatus.Graded;
+        submission.GradedUtc = AcademicTestBed.T0.UtcDateTime;
+        submission.Score = 0.5m;
+        db.SaveChanges();
+    }
+
+    [Fact]
+    public async Task Results_answer_200_with_the_latest_graded_marks_never_cached()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        await GradedOneAsync(token, attempt);
+
+        using var response = await GetResults(token, HostApi.Results(attempt));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        Assert.Equal("application/json", response.Content.Headers.ContentType?.MediaType);
+        Assert.Contains("no-store", response.Headers.CacheControl?.ToString() ?? "");
+        var results = (await response.Content.ReadFromJsonAsync<ResultsResponse>(JsonSerializerOptions.Web, Ct))!;
+        Assert.Equal((attempt, true), (results.AttemptId, results.FeedbackReleased));
+        Assert.Equal([new QuestionResult(1, 1m, 1, 0.5m, 1, 1, 0, 1)], results.Questions);
+    }
+
+    [Fact]
+    public async Task Results_withheld_by_the_feedback_rule_travel_without_score_or_hidden_passes()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        await GradedOneAsync(token, attempt);
+        using (var db = _bed.Factory.Create())
+        {
+            db.Assessments.Single().FeedbackRelease = FeedbackRelease.Never;
+            db.SaveChanges();
+        }
+
+        using var response = await GetResults(token, HostApi.Results(attempt));
+
+        Assert.Equal(HttpStatusCode.OK, response.StatusCode);
+        var results = (await response.Content.ReadFromJsonAsync<ResultsResponse>(JsonSerializerOptions.Web, Ct))!;
+        Assert.False(results.FeedbackReleased);
+        Assert.Equal([new QuestionResult(1, 1m, 1, null, 1, 1, null, 1)], results.Questions);
+    }
+
+    [Fact]
+    public async Task Results_of_another_students_or_an_unknown_or_unreadable_attempt_get_one_404_AttemptNotFound()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        AddAccount("student2", UserStatus.Active, Role.Student);
+        using var signIn = await _host.SignInAsync("student2", Password);
+        var otherToken = (await signIn.Content.ReadFromJsonAsync<SignInResponse>(JsonSerializerOptions.Web, Ct))!.Token;
+
+        using var notYours = await GetResults(otherToken, HostApi.Results(attempt));
+        using var unknown = await GetResults(token, HostApi.Results(attempt + 1000));
+        using var notANumber = await GetResults(token, "/api/attempts/abc/results");
+        using var tooBig = await GetResults(token, "/api/attempts/99999999999999999999/results");
+
+        Assert.Equal(HttpStatusCode.NotFound, notYours.StatusCode);
+        Assert.Equal(new HostRefusal(HostRefusalCodes.AttemptNotFound, "This attempt is not available to you."), await RefusalOf(notYours));
+        var body = await notYours.Content.ReadAsStringAsync(Ct);
+        foreach (var other in new[] { unknown, notANumber, tooBig })
+            Assert.Equal((HttpStatusCode.NotFound, body), (other.StatusCode, await other.Content.ReadAsStringAsync(Ct)));
+    }
+
+    [Theory]
+    [MemberData(nameof(BadSessions))]
+    public async Task Results_without_their_own_session_get_401_SignedOut(string how)
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        var path = HostApi.Results(attempt);
+        using var request = how switch
+        {
+            "no token" => HostTestServer.WithSession(HttpMethod.Get, path, null),
+            "unknown token" => HostTestServer.WithSession(HttpMethod.Get, path, token[..^1] + (token[^1] == 'A' ? 'B' : 'A')),
+            "other lab PC" => HostTestServer.WithSession(HttpMethod.Get, path, token, "LAB-08"),
+            "no lab PC header" => HostTestServer.WithSession(HttpMethod.Get, path, token, labPc: null),
+            _ => HostTestServer.WithSession(HttpMethod.Get, path, null),
+        };
+        if (how == "not Bearer") request.Headers.TryAddWithoutValidation("Authorization", "Digest " + token);
+
+        using var response = await _host.Client.SendAsync(request, Ct);
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal("Bearer", Assert.Single(response.Headers.WwwAuthenticate).Scheme);
+        Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
+    }
+
+    [Fact]
+    public async Task Results_check_the_session_before_they_read_the_attempt_id()
+    {
+        using var response = await GetResults(null, "/api/attempts/abc/results");
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
+    }
+
+    [Fact]
+    public async Task Results_of_a_student_deactivated_after_sign_in_get_401()
+    {
+        var (token, attempt) = await StartedAttemptAsync();
+        using (var db = _bed.Factory.Create())
+        {
+            db.Users.Single(u => u.Id == _student).Status = UserStatus.Deactivated;
+            db.SaveChanges();
+        }
+
+        using var response = await GetResults(token, HostApi.Results(attempt));
+
+        Assert.Equal(HttpStatusCode.Unauthorized, response.StatusCode);
+        Assert.Equal(HostRefusalCodes.SignedOut, (await RefusalOf(response)).Code);
+    }
 }

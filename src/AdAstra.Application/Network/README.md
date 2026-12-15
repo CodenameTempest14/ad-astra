@@ -9,7 +9,10 @@ socket code (D-045..D-049).
   `SaveDraftAsync` (s96) keeps one question's code of the student's own running attempt (one row, overwritten;
   `NotFound` / `Ended` / `CodeTooLong`). `SubmitAsync` (s97) hands one question's code in (D-048): the same
   key again returns the first receipt; numbered per question, the limit through `SubmissionRules.CheckNext`; Queued,
-  with one audit row (`NotFound` / `Ended` / `CodeTooLong` / `LimitReached` / `KeyReused`).
+  with one audit row (`NotFound` / `Ended` / `CodeTooLong` / `LimitReached` / `KeyReused`). `ResultsAsync` (s98)
+  gives the student's own results: per question the latest graded submission, visible passes, hidden tests only
+  counted; score and hidden passes only once `FeedbackRules.MayShow` allows (after close = Closed or everyone's
+  last end passed); `NotFound` only.
 - `ConnectionCode` — the code a lab PC types to trust the host: the first 80 bits of the SHA-256 of the host
   certificate, in Crockford base32 (`XXXX-XXXX-XXXX-XXXX`). The client accepts a server only on an exact match.
 - `HostContracts` — the requests a lab PC sends and the responses the host sends back. Every response

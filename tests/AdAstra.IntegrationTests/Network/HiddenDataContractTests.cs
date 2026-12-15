@@ -8,6 +8,7 @@ using AdAstra.Domain;
 using AdAstra.IntegrationTests.Academic;
 using Microsoft.EntityFrameworkCore;
 using Xunit;
+using QuestionResult = AdAstra.Application.Network.QuestionResult;
 
 namespace AdAstra.IntegrationTests.Network;
 
@@ -15,11 +16,12 @@ namespace AdAstra.IntegrationTests.Network;
 /// D-049, the sentinel half of the hidden-data contract (P06-09 grows from here). A published assessment is stored with
 /// hidden tests and a reference solution made of sentinel strings; every response type the host can send is built
 /// from that database the way the host builds it, turned into JSON, and searched: no sentinel may appear.
-/// <para>Today the only builder that reads stored tests is <see cref="StudentProjection"/>. Ping, sign-in and the
-/// refusal body (s93), my assessments (s94), start attempt (s95) and save draft (s96) are real calls over the pinned HTTPS link: the raw
-/// text as sent and the audit rows are searched.
-/// The other response types have no endpoint yet, so their case is a sample built by hand (marked <c>PendingEndpoint</c>);
-/// when an endpoint arrives, its case becomes a real call the same way.</para>
+/// <para>Builders that read stored tests: <see cref="StudentProjection"/> (the attempt) and the results of
+/// <c>AttemptService.ResultsAsync</c> (s98). Every response type is now a real call over the pinned HTTPS link (s93 to
+/// s98: ping, sign-in, the refusal body, my assessments, start attempt, save draft, submit, results): the raw text as sent
+/// and the audit rows are searched. Results are searched in their fullest form, graded against the sentinel hidden
+/// tests with the feedback released. A new response type gets a real call here before its endpoint ships; the
+/// completeness test below fails until it has one.</para>
 /// <para>The shape half is <c>HostContractShapeTests</c> (unit tests). Both list the same response types, so a new
 /// one fails until it has a case here.</para>
 /// </summary>
@@ -143,8 +145,8 @@ public sealed class HiddenDataContractTests : IDisposable
     }
 
     /// <summary>
-    /// One case per response type. <c>PendingEndpoint</c> cases are hand-made samples until the endpoint exists; the
-    /// completeness test below fails when a response type has no case at all.
+    /// One case per response type, each a real host answer (kind <c>Endpoint</c>). The completeness test below fails when
+    /// a response type has no case, or when a case is anything but a real call (s98, P06-09).
     /// </summary>
     private async Task<IReadOnlyDictionary<Type, (string Kind, IHostResponse Value)>> CasesAsync()
     {
@@ -191,6 +193,28 @@ public sealed class HiddenDataContractTests : IDisposable
         submit.Content = JsonContent.Create(new SubmitRequest(started.AttemptId, started.Questions[0].Position, "print(1)", Guid.NewGuid()), options: JsonSerializerOptions.Web);
         var receipt = await ReadAsync<SubmissionReceipt>(await host.Client.SendAsync(submit, TestContext.Current.CancellationToken));
         Assert.Equal((1, now), (receipt.SubmissionNumber, receipt.ReceivedUtc));
+
+        // s98: results over the link, with the most a student can ever get: the submission graded against the sentinel
+        // hidden tests (one passed, one failed) and the feedback released (the AfterClose assessment closed).
+        using (var db = _bed.Factory.Create())
+        {
+            var row = db.Submissions.Single(s => s.Id == receipt.SubmissionId);
+            var frozen = db.AssessmentTestCases.Where(t => t.AssessmentQuestionId == row.AssessmentQuestionId).OrderBy(t => t.Position).ToList();
+            for (var i = 0; i < frozen.Count; i++)
+                db.SubmissionResults.Add(new SubmissionResult
+                {
+                    SubmissionId = row.Id, AssessmentTestCaseId = frozen[i].Id, Outcome = "Success", Verdict = i == 2 ? "Failed" : "Passed",
+                });
+            row.Status = SubmissionStatus.Graded;
+            row.GradedUtc = now;
+            row.Score = 3m;
+            db.Assessments.Single(a => a.Id == attempt.AssessmentId).Status = AssessmentStatus.Closed;
+            db.SaveChanges();
+        }
+        var results = await ReadAsync<ResultsResponse>(await host.Client.SendAsync(
+            HostTestServer.WithSession(HttpMethod.Get, HostApi.Results(started.AttemptId), signIn.Token), TestContext.Current.CancellationToken));
+        Assert.True(results.FeedbackReleased);
+        Assert.Equal(new QuestionResult(1, 5m, 1, 3m, 1, 1, 1, 2), results.Questions[0]);
         AssertNoSentinelInAudit();
 
         return new Dictionary<Type, (string, IHostResponse)>
@@ -202,7 +226,7 @@ public sealed class HiddenDataContractTests : IDisposable
             [typeof(MyAssessmentsResponse)] = ("Endpoint", myAssessments),
             [typeof(DraftSavedResponse)] = ("Endpoint", saved),
             [typeof(SubmissionReceipt)] = ("Endpoint", receipt),
-            [typeof(ResultsResponse)] = ("PendingEndpoint", new ResultsResponse(attempt.AttemptId, [new(1, 5m, null, 1, 1, null, 2)])),
+            [typeof(ResultsResponse)] = ("Endpoint", results),
         };
     }
 
@@ -240,8 +264,10 @@ public sealed class HiddenDataContractTests : IDisposable
         Assert.NotEmpty(responseTypes);
         foreach (var t in responseTypes)
             Assert.True(cases.ContainsKey(t), $"{t.Name} has no case in HiddenDataContractTests (D-049): add one before its endpoint.");
-        foreach (var (type, (_, value)) in cases)
+        foreach (var (type, (kind, value)) in cases)
         {
+            // P06-09 (s98): every case is a real call over the link; a hand-made sample proves the type, not the endpoint.
+            Assert.True(kind == "Endpoint", $"{type.Name} is checked from a hand-made sample ({kind}), not a real host answer.");
             Assert.IsType(type, value);
             AssertNoSentinel(Json(value), type.Name);
         }

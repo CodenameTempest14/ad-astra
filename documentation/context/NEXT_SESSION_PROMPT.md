@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P06 · Classroom Network and Host Service · 7/48 done · 0 blocked · templates 84/84 · unverified 0]
+[P06 · Classroom Network and Host Service · 9/48 done · 0 blocked · templates 84/84 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -25,16 +25,24 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
 | P4 Accounts and Persistence | 42 / 42 | ██████████ | 100% |
 | P5 Teacher Assessment Builder | 41 / 41 | ██████████ | 100% |
-| P6 Classroom Network and Host Service | 7 / 48 | ██░░░░░░░░ | 15% |
+| P6 Classroom Network and Host Service | 9 / 48 | ██░░░░░░░░ | 19% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 42 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 251 / 405 | ██████░░░░ | **62%** |
+| **Whole project** | 253 / 405 | ██████░░░░ | **62%** |
 
 ### Recommended model for this session
-**Opus 5.5** for s98: results decide what a student sees of hidden tests and when (D-049, feedback release); a mistake leaks hidden data or shows marks early. Sonnet 5.5 is fine for the UI pages later in P6.
+**Opus 5.5** for s99: the grading worker runs untrusted student code against hidden tests and computes marks (penalty, partial credit, crash recovery); a mistake loses or falsifies a grade. Sonnet 5.5 is fine for the UI pages later in P6.
 
 ### Next concrete step
+**After s98 (2026-12-15): plan step 5, sixth slice (results); P06-08 and P06-09 ticked (P6 9/48).** Whole project 253/405 (62%).
+
+**Next (s99):** (1) **ask** to push `codenametempest14` (the s98 commit); (2) **P06-10, the grading worker**, test first: Queued → Grading → every frozen test (hidden included) through the P03 engine behind the `IHiddenTestRunner` seam (D-049; low-privilege account = P09) and `ConcurrencyLimitedExecutor` (D-036); one `SubmissionResult` per frozen test; `Score` = `ScoreCalculator` × `SubmissionRules.ScoreFactor`; Graded in one transaction; a row left in Grading goes back to Queued at start-up. Then P06-11 / P06-12 can tick. Ask the working mode again. **Owner actions:** review s98 decisions 1–11 (especially 2, 4, 5). **Open:** no code sets an assessment to Closed yet, so "after close" without closing times never releases until a close action exists.
+
+**s98 done:** `AttemptService.ResultsAsync` (`TakeAssessments`): own attempt, still given (else one `NotFound`); per question the LATEST graded submission (owner); visible passes always, hidden tests only counted; `Score` / `HiddenPassed` only when `FeedbackRules.MayShow` (after close = Closed, or the last end of every class window with and without every accommodation passed; no end = wait for close); no audit row. Contract: `ResultsResponse.FeedbackReleased`, `QuestionResult.SubmissionNumber`. `GET /api/attempts/{id}/results` (session first; non-number id = the same 404). `HiddenDataContractTests`: all 8 response types real calls (results graded and released), samples refused. Tests red first (22/26 service, 10/10 endpoint); 27 mutation runs: 25 red, M11 equivalent, E5 race-only. `dotnet test` **2276/2277** (1 P3 timing test, 13/13 alone); app-smoke OK. 11 decisions in the [s98 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-15_s98_CLOSE.md).
+
+Lesson (s98): a null-check mutation does not build under nullable-as-error: replace the refusal with a stand-in value. A completeness test should check HOW each case was obtained (real call vs sample). For a release rule, test the moment itself and every way it can be delayed.
+
 **After s97 (2026-12-15): plan step 5, fifth slice (submit), no tick (P6 7/48).** Whole project 251/405 (62%).
 
 **Next (s98):** (1) `536c99a` is pushed (owner, after the s97 close); **ask** to push the s97-confirmation commit if still local; (2) **results**, test first: the student's own permitted results for their own attempt (`ResultsResponse` / `QuestionResult`): hidden tests only counted; `FeedbackRules.MayShow` (immediately / after close / never) decides whether `Score` and `HiddenPassed` are shown; decide latest vs best graded submission per question; rows stay Queued until P06-10, so tests write Graded rows and `SubmissionResults` straight into the tables; endpoint like the others (session first, one 404); refusal table; replace the last `PendingEndpoint` case (then P06-09 can tick), then P06-08. Then the grading worker (P06-10). Ask the working mode again. **Owner actions:** none open. **s97 decisions 1–11 confirmed by the owner (2026-12-15, after the close).**

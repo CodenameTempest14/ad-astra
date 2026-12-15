@@ -2,6 +2,7 @@ using System.Globalization;
 using AdAstra.Application.Accounts;
 using AdAstra.Application.Assessments;
 using AdAstra.Application.Data;
+using AdAstra.Application.Execution;
 using AdAstra.Domain;
 using Microsoft.EntityFrameworkCore;
 
@@ -76,6 +77,21 @@ public sealed record SubmitResult(SubmissionReceipt? Receipt, SubmitError? Error
     internal static readonly SubmitResult KeyReused = new(null, SubmitError.KeyReused);
 }
 
+/// <summary>Why results were not given (s98): one answer, as for a draft.</summary>
+public enum ResultsError
+{
+    /// <summary>Not this student's attempt (unknown, another student's, no longer given to them).</summary>
+    NotFound,
+}
+
+/// <summary>The results the student may see now, or why not.</summary>
+public sealed record ResultsResult(ResultsResponse? Results, ResultsError? Error)
+{
+    public bool Succeeded => Error is null;
+
+    internal static readonly ResultsResult NotFound = new(null, ResultsError.NotFound);
+}
+
 /// <summary>
 /// P6 plan step 5 (s95): a student starts, or comes back to, their attempt at an assessment (<c>POST /api/attempts</c>,
 /// P06-08). The first student data the host writes. The rules:
@@ -102,6 +118,94 @@ public sealed class AttemptService(IAppDbContextFactory factory, Guard guard, Ti
     public const string StartAction = "StartAttempt";
     public const string SaveDraftAction = "SaveDraft";
     public const string SubmitAction = "Submit";
+    public const string ResultsAction = "Results";
+
+    /// <summary>
+    /// s98: what the student may see of their marks for their own attempt (<c>GET /api/attempts/{id}/results</c>). The rules:
+    /// <list type="bullet">
+    /// <item>Students only (<see cref="Permission.TakeAssessments"/>). The same lookup as a draft: the caller's own attempt,
+    /// still given to them; else NotFound, one answer.</item>
+    /// <item>Every question of the frozen copy, in position order, from its LATEST graded submission (highest number with
+    /// status Graded; owner, s98: latest, not best). A later one still Queued or Grading does not hide it.</item>
+    /// <item>Visible tests: passed and total. Hidden tests: the total, and the passed count only once released; never
+    /// anything else of them (D-049). Only a <c>Passed</c> verdict is a pass.</item>
+    /// <item>Score and hidden passes only when <see cref="FeedbackRules.MayShow"/> says so, with "closed" =
+    /// <see cref="AfterCloseReachedAsync"/>.</item>
+    /// <item>No audit row: reading one's own results is ordinary use (as a listing).</item>
+    /// </list>
+    /// </summary>
+    public async Task<ResultsResult> ResultsAsync(Actor? actor, long attemptId)
+    {
+        await guard.RequireAsync(actor, Permission.TakeAssessments, ResultsAction);
+        var me = actor!.UserId;
+        var now = clock.GetUtcNow().UtcDateTime;
+
+        using var db = factory.Create();
+        var attempt = await db.Attempts.AsNoTracking().SingleOrDefaultAsync(a => a.Id == attemptId && a.StudentUserId == me);
+        if (attempt is null) return ResultsResult.NotFound;
+        var window = (await StudentWindows.ForAsync(db, me, now, Takeable, attempt.AssessmentId)).SingleOrDefault();
+        if (window is null) return ResultsResult.NotFound;
+
+        var release = await db.Assessments.AsNoTracking().Where(a => a.Id == attempt.AssessmentId).Select(a => a.FeedbackRelease).SingleAsync();
+        var released = FeedbackRules.MayShow(release,
+            window.Status == AssessmentStatus.Closed || await AfterCloseReachedAsync(db, attempt.AssessmentId, now));
+
+        var rows = await db.AssessmentQuestions.AsNoTracking().Where(q => q.AssessmentId == attempt.AssessmentId)
+            .OrderBy(q => q.Position).Select(q => new { q.Id, q.Position, q.Points }).ToListAsync();
+        var rowIds = rows.Select(r => r.Id).ToList();
+        var hiddenByTest = await db.AssessmentTestCases.AsNoTracking().Where(t => rowIds.Contains(t.AssessmentQuestionId))
+            .Select(t => new { t.Id, t.AssessmentQuestionId, t.IsHidden }).ToListAsync();
+
+        // The latest graded submission of each question: the highest number among the Graded ones.
+        var latest = (await db.Submissions.AsNoTracking()
+                .Where(s => s.AttemptId == attempt.Id && s.Status == SubmissionStatus.Graded)
+                .Select(s => new { s.Id, s.AssessmentQuestionId, s.Number, s.Score }).ToListAsync())
+            .GroupBy(s => s.AssessmentQuestionId)
+            .ToDictionary(g => g.Key, g => g.MaxBy(s => s.Number)!);
+        var latestIds = latest.Values.Select(s => s.Id).ToList();
+        var passedTests = (await db.SubmissionResults.AsNoTracking()
+                .Where(r => latestIds.Contains(r.SubmissionId) && r.Verdict == nameof(TestVerdict.Passed))
+                .Select(r => r.AssessmentTestCaseId).ToListAsync())
+            .ToHashSet();
+
+        var questions = rows.Select(row =>
+        {
+            var tests = hiddenByTest.Where(t => t.AssessmentQuestionId == row.Id).ToList();
+            var visible = tests.Where(t => !t.IsHidden).ToList();
+            var hidden = tests.Where(t => t.IsHidden).ToList();
+            if (!latest.TryGetValue(row.Id, out var shown))
+                return new QuestionResult(row.Position, row.Points, null, null, 0, visible.Count, null, hidden.Count);
+            return new QuestionResult(row.Position, row.Points, shown.Number,
+                released ? shown.Score : null,
+                visible.Count(t => passedTests.Contains(t.Id)), visible.Count,
+                released ? hidden.Count(t => passedTests.Contains(t.Id)) : null, hidden.Count);
+        }).ToList();
+        return new ResultsResult(new ResultsResponse(attempt.Id, released, questions), null);
+    }
+
+    /// <summary>
+    /// "After close" by time (F-TCH-13): true once the LAST end of the assessment has passed for EVERY student it is given
+    /// to, the end itself counting as passed. Each class window is taken with no accommodation and with every
+    /// accommodation of the assessment applied to it. That over-counts (an accommodation applied to a class its student
+    /// is not in), which can only make the release later, never earlier. A window with no end, or no window at all, is
+    /// false: the feedback then waits for the teacher to close the assessment (fail-closed).
+    /// </summary>
+    private static async Task<bool> AfterCloseReachedAsync(IAppDbContext db, long assessmentId, DateTime now)
+    {
+        var windows = (await db.AssessmentSections.AsNoTracking().Where(w => w.AssessmentId == assessmentId)
+                .Select(w => new { w.OpensUtc, w.ClosesUtc, w.TimeLimitMinutes }).ToListAsync())
+            .Select(w => new ScheduleEntry(0, w.OpensUtc, w.ClosesUtc, w.TimeLimitMinutes)).ToList();
+        if (windows.Count == 0) return false;
+        var accommodations = (await db.Accommodations.AsNoTracking().Where(x => x.AssessmentId == assessmentId)
+                .Select(x => new { x.StudentUserId, x.ExtraMinutes, x.OpensUtc, x.ClosesUtc }).ToListAsync())
+            .Select(x => (AccommodationEntry?)new AccommodationEntry(x.StudentUserId, x.ExtraMinutes, x.OpensUtc, x.ClosesUtc))
+            .Prepend(null).ToList();
+
+        foreach (var w in windows)
+            foreach (var a in accommodations)
+                if (AccommodationRules.Effective(w, a).ClosesUtc is not { } closes || now < closes) return false;
+        return true;
+    }
 
     /// <summary>How often a submission that lost its number to another one reads again before giving up (one student's own requests).</summary>
     private const int SubmitRounds = 10;

@@ -44,6 +44,7 @@ public interface IAppDbContext : IDisposable
     DbSet<Attempt> Attempts { get; }
     DbSet<Draft> Drafts { get; }
     DbSet<Submission> Submissions { get; }
+    DbSet<SubmissionResult> SubmissionResults { get; }
 
     /// <summary>Saves every pending change in one transaction.</summary>
     int SaveChanges();

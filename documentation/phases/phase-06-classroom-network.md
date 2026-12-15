@@ -27,8 +27,8 @@ documentation/guides/CLASSROOM-SETUP.md.
 
 ## Host service (test-first)
 - [ ] P06-07 Host starts with the teacher app; firewall rule; port from settings
-- [ ] P06-08 API: sign-in, list my assessments, start attempt, save draft, submit, get permitted results
-- [ ] P06-09 **Student-facing API never returns hidden test data** (contract test inspects every response)
+- [x] P06-08 API: sign-in, list my assessments, start attempt, save draft, submit, get permitted results — `POST /api/sign-in`, `POST /api/sign-out` (s93), `GET /api/my-assessments` (s94), `POST /api/attempts` (s95), `PUT /api/drafts` (s96), `POST /api/submissions` (s97), `GET /api/attempts/{id}/results` (s98), each a thin call to one Application service, session checked first; `HostApiTests` over the real pinned HTTPS link (results: 10 cases, red first 10/10), service rules in `NetworkSessionServiceTests`, `MyAssessmentsServiceTests`, `AttemptServiceTests`, `SaveDraftTests`, `SubmitTests`, `ResultsTests` (s98: 26, 22/26 red against a NotFound stub, the 4 others NotFound / Guard cases); mutations in the s93–s98 Close Reports (s98: 27 runs, 25 red, 2 explained survivors); `dotnet test` 2276/2277 (1 P3 timing test under load, 13/13 alone), app-smoke OK (s98). Loopback only: other machines in P06-20 / P06-23
+- [x] P06-09 **Student-facing API never returns hidden test data** (contract test inspects every response) — `HostContractShapeTests` (shape, 17) + `HiddenDataContractTests` (sentinels): since s98 every one of the 8 response types is a REAL host answer over the pinned link from a database whose hidden tests and reference solution are sentinels, results in their fullest form (graded against the sentinel hidden tests, feedback released); raw JSON and audit rows searched; the completeness test fails on a missing case AND on any hand-made sample (s98)
 - [ ] P06-10 Submission queue + grading worker on the host (uses the Phase 3 engine); handles many students at once
 - [ ] P06-11 Concurrency: SQLite accessed only by the host process; transactions; duplicate-submission rule
 - [ ] P06-12 Audit events for network sign-ins and submissions

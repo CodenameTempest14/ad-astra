@@ -31,6 +31,12 @@ public static class HostApi
     public const string Drafts = "/api/drafts";
     /// <summary>POST a <see cref="SubmitRequest"/>: hands in one question's code; the same key again returns the first receipt (s97, D-048).</summary>
     public const string Submissions = "/api/submissions";
+    /// <summary>GET: the student's permitted results for their own attempt (s98). The route template, for the host.</summary>
+    public const string ResultsRoute = "/api/attempts/{attemptId}/results";
+
+    /// <summary>The results address of one attempt, for the lab client.</summary>
+    public static string Results(long attemptId) =>
+        string.Create(System.Globalization.CultureInfo.InvariantCulture, $"/api/attempts/{attemptId}/results");
 
     /// <summary>The lab PC's name (<see cref="LabPcName"/>) on every call that carries a token; the session is bound to it.</summary>
     public const string LabPcHeader = "X-AdAstra-Lab-Pc";
@@ -156,16 +162,20 @@ public sealed record DraftSavedResponse(DateTime SavedUtc) : IHostResponse;
 /// <summary>The host received a submission; grading happens on the host, later (queue).</summary>
 public sealed record SubmissionReceipt(long SubmissionId, int SubmissionNumber, DateTime ReceivedUtc) : IHostResponse;
 
-/// <summary>What the student may see of their marks now (feedback rules applied by the host, P07).</summary>
-public sealed record ResultsResponse(long AttemptId, IReadOnlyList<QuestionResult> Questions) : IHostResponse;
+/// <summary>What the student may see of their marks now (feedback rules applied by the host, s98).</summary>
+/// <param name="FeedbackReleased">The assessment's feedback rule lets the student see scores and hidden pass counts now.</param>
+public sealed record ResultsResponse(long AttemptId, bool FeedbackReleased, IReadOnlyList<QuestionResult> Questions) : IHostResponse;
 
 /// <summary>
-/// One question's result. Hidden tests are only counted, never shown: no input, no expected output, no program output.
-/// <paramref name="Score"/> and <paramref name="HiddenPassed"/> are null while the feedback is not released.
+/// One question's result, from its LATEST graded submission. Hidden tests are only counted, never shown: no input, no
+/// expected output, no program output. <paramref name="Score"/> and <paramref name="HiddenPassed"/> are null while the
+/// feedback is not released, and when nothing is graded yet.
 /// </summary>
+/// <param name="SubmissionNumber">The number of the graded submission shown; null = none of this question is graded yet.</param>
 public sealed record QuestionResult(
     int Position,
     decimal Points,
+    int? SubmissionNumber,
     decimal? Score,
     int VisiblePassed,
     int VisibleTotal,
