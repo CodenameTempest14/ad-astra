@@ -11,7 +11,7 @@ This guide keeps you from overwriting each other. Rules marked ⛔ are HARD RULE
 | `shem-dumpor` | Shem Dumpor (`dumporshemjoshua@gmail.com`) | Shem's working branch |
 | `main` | **Nobody pushes directly** | Changes only by a reviewed merge. Currently at the first push (`65d6d83`) |
 
-⛔ **Everyone pushes only to their own branch**, and the Claude Code agent asks before every push.
+⛔ **Everyone pushes only to their own branch.** The Claude Code agent pushes your own branch without asking first (owner, 2026-12-16) and says what it pushed; it asks before every merge to `main`.
 You can *read* the other person's branch at any time (`git fetch`, then `git log origin/shem-dumpor`). The agent never pushes to `main` or to the other person's branch.
 `.githooks/pre-push` enforces this, and also blocks branch deletion and force-pushes.
 
@@ -61,5 +61,5 @@ These files are edited in almost every session, so they are the usual merge conf
 ## Rules that apply to both people (they live in CLAUDE.md, so both Claude sessions follow them)
 - Approved templates before UI, UI-GATE one page at a time, new features need the **owner's** approval in `FEATURES.md`.
 - Session start and end: Phase Progress table; session end: continuation prompt.
-- Ask before every push, and push only to your own branch.
+- Push only to your own branch (no question needed for that); ask before every merge to `main`.
 - Decisions go in `DECISIONS.md` with who decided. Shem's decisions about his own area are recorded the same way; decisions that change scope or architecture need both of you.

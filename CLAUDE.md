@@ -13,10 +13,12 @@ Two people work here: the owner (CodenameTempest14) and Shem Dumpor. Each has th
    Generate it with `node tools/continuation-prompt.mjs` (writes
    `documentation/context/NEXT_SESSION_PROMPT.md`) and **show it in your final message**. No prompt, no
    finished session.
-3. **Push only to your own branch** and **ask before every push.** Owner = `codenametempest14`,
-   Shem Dumpor = `shem-dumpor` (check `git config user.email`). Never push to `main` or the other
-   person's branch. A pre-push hook enforces this (`.githooks/`).
-4. **Ask before every push AND every merge to `main`, naming the target** ("push to `codenametempest14`?", "merge into `main`?"), even if the owner approved a push earlier. `main` changes only through a pull request that the other person reviews (COLLABORATION.md); pushing straight to `main` is blocked. If the owner asks for it anyway, the agent explains this and asks them to confirm the merge route instead.
+3. **Push only to your own branch; no need to ask first (owner, 2026-12-16).** Owner = `codenametempest14`,
+   Shem Dumpor = `shem-dumpor` (check `git config user.email` and `git branch --show-current` before pushing). Push your
+   own branch after each commit that leaves the build and the tests green (never with a mutation or a half-done change in
+   the tree), and say in the reply what was pushed (branch and commit range). Never push to `main` or the other person's
+   branch, never force-push. A pre-push hook enforces this (`.githooks/`).
+4. **Ask before every merge to `main`, naming the target** ("merge into `main`?"), even if the owner approved one earlier. `main` changes only through a pull request that the other person reviews (COLLABORATION.md); pushing straight to `main` is blocked. If the owner asks for it anyway, the agent explains this and asks them to confirm the merge route instead.
 
 5. **Working mode: ask the owner at the start of every session (owner, 2026-12-01).** In the first reply ask:
    *"Auto-pilot or step-by-step approval for this session?"* and record the answer in the Start Report.
@@ -25,7 +27,7 @@ Two people work here: the owner (CodenameTempest14) and Shem Dumpor. Each has th
    - **Auto-pilot:** the agent approves the UI-GATE targets itself, marks each one in `design/targets/approved.json`
      as "agent (approval delegated by the owner for session sNN; owner reviews at session end)", and the **owner reviews
      everything at the end of the session** and confirms or rejects. **Don't overdo it:** do a few checklist items, not
-     the whole phase. Auto-pilot never covers pushes, merges to `main`, new features, scope or architecture changes
+     the whole phase. Auto-pilot never covers merges to `main`, force-pushes, new features, scope or architecture changes
      (rules 3–4 and "Ask the owner before" still apply).
    - **Either mode:** if the session gets too far along or is taking too long (long context, many elements done,
      repeated fixes), **stop at a clean point and ask the owner whether to refresh the session** (write the Close Report
@@ -64,7 +66,7 @@ phase brief says so. Re-reading every document fills the context for nothing.
 - Service layer is authoritative; hiding a UI control is not security.
 - Student code is untrusted (MASTER-PLAN §10). Never claim sandboxing without evidence.
 - No real student data in screenshots, fixtures or logs.
-- Ask the owner before: push, merge to main, force-push, history rewrite, deleting data,
+- Ask the owner before: merge to main, force-push, history rewrite, deleting data,
   architecture/scope changes. Template choice does **not** need approval.
 - Every folder has a README.md (`node tools/check-readmes.mjs`).
 - **Themes (D-020):** several selectable themes (`design/themes/themes.json`); each must work with the

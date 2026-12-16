@@ -115,13 +115,13 @@ hooks, scripts that count). Text rules are for judgment calls.
   the remote's visibility before any push:
   `git ls-files -z | xargs -0 grep -lIE "(password|secret|api[_-]?key|token)\s*[:=]"`
   and `git -c credential.helper= ls-remote <repo-url> HEAD`. *(EngiRent G6)*
-- **SEC-7 Owner approval** before push, merge to `main`, force-push, history
+- **SEC-7 Owner approval** before merge to `main`, force-push, history
   rewrite, branch deletion, or deleting data.
 - **SEC-13 ⛔ HARD RULE (owner, 2026-10-29): your own branch only.** Two people work in this repo.
   The owner (CodenameTempest14, `codename.tempest14@gmail.com`) pushes only to `codenametempest14`;
   Shem Dumpor (`dumporshemjoshua@gmail.com`) pushes only to `shem-dumpor`. Nobody pushes to `main` or to the
   other person's branch; `main` changes by reviewed merge only. The agent checks `git config user.email` and
-  `git branch --show-current` before every push, and still asks first (SEC-7). Enforced mechanically by
+  `git branch --show-current` before every push; a push to your own branch needs no question first (owner, 2026-12-16), the agent says what it pushed. Enforced mechanically by
   `.githooks/pre-push` (enable with `git config core.hooksPath .githooks`).
 
 **The product**
@@ -247,5 +247,5 @@ the docs or commits: anyone who knows the topic name can read and send to it. If
 on in each session: type `/remote-control` in the session, then open that session from the Claude app. The PC must stay
 awake and the session open. Use the phone to answer approvals and read reports; do big reviews (UI-GATE images, diffs) on the PC.
 
-**Rules that still apply from the phone:** HARD RULES 3-4 (ask before every push and merge, name the target) and the
+**Rules that still apply from the phone:** HARD RULES 3-4 (push only to your own branch; ask before every merge to `main`, name the target) and the
 auto-pilot / step-by-step choice (HARD RULE 5). An approval tapped on the phone is still an approval for that one action only.
