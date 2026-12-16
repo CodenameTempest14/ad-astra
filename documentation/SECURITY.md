@@ -402,5 +402,8 @@ next. The key comes from the host instead (D-048, s103 change).
   running as the same Windows account during the exam) could read it from memory; the files are protected at rest, not
   against a live attacker on the same session.
 - Until the host is reachable again after a restart, the drafts cannot be opened (by design: the key is not on the PC).
-- The store is built and tested; the lab screens that call it (save while typing, wipe on hand-in, sweep at start-up) come with
-  P06-UI-01 / P07. Until then nothing on a lab PC writes drafts.
+- The store is built and tested; since s104 it lives in `<data folder>\drafts` (`%LOCALAPPDATA%\AdAstra\drafts` of the Windows
+  account) and a lab PC sweeps it at every start-up (app-smoke `--lab-pc`). Saving while typing and the wipe on hand-in come
+  with the P07 workspace; until then nothing on a lab PC writes drafts.
+- The connect screen (P06-UI-01) keeps the teacher PC's address and the connection code in memory only: nothing about the host
+  is written on a lab PC (checked by app-smoke), so a restart asks for them again.

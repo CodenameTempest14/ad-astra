@@ -32,12 +32,23 @@ const dataFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'adastra-data-'));   //
 //         --expect-closed  normal start without the flag or variable: the debug port must stay closed (a product never opens one);
 //         --lab-pc  the data folder's settings.json says Role Student (P06-13): the window shows the lab screen, and the PROCESS has no
 //                   database file, never loads SQLite and listens on no port (P06-11). The default run checks the opposite as a control.
+//                   Since s104 (P06-UI-01) the lab window's connect screen is driven against a second copy of the app in Host role
+//                   (refused fields, a port with nobody, the wrong code, the right code), and the process checks run after that.
 const VISUAL = process.argv.includes('--visual-test');
 const EXPECT_CLOSED = process.argv.includes('--expect-closed');
 const BROKEN = process.argv.includes('--broken-db');   // with --visual-test: the database file is text, so start-up must show the error page (P02-21 / UI-15)
 const BROKEN_PATH = process.argv.includes('--broken-db-path');
 const LAB_PC = process.argv.includes('--lab-pc');
-if (LAB_PC) fs.writeFileSync(path.join(dataFolder, 'settings.json'), JSON.stringify({ Role: 'Student' }));   // the database path is a FOLDER, so the file cannot be opened at all (P02-21)
+if (LAB_PC) fs.writeFileSync(path.join(dataFolder, 'settings.json'), JSON.stringify({ Role: 'Student' }));
+// P06-13 (s104): a lab PC sweeps its drafts folder at start-up. Plant what a crash or tampering leaves: a half-written temporary file
+// and a draft whose header cannot be read. Both must be gone (keeping a good draft is LabDraftStoreTests' job: it needs a real key).
+const labDraftDir = path.join(dataFolder, 'drafts', '0123456789abcdef', '7');
+if (LAB_PC) {
+  fs.mkdirSync(labDraftDir, { recursive: true });
+  fs.writeFileSync(path.join(labDraftDir, '1.draft.tmp'), 'half');
+  fs.writeFileSync(path.join(labDraftDir, '2.draft'), 'bad');
+}
+// --broken-db-path: the database path is a FOLDER, so the file cannot be opened at all (P02-21)
 if (BROKEN_PATH) fs.mkdirSync(path.join(dataFolder, 'adastra.db'));
 else if (BROKEN) fs.writeFileSync(path.join(dataFolder, 'adastra.db'), 'this is not a database');
 // P03-02: plant one run folder a "crash" left two hours ago and one that is fresh; start-up must sweep only the old one.
@@ -86,6 +97,51 @@ const loadsModule = (pid, dll) => {
 };
 const listeningPorts = (pid) => execFileSync('netstat', ['-ano', '-p', 'tcp'], { encoding: 'utf8' }).split(/\r?\n/)
   .map((l) => l.trim().split(/\s+/)).filter((c) => c[3] === 'LISTENING' && c[4] === String(pid)).map((c) => c[1]);
+// P06-UI-01 (s104, --lab-pc): a second copy of the app in Host role is the "teacher's PC" the lab window connects to.
+let hostCopy = null;
+const freePort = () => new Promise((resolve, reject) => {
+  const s = http.createServer();
+  s.listen(0, '127.0.0.1', () => { const { port } = s.address(); s.close(() => resolve(port)); });
+  s.on('error', reject);
+});
+const CROCKFORD = '0123456789ABCDEFGHJKMNPQRSTVWXYZ';
+/** The connection code (D-046) from the colon-separated SHA-256 fingerprint Node gives: first 10 bytes, base32, 4 groups of 4. */
+const codeFromFingerprint = (fp256) => {
+  const bytes = fp256.split(':').slice(0, 10).map((h) => parseInt(h, 16));
+  let bits = '';
+  for (const b of bytes) bits += b.toString(2).padStart(8, '0');
+  const plain = bits.match(/.{5}/g).map((five) => CROCKFORD[parseInt(five, 2)]).join('');
+  return plain.match(/.{4}/g).join('-');
+};
+async function startHostCopy() {
+  const hostData = fs.mkdtempSync(path.join(os.tmpdir(), 'adastra-host-'));
+  const hostProfile = fs.mkdtempSync(path.join(os.tmpdir(), 'adastra-wv2-host-'));
+  const port = await freePort();
+  seedAccount(root, hostData);
+  fs.writeFileSync(path.join(hostData, 'settings.json'), JSON.stringify({ HostPort: port }));
+  const henv = { ...process.env, ADASTRA_DATA_FOLDER: hostData, WEBVIEW2_USER_DATA_FOLDER: hostProfile };
+  delete henv.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;   // no debug port on the host copy
+  const proc = spawn(exe, [], { env: henv, stdio: 'ignore' });
+  const copy = { proc, port, dataFolder: hostData, profile: hostProfile, code: null };
+  const logDir = path.join(hostData, 'logs');
+  for (let i = 0; i < 120; i++) {
+    const f = fs.existsSync(logDir) ? fs.readdirSync(logDir).find((n) => n.startsWith('adastra-')) : undefined;
+    if (f && fs.readFileSync(path.join(logDir, f), 'utf8').includes(`Classroom host listening on port ${port}`)) break;
+    await sleep(500);
+  }
+  const https = await import('node:https');
+  const fp = await new Promise((resolve) => {
+    const req = https.get({ host: '127.0.0.1', port, path: '/api/ping', rejectUnauthorized: false, timeout: 5000 }, (res) => {
+      const f = res.socket.getPeerCertificate().fingerprint256; res.resume(); res.on('end', () => resolve(f));
+    });
+    req.on('error', () => resolve(null));
+    req.on('timeout', () => { req.destroy(); resolve(null); });
+  });
+  if (!fp) throw new Error(`the host copy never answered on port ${port} (see ${logDir})`);
+  copy.code = codeFromFingerprint(fp);
+  console.log(`      host copy: pid ${proc.pid}, port ${port}, code ${copy.code}`);
+  return copy;
+}
 let failed = null;
 try {
   if (HIDE_JAVA) {
@@ -123,12 +179,60 @@ try {
     console.log(`      screenshot: ${path.join(outDir, 'broken-db.png')}`);
     await browser.close();
   } else if (LAB_PC) {
-    const { browser, page } = await attach('[data-lab-pc="stand-in"]');
+    const { browser, page } = await attach('[data-lab-pc="connect"]');
     await sleep(4000);   // start-up's background work has run by now: a host would be listening, a database would exist
-    const title = await page.$eval('[data-lab-pc] .empty-title', (e) => e.textContent.trim()).catch(() => '');
-    check('Lab PC: the window shows the lab stand-in, not the shell, the sign-in page or an error page',
-      title === 'This PC is set up as a lab PC' && (await page.locator('.navbar-vertical, #login-username, #first-run-username, [role="alert"]').count()) === 0 && app.exitCode === null,
+    const title = await page.$eval('[data-lab-pc] .card-title', (e) => e.textContent.trim()).catch(() => '');
+    check('Lab PC: the window shows the connect screen (P06-UI-01), not the shell, the sign-in page or an error page',
+      title === "Connect to the teacher's PC" && (await page.locator('.navbar-vertical, #login-username, #first-run-username, [role="alert"]').count()) === 0 && app.exitCode === null,
       `title "${title}", process ${app.exitCode === null ? 'alive' : 'EXITED ' + app.exitCode}`);
+
+    // P06-UI-01 (s104): connect from the lab window to a REAL host: a second copy of the app in Host role (its own data folder,
+    // a free port, no debug port). The code is worked out here from the certificate the host serves (SHA-256, first 10 bytes,
+    // Crockford base32, D-046), not read from the app, so a wrong pin in the app cannot agree with itself.
+    hostCopy = await startHostCopy();
+    const closedPort = await freePort();   // nothing listens there: the "did not answer" case
+    // What the screen says after a try: the connected title, the alert heading, or the field messages. The last try's words stay
+    // on screen until Blazor redraws (s57 lesson; the first run of this check read them), so wait for words that DIFFER from what
+    // was shown before the click. Each try below is chosen to end differently from the one before it.
+    const shown = () => page.evaluate(() => {
+      const s = (sel) => document.querySelector(sel)?.textContent.trim();
+      return s('[data-lab-pc="connected"] .card-title') ?? s('[data-lab-pc] .alert-danger .alert-heading')
+        ?? ([...document.querySelectorAll('[data-lab-pc] .invalid-feedback')].map((e) => e.textContent.trim()).join(' | ') || null);
+    });
+    const tryConnect = async (address, code) => {
+      await page.waitForSelector('#lab-host-address', { timeout: 8000 });
+      const before = await shown();
+      await page.fill('#lab-host-address', address);
+      await page.fill('#lab-code-0', code);   // the whole code into the first box, as a paste: the screen spreads it
+      await page.click('[data-lab-pc] button[type="submit"]');
+      for (let i = 0; i < 60; i++) {
+        const now = await shown().catch(() => null);
+        if (now !== null && now !== before) return now;
+        await sleep(500);
+      }
+      return `(nothing new after 30 s; still "${before}")`;
+    };
+    const boxes = () => page.$$eval('[id^="lab-code-"]', (els) => els.map((e) => e.value).join('-'));
+
+    const refused = await tryConnect('http://127.0.0.1', 'abc');
+    check('Lab PC connect: an http:// address and a short code are refused under their fields, nothing sent',
+      refused === 'Type an address like 192.168.1.10 or 192.168.1.10:47443. | The code has 16 letters and digits. Check it on the teacher\'s PC.', `"${refused}"`);
+    const silent = await tryConnect(`127.0.0.1:${closedPort}`, hostCopy.code.toLowerCase().replaceAll('-', ' '));
+    check('Lab PC connect: a code pasted in lower case with spaces fills the four boxes in capitals', (await boxes()) === hostCopy.code, `boxes "${await boxes()}", code ${hostCopy.code}`);
+    check('Lab PC connect: a port where nothing listens shows "did not answer"', silent === "The teacher's PC did not answer", `"${silent}"`);
+    const wrong = await tryConnect(`127.0.0.1:${hostCopy.port}`, hostCopy.code.startsWith('0') ? '1111-1111-1111-1111' : '0000-0000-0000-0000');
+    check('Lab PC connect: the real host with another code is refused as the wrong PC (the pin, D-046)', wrong === "This is not the teacher's PC for that code", `"${wrong}"`);
+    const right = await tryConnect(`127.0.0.1:${hostCopy.port}`, hostCopy.code);
+    const said = await page.$eval('[data-lab-pc="connected"] p', (e) => e.textContent.trim()).catch(() => '');
+    check('Lab PC connect: the real host with its own code connects and names the address',
+      right === "Connected to the teacher's PC" && said.includes(`127.0.0.1:${hostCopy.port}`), `"${right}", "${said}"`);
+    await page.screenshot({ path: path.join(outDir, 'lab-pc-connected.png') });
+    await page.click('[data-lab-pc="connected"] button');
+    const back = await page.waitForSelector('#lab-host-address', { timeout: 8000 }).then(() => page.$eval('#lab-host-address', (e) => e.value)).catch(() => null);
+    check('Lab PC connect: Connect to another PC goes back to the form with the fields kept',
+      back === `127.0.0.1:${hostCopy.port}` && (await boxes()) === hostCopy.code && (await page.locator('[data-lab-pc] .alert-danger').count()) === 0, `address "${back}", boxes "${await boxes()}"`);
+    const labSettings = fs.readFileSync(path.join(dataFolder, 'settings.json'), 'utf8');
+    check('Lab PC connect: nothing about the host was written to the lab PC\'s settings (P06-13)', !labSettings.includes('127.0.0.1') && !labSettings.includes(hostCopy.code), labSettings);
     const dbFiles = fs.readdirSync(dataFolder).filter((f) => /^adastra\.db/i.test(f));
     check('Lab PC: no database file in the data folder (P06-11)', dbFiles.length === 0, dbFiles.join(', ') || 'none');
     check('Lab PC: the process never loaded SQLite, e_sqlite3.dll (P06-11)', !loadsModule(app.pid, 'e_sqlite3.dll'), `pid ${app.pid}`);
@@ -141,6 +245,10 @@ try {
       logText.includes('Lab PC mode (Student role)') && !/Database ready|Classroom host|backup/i.test(logText), logFile ?? 'no log file');
     check('Lab PC: start-up still swept the old run folder (Run works on a lab PC, P06-15)', !fs.existsSync(oldRun) && fs.existsSync(freshRun),
       `old ${fs.existsSync(oldRun) ? 'STILL THERE' : 'gone'}, fresh ${fs.existsSync(freshRun) ? 'kept' : 'GONE'}`);
+    const draftsLeft = fs.existsSync(path.join(dataFolder, 'drafts')) ? fs.readdirSync(path.join(dataFolder, 'drafts'), { recursive: true }) : [];
+    check('Lab PC: start-up swept the drafts folder (a leftover temporary file and an unreadable draft are gone, P06-13)',
+      !fs.existsSync(path.join(labDraftDir, '1.draft.tmp')) && !fs.existsSync(path.join(labDraftDir, '2.draft')) && /Removed 2 expired or unreadable draft file/.test(logText),
+      `left: ${draftsLeft.join(', ') || 'nothing'}; log ${/Removed \d+ expired or unreadable draft file/.exec(logText)?.[0] ?? 'has no sweep line'}`);
     await page.screenshot({ path: path.join(outDir, 'lab-pc.png') });
     console.log(`      screenshot: ${path.join(outDir, 'lab-pc.png')}`);
     await browser.close();
@@ -949,7 +1057,8 @@ try {
   failed = e;
 } finally {
   try { execFileSync('taskkill', ['/PID', String(app.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* already gone */ }
-  for (const d of [profile, dataFolder]) { try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* still locked: harmless temp folder */ } }
+  if (hostCopy) try { execFileSync('taskkill', ['/PID', String(hostCopy.proc.pid), '/T', '/F'], { stdio: 'ignore' }); } catch { /* already gone */ }
+  for (const d of [profile, dataFolder, hostCopy?.dataFolder, hostCopy?.profile].filter(Boolean)) { try { fs.rmSync(d, { recursive: true, force: true }); } catch { /* still locked: harmless temp folder */ } }
 }
 if (failed) { console.error('APP SMOKE FAILED:', failed.message); process.exit(1); }
 console.log('APP SMOKE OK');

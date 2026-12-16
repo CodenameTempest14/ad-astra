@@ -1,0 +1,20 @@
+@* Specimen for the `lab-connect-to-host` targets (design/targets/lab-connect-to-host/*.html): the same panel with fixed state.
+   default = empty form; invalid = an http:// address and a 10-character code refused before anything was sent; unreachable /
+   wrong-host = filled in, the link failed; connected = the card after a good ping. Words come from LabConnectViewModel. *@
+@using AdAstra.Application.Network
+<LabConnectPanel State="@(State switch { "connected" => LabConnectState.Connected, "unreachable" or "wrong-host" => LabConnectState.Failed, _ => LabConnectState.Form })"
+                 Address="@(State switch { "default" => "", "invalid" => "http://192.168.1.10", _ => "192.168.1.10" })"
+                 CodeGroups="@(State switch { "default" => Empty, "invalid" => Partial, _ => Full })"
+                 AddressProblem="@(State == "invalid" ? LabConnectViewModel.AddressMalformed : null)"
+                 CodeProblem="@(State == "invalid" ? LabConnectViewModel.CodeMalformed : null)"
+                 FailureTitle="@(State switch { "unreachable" => LabConnectViewModel.UnreachableTitle, "wrong-host" => LabConnectViewModel.WrongHostTitle, _ => null })"
+                 FailureFix="@(State switch { "unreachable" => LabConnectViewModel.UnreachableFix, "wrong-host" => LabConnectViewModel.WrongHostFix, _ => null })"
+                 ConnectedTo="192.168.1.10:47443" />
+
+@code {
+    private static readonly string[] Empty = ["", "", "", ""];
+    private static readonly string[] Partial = ["7KQ4", "M2XD", "9P", ""];
+    private static readonly string[] Full = ["7KQ4", "M2XD", "9PRA", "31TB"];
+
+    [Parameter] public string State { get; set; } = "default";
+}

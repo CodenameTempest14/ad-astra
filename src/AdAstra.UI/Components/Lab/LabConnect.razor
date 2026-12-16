@@ -1,0 +1,31 @@
+@* Screen `lab-connect-to-host` (P06-UI-01): what a lab PC (Student role, D-048) shows first; replaces the s102 stand-in. All rules live in
+   LabConnectViewModel (tested without a window); this file binds the fields and shows its state. Nothing here may ask for a service
+   that needs the database: a lab PC registers none. The address and the code live only in the view model (P06-13: nothing is written). *@
+@using AdAstra.Application.Network
+@implements IDisposable
+@inject LabConnectViewModel Model
+
+<LabConnectPanel State="@Model.State" Address="@Model.Address" AddressChanged="v => Model.Address = v ?? string.Empty"
+                 CodeGroups="@Model.CodeGroups" CodeTyped="Model.SetCodeGroup"
+                 AddressProblem="@Model.AddressProblem" CodeProblem="@Model.CodeProblem"
+                 FailureTitle="@Model.FailureTitle" FailureFix="@Model.FailureFix" ConnectedTo="@Model.ConnectedTo"
+                 OnSubmit="ConnectAsync" OnChange="Model.ChangeConnection" />
+
+@code {
+    private readonly CancellationTokenSource _closing = new();
+
+    private async Task ConnectAsync()
+    {
+        var pending = Model.ConnectAsync(_closing.Token);
+        StateHasChanged();   // show "connecting" (fields and button off) while the ping is out
+        try { await pending; }
+        catch (OperationCanceledException) when (_closing.IsCancellationRequested) { /* the window is closing */ }
+    }
+
+    public void Dispose()
+    {
+        _closing.Cancel();
+        _closing.Dispose();
+        Model.Dispose();
+    }
+}

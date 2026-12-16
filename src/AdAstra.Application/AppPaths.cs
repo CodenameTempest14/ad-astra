@@ -12,6 +12,8 @@ public sealed record AppPaths(string DataFolder)
     public string HostCertificateFile => Path.Combine(DataFolder, "host-certificate.dat");
     /// <summary>Where each code run gets its own temporary folder (P03-02, <c>RunWorkspace</c>).</summary>
     public string RunsFolder => Path.Combine(DataFolder, "runs");
+    /// <summary>A lab PC's encrypted drafts (P06-13, <c>LabDraftStore</c>; SECURITY.md §13). Swept at a lab PC's start-up.</summary>
+    public string DraftsFolder => Path.Combine(DataFolder, "drafts");
 
     /// <summary>Environment variable that moves all app data elsewhere (tests, and breaking the path on purpose in P02-21).</summary>
     public const string DataFolderVariable = "ADASTRA_DATA_FOLDER";

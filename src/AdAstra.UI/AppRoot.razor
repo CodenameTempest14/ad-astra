@@ -9,11 +9,11 @@
    used at all: the error page explains the problem instead (template `shared-error-page`). SessionGate (P04-UI-02c) sits
    around the routed page and sends a person to /first-run or /login when they do not belong on the page they asked for.
    P06-13: a lab PC (Student role) has no database, so neither the router's pages nor SessionGate (which asks the database) can be
-   used there: it shows the lab screen instead (for now the stand-in, until P06-UI-01). *@
+   used there: it shows the lab screen instead (P06-UI-01 `lab-connect-to-host`, s104). *@
 <ThemeHost />
 @if (Settings.Role == AppRole.Student)
 {
-    <LabStandIn />
+    <LabConnect />
 }
 else if (_startupProblem is not null)
 {

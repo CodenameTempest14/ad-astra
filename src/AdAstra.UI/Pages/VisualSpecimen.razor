@@ -176,6 +176,13 @@ else
             case ("change-password-dialog", "mismatch"):
                 <ChangePasswordDialogDefault State="@State" />
                 break;
+            case ("lab-connect-to-host", "default"):
+            case ("lab-connect-to-host", "invalid"):
+            case ("lab-connect-to-host", "unreachable"):
+            case ("lab-connect-to-host", "wrong-host"):
+            case ("lab-connect-to-host", "connected"):
+                <LabConnectToHostDefault State="@State" />
+                break;
             case ("tabs", "default"):
                 <TabsDefault />
                 break;

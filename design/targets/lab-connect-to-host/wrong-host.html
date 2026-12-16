@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Target: lab-connect-to-host / wrong-host</title>
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<style>html, body { margin: 0; }</style>
+</head>
+<body>
+<!-- Template lab-connect-to-host (design/templates/pages/lab-connect-to-host, Tabler 2-step verification code): logo above a card-md,
+     centred title and sentence, a short code in separate boxes, one primary action, a line under the card. Ad Astra content (P06-UI-01):
+     the teacher PC's address + the connection code in four boxes of four; no "don't ask again" box and no Cancel (nothing is stored,
+     nothing to cancel). Fixed rem widths for the boxes (s56). -->
+<div class="page page-center" style="min-height: 100vh;" data-lab-pc="connect">
+ <div class="container container-tight py-4">
+  <div class="text-center mb-4"><img src="../../../src/AdAstra.UI/wwwroot/img/ad-astra-logo.svg" width="64" height="64" alt="Ad Astra"></div>
+  <form class="card card-md" novalidate>
+   <div class="card-body">
+    <h2 class="card-title card-title-lg text-center mb-4">Connect to the teacher's PC</h2>
+    <p class="my-4 text-center">Type the address and the connection code shown on the teacher's PC.</p>
+    <div class="alert alert-danger" role="alert"><svg xmlns="http://www.w3.org/2000/svg" class="icon icon-1 alert-icon" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12a9 9 0 1 0 18 0a9 9 0 0 0 -18 0 M12 8v4 M12 16h.01"></path></svg><div><h4 class="alert-heading">This is not the teacher's PC for that code</h4><div class="alert-description">Check the connection code and the address on the teacher's PC, then try again.</div></div></div><div class="mb-3"><label class="form-label" for="lab-host-address">Address of the teacher's PC</label><input id="lab-host-address" type="text" class="form-control" placeholder="192.168.1.10" value="192.168.1.10" autocomplete="off" autocapitalize="none" spellcheck="false" /></div>
+    <div class="mb-3"><label class="form-label" for="lab-code-0">Connection code</label><div class="d-flex align-items-center"><input id="lab-code-0" type="text" class="form-control form-control-lg text-center font-monospace px-1" style="width: 5.5rem;" value="7KQ4" aria-label="Connection code, part 1 of 4" autocomplete="off" autocapitalize="characters" spellcheck="false" /><span class="text-secondary text-center" style="width: 0.9375rem;">-</span><input id="lab-code-1" type="text" class="form-control form-control-lg text-center font-monospace px-1" style="width: 5.5rem;" value="M2XD" aria-label="Connection code, part 2 of 4" autocomplete="off" autocapitalize="characters" spellcheck="false" /><span class="text-secondary text-center" style="width: 0.9375rem;">-</span><input id="lab-code-2" type="text" class="form-control form-control-lg text-center font-monospace px-1" style="width: 5.5rem;" value="9PRA" aria-label="Connection code, part 3 of 4" autocomplete="off" autocapitalize="characters" spellcheck="false" /><span class="text-secondary text-center" style="width: 0.9375rem;">-</span><input id="lab-code-3" type="text" class="form-control form-control-lg text-center font-monospace px-1" style="width: 5.5rem;" value="31TB" aria-label="Connection code, part 4 of 4" autocomplete="off" autocapitalize="characters" spellcheck="false" /></div></div>
+    <div class="form-footer"><button type="submit" class="btn btn-primary w-100">Connect</button></div>
+   </div>
+  </form>
+  <div class="text-center text-secondary mt-3">Don't have them? Ask your teacher.</div>
+ </div>
+</div>
+</body>
+</html>

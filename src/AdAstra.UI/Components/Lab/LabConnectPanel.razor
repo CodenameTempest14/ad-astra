@@ -1,0 +1,94 @@
+@* Template `lab-connect-to-host` (Tabler 2-step verification code: logo above a card-md, centred title and sentence, a short code in
+   separate boxes, one primary action, a line under the card). P06-UI-01. A presentational component: LabConnect.razor owns the
+   LabConnectViewModel and passes its state in; the specimen passes fixed states. Ad Astra content: the teacher PC's address and the
+   connection code in four boxes of four (a paste into one box runs on into the next, the view model decides where focus goes); no
+   "don't ask again" box (nothing is stored on a lab PC, P06-13) and no Cancel. Box widths are fixed rem (s56) and fill the field. *@
+@using AdAstra.Application.Network
+@using Microsoft.AspNetCore.Components.Web
+<div class="page page-center" style="min-height: 100vh;" data-lab-pc="@(State == LabConnectState.Connected ? "connected" : "connect")">
+    <div class="container container-tight py-4">
+        <div class="text-center mb-4">
+            <img src="_content/AdAstra.UI/img/ad-astra-logo.svg" width="64" height="64" alt="Ad Astra">
+        </div>
+        @if (State == LabConnectState.Connected)
+        {
+            <div class="card card-md">
+                <div class="card-body">
+                    <h2 class="card-title card-title-lg text-center mb-4">Connected to the teacher's PC</h2>
+                    <p class="my-4 text-center">This PC reaches Ad Astra at <strong>@ConnectedTo</strong>, and the connection code matches.</p>
+                    <div class="form-footer"><button type="button" class="btn w-100" @onclick="OnChange">Connect to another PC</button></div>
+                </div>
+            </div>
+            <div class="text-center text-secondary mt-3">Signing in on this PC comes in a later step.</div>
+        }
+        else
+        {
+            <form class="card card-md" @onsubmit="OnSubmit" novalidate>
+                <div class="card-body">
+                    <h2 class="card-title card-title-lg text-center mb-4">Connect to the teacher's PC</h2>
+                    <p class="my-4 text-center">Type the address and the connection code shown on the teacher's PC.</p>
+                    @if (FailureTitle is not null)
+                    {
+                        <AppAlert Variant="danger" Title="@FailureTitle">@FailureFix</AppAlert>
+                    }
+                    <TextInput Id="lab-host-address" Label="Address of the teacher's PC" Placeholder="192.168.1.10" Value="@Address" ValueChanged="AddressChanged"
+                               Invalid="@(AddressProblem is not null)" Feedback="@AddressProblem" Disabled="@Busy"
+                               autocomplete="off" autocapitalize="none" spellcheck="false" />
+                    <div class="mb-3">
+                        <label class="form-label" for="lab-code-0">Connection code</label>
+                        <div class="d-flex align-items-center">
+                            @for (var i = 0; i < LabConnectViewModel.CodeGroupCount; i++)
+                            {
+                                var box = i;
+                                if (box > 0)
+                                {
+                                    <span class="text-secondary text-center" style="width: 0.9375rem;">-</span>
+                                }
+                                <input id="lab-code-@box" type="text" class="form-control form-control-lg text-center font-monospace px-1" style="width: 5.5rem;"
+                                       value="@Group(box)" aria-label="@($"Connection code, part {box + 1} of 4")" aria-invalid="@(CodeProblem is null ? null : "true")"
+                                       autocomplete="off" autocapitalize="characters" spellcheck="false" disabled="@Busy"
+                                       @oninput="e => CodeInput(box, e.Value?.ToString())" @ref="_boxes[box]" />
+                            }
+                        </div>
+                        @if (CodeProblem is not null)
+                        {
+                            <div class="invalid-feedback d-block">@CodeProblem</div>
+                        }
+                    </div>
+                    <div class="form-footer">
+                        <AppButton Type="submit" Loading="Busy" class="w-100">Connect</AppButton>
+                    </div>
+                </div>
+            </form>
+            <div class="text-center text-secondary mt-3">Don't have them? Ask your teacher.</div>
+        }
+    </div>
+</div>
+
+@code {
+    private readonly ElementReference[] _boxes = new ElementReference[LabConnectViewModel.CodeGroupCount];
+
+    [Parameter] public LabConnectState State { get; set; }
+    [Parameter] public string? Address { get; set; }
+    [Parameter] public EventCallback<string?> AddressChanged { get; set; }
+    /// <summary>The four boxes' text (index 0–3); missing = empty.</summary>
+    [Parameter] public IReadOnlyList<string>? CodeGroups { get; set; }
+    /// <summary>A box's new text: the view model stores it and answers the box to move to (null = stay).</summary>
+    [Parameter] public Func<int, string?, int?>? CodeTyped { get; set; }
+    [Parameter] public string? AddressProblem { get; set; }
+    [Parameter] public string? CodeProblem { get; set; }
+    [Parameter] public string? FailureTitle { get; set; }
+    [Parameter] public string? FailureFix { get; set; }
+    [Parameter] public string? ConnectedTo { get; set; }
+    [Parameter] public EventCallback OnSubmit { get; set; }
+    [Parameter] public EventCallback OnChange { get; set; }
+
+    private bool Busy => State == LabConnectState.Connecting;
+
+    private string Group(int index) => CodeGroups is { } g && index < g.Count ? g[index] : "";
+
+    private async Task CodeInput(int box, string? typed)
+    {
+        if (CodeTyped?.Invoke(box, typed) is { } next) await _boxes[next].FocusAsync();
+    }
+}

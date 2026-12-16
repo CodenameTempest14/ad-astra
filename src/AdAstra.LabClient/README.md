@@ -10,6 +10,8 @@ closure; the Infrastructure control proves the walk can see SQLite).
   unreadable body is `Unreachable` (safe to try again), a refused certificate is `WrongHost`, a 401 is `SignedOut`, any
   other refusal is `Refused` with the host's code (`HostCallResult.RefusalCode`) and sentence. The caller's own cancel
   still throws. The session token stays in memory, in the caller's hands.
+- `LabHostConnector` (s104) — the real `IHostConnector` of the connect screen (P06-UI-01): an `HttpHostClient` pinned by
+  the typed code, sending this PC's Windows name.
 - `LabDraftStore` / `AttemptDrafts` — the encrypted drafts (s103, SECURITY.md §13). Lab Windows accounts are pooled, so
   the key is the attempt's own (`AttemptResponse.DraftKey`, from the host), held only in memory. One AES-256-GCM file per
   host, attempt and question (`{host tag}/{attempt}/{question}.draft`); a wrong key, a changed or moved file reads as no
@@ -18,4 +20,5 @@ closure; the Infrastructure control proves the walk can see SQLite).
 
 Tests: `tests/AdAstra.UnitTests/Network/HttpHostClientAnswerTests.cs` (a stub handler for what the real host never sends)
 and `tests/AdAstra.IntegrationTests/Network/HttpHostClientTests.cs` (the real host over pinned HTTPS);
-`tests/AdAstra.UnitTests/Network/LabDraftStoreTests.cs` (the draft store).
+`tests/AdAstra.UnitTests/Network/LabDraftStoreTests.cs` (the draft store);
+`tests/AdAstra.IntegrationTests/Network/LabConnectOverTheLinkTests.cs` (the connect screen's rules with this connector and a real host).

@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-16",
+  "session": "s104",
+  "result": "No Mismatch",
+  "rehearsal": false,
+  "report": "design/captures/phase-02/2026-12-16_s104/lab-connect-to-host/PASS_REPORT.md",
+  "counts": {
+    "match": 20,
+    "acceptable": 0,
+    "mismatch": 0
+  }
+}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en" data-theme="astra-dark" data-bs-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>Target: lab-connect-to-host / connected</title>
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/lib/tabler/tabler.min.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/fonts.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/typography.css">
+<link rel="stylesheet" href="../../../src/AdAstra.UI/wwwroot/css/themes.css">
+<style>html, body { margin: 0; }</style>
+</head>
+<body>
+<!-- Template lab-connect-to-host (design/templates/pages/lab-connect-to-host, Tabler 2-step verification code): logo above a card-md,
+     centred title and sentence, a short code in separate boxes, one primary action, a line under the card. Ad Astra content (P06-UI-01):
+     the teacher PC's address + the connection code in four boxes of four; no "don't ask again" box and no Cancel (nothing is stored,
+     nothing to cancel). Fixed rem widths for the boxes (s56). -->
+<div class="page page-center" style="min-height: 100vh;" data-lab-pc="connected">
+ <div class="container container-tight py-4">
+  <div class="text-center mb-4"><img src="../../../src/AdAstra.UI/wwwroot/img/ad-astra-logo.svg" width="64" height="64" alt="Ad Astra"></div>
+  <div class="card card-md">
+   <div class="card-body">
+    <h2 class="card-title card-title-lg text-center mb-4">Connected to the teacher's PC</h2>
+    <p class="my-4 text-center">This PC reaches Ad Astra at <strong>192.168.1.10:47443</strong>, and the connection code matches.</p>
+    <div class="form-footer"><button type="button" class="btn w-100">Connect to another PC</button></div>
+   </div>
+  </div>
+  <div class="text-center text-secondary mt-3">Signing in on this PC comes in a later step.</div>
+ </div>
+</div>
+</body>
+</html>

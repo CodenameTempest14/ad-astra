@@ -127,6 +127,7 @@ public partial class App : System.Windows.Application
         // P06-13 (D-048): only the teacher's PC (Host role) has a database, accounts, backups and the classroom host. A lab PC
         // (Student role) registers none of them, so nothing in its process can open SQLite (app-smoke --lab-pc checks the running process).
         if (settings.Settings.Role == AppRole.Host) AddHostRoleServices(services, paths);
+        else AddLabRoleServices(services, paths, settings.Settings);
         services.AddAdAstraLogging(paths.LogFolder);
         services.AddWpfBlazorWebView();                 // what the BlazorWebView control needs to run
         Services = services.BuildServiceProvider();
@@ -141,6 +142,7 @@ public partial class App : System.Windows.Application
         {
             // P06-13: a lab PC opens no database, makes no backup and starts no host: it talks to the teacher's PC (D-048).
             log.LogInformation("Lab PC mode (Student role): no database on this PC");
+            SweepDrafts(Services.GetRequiredService<AdAstra.LabClient.LabDraftStore>(), log);
         }
         else if (new DatabaseInitializer(paths.DatabaseFile, Services.GetRequiredService<ILogger<DatabaseInitializer>>()).Initialize() is { Success: false } database)
         {
@@ -160,6 +162,31 @@ public partial class App : System.Windows.Application
         if (!visualTest.Enabled) _ = DetectToolchainsAsync(Services.GetRequiredService<AdAstra.Execution.Languages.LanguageExecutor>(), log);
 
         new MainWindow(Services).Show();
+    }
+
+    /// <summary>A lab PC only (Student role, D-048): the connect screen and the encrypted drafts. Nothing here reads a database.</summary>
+    private static void AddLabRoleServices(ServiceCollection services, AppPaths paths, AppSettings settings)
+    {
+        // P06-UI-01: the connect screen, over the pinned HTTPS client (D-046). A fresh view model per screen; nothing it holds is written.
+        services.AddSingleton<AdAstra.Application.Network.IHostConnector, AdAstra.LabClient.LabHostConnector>();
+        services.AddTransient(sp => new AdAstra.Application.Network.LabConnectViewModel(
+            sp.GetRequiredService<AdAstra.Application.Network.IHostConnector>(), settings.HostPort));
+        // P06-13: the only thing a lab PC keeps on disk: encrypted drafts under the data folder (SECURITY.md §13).
+        services.AddSingleton(new AdAstra.LabClient.LabDraftStore(paths.DraftsFolder, TimeProvider.System));
+    }
+
+    /// <summary>A lab PC's start-up (P06-13): drafts past their deadline, leftover temporary files and unreadable files go. Never stops the app.</summary>
+    private static void SweepDrafts(AdAstra.LabClient.LabDraftStore drafts, ILogger log)
+    {
+        try
+        {
+            var removed = drafts.Sweep();
+            if (removed > 0) log.LogInformation("Removed {Count} expired or unreadable draft file(s) from {Folder}", removed, drafts.Folder);
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            log.LogWarning(ex, "Could not sweep the drafts folder {Folder}", drafts.Folder);
+        }
     }
 
     /// <summary>
