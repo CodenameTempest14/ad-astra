@@ -17,8 +17,12 @@ closure; the Infrastructure control proves the walk can see SQLite).
   host, attempt and question (`{host tag}/{attempt}/{question}.draft`); a wrong key, a changed or moved file reads as no
   draft. `Wipe` when handed in or over; `Sweep` deletes drafts past their deadline (no deadline: 30 days after the last
   save), leftover temporary files and unreadable files.
+- `AttemptDrafts` is also the lab PC's `IOutboxStore` (s105, P06-14): each queued submission is one AES-256-GCM file
+  `{host tag}/{attempt}/{sequence}.outbox`, bound to its number, encrypted with the same attempt key, so a crash of the lab
+  app loses nothing the student handed in. `Wipe` (hand-in) leaves them; they go when the host answers, or with the sweep.
 
 Tests: `tests/AdAstra.UnitTests/Network/HttpHostClientAnswerTests.cs` (a stub handler for what the real host never sends)
 and `tests/AdAstra.IntegrationTests/Network/HttpHostClientTests.cs` (the real host over pinned HTTPS);
-`tests/AdAstra.UnitTests/Network/LabDraftStoreTests.cs` (the draft store);
+`tests/AdAstra.UnitTests/Network/LabDraftStoreTests.cs` (the draft store); `LabOutboxStoreTests.cs` (queued submissions on disk);
+`tests/AdAstra.IntegrationTests/Network/OutboxOverTheLinkTests.cs` (queue and reconnect against a real host that goes away);
 `tests/AdAstra.IntegrationTests/Network/LabConnectOverTheLinkTests.cs` (the connect screen's rules with this connector and a real host).

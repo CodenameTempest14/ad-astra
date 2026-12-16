@@ -3,6 +3,8 @@ using System.Buffers.Text;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
+using AdAstra.Application.Network;
 
 namespace AdAstra.LabClient;
 
@@ -16,6 +18,8 @@ namespace AdAstra.LabClient;
 /// connection code, so the code itself is not in any path. A file is <c>version (1) | expires UTC ticks (8) | nonce (12)
 /// | tag (16) | AES-256-GCM ciphertext</c>; the host, attempt, question, version and expiry are bound in as associated
 /// data, so a file moved to another question, attempt or host, or with its expiry edited, does not open.</para>
+/// <para>Beside the drafts: the attempt's queued submissions (P06-14, s105), <c>{sequence}.outbox</c>, the same file format
+/// bound to host, attempt and number (<see cref="AttemptDrafts"/> as <see cref="IOutboxStore"/>).</para>
 /// <para>Nothing else is written: no token, no password, no key, no file names that say who the student is.</para>
 /// </summary>
 public sealed class LabDraftStore(string folder, TimeProvider clock)
@@ -25,6 +29,8 @@ public sealed class LabDraftStore(string folder, TimeProvider clock)
 
     internal const string Extension = ".draft";
     internal const string TempExtension = ".draft.tmp";
+    internal const string OutboxExtension = ".outbox";
+    internal const string TempSuffix = ".tmp";
 
     public string Folder { get; } = folder;
 
@@ -69,7 +75,7 @@ public sealed class LabDraftStore(string folder, TimeProvider clock)
         var deleted = 0;
         foreach (var file in Directory.EnumerateFiles(Folder, "*", SearchOption.AllDirectories).ToList())
         {
-            var keep = file.EndsWith(Extension, StringComparison.OrdinalIgnoreCase)
+            var keep = (file.EndsWith(Extension, StringComparison.OrdinalIgnoreCase) || file.EndsWith(OutboxExtension, StringComparison.OrdinalIgnoreCase))
                        && DraftFile.ExpiresUtc(file) is { } expires && now < expires;
             if (keep) continue;
             File.Delete(file);
@@ -87,7 +93,7 @@ public sealed class LabDraftStore(string folder, TimeProvider clock)
 }
 
 /// <summary>One attempt's drafts, opened with the attempt's key. Dispose clears the key from memory.</summary>
-public sealed class AttemptDrafts : IDisposable
+public sealed class AttemptDrafts : IOutboxStore, IDisposable
 {
     private readonly string _directory;
     private readonly string _host;
@@ -146,12 +152,84 @@ public sealed class AttemptDrafts : IDisposable
         return drafts;
     }
 
-    /// <summary>Deletes this attempt's drafts (handed in, or over).</summary>
+    /// <summary>
+    /// Deletes this attempt's drafts (handed in, or over). Queued submissions stay (P06-14, s105): they are work the student
+    /// already handed in that has not reached the host yet; they leave when the host answers, or with the sweep.
+    /// </summary>
     public void Wipe()
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
-        if (Directory.Exists(_directory)) Directory.Delete(_directory, recursive: true);
+        if (!Directory.Exists(_directory)) return;
+        foreach (var file in Directory.EnumerateFiles(_directory).ToList())
+            if (!file.EndsWith(LabDraftStore.OutboxExtension, StringComparison.OrdinalIgnoreCase)) File.Delete(file);
+        if (!Directory.EnumerateFileSystemEntries(_directory).Any()) Directory.Delete(_directory);
     }
+
+    // ---- queued submissions (P06-14, s105): IOutboxStore --------------------------------------------------
+
+    /// <summary>
+    /// Keeps one queued submission, encrypted like a draft and bound to its number (<c>{sequence}.outbox</c>), so a file
+    /// renamed to another number, moved to another attempt or host, or opened with another key reads as nothing.
+    /// </summary>
+    public void Add(QueuedSubmission item)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentNullException.ThrowIfNull(item);
+        var expires = _deadlineUtc ?? _clock.GetUtcNow().UtcDateTime + LabDraftStore.KeepWithoutDeadline;
+        var payload = JsonSerializer.Serialize(new OutboxPayload(item.QuestionPosition, item.Code, item.IdempotencyKey, item.QueuedUtc));
+        var bytes = DraftFile.Seal(_key, OutboxBound(item.Sequence), expires, payload);
+
+        Directory.CreateDirectory(_directory);
+        var path = OutboxPathOf(item.Sequence);
+        var temp = path + LabDraftStore.TempSuffix;
+        File.WriteAllBytes(temp, bytes);
+        File.Move(temp, path, overwrite: true);
+    }
+
+    /// <summary>Forgets one queued submission (the host has it, or refused it for good); nothing happens when it is not there.</summary>
+    public void Remove(long sequence)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        File.Delete(OutboxPathOf(sequence));   // no error when the file does not exist
+    }
+
+    /// <summary>Every queued submission of this attempt that opens with its key, lowest number first.</summary>
+    public IReadOnlyList<QueuedSubmission> Pending()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        var items = new List<QueuedSubmission>();
+        if (!Directory.Exists(_directory)) return items;
+        foreach (var file in Directory.EnumerateFiles(_directory, "*" + LabDraftStore.OutboxExtension))
+        {
+            if (!long.TryParse(Path.GetFileNameWithoutExtension(file), NumberStyles.None, CultureInfo.InvariantCulture, out var sequence))
+                continue;
+            if (DraftFile.Open(_key, OutboxBound(sequence), File.ReadAllBytes(file)) is not { } json) continue;
+            if (ReadPayload(json) is { } p)
+                items.Add(new QueuedSubmission(sequence, p.Position, p.Code, p.Key, DateTime.SpecifyKind(p.QueuedUtc, DateTimeKind.Utc)));
+        }
+        items.Sort((a, b) => a.Sequence.CompareTo(b.Sequence));
+        return items;
+    }
+
+    private static OutboxPayload? ReadPayload(string json)
+    {
+        try
+        {
+            return JsonSerializer.Deserialize<OutboxPayload>(json) is { Code: not null } p ? p : null;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private sealed record OutboxPayload(int Position, string Code, Guid Key, DateTime QueuedUtc);
+
+    private string OutboxPathOf(long sequence) =>
+        Path.Combine(_directory, sequence.ToString(CultureInfo.InvariantCulture) + LabDraftStore.OutboxExtension);
+
+    private string OutboxBound(long sequence) =>
+        string.Create(CultureInfo.InvariantCulture, $"AdAstra.LabOutbox\0{_host}\0{_attemptId}\0{sequence}");
 
     public void Dispose()
     {

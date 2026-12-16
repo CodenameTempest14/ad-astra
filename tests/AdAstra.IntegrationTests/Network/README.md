@@ -26,4 +26,6 @@ two parallel runs, students only, audit. `SaveDraftTests` (s96) hold the draft r
 size, overwrite (race forced), students only, no audit row. `MyAssessmentsServiceTests` (s94) hold the listing rules: which assessments, whose window,
 one line per assessment, order, students only. `AttemptServiceTests` (s95) hold the start rules: which assessments,
 the own window, the recorded start and deadline, one attempt resumed, students only, audit. `HostTestServer` starts a host on a test
-database with a fast stand-in for PBKDF2 and gives a pinned client; `HiddenDataContractTests` uses it too.
+database with a fast stand-in for PBKDF2 and gives a pinned client; `HiddenDataContractTests` uses it too. Since s105 it can
+stop and start again on the same port and certificate: `OutboxOverTheLinkTests` (P06-14) pull the cable mid-exam and check
+that each queued submission reaches the host exactly once, in order, also after a lost answer, a lost session and the deadline.

@@ -25,12 +25,16 @@ internal sealed class HostTestServer : IAsyncDisposable
     public const string LabPc = "LAB-07";
 
     private readonly X509Certificate2 _certificate;
-    private readonly HostServer _server;
+    private readonly HostServices _services;
+    private readonly int _port;
+    private HostServer? _server;
 
-    private HostTestServer(X509Certificate2 certificate, HostServer server, NetworkSessionService sessions)
+    private HostTestServer(X509Certificate2 certificate, HostServer server, NetworkSessionService sessions, HostServices services)
     {
         _certificate = certificate;
         _server = server;
+        _services = services;
+        _port = server.Port;
         Sessions = sessions;
         Client = new HttpClient(PinnedHostHandler.Create(ConnectionCode.For(certificate.RawData)))
         {
@@ -55,13 +59,28 @@ internal sealed class HostTestServer : IAsyncDisposable
         var guard = new Guard(factory, clock);
         var services = new HostServices(sessions, new MyAssessmentsService(factory, guard, clock), new AttemptService(factory, guard, clock));
         var server = await HostServer.StartAsync(certificate, IPAddress.Loopback, 0, services, TestContext.Current.CancellationToken);
-        return new HostTestServer(certificate, server, sessions);
+        return new HostTestServer(certificate, server, sessions, services);
+    }
+
+    /// <summary>The teacher's PC goes away mid-exam (P06-14, s105): nothing listens on the port any more.</summary>
+    public async Task StopAsync()
+    {
+        if (_server is null) return;
+        await _server.DisposeAsync();
+        _server = null;
+    }
+
+    /// <summary>The host comes back on the same port with the same certificate and the same database (sessions survive, D-047).</summary>
+    public async Task StartAgainAsync()
+    {
+        if (_server is not null) return;
+        _server = await HostServer.StartAsync(_certificate, IPAddress.Loopback, _port, _services, TestContext.Current.CancellationToken);
     }
 
     public async ValueTask DisposeAsync()
     {
         Client.Dispose();
-        await _server.DisposeAsync();
+        await StopAsync();
         _certificate.Dispose();
     }
 

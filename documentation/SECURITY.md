@@ -407,3 +407,9 @@ next. The key comes from the host instead (D-048, s103 change).
   with the P07 workspace; until then nothing on a lab PC writes drafts.
 - The connect screen (P06-UI-01) keeps the teacher PC's address and the connection code in memory only: nothing about the host
   is written on a lab PC (checked by app-smoke), so a restart asks for them again.
+- **Queued submissions (s105, P06-14)** are kept the same way: one AES-256-GCM file per queued submission
+  (`{sequence}.outbox`, bound to host, attempt and its number, same attempt key), nothing readable on disk
+  (`LabOutboxStoreTests.Nothing_readable_is_written…`; a renamed or moved file reads as nothing, mutations S3 / S3b red). The
+  wipe at hand-in leaves them (they are work already handed in); they go when the host answers or with the sweep after the
+  deadline. The same limits apply: readable only with the key in memory, so after a restart they wait until the student
+  signs in again.

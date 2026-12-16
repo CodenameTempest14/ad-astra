@@ -41,3 +41,9 @@ socket code (D-045..D-049).
   transaction. Ad Astra's own failures put the row back to Queued; `RecoverInterruptedAsync` does the same for rows a crash
   left in Grading. `GradingWorker` is the loop (parallelism, idle delay, retry skip list). Not started by the host yet (P06-07).
   Grading also writes one `SubmissionGraded` audit row (actor = the host; attempt, number and mark only) in the same transaction (s100, P06-12).
+- `SubmissionOutbox` / `IOutboxStore` (s105, P06-14) — one attempt's submissions on the lab PC: kept in the store before
+  anything is sent, each with its own idempotency key; sent oldest first, one round at a time; a receipt or a host refusal
+  removes one, no answer / wrong host / signed out stops the round and keeps it and every later one for the next round (same key).
+- `HostLink` (s105, P06-14) — the lab PC's watch on the link: Online / Reconnecting / WrongHost from every call's outcome;
+  pings after 2, 4, 8, 16, then every 30 s while the host is silent; any answer brings it back Online and runs the
+  "back online" work once (send the queue). The wrong host is never retried silently.

@@ -8,6 +8,8 @@
   </PropertyGroup>
   <ItemGroup>
     <PackageReference Include="xunit.v3" />
+    <PackageReference Include="Microsoft.Extensions.TimeProvider.Testing" />   <!-- P06-14: FakeTimeProvider for the reconnect backoff -->
+
   </ItemGroup>
   <ItemGroup>
     <ProjectReference Include="..\..\src\AdAstra.Application\AdAstra.Application.csproj" />

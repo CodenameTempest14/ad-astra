@@ -100,7 +100,7 @@ Lab PC (Student mode)                                   Teacher PC (Host mode)
 |---|---|
 | Wrong connection code or another server | pinning fails closed; "Could not verify the host"; nothing is sent |
 | Host unreachable / cable pulled | status "reconnecting"; typing and Run keep working; draft saved encrypted locally; Submit goes to the queue |
-| Link returns | queued submissions are sent in order; the same idempotency key never makes a second submission |
+| Link returns | queued submissions are sent in order; the same idempotency key never makes a second submission (s105: `SubmissionOutbox` + `HostLink`, pings after 2, 4, 8, 16, then every 30 s; a queued submission that reaches the host after the deadline is refused there and reported) |
 | Host restarted mid-exam | the token store is in the database, so sessions survive; submissions in "Grading" go back to "Queued" at start |
 | Token expired | the student signs in again; the draft is still there |
 | Lab PC clock wrong | ignored: the host's start time and server clock decide the timer |
