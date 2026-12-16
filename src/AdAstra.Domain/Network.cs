@@ -85,6 +85,12 @@ public sealed class Attempt
 
     /// <summary>Set exactly when <see cref="Status"/> leaves InProgress.</summary>
     public DateTime? FinishedUtc { get; set; }
+
+    /// <summary>
+    /// 32 random bytes made by the host when the attempt starts (s103). Sent only to this attempt's student, who keeps it
+    /// in memory on the lab PC to encrypt drafts there: lab Windows accounts are shared, so the lab PC has no key of its own.
+    /// </summary>
+    public byte[] DraftKey { get; set; } = [];
 }
 
 /// <summary>The latest autosaved code of one question in one attempt (one row, overwritten).</summary>

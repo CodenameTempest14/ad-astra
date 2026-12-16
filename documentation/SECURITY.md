@@ -382,3 +382,25 @@ D-047 in code: `NetworkSessionService` and `LabPcService` (`Application/Network`
 | The firewall rule is narrow: TCP, one port, local subnet, private and domain networks only, never public | `HostFirewall.AddRuleCommand` | `HostFirewallTests`; 5 mutations red. **Not applied by the app (not elevated) and not yet shown from a second PC.** |
 | A busy or failing host start never stops the teacher's app; grading never runs without the door for students | `HostRuntime.StartAsync` | `HostRuntimeTests` (6), 6 mutations red |
 | **Not claimed:** student code on the host still runs under the SAME Windows account as the app until the P09 installer sets up the low-privilege account (D-035, section 7.3). The first real run (`HostEndToEndTests`) does not change that. | | |
+
+## 13. Drafts on a lab PC (P06-13, s103, 2026-12-16)
+
+Lab Windows accounts are **pooled** (owner, 2026-12-16): the next student may sign in to Windows with the same account, so
+nothing tied to the Windows user (DPAPI "current user", the profile folder's rights) separates one student's drafts from the
+next. The key comes from the host instead (D-048, s103 change).
+
+| Rule | How | Proof |
+|---|---|---|
+| Each attempt has its own random 32-byte draft key, made by the host and stored with the attempt; a resume gives the same key; it is not in the audit row | `AttemptService` (`RandomNumberGenerator`), `Attempts.DraftKey` | `AttemptServiceTests.A_new_attempt_gets_a_random_32_byte_draft_key…`, `…resumed_attempt_gives_back_the_same…`, `Every_attempt_has_its_own_draft_key`, `The_draft_key_is_not_written_into_the_audit_row`; mutations H2 (one fixed key) and H4 (projection ignores the key) red |
+| Only the attempt's own student receives the key (the start / resume answer is built for the signed-in student's own attempt only) | `StudentProjection.Attempt`, ownership rules of s95 | `AttemptServiceTests` (one attempt per student, NotFound for anything not given) |
+| The lab PC writes only AES-256-GCM files: no code, key, token, password or connection code in any file or path | `LabDraftStore` | `Neither_the_code_nor_the_key_is_on_disk_and_nothing_but_draft_files_is_written`, `The_same_code_saved_twice_gives_different_bytes`; mutation S5 (fixed nonce) red |
+| A wrong key, a changed byte, a cut-off file, or a file moved to another question, attempt or host reads as "no draft", never as someone else's code | host, attempt, question, version and expiry bound as associated data | `Another_key_reads_nothing`, `A_changed_byte_anywhere_in_the_file_reads_nothing` (every byte), `A_file_copied_to_another_…` (×2); mutations S1–S3 red |
+| Drafts are wiped when the attempt is handed in or over, and swept after the deadline (no deadline: 30 days after the last save); leftover temporary files and unreadable files are swept | `AttemptDrafts.Wipe`, `LabDraftStore.Sweep` | sweep / wipe tests; mutations S4, S7, S8, S10b red |
+
+**Known limits (stated, not hidden):**
+- The key is in the lab PC's memory while the attempt is open. Someone with administrator rights on that PC (or a program
+  running as the same Windows account during the exam) could read it from memory; the files are protected at rest, not
+  against a live attacker on the same session.
+- Until the host is reachable again after a restart, the drafts cannot be opened (by design: the key is not on the PC).
+- The store is built and tested; the lab screens that call it (save while typing, wipe on hand-in, sweep at start-up) come with
+  P06-UI-01 / P07. Until then nothing on a lab PC writes drafts.

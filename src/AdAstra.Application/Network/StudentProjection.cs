@@ -28,10 +28,12 @@ public static class StudentProjection
         long attemptId,
         DateTime startedUtc,
         DateTime? deadlineUtc,
+        byte[] draftKey,
         IEnumerable<AssessmentQuestion> rows,
         ILookup<long, AssessmentTestCase> testsByRow)
     {
         ArgumentNullException.ThrowIfNull(assessment);
+        ArgumentNullException.ThrowIfNull(draftKey);
         ArgumentNullException.ThrowIfNull(rows);
         ArgumentNullException.ThrowIfNull(testsByRow);
         if (assessment.Status == AssessmentStatus.Draft)
@@ -40,6 +42,7 @@ public static class StudentProjection
         var questions = rows.Where(r => r.AssessmentId == assessment.Id).OrderBy(r => r.Position)
             .Select(r => Question(r, testsByRow[r.Id])).ToList();
         return new AttemptResponse(attemptId, assessment.Id, assessment.Title, assessment.Instructions, assessment.Mode,
-            startedUtc, deadlineUtc, assessment.MaxSubmissions, assessment.MaxRunsPerQuestion, questions);
+            startedUtc, deadlineUtc, assessment.MaxSubmissions, assessment.MaxRunsPerQuestion, questions,
+            System.Buffers.Text.Base64Url.EncodeToString(draftKey));
     }
 }

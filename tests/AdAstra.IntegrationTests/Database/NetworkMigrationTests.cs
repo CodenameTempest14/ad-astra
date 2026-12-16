@@ -21,6 +21,7 @@ namespace AdAstra.IntegrationTests.Database;
 public sealed class NetworkMigrationTests : IDisposable
 {
     private const string RunLimitMigration = "20261209010212_AssessmentRunLimit";
+    private const string ClassroomNetworkMigration = "20261215015733_ClassroomNetwork";
     private readonly string _folder = Path.Combine(Path.GetTempPath(), "adastra-it-" + Guid.NewGuid().ToString("N"));
     private string DbFile => Path.Combine(_folder, "adastra.db");
 
@@ -118,12 +119,47 @@ public sealed class NetworkMigrationTests : IDisposable
         CreateRunLimitEraDatabaseWithRows();
         using var db = AdAstraDbContext.ForFile(DbFile);
 
-        var script = db.GetService<IMigrator>().GenerateScript(fromMigration: RunLimitMigration);
+        var script = db.GetService<IMigrator>().GenerateScript(fromMigration: RunLimitMigration, toMigration: ClassroomNetworkMigration);
 
         Assert.Contains("CREATE TABLE \"Submissions\"", script);
         Assert.DoesNotContain("DROP TABLE", script, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("ef_temp_", script, StringComparison.OrdinalIgnoreCase);
         Assert.DoesNotContain("ALTER TABLE", script, StringComparison.OrdinalIgnoreCase);
+    }
+
+    // ---- s103: the draft key added to attempts (AttemptDraftKey) --------------------------------------------------------
+
+    [Fact]
+    public void Attempts_made_before_the_draft_key_each_get_their_own_random_key_on_upgrade()
+    {
+        CreateRunLimitEraDatabaseWithRows();
+        using (var db = AdAstraDbContext.ForFile(DbFile))
+            db.GetService<IMigrator>().Migrate(ClassroomNetworkMigration);
+        Sql($"INSERT INTO Users (Username, DisplayName, PasswordHash, MustChangePassword, Status, FailedSignIns, CreatedUtc) VALUES ('2026-0002', 'Sample Student 2', 'PBKDF2-SHA256$1$AAAA$AAAA', 0, 'Active', 0, {Day});" +
+            "INSERT INTO UserRoles (UserId, Role) VALUES (3, 'Student');" +
+            Attempt +
+            $"INSERT INTO Attempts (AssessmentId, StudentUserId, StartedUtc, DeadlineUtc, Status) VALUES (1, 3, {Day}, NULL, 'InProgress');");
+
+        var result = new DatabaseInitializer(DbFile, NullLogger<DatabaseInitializer>.Instance).Initialize();
+
+        Assert.True(result.Success, result.Problem?.What);
+        Assert.Equal("2", Sql("SELECT COUNT(*) FROM Attempts WHERE length(DraftKey) = 32"));
+        Assert.Equal("2", Sql("SELECT COUNT(DISTINCT DraftKey) FROM Attempts"));
+        Assert.Equal("ok", Sql("PRAGMA integrity_check"));
+    }
+
+    [Fact]
+    public void The_draft_key_upgrade_only_adds_a_column_and_fills_it()
+    {
+        CreateRunLimitEraDatabaseWithRows();
+        using var db = AdAstraDbContext.ForFile(DbFile);
+
+        var script = db.GetService<IMigrator>().GenerateScript(fromMigration: ClassroomNetworkMigration);
+
+        Assert.Contains("ALTER TABLE \"Attempts\" ADD \"DraftKey\"", script);
+        Assert.Contains("randomblob(32)", script, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("DROP TABLE", script, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("ef_temp_", script, StringComparison.OrdinalIgnoreCase);
     }
 
     // ---- attempts: one per student and assessment, a host-recorded start, times in order -------------------------------

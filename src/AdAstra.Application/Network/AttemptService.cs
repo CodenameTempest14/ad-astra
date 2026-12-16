@@ -448,6 +448,9 @@ public sealed class AttemptService(IAppDbContextFactory factory, Guard guard, Ti
         return byLimit < closes ? byLimit : closes;
     }
 
+    /// <summary>Size of an attempt's draft key (AES-256 on the lab PC).</summary>
+    public const int DraftKeyBytes = 32;
+
     /// <summary>Adds the attempt with its audit row, or finds the row of a start that won the race to the unique index.</summary>
     private async Task<Attempt> CreateAsync(long studentUserId, long assessmentId, DateTime now, DateTime? deadline)
     {
@@ -455,7 +458,11 @@ public sealed class AttemptService(IAppDbContextFactory factory, Guard guard, Ti
         {
             // One transaction: the attempt and its audit row are kept together or not at all.
             using var transaction = await db.Database.BeginTransactionAsync();
-            var attempt = new Attempt { AssessmentId = assessmentId, StudentUserId = studentUserId, StartedUtc = now, DeadlineUtc = deadline };
+            var attempt = new Attempt
+            {
+                AssessmentId = assessmentId, StudentUserId = studentUserId, StartedUtc = now, DeadlineUtc = deadline,
+                DraftKey = System.Security.Cryptography.RandomNumberGenerator.GetBytes(DraftKeyBytes),
+            };
             db.Attempts.Add(attempt);
             try
             {
@@ -499,6 +506,6 @@ public sealed class AttemptService(IAppDbContextFactory factory, Guard guard, Ti
         var rowIds = rows.Select(r => r.Id).ToList();
         var tests = (await db.AssessmentTestCases.AsNoTracking().Where(t => rowIds.Contains(t.AssessmentQuestionId)).ToListAsync())
             .ToLookup(t => t.AssessmentQuestionId);
-        return StudentProjection.Attempt(assessment, attempt.Id, attempt.StartedUtc, attempt.DeadlineUtc, rows, tests);
+        return StudentProjection.Attempt(assessment, attempt.Id, attempt.StartedUtc, attempt.DeadlineUtc, attempt.DraftKey, rows, tests);
     }
 }

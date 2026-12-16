@@ -93,7 +93,7 @@ public sealed class HiddenDataContractTests : IDisposable
         var rowIds = rows.Select(r => r.Id).ToList();
         var tests = db.AssessmentTestCases.AsNoTracking().Where(t => rowIds.Contains(t.AssessmentQuestionId)).ToList().ToLookup(t => t.AssessmentQuestionId);
         var started = _bed.Clock.GetUtcNow().UtcDateTime;
-        return StudentProjection.Attempt(a, attemptId: 42, started, started.AddMinutes(60), rows, tests);
+        return StudentProjection.Attempt(a, attemptId: 42, started, started.AddMinutes(60), new byte[32], rows, tests);
     }
 
     [Fact]

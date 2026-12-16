@@ -288,6 +288,10 @@ namespace AdAstra.Infrastructure.Database.Migrations
                     b.Property<DateTime?>("DeadlineUtc")
                         .HasColumnType("TEXT");
 
+                    b.Property<byte[]>("DraftKey")
+                        .IsRequired()
+                        .HasColumnType("BLOB");
+
                     b.Property<DateTime?>("FinishedUtc")
                         .HasColumnType("TEXT");
 

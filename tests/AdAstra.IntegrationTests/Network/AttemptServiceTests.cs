@@ -168,6 +168,73 @@ public sealed class AttemptServiceTests : IDisposable
             (row.Id, row.AssessmentId, row.StudentUserId, row.StartedUtc, row.DeadlineUtc, row.Status, row.FinishedUtc));
     }
 
+    // ---- the draft key (s103, owner-approved) --------------------------------------------------------
+    // Lab Windows accounts are pooled, so the lab PC cannot key its encrypted drafts to the Windows user. The host makes
+    // one random key per attempt, keeps it with the attempt and hands it only to the attempt's own student.
+
+    private static byte[] KeyBytes(AttemptResponse attempt) => System.Buffers.Text.Base64Url.DecodeFromChars(attempt.DraftKey);
+
+    [Fact]
+    public async Task A_new_attempt_gets_a_random_32_byte_draft_key_that_the_host_keeps_with_the_attempt()
+    {
+        var exam = await PublishedAsync();
+        Window(exam, _ids.Section, Start.AddHours(-1), Start.AddHours(3));
+
+        var attempt = await StartedAsync(exam);
+
+        var key = KeyBytes(attempt);
+        Assert.Equal(32, key.Length);
+        Assert.Contains(key, b => b != 0);
+        Assert.Equal(key, Assert.Single(Attempts()).DraftKey);
+    }
+
+    [Fact]
+    public async Task A_resumed_attempt_gives_back_the_same_draft_key()
+    {
+        var exam = await PublishedAsync();
+        Window(exam, _ids.Section, Start.AddHours(-1), Start.AddHours(3));
+        var first = await StartedAsync(exam);
+
+        _bed.Clock.Advance(TimeSpan.FromMinutes(20));
+        var again = await StartedAsync(exam);
+
+        Assert.Equal(first.DraftKey, again.DraftKey);
+    }
+
+    [Fact]
+    public async Task Every_attempt_has_its_own_draft_key()
+    {
+        var exam = await PublishedAsync("Loops lab");
+        var other = await PublishedAsync("Arrays lab");
+        Window(exam, _ids.Section, Start.AddHours(-1), Start.AddHours(3));
+        Window(other, _ids.Section, Start.AddHours(-1), Start.AddHours(3));
+        var classmate = _bed.Student();
+        Enrol(_ids.Section, classmate);
+
+        var keys = new[]
+        {
+            (await StartedAsync(exam)).DraftKey,
+            (await StartedAsync(other)).DraftKey,
+            (await StartedAsync(exam, classmate)).DraftKey,
+        };
+
+        Assert.Equal(3, keys.Distinct().Count());
+    }
+
+    [Fact]
+    public async Task The_draft_key_is_not_written_into_the_audit_row()
+    {
+        var exam = await PublishedAsync();
+        Window(exam, _ids.Section, Start.AddHours(-1), Start.AddHours(3));
+
+        var attempt = await StartedAsync(exam);
+
+        using var db = _bed.Factory.Create();
+        var details = db.AuditEvents.AsNoTracking().Select(e => e.Details ?? "").ToList();
+        var hex = Convert.ToHexString(KeyBytes(attempt));
+        Assert.DoesNotContain(details, d => d.Contains(attempt.DraftKey, StringComparison.Ordinal) || d.Contains(hex, StringComparison.OrdinalIgnoreCase));
+    }
+
     // ---- the deadline ------------------------------------------------------------------------------
 
     [Fact]

@@ -188,7 +188,7 @@ public class HttpHostClientAnswerTests
             HostApi.Ping => Answer(HttpStatusCode.OK, "{\"service\":\"Ad Astra\"}"),
             HostApi.SignIn => Answer(HttpStatusCode.OK, "{\"token\":\"t0k\",\"displayName\":\"Ana\",\"expiresUtc\":\"2026-12-16T09:00:00Z\"}"),
             HostApi.MyAssessments => Answer(HttpStatusCode.OK, "{\"assessments\":[]}"),
-            HostApi.Attempts => Answer(HttpStatusCode.OK, "{\"attemptId\":4,\"assessmentId\":3,\"title\":\"T\",\"instructions\":\"\",\"mode\":2,\"startedUtc\":\"2026-12-16T08:00:00Z\",\"deadlineUtc\":null,\"maxSubmissions\":null,\"maxRunsPerQuestion\":null,\"questions\":[]}"),
+            HostApi.Attempts => Answer(HttpStatusCode.OK, "{\"attemptId\":4,\"assessmentId\":3,\"title\":\"T\",\"instructions\":\"\",\"mode\":2,\"startedUtc\":\"2026-12-16T08:00:00Z\",\"deadlineUtc\":null,\"maxSubmissions\":null,\"maxRunsPerQuestion\":null,\"questions\":[],\"draftKey\":\"AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA\"}"),
             HostApi.Drafts => Answer(HttpStatusCode.OK, "{\"savedUtc\":\"2026-12-16T08:01:00Z\"}"),
             HostApi.Submissions => Answer(HttpStatusCode.OK, "{\"submissionId\":9,\"submissionNumber\":1,\"receivedUtc\":\"2026-12-16T08:02:00Z\"}"),
             _ => Answer(HttpStatusCode.OK, "{\"attemptId\":4,\"feedbackReleased\":false,\"questions\":[]}"),

@@ -134,6 +134,8 @@ public sealed record StudentAssessmentSummary(
 
 /// <summary>An attempt as the student works on it. Built only by <see cref="StudentProjection"/>.</summary>
 /// <param name="DeadlineUtc">From the host-recorded start, the time limit and the window; null = no deadline.</param>
+/// <param name="DraftKey">This attempt's draft key, 32 bytes as base64url (s103). The lab PC keeps it only in memory and
+/// encrypts its local drafts with it; only the attempt's own student ever receives it.</param>
 public sealed record AttemptResponse(
     long AttemptId,
     long AssessmentId,
@@ -144,7 +146,8 @@ public sealed record AttemptResponse(
     DateTime? DeadlineUtc,
     int? MaxSubmissions,
     int? MaxRunsPerQuestion,
-    IReadOnlyList<AttemptQuestion> Questions) : IHostResponse;
+    IReadOnlyList<AttemptQuestion> Questions,
+    string DraftKey) : IHostResponse;
 
 /// <summary>One question of an attempt: statement as safe HTML, starter code, visible tests and only the NUMBER of hidden ones.</summary>
 public sealed record AttemptQuestion(
