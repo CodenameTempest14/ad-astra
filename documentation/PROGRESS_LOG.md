@@ -1066,3 +1066,13 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems:** mutation runner hung on M4 (gate test without a timeout; restored and compared, timeouts added); a `%20` scratch path; the Stop hook reported a mutation; the first `--lab-pc` run read the previous try's messages.
 - **Decisions:** 10 in the Close Report (address and code in memory only, address rules, four code boxes, checks before sending, messages, template changes, connected state, drafts folder, P06-13 tick scope, host copy in app-smoke).
 - **Next steps:** s105: owner reviews s104 decisions (decision 1 is a question); P06-14 reconnect / queued submissions or P06-UI-02 status indicator; Opus 5.5 / Sonnet 5.5. Close Report: [s104](phase-reports/phase-06-classroom-network/sessions/2026-12-16_s104_CLOSE.md).
+
+## 2026-12-16 — P06 s105 (reconnect, retry, encrypted submission queue; P06-14 ticked)
+[P06 · Classroom Network and Host Service · 15/48 done · 0 blocked · templates 84/84 · unverified 0]
+
+- **Status:** Completed. Auto-pilot; owner-only phase; Opus 5.5 (as advised).
+- **Changes made:** `SubmissionOutbox` + `IOutboxStore` and `HostLink` (Application/Network); `AttemptDrafts` as the lab PC's encrypted outbox store (`{n}.outbox`; `Wipe` keeps queued submissions, `Sweep` treats them like drafts); `HostTestServer` can stop and start again on the same port and certificate; D-048 s105 details, ARCHITECTURE failure table, SECURITY.md §13, READMEs.
+- **Build/tests run:** red first against stubs (outbox 16/17, store 12/13, link 12/13); `OutboxOverTheLinkTests` 4 against a real host (proven by mutations O3i, L5i); 31 mutation runs all red in the end (O4 retargeted, L10 survived first: test added); build 0 warnings; `dotnet test` 2504/2504; app-smoke `--lab-pc` 14/14.
+- **Problems:** a hidden build error let `--no-build` run the runner's last mutated binaries (7 false failures); O4's target text did not exist; one store test stricter than the old behaviour.
+- **Decisions:** 12 in the Close Report (encrypted queue on disk, refusals final, strict order, one round at a time, host clock decides, wipe keeps the queue, backoff 2–30 s for ever, any answer → online, back-online errors kept, link runs a delegate, tick scope, numbers never go back).
+- **Next steps:** s106: owner reviews s105 decisions (5 is a question: grace period); P06-UI-02 status indicator (Sonnet 5.5) or P06-15 / P06-22 (Opus 5.5). Close Report: [s105](phase-reports/phase-06-classroom-network/sessions/2026-12-16_s105_CLOSE.md).
