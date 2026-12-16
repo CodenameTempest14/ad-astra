@@ -1036,3 +1036,13 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems:** unexportable key (split creation); a mutation made a test hang (test now has a timeout).
 - **Decisions:** 9 in the Close Report (port 47443, certificate never replaced, firewall by script, bind all addresses, start rules, order, backoff, new package, same Windows account until P09).
 - **Next steps:** s102: push question; firewall script and port question to the owner; P06-13 lab-PC mode; Opus 5.5. Close Report: [s101](phase-reports/phase-06-classroom-network/sessions/2026-12-16_s101_CLOSE.md).
+
+## 2026-12-16 — P06 s102 (lab client and Student role)
+[P06 · Classroom Network and Host Service · 12/48 done · 0 blocked · templates 84/84 · unverified 0]
+
+- **Status:** Completed for its slices (**P06-11 ticked**, P6 12/48; P06-13 open). Auto-pilot; owner-only phase; Opus 5.5.
+- **Changes made:** `AdAstra.LabClient` project (no SQLite in its closure) with `PinnedHostHandler` (moved) and `HttpHostClient`; `HostCallResult.RefusalCode`; Student role registers no database, accounts, backup or host and shows a stand-in lab screen; `app-smoke --lab-pc`.
+- **Build/tests run:** red first (22/22 unit, 5/5 integration against a stub); 2 layer + 13 client + 2 real-window mutations (C10 survived = dead catch, removed); build 0 warnings; `dotnet test` 2377/2378 (P3 load test, 4/4 alone); app-smoke OK (with two new controls), `--lab-pc` 6/6, `--visual-test` only the 2 known UTC-clock checks.
+- **Problems:** a real-window mutation first not applied (LF vs CRLF), caught by the all-PASS run; one duplicated smoke run.
+- **Decisions:** 11 in the Close Report (separate lab-client project, refusal code, retry/refusal mapping, strict reading, code checked at creation, Student composition, stand-in, P06-11 tick with its limit).
+- **Next steps:** s103: push question; owner question on shared lab Windows accounts (draft key); encrypted drafts, then P06-UI-01; Opus 5.5. Close Report: [s102](phase-reports/phase-06-classroom-network/sessions/2026-12-16_s102_CLOSE.md).

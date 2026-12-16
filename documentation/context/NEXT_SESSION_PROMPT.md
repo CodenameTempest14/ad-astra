@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P06 · Classroom Network and Host Service · 11/48 done · 0 blocked · templates 84/84 · unverified 0]
+[P06 · Classroom Network and Host Service · 12/48 done · 0 blocked · templates 84/84 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -25,16 +25,24 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
 | P4 Accounts and Persistence | 42 / 42 | ██████████ | 100% |
 | P5 Teacher Assessment Builder | 41 / 41 | ██████████ | 100% |
-| P6 Classroom Network and Host Service | 11 / 48 | ██░░░░░░░░ | 23% |
+| P6 Classroom Network and Host Service | 12 / 48 | ███░░░░░░░ | 25% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 42 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 255 / 405 | ██████░░░░ | **63%** |
+| **Whole project** | 256 / 405 | ██████░░░░ | **63%** |
 
 ### Recommended model for this session
-**Opus 5.5** for s102: P06-13 is the lab-PC mode (a Student role that registers no database), an architecture change that also settles P06-11. Sonnet 5.5 is fine for the UI pages later in P6.
+**Opus 5.5** for s103: the encrypted draft store on the lab PC has a key-scope decision (do students share one Windows account on a lab PC?) and is security work. Sonnet 5.5 is fine for P06-UI-01 `lab-connect-to-host` after it.
 
 ### Next concrete step
+**After s102 (2026-12-16): lab client + Student role; P06-11 ticked (P6 12/48); P06-13 NOT ticked.** Whole project 256/405 (63%). `3fa4c5db` and `4fa72808` (s102) and the closing notes are local: **ask** to push `codenametempest14`.
+
+**Next (s103):** (1) **ask** to push `codenametempest14` if still local; (2) **owner actions:** answer "do students share one Windows account on a lab PC?" (decides the draft key: DPAPI current user only protects drafts if each student has their own Windows account; otherwise the key must come from the host session); run `tools\host-firewall.ps1` elevated if wanted (then `-Action Show`; P06-07 ticks when the rule is shown working); is 47443 fine; review s99–s102 decisions; (3) **P06-13, encrypted drafts on the lab PC**, test first: a draft store in `AdAstra.LabClient` (per host, attempt and question; encrypted at rest; nothing else written: no token, no password; wiped when the attempt is submitted / over); then P06-UI-01 `lab-connect-to-host` (address + code, connected / failed states; template Approved) replaces `LabStandIn` and makes "connects to the host" visible; P06-13 ticks when both hold. (4) **open:** stop the host before a backup restore (D-045; nothing does it yet); no code sets an assessment to Closed; `IHostClient` has no sign-out yet. Ask the working mode again.
+
+**s102 done:** new project `AdAstra.LabClient` (references Application only; its whole reference closure has no SQLite or Infrastructure, `SolutionWiringTests` with a control on Infrastructure); `PinnedHostHandler` moved there; `HttpHostClient : IHostClient` (Unreachable / WrongHost / SignedOut / Refused with the host's code, new `HostCallResult.RefusalCode`; never throws for network trouble); Student role registers no database, accounts, backup or host (`AddHostRoleServices`) and shows `LabStandIn`; `app-smoke -- --lab-pc` checks the real process (no database file, no `e_sqlite3.dll`, no port) with Host-role controls. Tests red first (22/22 + 5/5 against a stub); 17 mutation runs (C10 showed a dead catch: removed). `dotnet test` **2377/2378** (P3 load test, 4/4 alone); app-smoke OK; `--lab-pc` 6/6. 11 decisions in the [s102 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-16_s102_CLOSE.md).
+
+Lesson (s102): "absent" checks on a real process (a module not loaded, no port) need a control that shows the same check finding it where it is present, or a broken check reads as a pass. A real-window mutation whose run is all PASS may simply not have been applied (line endings): check the target was found. A mutation the tests cannot see can mean dead code, not a weak test: `HttpClient` wraps a broken body in `HttpRequestException`, so a separate `IOException` catch was never reached.
+
 **After s101 (2026-12-16): the host starts with the teacher app; P06-07 NOT ticked (P6 11/48).** Whole project 255/405 (63%). `fbfcf537` (s101) is pushed (owner, after the s101 close); this push-notes commit is local.
 
 **Next (s102):** (1) **ask** to push `codenametempest14` (the s101 push-notes commit, if still local); (2) **owner actions:** run `tools\host-firewall.ps1` elevated if wanted (then `-Action Show`), answer "is 47443 fine?", review s99–s101 decisions; P06-07 ticks when the firewall rule is shown working; (3) **P06-13 lab-PC mode:** the Student role registers no database, no admin pages, and the client assembly has no SQLite reference (test it; this also settles P06-11); the lab client over `IHostClient` and `PinnedHostHandler`; (4) **open:** stop the host before a backup restore (D-045; nothing does it yet); no code sets an assessment to Closed. Ask the working mode again.
