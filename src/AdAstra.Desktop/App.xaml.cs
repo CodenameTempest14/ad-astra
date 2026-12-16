@@ -124,6 +124,50 @@ public partial class App : System.Windows.Application
             paths.RunsFolder));
         services.AddSingleton<AdAstra.Application.Execution.ICodeExecutor>(sp => new AdAstra.Application.Execution.ConcurrencyLimitedExecutor(
             sp.GetRequiredService<AdAstra.Execution.Languages.LanguageExecutor>(), AdAstra.Application.Execution.ConcurrencyLimitedExecutor.DefaultLimit));
+        // P06-13 (D-048): only the teacher's PC (Host role) has a database, accounts, backups and the classroom host. A lab PC
+        // (Student role) registers none of them, so nothing in its process can open SQLite (app-smoke --lab-pc checks the running process).
+        if (settings.Settings.Role == AppRole.Host) AddHostRoleServices(services, paths);
+        services.AddAdAstraLogging(paths.LogFolder);
+        services.AddWpfBlazorWebView();                 // what the BlazorWebView control needs to run
+        Services = services.BuildServiceProvider();
+
+        var log = Services.GetRequiredService<ILogger<App>>();
+        log.LogInformation("Ad Astra starting. Data folder: {DataFolder}", paths.DataFolder);
+        if (visualTest.Enabled) log.LogInformation("Visual-test mode on: frozen clock {Moment}, debug port {Port}", VisualTestMode.FrozenMoment, visualTest.CdpPort);
+        if (settings.Problem is not null) log.LogWarning("{Problem}", settings.Problem);
+        SweepRunFolders(paths, log);
+
+        if (settings.Settings.Role == AppRole.Student)
+        {
+            // P06-13: a lab PC opens no database, makes no backup and starts no host: it talks to the teacher's PC (D-048).
+            log.LogInformation("Lab PC mode (Student role): no database on this PC");
+        }
+        else if (new DatabaseInitializer(paths.DatabaseFile, Services.GetRequiredService<ILogger<DatabaseInitializer>>()).Initialize() is { Success: false } database)
+        {
+            // The window still opens: AppRoot sees the StartupProblem and shows the error page (shared-error-page) instead of
+            // the app, so the person reads what / why / what to do in the app's own look. Nothing is deleted or repaired.
+            log.LogError("Start-up problem: {What} {Why}", database.Problem!.What, database.Problem.Why);
+            Services.GetRequiredService<StartupState>().Problem = new StartupProblem(database.Problem, paths.LogFolder);
+        }
+        else if (!visualTest.Enabled)
+        {
+            // P04-F04: only on a database that opened, and never in visual-test mode (frozen clock; the passes need a fixed list).
+            Services.GetRequiredService<AdAstra.Application.Backup.ScheduledBackupRunner>().Start();
+            // P06-07: the classroom host starts with the teacher's app, only in Host role, only on a database that opened, and never
+            // in visual-test mode (no port and no grading in the screenshot passes). It never stops the app: a problem is logged and kept in HostStatus.
+            _hostStart = StartHostAsync(paths, settings.Settings, log);
+        }
+        if (!visualTest.Enabled) _ = DetectToolchainsAsync(Services.GetRequiredService<AdAstra.Execution.Languages.LanguageExecutor>(), log);
+
+        new MainWindow(Services).Show();
+    }
+
+    /// <summary>
+    /// The teacher's PC only (Host role, D-008 / D-048): the database and every service that reads it, the account and admin
+    /// pages' view models, backup and restore, and the classroom host's services. A lab PC registers none of these.
+    /// </summary>
+    private static void AddHostRoleServices(ServiceCollection services, AppPaths paths)
+    {
         services.AddSingleton<AdAstra.Application.Data.IAppDbContextFactory>(new AppDbContextFactory(paths.DatabaseFile));   // P04-05: one short-lived context per service operation
         services.AddSingleton<AdAstra.Application.Accounts.IPasswordHasher, AdAstra.Infrastructure.Security.Pbkdf2PasswordHasher>();   // P04-02, D-037 (stateless)
         services.AddSingleton<AdAstra.Application.Accounts.ICurrentSession, AdAstra.Application.Accounts.CurrentSession>();   // P04-04 (the signed-in actor)
@@ -171,35 +215,6 @@ public partial class App : System.Windows.Application
             sp.GetRequiredService<AdAstra.Application.Accounts.ICurrentSession>(), sp.GetRequiredService<AdAstra.Application.IDatabaseInitializer>(),
             sp.GetRequiredService<TimeProvider>(), sp.GetRequiredService<ILogger<SqliteBackupService>>()));
         services.AddSingleton<AdAstra.Application.Backup.ScheduledBackupRunner>();   // P04-F04: daily backup while open, a missed one at start (disposed with the container at exit)
-        services.AddAdAstraLogging(paths.LogFolder);
-        services.AddWpfBlazorWebView();                 // what the BlazorWebView control needs to run
-        Services = services.BuildServiceProvider();
-
-        var log = Services.GetRequiredService<ILogger<App>>();
-        log.LogInformation("Ad Astra starting. Data folder: {DataFolder}", paths.DataFolder);
-        if (visualTest.Enabled) log.LogInformation("Visual-test mode on: frozen clock {Moment}, debug port {Port}", VisualTestMode.FrozenMoment, visualTest.CdpPort);
-        if (settings.Problem is not null) log.LogWarning("{Problem}", settings.Problem);
-        SweepRunFolders(paths, log);
-
-        var database = new DatabaseInitializer(paths.DatabaseFile, Services.GetRequiredService<ILogger<DatabaseInitializer>>()).Initialize();
-        if (!database.Success)
-        {
-            // The window still opens: AppRoot sees the StartupProblem and shows the error page (shared-error-page) instead of
-            // the app, so the person reads what / why / what to do in the app's own look. Nothing is deleted or repaired.
-            log.LogError("Start-up problem: {What} {Why}", database.Problem!.What, database.Problem.Why);
-            Services.GetRequiredService<StartupState>().Problem = new StartupProblem(database.Problem, paths.LogFolder);
-        }
-        else if (!visualTest.Enabled)
-        {
-            // P04-F04: only on a database that opened, and never in visual-test mode (frozen clock; the passes need a fixed list).
-            Services.GetRequiredService<AdAstra.Application.Backup.ScheduledBackupRunner>().Start();
-            // P06-07: the classroom host starts with the teacher's app, only in Host role, only on a database that opened, and never
-            // in visual-test mode (no port and no grading in the screenshot passes). It never stops the app: a problem is logged and kept in HostStatus.
-            if (settings.Settings.Role == AppRole.Host) _hostStart = StartHostAsync(paths, settings.Settings, log);
-        }
-        if (!visualTest.Enabled) _ = DetectToolchainsAsync(Services.GetRequiredService<AdAstra.Execution.Languages.LanguageExecutor>(), log);
-
-        new MainWindow(Services).Show();
     }
 
     /// <summary>

@@ -29,11 +29,15 @@ const dataFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'adastra-data-'));   //
 // Modes:  (none) the script opens the debug port itself through the environment variable;
 //         --visual-test  starts the app with its own --visual-test flag and NO variable, so the APP must open the port (P02-08);
 //         --broken-db  (use with --visual-test) the data folder holds a text file as the database: the window must open on the error page;
-//         --expect-closed  normal start without the flag or variable: the debug port must stay closed (a product never opens one).
+//         --expect-closed  normal start without the flag or variable: the debug port must stay closed (a product never opens one);
+//         --lab-pc  the data folder's settings.json says Role Student (P06-13): the window shows the lab screen, and the PROCESS has no
+//                   database file, never loads SQLite and listens on no port (P06-11). The default run checks the opposite as a control.
 const VISUAL = process.argv.includes('--visual-test');
 const EXPECT_CLOSED = process.argv.includes('--expect-closed');
 const BROKEN = process.argv.includes('--broken-db');   // with --visual-test: the database file is text, so start-up must show the error page (P02-21 / UI-15)
-const BROKEN_PATH = process.argv.includes('--broken-db-path');   // the database path is a FOLDER, so the file cannot be opened at all (P02-21)
+const BROKEN_PATH = process.argv.includes('--broken-db-path');
+const LAB_PC = process.argv.includes('--lab-pc');
+if (LAB_PC) fs.writeFileSync(path.join(dataFolder, 'settings.json'), JSON.stringify({ Role: 'Student' }));   // the database path is a FOLDER, so the file cannot be opened at all (P02-21)
 if (BROKEN_PATH) fs.mkdirSync(path.join(dataFolder, 'adastra.db'));
 else if (BROKEN) fs.writeFileSync(path.join(dataFolder, 'adastra.db'), 'this is not a database');
 // P03-02: plant one run folder a "crash" left two hours ago and one that is fresh; start-up must sweep only the old one.
@@ -46,7 +50,7 @@ fs.writeFileSync(path.join(oldRun, 'main.c'), 'int main(void){return 0;}');
 const twoHoursAgo = new Date(Date.now() - 2 * 3600 * 1000);
 fs.utimesSync(oldRun, twoHoursAgo, twoHoursAgo);
 // The start-up gate opens /login: every mode that needs the shell seeds a placeholder administrator and signs in (scripts/lib/app-account.mjs).
-if (!BROKEN && !BROKEN_PATH && !EXPECT_CLOSED) seedAccount(root, dataFolder);
+if (!BROKEN && !BROKEN_PATH && !EXPECT_CLOSED && !LAB_PC) seedAccount(root, dataFolder);   // a lab PC has no database to seed
 const env = { ...process.env, ADASTRA_DATA_FOLDER: dataFolder, WEBVIEW2_USER_DATA_FOLDER: profile };
 delete env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS;
 if (!VISUAL && !EXPECT_CLOSED) env.WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS = `--remote-debugging-port=${PORT}`;
@@ -71,10 +75,17 @@ async function attach(readySelector = SHELL_TITLE) {
     }
     await sleep(500);
   }
-  throw new Error('attached over CDP, but no page shows the page title of the shell (the Blazor root never rendered)');
+  throw new Error(`attached over CDP, but no page shows ${readySelector === SHELL_TITLE ? 'the page title of the shell' : readySelector} (the Blazor root never rendered)`);
 }
 const results = [];
 const check = (name, ok, detail) => { results.push({ name, ok }); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${detail ? ' - ' + detail : ''}`); };
+// P06-13 / P06-11 (s102): what the app's own process has loaded and where it listens, read from Windows, not from the app's word.
+// tasklist lists the process only when the module is loaded in it; netstat's last column is the owning process id.
+const loadsModule = (pid, dll) => {
+  try { return execFileSync('tasklist', ['/m', dll, '/fi', `PID eq ${pid}`, '/fo', 'csv', '/nh'], { encoding: 'utf8' }).includes(`"${pid}"`); } catch { return false; }
+};
+const listeningPorts = (pid) => execFileSync('netstat', ['-ano', '-p', 'tcp'], { encoding: 'utf8' }).split(/\r?\n/)
+  .map((l) => l.trim().split(/\s+/)).filter((c) => c[3] === 'LISTENING' && c[4] === String(pid)).map((c) => c[1]);
 let failed = null;
 try {
   if (HIDE_JAVA) {
@@ -110,6 +121,28 @@ try {
     check('Broken database: the app is still running', app.exitCode === null, 'process alive');
     await page.screenshot({ path: path.join(outDir, 'broken-db.png') });
     console.log(`      screenshot: ${path.join(outDir, 'broken-db.png')}`);
+    await browser.close();
+  } else if (LAB_PC) {
+    const { browser, page } = await attach('[data-lab-pc="stand-in"]');
+    await sleep(4000);   // start-up's background work has run by now: a host would be listening, a database would exist
+    const title = await page.$eval('[data-lab-pc] .empty-title', (e) => e.textContent.trim()).catch(() => '');
+    check('Lab PC: the window shows the lab stand-in, not the shell, the sign-in page or an error page',
+      title === 'This PC is set up as a lab PC' && (await page.locator('.navbar-vertical, #login-username, #first-run-username, [role="alert"]').count()) === 0 && app.exitCode === null,
+      `title "${title}", process ${app.exitCode === null ? 'alive' : 'EXITED ' + app.exitCode}`);
+    const dbFiles = fs.readdirSync(dataFolder).filter((f) => /^adastra\.db/i.test(f));
+    check('Lab PC: no database file in the data folder (P06-11)', dbFiles.length === 0, dbFiles.join(', ') || 'none');
+    check('Lab PC: the process never loaded SQLite, e_sqlite3.dll (P06-11)', !loadsModule(app.pid, 'e_sqlite3.dll'), `pid ${app.pid}`);
+    const ports = listeningPorts(app.pid);
+    check('Lab PC: the process listens on no port (no classroom host on a lab PC)', ports.length === 0, ports.join(', ') || 'none');
+    const logDir = path.join(dataFolder, 'logs');
+    const logFile = fs.existsSync(logDir) ? fs.readdirSync(logDir).find((f) => f.startsWith('adastra-')) : undefined;
+    const logText = logFile ? fs.readFileSync(path.join(logDir, logFile), 'utf8') : '';
+    check('Lab PC: the log says lab PC mode and nothing about a database or a host',
+      logText.includes('Lab PC mode (Student role)') && !/Database ready|Classroom host|backup/i.test(logText), logFile ?? 'no log file');
+    check('Lab PC: start-up still swept the old run folder (Run works on a lab PC, P06-15)', !fs.existsSync(oldRun) && fs.existsSync(freshRun),
+      `old ${fs.existsSync(oldRun) ? 'STILL THERE' : 'gone'}, fresh ${fs.existsSync(freshRun) ? 'kept' : 'GONE'}`);
+    await page.screenshot({ path: path.join(outDir, 'lab-pc.png') });
+    console.log(`      screenshot: ${path.join(outDir, 'lab-pc.png')}`);
     await browser.close();
   } else if (EXPECT_CLOSED) {
     await sleep(8000);   // the app needs a few seconds to start; a port that opens at all would have opened by now
@@ -623,6 +656,8 @@ try {
   check('log file written with the start-up line', logText.includes('Ad Astra starting'), logFile ? `${logFile}, ${logText.split(/\r?\n/).filter(Boolean).length} line(s)` : 'no log file');
 
   check('database created and migrated at start-up', fs.existsSync(path.join(dataFolder, 'adastra.db')) && logText.includes('Database ready'), 'adastra.db present, "Database ready" logged');
+  // Control for --lab-pc (P06-11): the teacher's PC does load SQLite, so "not loaded" on a lab PC is a real answer, not a blind check.
+  check('the teacher\'s PC (Host role) has SQLite loaded: control for the lab-PC check', loadsModule(app.pid, 'e_sqlite3.dll'), `pid ${app.pid}`);
 
   // P06-07: the classroom host starts with the teacher's app (not in visual-test mode). The log names the port; the port must
   // answer over HTTPS with the certificate the data folder kept (its connection code is the pin, D-046); the certificate file
@@ -651,6 +686,9 @@ try {
         req.on('timeout', () => { req.destroy(); resolve({ error: 'timeout' }); });
       });
       check('classroom host: plain HTTP is not answered (HTTPS only, D-046)', plain.status === undefined, plain.error ? `refused (${plain.error})` : `answered ${plain.status}`);
+      // Control for --lab-pc: the port listing by process id sees the host's port here, so "no port" on a lab PC means none.
+      const ports = listeningPorts(app.pid);
+      check('classroom host: Windows lists the host port under this process: control for the lab-PC check', ports.some((p) => p.endsWith(`:${portMatch[1]}`)), ports.join(', ') || 'none');
     }
   }
 
