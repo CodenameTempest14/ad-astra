@@ -10,6 +10,7 @@ using AdAstra.Application.Network;
 using AdAstra.Domain;
 using AdAstra.Host;
 using AdAstra.Infrastructure.Network;
+using AdAstra.LabClient;
 using Xunit;
 
 namespace AdAstra.IntegrationTests.Network;
@@ -39,6 +40,10 @@ internal sealed class HostTestServer : IAsyncDisposable
     }
 
     public HttpClient Client { get; }
+
+    /// <summary>Where a lab client reaches this host, and the code that pins its certificate (s102: for <c>HttpHostClient</c>).</summary>
+    public Uri Address => Client.BaseAddress!;
+    public string Code => ConnectionCode.For(_certificate.RawData);
     public NetworkSessionService Sessions { get; }
     public static FastHasher Hasher { get; } = new();
 

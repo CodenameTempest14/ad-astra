@@ -22,11 +22,12 @@ public enum HostCallError
 /// </summary>
 public sealed record HostCallResult<T> where T : class, IHostResponse
 {
-    private HostCallResult(T? value, HostCallError? error, string? message)
+    private HostCallResult(T? value, HostCallError? error, string? message, string? refusalCode)
     {
         Value = value;
         Error = error;
         Message = message;
+        RefusalCode = refusalCode;
     }
 
     public T? Value { get; }
@@ -35,11 +36,18 @@ public sealed record HostCallResult<T> where T : class, IHostResponse
     /// <summary>Plain-language reason for <see cref="HostCallError.Refused"/> (from the host); null otherwise.</summary>
     public string? Message { get; }
 
+    /// <summary>
+    /// The host's code word for <see cref="HostCallError.Refused"/> (<see cref="HostRefusalCodes"/>), which the lab PC acts on
+    /// (s102: for example <c>PasswordChangeRequired</c> or <c>SubmissionLimitReached</c>); null otherwise, and null when the
+    /// refusal came without the host's body.
+    /// </summary>
+    public string? RefusalCode { get; }
+
     public bool IsOk => Error is null;
 
-    public static HostCallResult<T> Ok(T value) => new(value ?? throw new ArgumentNullException(nameof(value)), null, null);
+    public static HostCallResult<T> Ok(T value) => new(value ?? throw new ArgumentNullException(nameof(value)), null, null, null);
 
-    public static HostCallResult<T> Fail(HostCallError error, string? message = null) => new(null, error, message);
+    public static HostCallResult<T> Fail(HostCallError error, string? message = null, string? refusalCode = null) => new(null, error, message, refusalCode);
 }
 
 /// <summary>

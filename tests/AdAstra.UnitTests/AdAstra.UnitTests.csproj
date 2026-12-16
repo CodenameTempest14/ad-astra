@@ -15,6 +15,7 @@
     <ProjectReference Include="..\..\src\AdAstra.Execution\AdAstra.Execution.csproj" />
     <ProjectReference Include="..\..\src\AdAstra.UI\AdAstra.UI.csproj" />
     <ProjectReference Include="..\..\src\AdAstra.Host\AdAstra.Host.csproj" />   <!-- P06: layer rule for the host (D-045) -->
+    <ProjectReference Include="..\..\src\AdAstra.LabClient\AdAstra.LabClient.csproj" />   <!-- P06-13: layer rule for the lab client (D-048) -->
     <!-- P03-03: the stand-in program the runner tests start. Built first; the tests do not call its code. -->
     <ProjectReference Include="..\AdAstra.FakeProgram\AdAstra.FakeProgram.csproj" ReferenceOutputAssembly="false" />
   </ItemGroup>

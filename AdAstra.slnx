@@ -6,6 +6,7 @@
     <Project Path="src/AdAstra.Execution/AdAstra.Execution.csproj" />
     <Project Path="src/AdAstra.Host/AdAstra.Host.csproj" />
     <Project Path="src/AdAstra.Infrastructure/AdAstra.Infrastructure.csproj" />
+    <Project Path="src/AdAstra.LabClient/AdAstra.LabClient.csproj" />
     <Project Path="src/AdAstra.UI/AdAstra.UI.csproj" />
   </Folder>
   <Folder Name="/tests/">

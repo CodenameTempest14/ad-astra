@@ -4,6 +4,7 @@ using AdAstra.Application.Accounts;
 using AdAstra.Application.Network;
 using AdAstra.Host;
 using AdAstra.Infrastructure.Network;
+using AdAstra.LabClient;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;
 

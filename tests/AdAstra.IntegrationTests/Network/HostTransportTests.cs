@@ -4,6 +4,7 @@ using System.Security.Cryptography.X509Certificates;
 using AdAstra.Application.Network;
 using AdAstra.Host;
 using AdAstra.Infrastructure.Network;
+using AdAstra.LabClient;
 using Xunit;
 
 namespace AdAstra.IntegrationTests.Network;

@@ -3,7 +3,7 @@ using System.Net.Security;
 using System.Security.Cryptography.X509Certificates;
 using AdAstra.Application.Network;
 
-namespace AdAstra.Infrastructure.Network;
+namespace AdAstra.LabClient;
 
 /// <summary>
 /// The lab client's HTTP handler (D-046): it trusts exactly one server certificate, the one whose fingerprint is

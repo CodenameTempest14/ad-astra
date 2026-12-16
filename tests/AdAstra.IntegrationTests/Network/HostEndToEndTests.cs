@@ -11,6 +11,7 @@ using AdAstra.Execution.Running;
 using AdAstra.Execution.Toolchains;
 using AdAstra.Host;
 using AdAstra.Infrastructure.Network;
+using AdAstra.LabClient;
 using AdAstra.IntegrationTests.Academic;
 using Microsoft.Extensions.Logging.Abstractions;
 using Xunit;

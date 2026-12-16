@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!-- P06-13 (D-048): the lab PC's side of the classroom network. It talks to the host over pinned HTTPS and keeps the
+       student's drafts; it never touches the database. It references Application only, and nothing it is built from knows
+       SQLite (SolutionWiringTests checks the whole reference closure). -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <RootNamespace>AdAstra.LabClient</RootNamespace>
+  </PropertyGroup>
+  <ItemGroup>
+    <InternalsVisibleTo Include="AdAstra.UnitTests" />   <!-- the answer mapping is tested with a stub handler (5xx, broken bodies) -->
+    <ProjectReference Include="..\AdAstra.Application\AdAstra.Application.csproj" />
+  </ItemGroup>
+
+</Project>

@@ -41,4 +41,52 @@ public class SolutionWiringTests
         Assert.Empty(AdAstraReferencesOf(typeof(AdAstra.Host.AssemblyMarker))
             .Except(["AdAstra.Application", "AdAstra.Domain"]));
     }
+
+    /// <summary>
+    /// Every assembly <paramref name="marker"/>'s assembly needs, directly or through others (the .NET runtime's own
+    /// <c>System.*</c> assemblies are named but not walked). Names only, so a missing file still counts as a reference.
+    /// </summary>
+    private static SortedSet<string> ReferenceClosureOf(Type marker)
+    {
+        var seen = new SortedSet<string>(StringComparer.Ordinal);
+        var queue = new Queue<System.Reflection.Assembly>([marker.Assembly]);
+        while (queue.Count > 0)
+        {
+            foreach (var name in queue.Dequeue().GetReferencedAssemblies())
+            {
+                if (!seen.Add(name.Name!) || name.Name!.StartsWith("System.", StringComparison.Ordinal) || name.Name is "System" or "netstandard" or "mscorlib")
+                    continue;
+                try { queue.Enqueue(System.Reflection.Assembly.Load(name)); }
+                catch (FileNotFoundException) { }   // named is enough: the name is already in the set
+            }
+        }
+        return seen;
+    }
+
+    private static bool IsDatabaseCode(string assembly) =>
+        assembly.Contains("Sqlite", StringComparison.OrdinalIgnoreCase) || assembly.Contains("SQLitePCL", StringComparison.OrdinalIgnoreCase)
+        || assembly == "AdAstra.Infrastructure";
+
+    /// <summary>
+    /// P06-13 / P06-11 (s102): the lab PC's client code (D-048) cannot open the database, because nothing it is built from
+    /// knows SQLite: not itself, not Application, not anything those need. Only the desktop app's composition root adds
+    /// Infrastructure, and in the Student role it registers no database (app-smoke checks the running process).
+    /// </summary>
+    [Fact]
+    public void Lab_client_references_only_application_and_domain_and_nothing_that_knows_sqlite()
+    {
+        Assert.Equal("AdAstra.LabClient", typeof(AdAstra.LabClient.AssemblyMarker).Assembly.GetName().Name);
+        Assert.Empty(AdAstraReferencesOf(typeof(AdAstra.LabClient.AssemblyMarker)).Except(["AdAstra.Application", "AdAstra.Domain"]));
+        Assert.DoesNotContain(ReferenceClosureOf(typeof(AdAstra.LabClient.AssemblyMarker)), IsDatabaseCode);
+    }
+
+    /// <summary>The walk above must be able to see SQLite at all, or the lab client's empty answer proves nothing.</summary>
+    [Fact]
+    public void The_closure_walk_finds_sqlite_behind_infrastructure()
+        => Assert.Contains(ReferenceClosureOf(typeof(AdAstra.Infrastructure.AssemblyMarker)), n => n.Contains("Sqlite", StringComparison.Ordinal));
+
+    /// <summary>The pin (D-046) belongs to the lab client, not to the database layer it must never need.</summary>
+    [Fact]
+    public void The_pinned_handler_lives_in_the_lab_client()
+        => Assert.Equal("AdAstra.LabClient", typeof(AdAstra.LabClient.PinnedHostHandler).Assembly.GetName().Name);
 }

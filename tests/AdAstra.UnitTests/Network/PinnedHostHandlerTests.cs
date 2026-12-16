@@ -1,6 +1,7 @@
 using System.Net.Security;
 using AdAstra.Application.Network;
 using AdAstra.Infrastructure.Network;
+using AdAstra.LabClient;
 using Xunit;
 
 namespace AdAstra.UnitTests.Network;
