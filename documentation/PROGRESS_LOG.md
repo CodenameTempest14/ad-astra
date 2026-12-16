@@ -1046,3 +1046,13 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems:** a real-window mutation first not applied (LF vs CRLF), caught by the all-PASS run; one duplicated smoke run.
 - **Decisions:** 11 in the Close Report (separate lab-client project, refusal code, retry/refusal mapping, strict reading, code checked at creation, Student composition, stand-in, P06-11 tick with its limit).
 - **Next steps:** s103: push question; owner question on shared lab Windows accounts (draft key); encrypted drafts, then P06-UI-01; Opus 5.5. Close Report: [s102](phase-reports/phase-06-classroom-network/sessions/2026-12-16_s102_CLOSE.md).
+
+## 2026-12-16 — P06 s103 (encrypted drafts on the lab PC)
+[P06 · Classroom Network and Host Service · 12/48 done · 0 blocked · templates 84/84 · unverified 0]
+
+- **Status:** Completed for its slices (P06-13 still open: connect screen). Auto-pilot; owner-only phase; Opus 5.5.
+- **Changes made:** owner chose the draft key scope (pooled lab Windows accounts → per-attempt key made by the host, memory only on the lab PC); `Attempts.DraftKey` + migration `AttemptDraftKey`; `AttemptResponse.DraftKey`; `LabDraftStore` (AES-256-GCM, wipe, sweep); D-048, DATABASE.md, SECURITY.md §13.
+- **Build/tests run:** red first (host 5/6, migration 2/2, store 23/23); 14 mutations killed (S10 survived first, test strengthened); build 0 warnings; `dotnet test` 2407/2407.
+- **Problems:** Start Report written late; two mutations needed retargeting (prefix slip, CS0649).
+- **Decisions:** 9 in the Close Report (key scope, base64url string, column + fill, layout, authenticated expiry, deadline exactly / 30 days, write-then-move, bad file = null, key zeroed on dispose).
+- **Next steps:** s104: P06-UI-01 `lab-connect-to-host`, then tick P06-13; Sonnet 5.5. Close Report: [s103](phase-reports/phase-06-classroom-network/sessions/2026-12-16_s103_CLOSE.md).
