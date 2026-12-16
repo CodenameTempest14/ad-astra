@@ -1056,3 +1056,13 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems:** Start Report written late; two mutations needed retargeting (prefix slip, CS0649).
 - **Decisions:** 9 in the Close Report (key scope, base64url string, column + fill, layout, authenticated expiry, deadline exactly / 30 days, write-then-move, bad file = null, key zeroed on dispose).
 - **Next steps:** s104: P06-UI-01 `lab-connect-to-host`, then tick P06-13; Sonnet 5.5. Close Report: [s103](phase-reports/phase-06-classroom-network/sessions/2026-12-16_s103_CLOSE.md).
+
+## 2026-12-16 — P06 s104 (lab PC connect screen; P06-UI-01 and P06-13 ticked)
+[P06 · Classroom Network and Host Service · 14/48 done · 0 blocked · templates 84/84 · unverified 0]
+
+- **Status:** Completed. Auto-pilot; owner-only phase; Opus 5.5 (Sonnet 5.5 advised).
+- **Changes made:** `LabConnectViewModel` + `IHostConnector` (Application/Network), `LabHostConnector` (LabClient), `LabConnectPanel` / `LabConnect` replace `LabStandIn` (template `lab-connect-to-host`); Student-role wiring with `LabDraftStore` on `<data>\drafts`, swept at lab start-up; targets 5 states × 4 themes (agent-approved); app-smoke `--lab-pc` drives the screen against a second app copy in Host role.
+- **Build/tests run:** red first (41/44 against a stub); 22 mutations (M13 equivalent; M15/M16 survived first, tests added); build 0 warnings; `dotnet test` 2455/2455; UI-GATE No Mismatch 20/20; app-smoke `--lab-pc` 14/14, app-smoke 59 PASS.
+- **Problems:** mutation runner hung on M4 (gate test without a timeout; restored and compared, timeouts added); a `%20` scratch path; the Stop hook reported a mutation; the first `--lab-pc` run read the previous try's messages.
+- **Decisions:** 10 in the Close Report (address and code in memory only, address rules, four code boxes, checks before sending, messages, template changes, connected state, drafts folder, P06-13 tick scope, host copy in app-smoke).
+- **Next steps:** s105: owner reviews s104 decisions (decision 1 is a question); P06-14 reconnect / queued submissions or P06-UI-02 status indicator; Opus 5.5 / Sonnet 5.5. Close Report: [s104](phase-reports/phase-06-classroom-network/sessions/2026-12-16_s104_CLOSE.md).
