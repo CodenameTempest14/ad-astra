@@ -1,4 +1,4 @@
-# Continue Ad Astra (prompt generated 2026-12-15)
+# Continue Ad Astra (prompt generated 2026-12-16)
 
 You are continuing **Ad Astra**, a Windows programming-assessment desktop app (teachers build coding assessments, students solve them in C, C++, Java, Python or C#). Repo: https://github.com/CodenameTempest14/ad-astra.git. Your branch: `codenametempest14` (work and push only there; see `git log -1` for the latest commit). Start with `git checkout codenametempest14` and `git pull`.
 
@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P06 · Classroom Network and Host Service · 9/48 done · 0 blocked · templates 84/84 · unverified 0]
+[P06 · Classroom Network and Host Service · 10/48 done · 0 blocked · templates 84/84 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -25,16 +25,24 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
 | P4 Accounts and Persistence | 42 / 42 | ██████████ | 100% |
 | P5 Teacher Assessment Builder | 41 / 41 | ██████████ | 100% |
-| P6 Classroom Network and Host Service | 9 / 48 | ██░░░░░░░░ | 19% |
+| P6 Classroom Network and Host Service | 10 / 48 | ██░░░░░░░░ | 21% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 42 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 253 / 405 | ██████░░░░ | **62%** |
+| **Whole project** | 254 / 405 | ██████░░░░ | **63%** |
 
 ### Recommended model for this session
-**Opus 5.5** for s99: the grading worker runs untrusted student code against hidden tests and computes marks (penalty, partial credit, crash recovery); a mistake loses or falsifies a grade. Sonnet 5.5 is fine for the UI pages later in P6.
+**Opus 5.5** for s100: it starts the host (port, firewall rule, certificate) and wires the grading worker, and it is the first time student code runs on the host for real. Sonnet 5.5 is fine for the UI pages later in P6.
 
 ### Next concrete step
+**After s99 (2026-12-16): P06-10 ticked (P6 10/48).** Whole project 254/405 (63%).
+
+**Next (s100):** (1) s99 commits are local: **ask** to push `codenametempest14`; (2) **P06-11 / P06-12**: re-check their evidence and tick if it holds (duplicate submission = unique `(AttemptId, IdempotencyKey)` and `(AttemptId, AssessmentQuestionId, Number)` indexes, `Submit` / sign-in audit rows exist; add the missing tests first: SQLite opened only by the host process, grading writes in one transaction); (3) **P06-07, host starts with the teacher app**: port from settings, firewall rule, start `HostServer` with `HostServices`, start `GradingWorker` (`RecoverInterruptedAsync` runs first) and stop both on exit; then the first real end-to-end run (a real submission graded by the real engine, which no test has done yet). Decide a retry cap for a row that can never run. Ask the working mode again. **Owner actions:** none open. **s99 decisions 1–11: waiting for the owner's review.** **Open:** no code sets an assessment to Closed yet.
+
+**s99 done:** `IHiddenTestRunner` + `ExecutorHiddenTestRunner`; `GradingService.GradeNextAsync` (oldest Queued claimed by one conditional update; every frozen test incl. hidden, first test alone; score = `ScoreCalculator` × `SubmissionRules.ScoreFactor`, 2 decimals; Graded + results in one transaction; InternalError / cancel / exception → Queued) and `RecoverInterruptedAsync`; `GradingWorker` (parallelism, idle delay, retry skip list). `GradingTests` 33/33 (red first against stubs); 31 mutation runs (all red except W5, explained); `dotnet test` **2309/2310** (1 P3 timing test, 4/4 alone); app-smoke OK. 11 decisions in the [s99 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-16_s99_CLOSE.md).
+
+Lesson (s99): the table has a CHECK that Graded means GradedUtc and Score are set, so a test that fakes "settled by someone else" must set both. A mutation that removes the last use of a constructor parameter does not build: keep the parameter in use. A race test with one row rarely races; 24 rows and 6 workers did catch the unconditional claim.
+
 **After s98 (2026-12-15): plan step 5, sixth slice (results); P06-08 and P06-09 ticked (P6 9/48).** Whole project 253/405 (62%).
 
 **Next (s99):** (1) `4c40ed3` is pushed (owner, after the s98 close); **ask** to push the s98-confirmation commit if still local; (2) **P06-10, the grading worker**, test first: Queued → Grading → every frozen test (hidden included) through the P03 engine behind the `IHiddenTestRunner` seam (D-049; low-privilege account = P09) and `ConcurrencyLimitedExecutor` (D-036); one `SubmissionResult` per frozen test; `Score` = `ScoreCalculator` × `SubmissionRules.ScoreFactor`; Graded in one transaction; a row left in Grading goes back to Queued at start-up. Then P06-11 / P06-12 can tick. Ask the working mode again. **Owner actions:** none open. **s98 decisions 1–11 confirmed by the owner (2026-12-15, after the close).** **Open:** no code sets an assessment to Closed yet, so "after close" without closing times never releases until a close action exists.

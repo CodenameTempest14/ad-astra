@@ -33,3 +33,8 @@ socket code (D-045..D-049).
   window", shared by `MyAssessmentsService` and `AttemptService` so they cannot disagree.
 - `StudentProjection` — the one way stored assessment rows become what a student receives: frozen copy
   only, tests through `TestCaseVisibility.ForStudent` (hidden tests only counted), no reference solution.
+- `GradingService` / `GradingWorker` / `IHiddenTestRunner` (s99, P06-10) — the host's submission queue. `GradeNextAsync` takes
+  the oldest Queued row (one conditional update, so two workers never share one), runs the student's code against every
+  frozen test (hidden included) through `IHiddenTestRunner`, and writes Graded + score + one result row per test in one
+  transaction. Ad Astra's own failures put the row back to Queued; `RecoverInterruptedAsync` does the same for rows a crash
+  left in Grading. `GradingWorker` is the loop (parallelism, idle delay, retry skip list). Not started by the host yet (P06-07).

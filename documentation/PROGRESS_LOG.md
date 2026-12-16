@@ -1008,3 +1008,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems:** two `QuestionResult` types (P05 bank, P06 contract): alias in tests, rename left for P08.
 - **Decisions:** 11 in the Close Report (owner reviews).
 - **Next steps:** s99: push question; grading worker (P06-10), test first, Opus 5.5. Close Report: [s98](phase-reports/phase-06-classroom-network/sessions/2026-12-15_s98_CLOSE.md).
+
+## 2026-12-16 — P06 s99: grading service and worker
+[P06 · Classroom Network and Host Service · 10/48 done · 0 blocked · templates 84/84 · unverified 0]
+
+- **Status:** Completed (**P06-10 ticked**, P6 10/48). Auto-pilot; owner-only phase. Ran on Sonnet 5.5 (Opus 5.5 was advised; owner chose to start).
+- **Changes made:** `GradingService` (claim, grade against every frozen test incl. hidden, penalty, one transaction, requeue on Ad Astra's own failure, recovery at start-up), `IHiddenTestRunner` seam, `GradingWorker` loop. Not wired into a running host (P06-07).
+- **Build/tests run:** red first (23/23 service, 5/5 worker against stubs); 31 mutation runs (all red but W5, explained; M3, M6, M17 survived first and got tests); build 0 warnings; `dotnet test` 2309/2310 (1 P3 timing test, 4/4 alone); app-smoke OK. No real-engine end-to-end run.
+- **Problems:** a CHECK constraint on Submissions (Graded needs GradedUtc and Score) broke my first "settled elsewhere" tests (test mistake).
+- **Decisions:** 11 in the Close Report (owner reviews).
+- **Next steps:** s100: push question; P06-11 / P06-12 evidence; host start-up (P06-07) with the worker; Opus 5.5. Close Report: [s99](phase-reports/phase-06-classroom-network/sessions/2026-12-16_s99_CLOSE.md).
+
