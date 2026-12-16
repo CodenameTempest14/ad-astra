@@ -571,6 +571,20 @@ public sealed class AttemptServiceTests : IDisposable
     }
 
     [Fact]
+    public async Task A_failed_audit_write_takes_the_new_attempt_back_with_it()
+    {
+        var lab = await PublishedAsync();
+        Window(lab, _ids.Section);
+        using (var db = _bed.Factory.Create())
+            db.Database.ExecuteSqlRaw("CREATE TRIGGER no_start_audit BEFORE INSERT ON AuditEvents WHEN NEW.Action = 'StartAttempt' BEGIN SELECT RAISE(ABORT, 'audit write refused'); END;");
+
+        await Assert.ThrowsAnyAsync<Exception>(() => _svc.StartAsync(_student, lab));
+
+        Assert.Empty(Attempts());                                    // no attempt without its audit row, so no half-started exam
+        Assert.Equal(0, AuditRows(AttemptService.StartAction));
+    }
+
+    [Fact]
     public async Task A_guard_refusal_writes_one_refused_audit_row()
     {
         var lab = await PublishedAsync();

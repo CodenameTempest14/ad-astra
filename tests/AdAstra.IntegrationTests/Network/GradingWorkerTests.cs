@@ -104,7 +104,16 @@ public sealed partial class GradingTests
         var (attempt, row) = await StartedAsync([("a", "a", false, 1m)]);
         var ids = new List<long>();
         for (var i = 0; i < 6; i++) ids.Add(await QueueAsync(attempt, row));
-        _runner.Pause = () => Task.Delay(60);
+        // each run waits until a second one is in flight (or 5 s), so the check does not depend on how busy the machine is
+        var two = new TaskCompletionSource();
+        var waiting = 0;
+        _runner.Pause = async () =>
+        {
+            if (Interlocked.Increment(ref waiting) >= 2) two.TrySetResult();
+            await Task.WhenAny(two.Task, Task.Delay(5000));
+            await Task.Delay(300);                               // long enough for a third loop, if there were one, to join in
+            Interlocked.Decrement(ref waiting);
+        };
         var (run, cts) = await StartWorkerAsync(Worker(parallelism: 2));
 
         Assert.True(await WaitAsync(() => ids.All(i => Row(i).Status == SubmissionStatus.Graded)));

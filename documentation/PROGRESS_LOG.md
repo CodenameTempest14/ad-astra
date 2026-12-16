@@ -1019,3 +1019,13 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 11 in the Close Report (owner reviews).
 - **Next steps:** s100: push question; P06-11 / P06-12 evidence; host start-up (P06-07) with the worker; Opus 5.5. Close Report: [s99](phase-reports/phase-06-classroom-network/sessions/2026-12-16_s99_CLOSE.md).
 
+## 2026-12-16 — P06 s100: audit events and atomicity checks
+[P06 · Classroom Network and Host Service · 11/48 done · 0 blocked · templates 84/84 · unverified 0]
+
+- **Status:** Completed (**P06-12 ticked**, P6 11/48; **P06-11 left open**: "only the host process" has nothing to test until lab-PC mode, P06-13). Auto-pilot; owner-only phase; Sonnet 5.5.
+- **Changes made:** `SubmissionGraded` audit row in the grading transaction; atomicity tests (submit, start attempt, grading) using a database trigger; the parallelism worker test made load-independent.
+- **Build/tests run:** audit row red first (2/3); atomicity tests proven by mutation (they held already); 7 + 2 mutation runs, all red in the end; build 0 warnings; `dotnet test` 2315/2315; app-smoke OK.
+- **Problems:** my s99 parallelism test failed once under load (fixed-sleep assumption); one test-data slip (2.50 vs 5.00).
+- **Decisions:** 5 in the Close Report, plus one question for the owner (P06-11).
+- **Next steps:** s101: push question; P06-11 answer; P06-07 host start-up with the worker; Opus 5.5. Close Report: [s100](phase-reports/phase-06-classroom-network/sessions/2026-12-16_s100_CLOSE.md).
+

@@ -246,6 +246,52 @@ public sealed partial class GradingTests : IDisposable
         Assert.Equal(0.13m, Row(second).Score);
     }
 
+    private List<AuditEvent> Audit(string action) { using var db = _bed.Factory.Create(); return db.AuditEvents.AsNoTracking().Where(e => e.Action == action).OrderBy(e => e.Id).ToList(); }
+
+    [Fact]
+    public async Task A_graded_submission_leaves_one_audit_row_with_its_mark_and_nothing_secret()
+    {
+        var (attempt, row) = await StartedAsync([("a", "a", false, 1m), ("SENTINEL-HIDDEN", "SENTINEL-HIDDEN", true, 1m)], penalty: 50m);
+        await QueueAsync(attempt, row, "SENTINEL-CODE");
+        var second = await QueueAsync(attempt, row, "SENTINEL-CODE");
+        await _svc.GradeNextAsync(ct: TestContext.Current.CancellationToken);
+        _bed.Clock.Advance(TimeSpan.FromMinutes(1));
+        await _svc.GradeNextAsync(ct: TestContext.Current.CancellationToken);
+
+        var rows = Audit("SubmissionGraded");
+        Assert.Equal(2, rows.Count);
+        var audit = rows[1];
+        Assert.Equal(((long?)null, AuditOutcome.Succeeded, "Submission", second.ToString(System.Globalization.CultureInfo.InvariantCulture), _bed.Clock.GetUtcNow().UtcDateTime),
+            (audit.ActorUserId, audit.Outcome, audit.TargetType, audit.TargetId, audit.OccurredUtc));
+        Assert.Equal($"attempt {attempt}, number 2, score 5.00", audit.Details);
+        Assert.DoesNotContain("SENTINEL", string.Join('|', rows.Select(r => r.Details + r.TargetId)));
+    }
+
+    [Fact]
+    public async Task A_submission_that_is_put_back_in_the_queue_leaves_no_audit_row()
+    {
+        var (attempt, row) = await StartedAsync(Two);
+        await QueueAsync(attempt, row);
+        _runner.Answer = _ => ExecutionResult.Internal("x");
+        await _svc.GradeNextAsync(ct: TestContext.Current.CancellationToken);
+        Assert.Empty(Audit("SubmissionGraded"));
+    }
+
+    [Fact]
+    public async Task A_failed_audit_write_leaves_the_submission_queued_with_no_results()
+    {
+        var (attempt, row) = await StartedAsync(Two);
+        var sub = await QueueAsync(attempt, row);
+        using (var db = _bed.Factory.Create())
+            db.Database.ExecuteSqlRaw("CREATE TRIGGER no_graded_audit BEFORE INSERT ON AuditEvents WHEN NEW.Action = 'SubmissionGraded' BEGIN SELECT RAISE(ABORT, 'audit write refused'); END;");
+
+        var (outcome, _) = await _svc.GradeNextAsync(ct: TestContext.Current.CancellationToken);
+
+        Assert.Equal(GradeOutcome.Requeued, outcome);
+        Assert.Equal((SubmissionStatus.Queued, (decimal?)null, (DateTime?)null), (Row(sub).Status, Row(sub).Score, Row(sub).GradedUtc));
+        Assert.Empty(Results(sub));
+    }
+
     [Fact]
     public async Task The_oldest_queued_submission_goes_first()
     {

@@ -38,3 +38,4 @@ socket code (D-045..D-049).
   frozen test (hidden included) through `IHiddenTestRunner`, and writes Graded + score + one result row per test in one
   transaction. Ad Astra's own failures put the row back to Queued; `RecoverInterruptedAsync` does the same for rows a crash
   left in Grading. `GradingWorker` is the loop (parallelism, idle delay, retry skip list). Not started by the host yet (P06-07).
+  Grading also writes one `SubmissionGraded` audit row (actor = the host; attempt, number and mark only) in the same transaction (s100, P06-12).

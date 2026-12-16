@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P06 · Classroom Network and Host Service · 10/48 done · 0 blocked · templates 84/84 · unverified 0]
+[P06 · Classroom Network and Host Service · 11/48 done · 0 blocked · templates 84/84 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -25,16 +25,26 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
 | P4 Accounts and Persistence | 42 / 42 | ██████████ | 100% |
 | P5 Teacher Assessment Builder | 41 / 41 | ██████████ | 100% |
-| P6 Classroom Network and Host Service | 10 / 48 | ██░░░░░░░░ | 21% |
+| P6 Classroom Network and Host Service | 11 / 48 | ██░░░░░░░░ | 23% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 42 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 254 / 405 | ██████░░░░ | **63%** |
+| **Whole project** | 255 / 405 | ██████░░░░ | **63%** |
 
 ### Recommended model for this session
-**Opus 5.5** for s100: it starts the host (port, firewall rule, certificate) and wires the grading worker, and it is the first time student code runs on the host for real. Sonnet 5.5 is fine for the UI pages later in P6.
+**Opus 5.5** for s101: P06-07 starts the host (port, firewall rule, certificate), wires the grading worker and runs student code on the host for real. Sonnet 5.5 is fine for the UI pages later in P6.
 
 ### Next concrete step
+**After s100 (2026-12-16): P06-12 ticked (P6 11/48); P06-11 left open.** Whole project 255/405 (63%). `5357ce5` (s99) is pushed (owner); the s100 commit is local: **ask** to push `codenametempest14`.
+
+**Next (s101):** (1) **ask** to push the s100 commit; (2) the owner's answer to the P06-11 question (below); (3) **P06-07, host starts with the teacher app**: port from settings, firewall rule, start `HostServer` with `HostServices`, start `GradingWorker` (`RecoverInterruptedAsync` first) and stop both on exit; then the first real end-to-end run (a real submission graded by the real engine; no test has done that). Decide a retry cap for a row that can never run (it is retried every 30 s forever, s99). Ask the working mode again. **Owner actions:** answer the P06-11 question. **s99 and s100 decisions: waiting for the owner's review.** **Open:** no code sets an assessment to Closed yet.
+
+**P06-11 question (owner):** "SQLite accessed only by the host process" has nothing to test until lab-PC mode exists (P06-13). (a) wait and prove it there (the student role registers no database; the client assembly has no SQLite reference), keeping P06-11 open until then (recommended), or (b) a process-exclusive lock on the database file now (new behaviour; touches start-up and backup/restore).
+
+**s100 done:** `SubmissionGraded` audit row in the grading transaction (actor = the host; attempt, number, mark only); atomicity tests with a database trigger for submit, start attempt and grading; the parallelism test no longer depends on machine load. 7 + 2 mutation runs, all red in the end (one loop too many survived first). `dotnet test` **2315/2315**; app-smoke OK. 5 decisions in the [s100 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-16_s100_CLOSE.md).
+
+Lesson (s100): a test of a property that already holds cannot be seen red; prove it by mutating the code that provides it (here: an early commit). A fixed sleep in a concurrency test is a load-dependent test: wait for the condition (two runs in flight), then linger long enough for an extra worker to show up. A `Max` check needs a lingering step, or an extra worker looks the same as none.
+
 **After s99 (2026-12-16): P06-10 ticked (P6 10/48).** Whole project 254/405 (63%).
 
 **Next (s100):** (1) s99 commits are local: **ask** to push `codenametempest14`; (2) **P06-11 / P06-12**: re-check their evidence and tick if it holds (duplicate submission = unique `(AttemptId, IdempotencyKey)` and `(AttemptId, AssessmentQuestionId, Number)` indexes, `Submit` / sign-in audit rows exist; add the missing tests first: SQLite opened only by the host process, grading writes in one transaction); (3) **P06-07, host starts with the teacher app**: port from settings, firewall rule, start `HostServer` with `HostServices`, start `GradingWorker` (`RecoverInterruptedAsync` runs first) and stop both on exit; then the first real end-to-end run (a real submission graded by the real engine, which no test has done yet). Decide a retry cap for a row that can never run. Ask the working mode again. **Owner actions:** none open. **s99 decisions 1–11: waiting for the owner's review.** **Open:** no code sets an assessment to Closed yet.

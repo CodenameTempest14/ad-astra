@@ -48,10 +48,13 @@ public enum GradeOutcome
 /// graded and the row goes back to Queued; the caller decides when to try again (the skip set).</item>
 /// <item>A row left in Grading by a crash goes back to Queued at start-up (<see cref="RecoverInterruptedAsync"/>).</item>
 /// </list>
-/// Nothing here writes an audit row (P06-12 decides which events are audited) or logs code, input or output.
+/// One <c>SubmissionGraded</c> audit row (actor null: the host) is written in the same transaction as the mark; it holds the attempt, the
+/// number and the mark only. Nothing here logs code, input or output.
 /// </summary>
 public sealed class GradingService(IAppDbContextFactory factory, IHiddenTestRunner runner, TimeProvider clock, ILogger<GradingService> log)
 {
+    public const string GradedAction = "SubmissionGraded";
+
     private const int ClaimRounds = 10;
 
     /// <summary>Puts every Grading row back to Queued. Call once at host start-up, before the worker's first round. Returns how many.</summary>
@@ -122,7 +125,7 @@ public sealed class GradingService(IAppDbContextFactory factory, IHiddenTestRunn
 
     private sealed record Test(long Id, string Input, string ExpectedOutput, string ComparisonKind, double AbsoluteTolerance, double RelativeTolerance, decimal Weight);
 
-    private sealed record Job(long SubmissionId, int Number, string Code, string Language, ScoringMode Mode, decimal Points, decimal Penalty, IReadOnlyList<Test> Tests);
+    private sealed record Job(long SubmissionId, long AttemptId, int Number, string Code, string Language, ScoringMode Mode, decimal Points, decimal Penalty, IReadOnlyList<Test> Tests);
 
     private async Task<Job?> LoadAsync(long id)
     {
@@ -136,7 +139,7 @@ public sealed class GradingService(IAppDbContextFactory factory, IHiddenTestRunn
         var tests = await db.AssessmentTestCases.AsNoTracking().Where(t => t.AssessmentQuestionId == row.Id).OrderBy(t => t.Position)
             .Select(t => new Test(t.Id, t.Input, t.ExpectedOutput, t.ComparisonKind, t.AbsoluteTolerance, t.RelativeTolerance, t.Weight)).ToListAsync();
         var mode = Enum.TryParse<ScoringMode>(row.FrozenScoringMode, out var m) && Enum.IsDefined(m) ? m : ScoringMode.PartialCredit;
-        return new Job(s.Id, s.Number, s.Code, row.FrozenLanguage ?? "", mode, row.Points, penalty, tests);
+        return new Job(s.Id, s.AttemptId, s.Number, s.Code, row.FrozenLanguage ?? "", mode, row.Points, penalty, tests);
     }
 
     // ---- run -------------------------------------------------------------------------------------------------
@@ -199,6 +202,17 @@ public sealed class GradingService(IAppDbContextFactory factory, IHiddenTestRunn
             Outcome = results[i].Outcome.ToString(),
             Verdict = verdicts[i].ToString(),
         }));
+        // The mark is the only result in the row: no code, no output, no per-test or hidden-test detail (D-049).
+        db.AuditEvents.Add(new AuditEvent
+        {
+            OccurredUtc = clock.GetUtcNow().UtcDateTime,
+            ActorUserId = null,                       // the host itself, not a person
+            Action = GradedAction,
+            TargetType = "Submission",
+            TargetId = job.SubmissionId.ToString(System.Globalization.CultureInfo.InvariantCulture),
+            Outcome = AuditOutcome.Succeeded,
+            Details = string.Create(System.Globalization.CultureInfo.InvariantCulture, $"attempt {job.AttemptId}, number {job.Number}, score {score:F2}"),
+        });
         await db.SaveChangesAsync();
         await transaction.CommitAsync();
         return true;

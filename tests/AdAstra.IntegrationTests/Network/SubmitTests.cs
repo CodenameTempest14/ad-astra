@@ -599,6 +599,20 @@ public sealed class SubmitTests : IDisposable
     }
 
     [Fact]
+    public async Task A_failed_audit_write_takes_the_submission_back_with_it()
+    {
+        var lab = await PublishedAsync();
+        var attempt = await StartedAsync(lab);
+        using (var db = _bed.Factory.Create())
+            db.Database.ExecuteSqlRaw("CREATE TRIGGER no_submit_audit BEFORE INSERT ON AuditEvents WHEN NEW.Action = 'Submit' BEGIN SELECT RAISE(ABORT, 'audit write refused'); END;");
+
+        await Assert.ThrowsAnyAsync<Exception>(() => _svc.SubmitAsync(_student, new SubmitRequest(attempt.AttemptId, 1, "print(1)", Guid.NewGuid())));
+
+        Assert.Empty(Submissions());                                 // the row and its audit row are kept together or not at all
+        Assert.Empty(Audit(AttemptService.SubmitAction));
+    }
+
+    [Fact]
     public async Task Submissions_sent_at_the_same_time_get_different_numbers()
     {
         var lab = await PublishedAsync();
