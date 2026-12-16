@@ -32,9 +32,17 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | **Whole project** | 255 / 405 | ██████░░░░ | **63%** |
 
 ### Recommended model for this session
-**Opus 5.5** for s101: P06-07 starts the host (port, firewall rule, certificate), wires the grading worker and runs student code on the host for real. Sonnet 5.5 is fine for the UI pages later in P6.
+**Opus 5.5** for s102: P06-13 is the lab-PC mode (a Student role that registers no database), an architecture change that also settles P06-11. Sonnet 5.5 is fine for the UI pages later in P6.
 
 ### Next concrete step
+**After s101 (2026-12-16): the host starts with the teacher app; P06-07 NOT ticked (P6 11/48).** Whole project 255/405 (63%). Nothing from s101 is pushed yet.
+
+**Next (s102):** (1) **ask** to push `codenametempest14` (the s101 commit); (2) **owner actions:** run `tools\host-firewall.ps1` elevated if wanted (then `-Action Show`), answer "is 47443 fine?", review s99–s101 decisions; P06-07 ticks when the firewall rule is shown working; (3) **P06-13 lab-PC mode:** the Student role registers no database, no admin pages, and the client assembly has no SQLite reference (test it; this also settles P06-11); the lab client over `IHostClient` and `PinnedHostHandler`; (4) **open:** stop the host before a backup restore (D-045; nothing does it yet); no code sets an assessment to Closed. Ask the working mode again.
+
+**s101 done:** `HostPort` setting; `HostCertificateStore` (DPAPI); `HostRuntime` (server + grading worker as one); `HostFirewall` command + `tools/host-firewall.ps1`; retry backoff 30 s to 5 min; wiring in `App.xaml.cs`; first real end-to-end run (`HostEndToEndTests`: real Python, pinned HTTPS, 6.67 then 10.00); app-smoke checks the real host (listening, HTTPS ping, plain HTTP refused). `dotnet test` **2347/2347**; app-smoke OK. 9 decisions in the [s101 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-16_s101_CLOSE.md).
+
+Lesson (s101): a mutation can make a test wait for ever instead of fail: give a stop/wait test its own timeout so a kill is a red result, not a hang (a hung runner leaves the mutation in the source: restore from the backup). A key loaded from PKCS#12 cannot be exported: keep the bytes from creation. A test that passes first time against a real engine still needs a mutation (here: worker made a no-op).
+
 **After s100 (2026-12-16): P06-12 ticked (P6 11/48); P06-11 left open.** Whole project 255/405 (63%). `5357ce5` (s99) is pushed (owner); `c7f9686` (s100) is pushed (owner, after the s100 close).
 
 **Next (s101):** (1) nothing to push; (2) **owner chose (a) for P06-11 (2026-12-16): prove "only the host process" in P06-13, keep P06-11 open until then**; (3) **P06-07, host starts with the teacher app**: port from settings, firewall rule, start `HostServer` with `HostServices`, start `GradingWorker` (`RecoverInterruptedAsync` first) and stop both on exit; then the first real end-to-end run (a real submission graded by the real engine; no test has done that). Decide a retry cap for a row that can never run (it is retried every 30 s forever, s99). Ask the working mode again. **Owner actions:** answer the P06-11 question. **s99 and s100 decisions: waiting for the owner's review.** **Open:** no code sets an assessment to Closed yet.

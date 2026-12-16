@@ -16,8 +16,60 @@ public partial class App : System.Windows.Application
     /// <summary>The composition root: every service the app uses is registered here (dependency injection).</summary>
     public IServiceProvider Services { get; private set; } = null!;
 
+    private Task? _hostStart;
+    private AdAstra.Host.HostRuntime? _host;
+    private System.Security.Cryptography.X509Certificates.X509Certificate2? _hostCertificate;
+
+    /// <summary>
+    /// P06-07: the host's certificate (made once, kept DPAPI-protected), then the HTTPS server and the grading worker as one
+    /// <see cref="AdAstra.Host.HostRuntime"/>, listening on every address of this PC (the lab PCs reach it by the PC's address and
+    /// the connection code). A busy port or an unreadable certificate is a problem for the teacher to read, not a crash.
+    /// </summary>
+    private async Task StartHostAsync(AppPaths paths, AppSettings settings, ILogger log)
+    {
+        var status = Services.GetRequiredService<AdAstra.Application.Network.HostStatus>();
+        try
+        {
+            var found = new AdAstra.Infrastructure.Network.HostCertificateStore(paths.HostCertificateFile, Environment.MachineName, TimeProvider.System).LoadOrCreate();
+            if (found.Certificate is null)
+            {
+                status.Problem = found.Problem;
+                log.LogError("Classroom host not started: {Problem}", found.Problem);
+                return;
+            }
+            _hostCertificate = found.Certificate;
+            status.ConnectionCode = AdAstra.Application.Network.ConnectionCode.For(found.Certificate.RawData);
+            if (found.Created) log.LogInformation("A new host certificate was made, so the connection code is new: lab PCs must type the new code.");
+
+            var started = await AdAstra.Host.HostRuntime.StartAsync(found.Certificate, System.Net.IPAddress.Any, settings.HostPort,
+                Services.GetRequiredService<AdAstra.Host.HostServices>(), Services.GetRequiredService<AdAstra.Application.Network.GradingWorker>().RunAsync,
+                Services.GetRequiredService<ILogger<AdAstra.Host.HostRuntime>>(), TimeSpan.FromSeconds(10), CancellationToken.None);
+            if (started.Runtime is null)
+            {
+                status.Problem = started.Problem;
+                log.LogError("Classroom host not started: {Problem}", started.Problem);
+                return;
+            }
+            _host = started.Runtime;
+            status.Port = _host.Port;
+            status.Running = true;
+            log.LogInformation("Classroom host listening on port {Port}. If lab PCs cannot connect, allow the port in Windows Firewall (as administrator): {Command}",
+                _host.Port, AdAstra.Application.Network.HostFirewall.AddRuleCommand(_host.Port));
+        }
+        catch (Exception ex)
+        {
+            status.Problem = "The classroom host could not start. See the log for details.";
+            log.LogError(ex, "Classroom host not started");
+        }
+    }
+
     protected override void OnExit(System.Windows.ExitEventArgs e)
     {
+        // P06-07: close the door and stop grading before anything else goes away (a run in flight is cut short; its row goes back to Queued).
+        // Task.Run: this thread is the window's; the host's stop must not wait for it.
+        try { Task.Run(async () => { if (_hostStart is not null) await _hostStart; if (_host is not null) await _host.DisposeAsync(); }).Wait(TimeSpan.FromSeconds(20)); }
+        catch (Exception ex) { Services?.GetService<ILogger<App>>()?.LogWarning(ex, "The classroom host did not stop cleanly"); }
+        _hostCertificate?.Dispose();
         // Services is still null when start-up stopped early (for example a bad --cdp-port): nothing to log or dispose then.
         Services?.GetService<ILogger<App>>()?.LogInformation("Ad Astra exiting with code {ExitCode}", e.ApplicationExitCode);
         (Services as IDisposable)?.Dispose();           // flushes the log file
@@ -93,6 +145,16 @@ public partial class App : System.Windows.Application
         services.AddSingleton<AdAstra.Application.Import.IClassListFileReader, AdAstra.Infrastructure.Import.ClassListFileReader>();   // P04-F02, D-039 (.csv / .xlsx, stateless)
         services.AddSingleton<AdAstra.Application.Import.ClassListImportService>();   // P04-F02, F-ADM-03 (stateless; one context per call)
         services.AddSingleton<AdAstra.Application.Accounts.AuthenticationService>();   // P04-03 (stateless; one context per call)
+        // The classroom host (P06, D-045): the student API and the grading worker run inside this process, on this PC's one database.
+        services.AddSingleton<AdAstra.Application.Network.NetworkSessionService>();
+        services.AddSingleton<AdAstra.Application.Network.MyAssessmentsService>();
+        services.AddSingleton<AdAstra.Application.Network.AttemptService>();
+        services.AddSingleton<AdAstra.Application.Network.IHiddenTestRunner, AdAstra.Application.Network.ExecutorHiddenTestRunner>();   // the ONE shared executor (D-036); low-privilege account = P09 (D-035)
+        services.AddSingleton<AdAstra.Application.Network.GradingService>();
+        services.AddSingleton(AdAstra.Application.Network.GradingWorkerOptions.Default);
+        services.AddSingleton<AdAstra.Application.Network.GradingWorker>();
+        services.AddSingleton<AdAstra.Application.Network.HostStatus>();
+        services.AddSingleton<AdAstra.Host.HostServices>();
         services.AddTransient<AdAstra.Application.Accounts.LoginViewModel>();           // P04-UI-02 (one per visit to /login)
         services.AddTransient<AdAstra.Application.Accounts.FirstRunViewModel>();        // P04-UI-02b (one per visit to /first-run)
         services.AddTransient<AdAstra.Application.Accounts.ChangePasswordViewModel>();     // P04-UI-03 (one per shell layout; the typed passwords never outlive it)
@@ -131,6 +193,9 @@ public partial class App : System.Windows.Application
         {
             // P04-F04: only on a database that opened, and never in visual-test mode (frozen clock; the passes need a fixed list).
             Services.GetRequiredService<AdAstra.Application.Backup.ScheduledBackupRunner>().Start();
+            // P06-07: the classroom host starts with the teacher's app, only in Host role, only on a database that opened, and never
+            // in visual-test mode (no port and no grading in the screenshot passes). It never stops the app: a problem is logged and kept in HostStatus.
+            if (settings.Settings.Role == AppRole.Host) _hostStart = StartHostAsync(paths, settings.Settings, log);
         }
         if (!visualTest.Enabled) _ = DetectToolchainsAsync(Services.GetRequiredService<AdAstra.Execution.Languages.LanguageExecutor>(), log);
 

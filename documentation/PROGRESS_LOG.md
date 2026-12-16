@@ -1029,3 +1029,10 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 5 in the Close Report, plus one question for the owner (P06-11).
 - **Next steps:** s101: push question; P06-11 answer; P06-07 host start-up with the worker; Opus 5.5. Close Report: [s100](phase-reports/phase-06-classroom-network/sessions/2026-12-16_s100_CLOSE.md).
 
+## 2026-12-16 — P06 s101 (host starts with the teacher app)
+- **Done:** `HostPort` setting; `HostCertificateStore` (DPAPI, made once, unreadable = reported never replaced); `HostRuntime` (server + grading worker, busy port reported, stop with grace); `HostFirewall` command + `tools/host-firewall.ps1` (owner, elevated); retry backoff 30 s to 5 min; wiring in `App.xaml.cs`; first real end-to-end run (real Python over pinned HTTPS); app-smoke checks the real host. P06-07 NOT ticked (firewall rule not applied or reached from a second PC).
+- **Verified:** `dotnet test` 2347/2347; app-smoke OK; 25+ mutations red; new tests red first (stubs) or proven by mutation.
+- **Not shown:** firewall rule from a second PC; host stopped before a restore; DPAPI with a changed Windows user.
+- **Problems:** unexportable key (split creation); a mutation made a test hang (test now has a timeout).
+- **Decisions:** 9 in the Close Report (port 47443, certificate never replaced, firewall by script, bind all addresses, start rules, order, backoff, new package, same Windows account until P09).
+- **Next steps:** s102: push question; firewall script and port question to the owner; P06-13 lab-PC mode; Opus 5.5. Close Report: [s101](phase-reports/phase-06-classroom-network/sessions/2026-12-16_s101_CLOSE.md).

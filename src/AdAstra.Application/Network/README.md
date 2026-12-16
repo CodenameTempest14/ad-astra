@@ -13,6 +13,8 @@ socket code (D-045..D-049).
   gives the student's own results: per question the latest graded submission, visible passes, hidden tests only
   counted; score and hidden passes only once `FeedbackRules.MayShow` allows (after close = Closed or everyone's
   last end passed); `NotFound` only.
+- `HostFirewall` (s101) — builds the exact `netsh` command for the one firewall rule (TCP, one port, local subnet, private and domain only); the app is not elevated, so it only shows it. `HostStatus` — what the host is doing (running, port, connection code, problem) for the screens that will show it.
+- `GradingWorker` backs off a row it could not run: `RetryAfter`, doubled each time up to `MaxRetryAfter` (30 s to 5 min), never given up (s101).
 - `ConnectionCode` — the code a lab PC types to trust the host: the first 80 bits of the SHA-256 of the host
   certificate, in Crockford base32 (`XXXX-XXXX-XXXX-XXXX`). The client accepts a server only on an exact match.
 - `HostContracts` — the requests a lab PC sends and the responses the host sends back. Every response

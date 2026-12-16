@@ -21,6 +21,15 @@ public sealed record AppSettings
     /// Phase 6 is a teacher's PC.
     /// </summary>
     public AppRole Role { get; init; } = AppRole.Host;
+
+    /// <summary>The port the classroom host listens on (P06-07). Lab PCs type it with the host's address.</summary>
+    public const int DefaultHostPort = 47443;
+
+    /// <summary>
+    /// The TCP port of the host's HTTPS server. 1024 to 65535; a value outside it makes the settings file "broken"
+    /// (kept aside, defaults used), because a silently changed port would leave every lab PC knocking on the wrong door.
+    /// </summary>
+    public int HostPort { get; init; } = DefaultHostPort;
 }
 
 /// <summary>The part one Ad Astra install plays in the classroom (D-048). Saved as text in settings.json.</summary>

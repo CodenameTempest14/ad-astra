@@ -222,10 +222,11 @@ public sealed class GradingService(IAppDbContextFactory factory, IHiddenTestRunn
 /// <summary>How the worker paces itself.</summary>
 /// <param name="Parallelism">How many submissions are graded at once (each runs its tests side by side; the shared executor still limits what is inside the engine, D-036).</param>
 /// <param name="IdleDelay">How long to wait when the queue is empty.</param>
-/// <param name="RetryAfter">How long a row that could not be run waits before it is tried again.</param>
-public sealed record GradingWorkerOptions(int Parallelism, TimeSpan IdleDelay, TimeSpan RetryAfter)
+/// <param name="RetryAfter">How long a row that could not be run waits before it is tried again the first time.</param>
+/// <param name="MaxRetryAfter">The longest a row waits: each failed try doubles the wait up to this. Null = no growth (always <paramref name="RetryAfter"/>). A row is never given up on: a student's submission must not be lost because the compiler was missing for an hour.</param>
+public sealed record GradingWorkerOptions(int Parallelism, TimeSpan IdleDelay, TimeSpan RetryAfter, TimeSpan? MaxRetryAfter = null)
 {
-    public static GradingWorkerOptions Default { get; } = new(Math.Max(2, Environment.ProcessorCount / 2), TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(30));
+    public static GradingWorkerOptions Default { get; } = new(Math.Max(2, Environment.ProcessorCount / 2), TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(30), TimeSpan.FromMinutes(5));
 }
 
 /// <summary>
@@ -238,6 +239,7 @@ public sealed record GradingWorkerOptions(int Parallelism, TimeSpan IdleDelay, T
 public sealed class GradingWorker(GradingService grading, GradingWorkerOptions options, TimeProvider clock, ILogger<GradingWorker> log)
 {
     private readonly System.Collections.Concurrent.ConcurrentDictionary<long, DateTimeOffset> _retryAt = new();
+    private readonly System.Collections.Concurrent.ConcurrentDictionary<long, int> _failures = new();
 
     public async Task RunAsync(CancellationToken ct)
     {
@@ -254,6 +256,15 @@ public sealed class GradingWorker(GradingService grading, GradingWorkerOptions o
         }
     }
 
+    /// <summary>How long a row waits after its <paramref name="failures"/>-th failed try: the first wait, doubled each time, never over the cap.</summary>
+    public static TimeSpan RetryDelay(GradingWorkerOptions options, int failures)
+    {
+        var cap = options.MaxRetryAfter ?? options.RetryAfter;
+        var delay = options.RetryAfter;
+        for (var i = 1; i < failures && delay < cap; i++) delay += delay;
+        return delay < cap ? delay : cap;
+    }
+
     private async Task LoopAsync(CancellationToken ct)
     {
         while (!ct.IsCancellationRequested)
@@ -268,10 +279,12 @@ public sealed class GradingWorker(GradingService grading, GradingWorkerOptions o
                 {
                     case GradeOutcome.Graded:
                         _retryAt.TryRemove(id!.Value, out _);
+                        _failures.TryRemove(id.Value, out _);
                         wait = false;
                         break;
                     case GradeOutcome.Requeued:
-                        _retryAt[id!.Value] = clock.GetUtcNow() + options.RetryAfter;
+                        var failures = _failures.AddOrUpdate(id!.Value, 1, (_, n) => n + 1);
+                        _retryAt[id.Value] = clock.GetUtcNow() + RetryDelay(options, failures);
                         wait = false;
                         break;
                 }

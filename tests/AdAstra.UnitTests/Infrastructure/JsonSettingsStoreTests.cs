@@ -136,4 +136,59 @@ public sealed class JsonSettingsStoreTests : IDisposable
         Assert.Equal(AppRole.Host, result.Settings.Role);
         Assert.Single(Directory.GetFiles(_folder, "settings.json.corrupt-*"));
     }
+
+    // ---- HostPort (P06-07): the port the classroom host listens on --------------------------------------------
+
+    [Fact]
+    public void The_host_port_defaults_to_the_documented_one_and_an_old_file_without_it_is_fine()
+    {
+        Assert.Equal(AppSettings.DefaultHostPort, new AppSettings().HostPort);
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(SettingsFile, "{ \"ThemeId\": \"astra-light\" }");
+
+        var result = new JsonSettingsStore(SettingsFile).Load();
+
+        Assert.Null(result.Problem);
+        Assert.Equal(AppSettings.DefaultHostPort, result.Settings.HostPort);
+    }
+
+    [Fact]
+    public void A_chosen_host_port_is_saved_and_comes_back()
+    {
+        new JsonSettingsStore(SettingsFile).Save(new AppSettings { HostPort = 50123 });
+
+        Assert.Equal(50123, new JsonSettingsStore(SettingsFile).Load().Settings.HostPort);
+    }
+
+    [Theory]
+    [InlineData("1023")]      // below the registered range: needs no special rights today, but is another program's by habit
+    [InlineData("0")]         // "any port" would give a different code-and-port pair at every start
+    [InlineData("65536")]
+    [InlineData("-5")]
+    [InlineData("\"8443\"")]  // text is not a number
+    public void A_host_port_outside_1024_to_65535_is_a_broken_file_the_defaults_are_used_and_the_file_is_kept(string port)
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(SettingsFile, "{ \"HostPort\": " + port + " }");
+
+        var result = new JsonSettingsStore(SettingsFile).Load();
+
+        Assert.NotNull(result.Problem);
+        Assert.Equal(AppSettings.DefaultHostPort, result.Settings.HostPort);
+        Assert.Single(Directory.GetFiles(_folder, "settings.json.corrupt-*"));
+    }
+
+    [Theory]
+    [InlineData("1024")]
+    [InlineData("65535")]
+    public void The_ends_of_the_allowed_host_port_range_are_accepted(string port)
+    {
+        Directory.CreateDirectory(_folder);
+        File.WriteAllText(SettingsFile, "{ \"HostPort\": " + port + " }");
+
+        var result = new JsonSettingsStore(SettingsFile).Load();
+
+        Assert.Null(result.Problem);
+        Assert.Equal(int.Parse(port), result.Settings.HostPort);
+    }
 }

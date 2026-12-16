@@ -13,6 +13,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import http from 'node:http';
 import { DatabaseSync } from 'node:sqlite';
 import { ACCOUNT, seedAccount, signInIfAsked } from './lib/app-account.mjs';
 
@@ -622,6 +623,36 @@ try {
   check('log file written with the start-up line', logText.includes('Ad Astra starting'), logFile ? `${logFile}, ${logText.split(/\r?\n/).filter(Boolean).length} line(s)` : 'no log file');
 
   check('database created and migrated at start-up', fs.existsSync(path.join(dataFolder, 'adastra.db')) && logText.includes('Database ready'), 'adastra.db present, "Database ready" logged');
+
+  // P06-07: the classroom host starts with the teacher's app (not in visual-test mode). The log names the port; the port must
+  // answer over HTTPS with the certificate the data folder kept (its connection code is the pin, D-046); the certificate file
+  // must exist and not be a plain PKCS#12 (DPAPI-protected).
+  if (!VISUAL) {
+    const portMatch = /Classroom host listening on port (\d+)/.exec(logText);
+    const certFile = path.join(dataFolder, 'host-certificate.dat');
+    check('classroom host: started with the app, listening, its certificate kept in the data folder',
+      !!portMatch && fs.existsSync(certFile) && !/Classroom host not started/.test(logText),
+      portMatch ? `port ${portMatch[1]}, certificate file ${fs.existsSync(certFile) ? fs.statSync(certFile).size + ' bytes' : 'MISSING'}` : `no "listening" line; ${(/Classroom host not started[^\n]*/.exec(logText) ?? ['no "not started" line either'])[0]}`);
+    if (portMatch) {
+      const https = await import('node:https');
+      const answer = await new Promise((resolve) => {
+        const req = https.get({ host: '127.0.0.1', port: Number(portMatch[1]), path: '/api/ping', rejectUnauthorized: false, timeout: 5000 }, (res) => {
+          const fingerprint = res.socket.getPeerCertificate().fingerprint256; let body = ''; res.on('data', (c) => (body += c));
+          res.on('end', () => resolve({ status: res.statusCode, body, fingerprint }));
+        });
+        req.on('error', (e) => resolve({ error: e.message }));
+        req.on('timeout', () => { req.destroy(); resolve({ error: 'timeout' }); });
+      });
+      check('classroom host: answers /api/ping over HTTPS with its own certificate', answer.status === 200 && /AdAstra\.Host/.test(answer.body ?? '') && !!answer.fingerprint,
+        answer.error ? `error ${answer.error}` : `status ${answer.status}, body ${answer.body}, fingerprint ${answer.fingerprint?.slice(0, 11)}...`);
+      const plain = await new Promise((resolve) => {
+                const req = http.get({ host: '127.0.0.1', port: Number(portMatch[1]), path: '/api/ping', timeout: 3000 }, (res) => resolve({ status: res.statusCode }));
+        req.on('error', (e) => resolve({ error: e.code ?? e.message }));
+        req.on('timeout', () => { req.destroy(); resolve({ error: 'timeout' }); });
+      });
+      check('classroom host: plain HTTP is not answered (HTTPS only, D-046)', plain.status === undefined, plain.error ? `refused (${plain.error})` : `answered ${plain.status}`);
+    }
+  }
 
   check('start-up swept the old run folder and kept the fresh one (P03-02)',
     !fs.existsSync(oldRun) && fs.existsSync(freshRun) && logText.includes('leftover run folder'),

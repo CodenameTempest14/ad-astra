@@ -370,3 +370,15 @@ D-047 in code: `NetworkSessionService` and `LabPcService` (`Application/Network`
 | Per question the LATEST graded submission (highest number with status Graded; owner, s98); a later Queued or Grading one does not hide it; only a `Passed` verdict is a pass (`NotGraded` is not) | `MaxBy(Number)` over Graded rows; `Verdict == Passed` | `The_latest_*`, `A_later_submission_not_graded_yet_*`, `Not_graded_and_failed_verdicts_are_not_passes`, `Another_students_graded_submission_is_not_mine` |
 | `GET /api/attempts/{id}/results` checks the session BEFORE it reads the id; students only (`TakeAssessments`); no audit row (reading one's own results is ordinary use) | `HostEndpoints.ResultsAsync`, `Guard.RequireAsync` | `HostApiTests.Results_*` (10 cases), the refusal table (`StudentsOnly`), `Reading_results_writes_no_audit_row` |
 | **P06-09:** every response type the host can send is now checked from a REAL host answer; the completeness test fails if any case is a hand-made sample | `HiddenDataContractTests.Every_response_type_the_host_can_send_has_a_case_and_none_leaks` | all 8 response types, kind `Endpoint` |
+
+**s101 additions (2026-12-16): the host starts with the app**
+
+| Rule | How | Proof |
+|---|---|---|
+| The host's private key is never stored in the clear: one PKCS#12 blob protected with DPAPI for the current Windows user | `HostCertificateStore` (`ProtectedData.Protect`, `CurrentUser`) | `The_file_is_not_a_readable_certificate_without_the_windows_user_it_is_protected_for`; mutation M2 (no DPAPI) red |
+| A certificate file that cannot be read is never replaced (a new one would change the connection code on every lab PC, and could hide a swap) | `LoadOrCreate` returns a problem and leaves the file | `A_file_that_cannot_be_read_is_reported_and_left_exactly_as_it_is_never_replaced`; mutation M1 red |
+| A problem text never holds file bytes, key material or an exception message | type name only | `The_problem_text_does_not_contain_the_file_content_or_any_key_material`; mutation M3 red |
+| HTTPS only: plain HTTP on the host port is not answered | Kestrel `UseHttps` only | app-smoke "plain HTTP is not answered" on the real app |
+| The firewall rule is narrow: TCP, one port, local subnet, private and domain networks only, never public | `HostFirewall.AddRuleCommand` | `HostFirewallTests`; 5 mutations red. **Not applied by the app (not elevated) and not yet shown from a second PC.** |
+| A busy or failing host start never stops the teacher's app; grading never runs without the door for students | `HostRuntime.StartAsync` | `HostRuntimeTests` (6), 6 mutations red |
+| **Not claimed:** student code on the host still runs under the SAME Windows account as the app until the P09 installer sets up the low-privilege account (D-035, section 7.3). The first real run (`HostEndToEndTests`) does not change that. | | |

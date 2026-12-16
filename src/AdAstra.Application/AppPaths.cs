@@ -8,6 +8,8 @@ public sealed record AppPaths(string DataFolder)
     public string DatabaseFile => Path.Combine(DataFolder, "adastra.db");
     /// <summary>Backups (P04-06) and the safety copies a restore makes (P04-07).</summary>
     public string BackupFolder => Path.Combine(DataFolder, "backups");
+    /// <summary>The classroom host's certificate and private key, DPAPI-protected (P06-07, D-046). Part of every backup of the data folder: losing it means a new connection code on every lab PC.</summary>
+    public string HostCertificateFile => Path.Combine(DataFolder, "host-certificate.dat");
     /// <summary>Where each code run gets its own temporary folder (P03-02, <c>RunWorkspace</c>).</summary>
     public string RunsFolder => Path.Combine(DataFolder, "runs");
 

@@ -139,4 +139,51 @@ public sealed partial class GradingTests
 
         Assert.Equal(SubmissionStatus.Queued, Row(sub).Status);
     }
+
+    // ---- backoff (P06-07, s101): a row that can never run must not be tried every 30 s for ever --------------------
+
+    [Fact]
+    public async Task A_row_that_cannot_run_waits_longer_after_each_failed_try_up_to_a_cap_and_is_never_given_up()
+    {
+        var (attempt, row) = await StartedAsync(Two);
+        var id = await QueueAsync(attempt, row);
+        var tries = new List<DateTimeOffset>();
+        _runner.Answer = _ => Of(ExecutionOutcome.InternalError);          // Ad Astra's own failure: the row goes back to Queued
+        _runner.OnRun = () => { lock (tries) tries.Add(_bed.Clock.GetUtcNow()); };
+        var worker = new GradingWorker(_svc, new GradingWorkerOptions(1, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(4), TimeSpan.FromSeconds(20)),
+            _bed.Clock, NullLogger<GradingWorker>.Instance);
+        var (run, cts) = await StartWorkerAsync(worker);
+
+        // Drive the fake clock one second at a time until six tries happened (waits 4, 8, 16, 20, 20 seconds).
+        for (var step = 0; step < 400; step++)
+        {
+            lock (tries) if (tries.Count >= 6) break;
+            _bed.Clock.Advance(TimeSpan.FromSeconds(1));
+            await Task.Delay(15, TestContext.Current.CancellationToken);
+        }
+        await StopAsync(run, cts);
+
+        TimeSpan[] gaps;
+        lock (tries) gaps = tries.Zip(tries.Skip(1), (a, b) => b - a).ToArray();
+        Assert.True(gaps.Length >= 5, $"only {gaps.Length + 1} tries");
+        var expected = new[] { 4, 8, 16, 20, 20 };
+        for (var i = 0; i < 5; i++)
+        {
+            Assert.True(gaps[i] >= TimeSpan.FromSeconds(expected[i]) && gaps[i] <= TimeSpan.FromSeconds(expected[i] + 4),
+                $"gap {i + 1} was {gaps[i]}, expected about {expected[i]} s");
+        }
+        Assert.NotEqual(SubmissionStatus.Graded, Row(id).Status);
+    }
+
+    [Fact]
+    public void Without_a_cap_the_wait_never_grows_and_with_one_it_doubles_up_to_it()
+    {
+        var flat = new GradingWorkerOptions(1, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(30));          // no cap given: always the first wait
+        var growing = new GradingWorkerOptions(1, TimeSpan.FromSeconds(1), TimeSpan.FromSeconds(30), TimeSpan.FromMinutes(5));
+
+        Assert.All(new[] { 1, 2, 5, 50 }, n => Assert.Equal(TimeSpan.FromSeconds(30), GradingWorker.RetryDelay(flat, n)));
+        Assert.Equal(new[] { 30, 60, 120, 240, 300, 300 }, new[] { 1, 2, 3, 4, 5, 6 }.Select(n => (int)GradingWorker.RetryDelay(growing, n).TotalSeconds));
+        Assert.Equal(TimeSpan.FromMinutes(5), GradingWorker.RetryDelay(growing, 1000));                    // no overflow, no endless doubling
+        Assert.Equal(TimeSpan.FromSeconds(30), GradingWorker.RetryDelay(growing with { MaxRetryAfter = TimeSpan.FromSeconds(10) }, 3) == TimeSpan.FromSeconds(10) ? TimeSpan.FromSeconds(30) : TimeSpan.Zero);   // a cap below the first wait wins
+    }
 }

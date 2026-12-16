@@ -18,6 +18,7 @@
     <ProjectReference Include="..\AdAstra.Application\AdAstra.Application.csproj" />
     <ProjectReference Include="..\AdAstra.Infrastructure\AdAstra.Infrastructure.csproj" />
     <ProjectReference Include="..\AdAstra.Execution\AdAstra.Execution.csproj" />
+    <ProjectReference Include="..\AdAstra.Host\AdAstra.Host.csproj" />   <!-- P06-07: the classroom host starts with the teacher app -->
   </ItemGroup>
 
 </Project>

@@ -43,6 +43,9 @@ public sealed class JsonSettingsStore(string settingsFile) : ISettingsStore
         try
         {
             var settings = JsonSerializer.Deserialize<AppSettings>(text, Options);
+            // A port outside 1024..65535 is as broken as an unknown role: the same road (kept aside, defaults used).
+            if (settings is { HostPort: < 1024 or > 65535 })
+                throw new JsonException("HostPort must be between 1024 and 65535.");
             return new SettingsLoadResult(settings ?? new AppSettings(), null);
         }
         catch (JsonException ex)
