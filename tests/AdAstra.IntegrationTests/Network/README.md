@@ -41,3 +41,9 @@ app makes it (certificate store, `HostRuntime`, grading worker, real Python). Ea
 by hand); nobody reads or submits into another's attempt; a copied token ends the session (sign in again: same attempt and key);
 the time runs out at each student's own deadline (15 extra minutes for one). Time passes 5 minutes at a time with every lab PC
 calling the host, because a session ends after 60 minutes with no call (D-047).
+`ClassroomLoadTests` (s110, P06-21, trait `Load`): 40 lab PCs (LAB-01..LAB-40, own pinned client each, so own TLS connection)
+sign in and start, then ALL press Submit at the same moment through their outbox; every receipt must come within one minute,
+the grading queue must drain (5-minute bound) and every mark be right (half the class right, half half-right). Two set-ups:
+the app's own defaults and a small teacher PC (2 workers, 2 engine slots). The numbers go to the test output and, when
+`ADASTRA_LOAD_REPORT` names a file, to that file. The class runs ALONE (`LoadCollection`, parallel running off) because at
+full speed it made other timing tests beside it fail.
