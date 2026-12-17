@@ -1131,3 +1131,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Next steps:** owner reviews decisions 1–5; next P06-UI-03, P06-24 or the P06-01..06 decision items.
 - **Owner explanation/review needed:** decision 4 (load test in the normal suite).
 - **Addendum (after the close):** the owner confirmed decisions 1–5; the load test stays in the normal suite.
+
+## 2026-12-17 — P06 s111: host network settings (P06-UI-03)
+
+- **Status:** Completed (P06-UI-03 ticked; P6 21/48, whole project 265/405, 65%). Auto-pilot, owner only, Sonnet 5.5.
+- **Changes made:** the *Classroom network* group of the System settings page (read-only): this PC's private IPv4 addresses, port, connection code, lab PCs signed in, and the Windows Firewall rule read with netsh (Open / Not set up / Wrong port / Turned off / Not checked, the exact add-rule command, Check again). `HostNetworkSettingsViewModel` with 23 tests; real address source and netsh probe; `LabPcService` registered in the Host role.
+- **Files affected:** see [session close report](phase-reports/phase-06-classroom-network/sessions/2026-12-17_s111_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `dotnet test` 2564/2564; 8 mutations (2 survived first, tests tightened, all killed); pass `host-network-settings` 16/16 and re-taken `admin-system-settings` 24/24 No Mismatch; app-settings 25/25 and app-smoke OK on the real window; theme-check 0 failures.
+- **Problems and diagnosis:** the real window showed a stale "Settings saved." on the new group and a weak "Check again" check; both fixed.
+- **Decisions:** 8 agent decisions in the Close Report (third group not a new page; read-only, no Regenerate or Copy; address filter; netsh states; lab PC count; hidden note; registration; test port).
+- **Next steps:** owner reviews decisions 1–8 and answers whether "Regenerate code" is wanted; then P06-24, P06-UI-04 or P06-01..06.
+
