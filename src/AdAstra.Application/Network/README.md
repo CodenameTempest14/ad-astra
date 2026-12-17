@@ -64,3 +64,8 @@ socket code (D-045..D-049).
   or any edited byte. `PackageSecret` (s114, P06-17): the one key the passphrase gives; every key in use comes from it by
   HKDF-SHA256 with its own label (payload, the lab PC's offline folder and drafts), so no key does two jobs. `PackageExportService.ExportAssessmentAsync` is the teacher's export (owner only, published only,
   a class it is given to; one `PackageExported` audit row, never the passphrase). Opening on a lab PC is P06-17.
+- `ResultsPackage` (s115, P06-18, D-050) — what a lab PC's results file carries back: per student the username, first
+  start and deadline (lab clock), latest drafts and every Submit press with its idempotency key. `PackageFile.SealResults`
+  / `OpenResults` write and read it: the same zip, kind `results`, the manifest copying the assessment package's salt and
+  iterations (the teacher opens it with the passphrase alone) and naming both ids; the key is HKDF of the package key with
+  `ad-astra/package/v1/results` + the results id; the GCM tag is the signature.

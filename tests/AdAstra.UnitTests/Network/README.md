@@ -18,3 +18,10 @@ Since s114 they also hold `PackageSecret` (one key per label, another export = o
 host's window and deadline rules on the lab clock, resume with the first start time after a restart, another student on
 the same PC sees nothing, drafts and Submit presses (order, numbers, limit, deadline), the sweep, and no username,
 package id, title or code in any path or file byte. Not `Fast` (PBKDF2 per start).
+
+`ResultsPackageFileTests` (s115, P06-18) hold the results file: it opens with the passphrase alone, the manifest (kind,
+both ids, the assessment's salt), nothing readable, the exact key derivation (label + results id), the kinds kept apart,
+every edited id or byte refused. `OfflineResultsExportTests` (s115, P06-18) hold the export on the lab PC: every student
+of the package once, no one from another package, drafts and presses with their keys, nothing deleted, a deleted record
+(no start time; earlier presses before a new start), the refusals, and the list of students (unreadable, swept with its
+last student). Both not `Fast`.

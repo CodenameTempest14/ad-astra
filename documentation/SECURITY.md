@@ -460,8 +460,7 @@ format and rules: D-050 "Details settled in s113"; code: `PackageFile`, `Package
 
 **Honest limits:** the secrecy is only as strong as the passphrase (at least 10 characters is a floor, not a guarantee);
 anyone the teacher tells the passphrase, or who sees it typed on a lab PC, can open the package; a lab PC that opens a
-package has the visible tests and statements in memory, as over the network. The results package (P06-18) is not
-built yet.
+package has the visible tests and statements in memory, as over the network. The results package (P06-18) is below.
 
 **Taking the exam offline (P06-17, s114).** A lab PC opens the package with the passphrase and the student's typed
 username (no password, owner's answer (b), s114); `OfflineExams` (LabClient) keeps the attempt's record, drafts and Submit
@@ -480,3 +479,24 @@ use and label (`PackageSecret`): the payload key (never handed out), the offline
 username on the same lab PC opens and continues that classmate's offline attempt; deleting the record file (or the
 whole folder) starts a new attempt with a new start time; the lab PC's clock decides the deadline, so a student who can
 change the clock gets more time. The import (P06-19) shows the lab times, and the teacher's review stays the control (D-010).
+
+**Results back to the teacher (P06-18, s115).** Whoever collects the results (normally the teacher, at the end) picks
+the assessment package on a lab PC and types the class passphrase; `OfflineExams.ExportResults` (LabClient) writes ONE
+results file for that lab PC: every student on the package's list with their first start and deadline (lab clock), latest
+drafts and every Submit press with its idempotency key. File: the same zip as the assessment package, kind `results`, the
+manifest naming the results id and the assessment package id and copying that package's salt and iteration count, so the
+teacher's PC opens it with the passphrase alone and keeps no new secret (owner's (c), s114). Key: HKDF-SHA256 of the
+package key with the label `ad-astra/package/v1/results` and the results id, so every results file has its own key.
+"Signed" (D-050) is the AES-GCM tag over the bound manifest and the payload: a MAC under a key only a passphrase holder can
+derive; a separate HMAC would use a key from the same secret and add nothing.
+
+| Threat | What stops it | Evidence |
+|---|---|---|
+| Someone who finds the stick reads the students' names or code | AES-256-GCM; the readable manifest holds ids, salt, nonce and nothing else | `ResultsPackageFileTests` (no username, code or lab PC name in the file bytes) |
+| Results changed on the way (another student's code, other times, another exam) | the exact manifest bytes are the associated data; one changed byte, another results id or another assessment package id in the manifest = `WrongPassphraseOrDamaged` | `ResultsPackageFileTests` (payload byte, both ids; mutations R1, R3, R4, R7 red) |
+| An assessment package passed off as results, or the reverse | the kind is checked first and bound; relabelling it lets the file past the check and the tag refuses it | `ResultsPackageFileTests` (both directions, relabelled kind) |
+| The lab PC's list of students tells who took the exam | the list (`students.offline`) is encrypted with its own label's key, in a folder named by a keyed hash of the package id | `OfflineResultsExportTests` (no username in any path or file byte; mutation X9 red) |
+
+**Honest limits:** everyone in the class knows the passphrase, so a student can make or change a results file that opens
+(D-050: the teacher's review is the control); a student's work is exported only while their files and the package's list
+are on the lab PC (deleting them loses it, as deleting the folder did before); the times are the lab PC's clock.

@@ -271,6 +271,32 @@ public sealed class AttemptDrafts : IOutboxStore, IDisposable
 
     private string RecordBound => string.Create(CultureInfo.InvariantCulture, $"AdAstra.OfflineAttempt\0{_host}\0{_attemptId}");
 
+    // ---- the list of students of one offline package (P06-18, s115) -------------------------------------------
+
+    /// <summary>
+    /// Keeps the list of students who started one package's exam on this lab PC (<c>students.offline</c>), encrypted like
+    /// a draft and bound to this host and attempt under its own name, so neither file opens as the other.
+    /// </summary>
+    internal void SaveIndex(string json)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        var bytes = DraftFile.Seal(_key, IndexBound, ExpiresUtc(), json);
+        Directory.CreateDirectory(_directory);
+        File.WriteAllBytes(IndexPath + LabDraftStore.TempSuffix, bytes);
+        File.Move(IndexPath + LabDraftStore.TempSuffix, IndexPath, overwrite: true);
+    }
+
+    /// <summary>The list, or null when there is none or it does not open with this key and binding.</summary>
+    internal string? ReadIndex()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        return File.Exists(IndexPath) ? DraftFile.Open(_key, IndexBound, File.ReadAllBytes(IndexPath)) : null;
+    }
+
+    private string IndexPath => Path.Combine(_directory, "students" + LabDraftStore.OfflineExtension);
+
+    private string IndexBound => string.Create(CultureInfo.InvariantCulture, $"AdAstra.OfflineIndex\0{_host}\0{_attemptId}");
+
     public void Dispose()
     {
         if (_disposed) return;

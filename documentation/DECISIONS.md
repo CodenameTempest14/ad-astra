@@ -329,4 +329,18 @@ a reversed decision gets a new entry that references the old one.
   Drafts and Submit presses go into the existing lab store (`AttemptDrafts`, attempt id 0); each Submit press is numbered
   per question, has its own idempotency key and counts against the limit on the lab PC. Nothing is wiped at the end: the
   presses wait for the results package, and the lab sweep removes all of it a week after the deadline (30 days after the
-  start when the exam has no deadline).
+  start when the exam has no deadline). **The s114 details were confirmed by the owner (s115), with (d) yes: a missing or
+  damaged record starts a new attempt, and the import flags it.**
+- **Details settled in s115 (agent, auto-pilot; owner reviews at the s115 close) — P06-18, the results package:** one
+  file per lab PC and assessment package, written by `OfflineExams.ExportResults(package file, passphrase, lab PC name)`.
+  The same zip as the assessment package, kind `results`; the manifest also names `assessmentPackageId` and copies the
+  assessment package's salt and iteration count, so the teacher's PC opens it with the class passphrase alone. Key: HKDF
+  of the package key with `ad-astra/package/v1/results` + a zero byte + the results id (one key per file). "HMAC-signed" is
+  met by the AES-GCM tag (a MAC over the bound manifest and the payload); no second HMAC. Contents (`ResultsPackage`):
+  results id, assessment package id, assessment and section ids, lab PC name, export time (lab clock), and per student the
+  username, first start and deadline (null when the record is gone), latest drafts and every Submit press (sequence,
+  question, code, idempotency key, time). To find its students the lab PC keeps a list per package (`students.offline`:
+  encrypted, own label `ad-astra/offline/v1/index`, folder named by a keyed hash of the package id), written by every start
+  BEFORE the attempt's record; it is kept until its latest student's files expire. The export deletes nothing, works while
+  a student is still working, leaves out a listed student with nothing left on the disk, and refuses: the package's own
+  errors, nobody to export (`NothingToExport`, no empty file), a file over the 32 MB the teacher's PC opens.

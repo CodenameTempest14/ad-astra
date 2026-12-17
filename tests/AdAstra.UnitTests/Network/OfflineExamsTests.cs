@@ -483,11 +483,11 @@ public sealed class OfflineExamsTests : IDisposable
         _clock.Now = _clock.Now.AddMinutes(10);
 
         // Another student's attempt must not pick up jdoe's record even if it were copied into their folder.
-        var records = Files().Where(f => f.EndsWith(".offline", StringComparison.Ordinal)).ToList();
+        var records = Files().Where(f => Path.GetFileName(f) == "attempt.offline").ToList();
         Assert.Single(records);
         var b = Started(file, "msmith");
         b.Dispose();
-        var bRecord = Files().Single(f => f.EndsWith(".offline", StringComparison.Ordinal) && f != records[0]);
+        var bRecord = Files().Single(f => Path.GetFileName(f) == "attempt.offline" && f != records[0]);
         File.Copy(records[0], bRecord, overwrite: true);
 
         var again = Started(file, "msmith");

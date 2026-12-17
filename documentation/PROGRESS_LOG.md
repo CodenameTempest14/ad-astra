@@ -1166,3 +1166,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Files affected:** see [session close report](phase-reports/phase-06-classroom-network/sessions/2026-12-17_s114_CLOSE.md).
 - **Build/tests run:** build 0 warnings; `OfflineExamsTests` 38 (all red first), `PackageFileTests` +6; 21 mutation runs (17 red, 3 explained survivors, M20 killed by a new assertion); `dotnet test` 2653/2658 then 2656/2658 (only `UntrustedProcessRunner*` load/timing tests, all green alone); Fast 1183/1183.
 - **Problems and diagnosis:** a test row (`"jdoe\n"`) was wrong (valid after the trim) and was replaced. The first full run had 5 `UntrustedProcessRunner*` timing tests fail under load (17/17 alone; P03 code not touched).
+
+## 2026-12-17 — P06 s115: the results package a lab PC exports for the teacher (P06-18)
+
+- **Status:** Completed (P06-18 ticked; P6 25/48, whole project 269/407, 66%). Auto-pilot, owner only, Opus 5.5. Owner confirmed the s114 decisions 1–9 and answered (d) yes (a deleted record starts a new attempt; the import flags it).
+- **Changes made:** `ResultsPackage` and `PackageFile.SealResults` / `OpenResults` (Application): kind `results`, manifest copies the assessment package's salt and iterations and names both ids, key = HKDF(package key, results label + results id), GCM tag as the signature. `OfflineExams.ExportResults` (LabClient) and the package's encrypted list of students (`students.offline`, written by every start before the record). D-050 s115 details, SECURITY.md §15.
+- **Files affected:** see [session close report](phase-reports/phase-06-classroom-network/sessions/2026-12-17_s115_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `ResultsPackageFileTests` 15 (all red first), `OfflineResultsExportTests` 20 (18/19 red first, +1 after mutation X4); 21 mutation runs (17 red, 3 equivalent survivors, X4 killed by a new test); `dotnet test` 2693/2693 on the first full run.
+- **Problems and diagnosis:** the new "results must name their assessment package" check first fired before the kind check and turned an s113 WrongKind answer into NotAPackage; moved after the kind check. Mutation X4 showed no test told "latest deadline" from "newest student's deadline" (they differ only when a lab clock is set back); test added.
