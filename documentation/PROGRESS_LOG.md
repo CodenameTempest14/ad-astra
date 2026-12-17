@@ -1076,3 +1076,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems:** a hidden build error let `--no-build` run the runner's last mutated binaries (7 false failures); O4's target text did not exist; one store test stricter than the old behaviour.
 - **Decisions:** 12 in the Close Report (encrypted queue on disk, refusals final, strict order, one round at a time, host clock decides, wipe keeps the queue, backoff 2–30 s for ever, any answer → online, back-online errors kept, link runs a delegate, tick scope, numbers never go back).
 - **Next steps:** s106: owner reviews s105 decisions (5 is a question: grace period); P06-UI-02 status indicator (Sonnet 5.5) or P06-15 / P06-22 (Opus 5.5). Close Report: [s105](phase-reports/phase-06-classroom-network/sessions/2026-12-16_s105_CLOSE.md).
+
+## 2026-12-17 — P06 s106 (connection status indicator; P06-UI-02 ticked)
+- **Mode / model:** auto-pilot; owner-only phase; Sonnet 5.5 (as advised).
+- **Changes made:** `ConnectionStatusViewModel` (tested), `ConnectionStatusIndicator` component (Tabler signal bars + label), specimen, target `connection-status-indicator` (4 states, agent-approved), CSS pulse.
+- **Build/tests run:** view-model tests 8/9 red first; build 0 warnings; `dotnet test` 2513/2513 on two runs (the first run showed 1 unidentified failure); pass 16/16 Match (0 px), a deliberate fault turned it red; theme-check 0 failures.
+- **Problems:** one unexplained failure in one full test run (output not saved).
+- **Decisions:** 8 in the Close Report (a fourth look for the wrong host; red once anything is queued; bars show the link; spoken sentence; pulse off for reduced motion).
+- **Next steps:** s107: owner reviews s106 decisions; P06-15 or P06-22 (Opus 5.5). Close Report: [s106](phase-reports/phase-06-classroom-network/sessions/2026-12-17_s106_CLOSE.md).
