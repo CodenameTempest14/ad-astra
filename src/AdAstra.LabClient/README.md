@@ -15,8 +15,8 @@ closure; the Infrastructure control proves the walk can see SQLite).
 - `LabDraftStore` / `AttemptDrafts` — the encrypted drafts (s103, SECURITY.md §13). Lab Windows accounts are pooled, so
   the key is the attempt's own (`AttemptResponse.DraftKey`, from the host), held only in memory. One AES-256-GCM file per
   host, attempt and question (`{host tag}/{attempt}/{question}.draft`); a wrong key, a changed or moved file reads as no
-  draft. `Wipe` when handed in or over; `Sweep` deletes drafts past their deadline (no deadline: 30 days after the last
-  save), leftover temporary files and unreadable files.
+  draft. `Wipe` when handed in or over; `Sweep` deletes drafts a week past their deadline (s108: the deadline is host time and the
+  lab PC's clock may run ahead; no deadline: 30 days after the last save), leftover temporary files and unreadable files.
 - `AttemptDrafts` is also the lab PC's `IOutboxStore` (s105, P06-14): each queued submission is one AES-256-GCM file
   `{host tag}/{attempt}/{sequence}.outbox`, bound to its number, encrypted with the same attempt key, so a crash of the lab
   app loses nothing the student handed in. `Wipe` (hand-in) leaves them; they go when the host answers, or with the sweep.

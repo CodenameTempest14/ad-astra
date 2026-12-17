@@ -14,8 +14,8 @@ namespace AdAstra.UnitTests.Network;
 /// <item>Nothing readable is written: not the code, not the key, nothing but draft files in the store's folder.</item>
 /// <item>A wrong key, a tampered file, or a file moved to another question, attempt or host reads as "no draft"
 /// (null), never as someone else's code and never as an exception.</item>
-/// <item>Wiped when the attempt is handed in or over; leftovers go once their deadline has passed, or 30 days after the
-/// last save when the attempt has no deadline.</item>
+/// <item>Wiped when the attempt is handed in or over; leftovers go a week after their deadline (the deadline is the host's
+/// time, the lab PC's clock may be off: s108), or 30 days after the last save when the attempt has no deadline.</item>
 /// </list>
 /// </summary>
 [Trait("Category", "Fast")]
@@ -254,13 +254,13 @@ public sealed class LabDraftStoreTests : IDisposable
     }
 
     [Fact]
-    public void Sweep_removes_drafts_whose_deadline_has_passed_and_keeps_the_rest()
+    public void Sweep_removes_drafts_once_their_deadline_and_the_margin_have_passed_and_keeps_the_rest()
     {
         using (var ended = Open(7, NewKey(), deadline: T0.AddHours(1))) ended.Save(1, "a");
         var key = NewKey();
         using (var running = Open(8, key, deadline: T0.AddHours(3))) running.Save(1, "b");
 
-        _clock.Now = T0.AddHours(1);
+        _clock.Now = T0.AddHours(1) + LabDraftStore.KeepAfterDeadline;
         Assert.Equal(1, _store.Sweep());
 
         using var still = Open(8, key, deadline: T0.AddHours(3));
@@ -269,13 +269,40 @@ public sealed class LabDraftStoreTests : IDisposable
     }
 
     [Fact]
-    public void Sweep_keeps_a_draft_just_before_its_deadline()
+    public void Sweep_keeps_a_draft_just_before_its_deadline_and_margin_end()
     {
         using (var d = Open(7, NewKey(), deadline: T0.AddHours(1))) d.Save(1, "a");
 
-        _clock.Now = T0.AddHours(1).AddTicks(-1);
+        _clock.Now = T0.AddHours(1) + LabDraftStore.KeepAfterDeadline - TimeSpan.FromTicks(1);
         Assert.Equal(0, _store.Sweep());
         Assert.Single(Files());
+    }
+
+    /// <summary>
+    /// P06-22 (s108), clock differences: the deadline is the HOST's time, the sweep runs on the lab PC's clock. Classroom
+    /// PCs have no internet time server, and a wrong time zone alone moves UTC by hours. A lab PC whose clock runs 5 hours
+    /// ahead, restarted mid-exam, must not delete the drafts of an attempt that is still running on the teacher's PC.
+    /// </summary>
+    [Theory]
+    [InlineData(5)]
+    [InlineData(14)]   // the widest time-zone mistake: UTC+14 set where UTC is meant
+    [InlineData(72)]   // a clock three days fast
+    public void A_lab_pc_whose_clock_runs_ahead_keeps_a_running_attempts_drafts_at_start_up(int hoursAhead)
+    {
+        var key = NewKey();
+        _clock.Now = T0.AddHours(hoursAhead);   // the host's time is T0; the deadline is an hour away there
+        using (var d = Open(7, key, deadline: T0.AddHours(1))) d.Save(1, "work in progress");
+
+        Assert.Equal(0, _store.Sweep());   // the app restarted on the lab PC
+
+        using var again = Open(7, key, deadline: T0.AddHours(1));
+        Assert.Equal("work in progress", again.Read(1));
+    }
+
+    [Fact]
+    public void The_margin_after_the_deadline_is_a_week()
+    {
+        Assert.Equal(TimeSpan.FromDays(7), LabDraftStore.KeepAfterDeadline);
     }
 
     [Fact]

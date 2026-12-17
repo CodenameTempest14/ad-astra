@@ -31,3 +31,7 @@ stop and start again on the same port and certificate: `OutboxOverTheLinkTests` 
 that each queued submission reaches the host exactly once, in order, also after a lost answer, a lost session and the deadline.
 `VisibleRunOfflineTests` (s107, P06-15) get an attempt from a real host, stop the host (a ping proves it is gone) and Run
 the visible tests through the real Python engine: right, wrong-by-rule and syntax-error programs; the hidden input never reaches the engine.
+`FailureOverTheLinkTests` (s108, P06-22) hold the failures the other files do not: the teacher's app restarted as a new
+process (`HostTestServer.RestartAsNewProcessAsync`: new services, same database, certificate and port), the lab app restarted
+while the cable is out on a PC whose clock runs 5 h ahead, another host (another certificate) on the host's port mid-exam,
+and a lab PC clock outside the certificate's dates.

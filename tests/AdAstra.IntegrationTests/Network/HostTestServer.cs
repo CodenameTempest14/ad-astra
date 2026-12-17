@@ -25,13 +25,18 @@ internal sealed class HostTestServer : IAsyncDisposable
     public const string LabPc = "LAB-07";
 
     private readonly X509Certificate2 _certificate;
-    private readonly HostServices _services;
+    private readonly IAppDbContextFactory _factory;
+    private readonly TimeProvider _clock;
+    private HostServices _services;
     private readonly int _port;
     private HostServer? _server;
 
-    private HostTestServer(X509Certificate2 certificate, HostServer server, NetworkSessionService sessions, HostServices services)
+    private HostTestServer(X509Certificate2 certificate, HostServer server, NetworkSessionService sessions, HostServices services,
+        IAppDbContextFactory factory, TimeProvider clock)
     {
         _certificate = certificate;
+        _factory = factory;
+        _clock = clock;
         _server = server;
         _services = services;
         _port = server.Port;
@@ -48,18 +53,43 @@ internal sealed class HostTestServer : IAsyncDisposable
     /// <summary>Where a lab client reaches this host, and the code that pins its certificate (s102: for <c>HttpHostClient</c>).</summary>
     public Uri Address => Client.BaseAddress!;
     public string Code => ConnectionCode.For(_certificate.RawData);
-    public NetworkSessionService Sessions { get; }
+    public NetworkSessionService Sessions { get; private set; }
+
+    /// <summary>The port this host listens on (P06-22, s108: an impostor can take it once the host is gone).</summary>
+    public int Port => _port;
     public static FastHasher Hasher { get; } = new();
 
-    public static async Task<HostTestServer> StartAsync(IAppDbContextFactory factory, TimeProvider clock)
+    /// <param name="certificateMadeAt">When the host's certificate was made (P06-22, s108: a lab PC clock far from it); default now.</param>
+    /// <param name="port">0 = any free port; a number = that port (an impostor taking a stopped host's port).</param>
+    public static async Task<HostTestServer> StartAsync(IAppDbContextFactory factory, TimeProvider clock,
+        DateTimeOffset? certificateMadeAt = null, int port = 0)
     {
-        var certificate = HostCertificate.Create("teacher-pc", DateTimeOffset.UtcNow);
+        var certificate = HostCertificate.Create("teacher-pc", certificateMadeAt ?? DateTimeOffset.UtcNow);
+        var services = NewServices(factory, clock);
+        var server = await HostServer.StartAsync(certificate, IPAddress.Loopback, port, services, TestContext.Current.CancellationToken);
+        return new HostTestServer(certificate, server, services.Sessions, services, factory, clock);
+    }
+
+    /// <summary>Everything the host keeps in memory, made anew: what a restart of the teacher's app starts with.</summary>
+    private static HostServices NewServices(IAppDbContextFactory factory, TimeProvider clock)
+    {
         var authentication = new AuthenticationService(factory, Hasher, clock, new Guard(factory, clock));
         var sessions = new NetworkSessionService(factory, authentication, clock);
         var guard = new Guard(factory, clock);
-        var services = new HostServices(sessions, new MyAssessmentsService(factory, guard, clock), new AttemptService(factory, guard, clock));
-        var server = await HostServer.StartAsync(certificate, IPAddress.Loopback, 0, services, TestContext.Current.CancellationToken);
-        return new HostTestServer(certificate, server, sessions, services);
+        return new HostServices(sessions, new MyAssessmentsService(factory, guard, clock), new AttemptService(factory, guard, clock));
+    }
+
+    /// <summary>
+    /// The teacher's app is closed and opened again mid-exam (P06-22, s108): nothing kept in memory survives (every service
+    /// is new); only what a real restart keeps is the same: the database, the certificate (stored on disk, s101) and the port
+    /// from settings.
+    /// </summary>
+    public async Task RestartAsNewProcessAsync()
+    {
+        await StopAsync();
+        _services = NewServices(_factory, _clock);
+        Sessions = _services.Sessions;
+        _server = await HostServer.StartAsync(_certificate, IPAddress.Loopback, _port, _services, TestContext.Current.CancellationToken);
     }
 
     /// <summary>The teacher's PC goes away mid-exam (P06-14, s105): nothing listens on the port any more.</summary>

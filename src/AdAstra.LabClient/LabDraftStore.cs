@@ -27,6 +27,15 @@ public sealed class LabDraftStore(string folder, TimeProvider clock)
     /// <summary>How long a draft of an attempt without a deadline is kept after its last save.</summary>
     public static readonly TimeSpan KeepWithoutDeadline = TimeSpan.FromDays(30);
 
+    /// <summary>
+    /// How long a draft or queued submission is kept after the attempt's deadline (P06-22, s108). The deadline is the HOST's
+    /// time and the sweep runs on the lab PC's clock, which may be hours or days off (no internet time server in a classroom;
+    /// a wrong time zone alone moves UTC by up to 14 hours). Without this margin a lab PC whose clock runs ahead deleted a
+    /// running attempt's work at start-up. The files stay unreadable without the attempt's key, so keeping them longer
+    /// costs only disk space.
+    /// </summary>
+    public static readonly TimeSpan KeepAfterDeadline = TimeSpan.FromDays(7);
+
     internal const string Extension = ".draft";
     internal const string TempExtension = ".draft.tmp";
     internal const string OutboxExtension = ".outbox";
@@ -36,7 +45,7 @@ public sealed class LabDraftStore(string folder, TimeProvider clock)
 
     /// <summary>
     /// Opens one attempt's drafts with the key the host handed over. <paramref name="deadlineUtc"/> is the attempt's
-    /// deadline: drafts are swept once it has passed (none = 30 days after the last save).
+    /// deadline (host time): drafts are swept a week after it (<see cref="KeepAfterDeadline"/>; none = 30 days after the last save).
     /// </summary>
     /// <exception cref="ArgumentException">The key is not 32 bytes of base64url, or the connection code is empty.</exception>
     public AttemptDrafts Open(string connectionCode, long attemptId, string draftKey, DateTime? deadlineUtc)
@@ -118,7 +127,7 @@ public sealed class AttemptDrafts : IOutboxStore, IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(code);
-        var expires = _deadlineUtc ?? _clock.GetUtcNow().UtcDateTime + LabDraftStore.KeepWithoutDeadline;
+        var expires = ExpiresUtc();
         var bytes = DraftFile.Seal(_key, Bound(questionPosition), expires, code);
 
         Directory.CreateDirectory(_directory);
@@ -175,7 +184,7 @@ public sealed class AttemptDrafts : IOutboxStore, IDisposable
     {
         ObjectDisposedException.ThrowIf(_disposed, this);
         ArgumentNullException.ThrowIfNull(item);
-        var expires = _deadlineUtc ?? _clock.GetUtcNow().UtcDateTime + LabDraftStore.KeepWithoutDeadline;
+        var expires = ExpiresUtc();
         var payload = JsonSerializer.Serialize(new OutboxPayload(item.QuestionPosition, item.Code, item.IdempotencyKey, item.QueuedUtc));
         var bytes = DraftFile.Seal(_key, OutboxBound(item.Sequence), expires, payload);
 
@@ -237,6 +246,10 @@ public sealed class AttemptDrafts : IOutboxStore, IDisposable
         CryptographicOperations.ZeroMemory(_key);
         _disposed = true;
     }
+
+    /// <summary>A week after the host's deadline (the lab PC's clock may be off, s108), or 30 days from now without one.</summary>
+    private DateTime ExpiresUtc() =>
+        _deadlineUtc is { } deadline ? deadline + LabDraftStore.KeepAfterDeadline : _clock.GetUtcNow().UtcDateTime + LabDraftStore.KeepWithoutDeadline;
 
     private string PathOf(int questionPosition) =>
         Path.Combine(_directory, questionPosition.ToString(CultureInfo.InvariantCulture) + LabDraftStore.Extension);

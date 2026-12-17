@@ -98,12 +98,12 @@ Lab PC (Student mode)                                   Teacher PC (Host mode)
 
 | Case | What happens |
 |---|---|
-| Wrong connection code or another server | pinning fails closed; "Could not verify the host"; nothing is sent |
+| Wrong connection code or another server | pinning fails closed; "Could not verify the host"; nothing is sent (s108: another host taking the host's address mid-exam gets nothing, the queue waits for the real host: `FailureOverTheLinkTests`) |
 | Host unreachable / cable pulled | status "reconnecting"; typing and Run keep working; draft saved encrypted locally; Submit goes to the queue |
 | Link returns | queued submissions are sent in order; the same idempotency key never makes a second submission (s105: `SubmissionOutbox` + `HostLink`, pings after 2, 4, 8, 16, then every 30 s; a queued submission that reaches the host after the deadline is refused there and reported) |
-| Host restarted mid-exam | the token store is in the database, so sessions survive; submissions in "Grading" go back to "Queued" at start |
+| Host restarted mid-exam | the token store is in the database, so sessions survive; submissions in "Grading" go back to "Queued" at start (s99 `RecoverInterruptedAsync`); s108: a restart as a new process keeps the session, the attempt's start, deadline and draft key, and takes the queue once |
 | Token expired | the student signs in again; the draft is still there |
-| Lab PC clock wrong | ignored: the host's start time and server clock decide the timer |
+| Lab PC clock wrong | ignored: the host's start time and server clock decide the timer; the pin ignores certificate dates (s108: tested both ways); lab files are kept a week past the host's deadline so a lab clock that runs ahead does not sweep a running attempt's work at start-up (s108 fix) |
 | Two submissions at once | one transaction per attempt; the second returns the first |
 | 40 students submit in one minute | queue grows, worker drains it at N runs at once (N from the load test); the student sees "Queued" |
 | Host closed by the teacher | lab PCs show "offline"; USB packages remain the fallback |

@@ -171,17 +171,31 @@ public sealed class LabOutboxStoreTests : IDisposable
     }
 
     [Fact]
-    public void The_sweep_keeps_a_waiting_submission_until_the_deadline_and_removes_it_after()
+    public void The_sweep_keeps_a_waiting_submission_until_the_deadline_and_margin_and_removes_it_after()
     {
         using (var drafts = Open(7, NewKey(), deadline: T0.AddHours(1))) drafts.Add(Item(1));
 
-        _clock.Now = T0.AddHours(1).AddTicks(-1);
+        _clock.Now = T0.AddHours(1) + LabDraftStore.KeepAfterDeadline - TimeSpan.FromTicks(1);
         Assert.Equal(0, _store.Sweep());
         Assert.Single(Files());
 
-        _clock.Now = T0.AddHours(1);
+        _clock.Now = T0.AddHours(1) + LabDraftStore.KeepAfterDeadline;
         Assert.Equal(1, _store.Sweep());
         Assert.Empty(Files());
+    }
+
+    /// <summary>P06-22 (s108): a submission queued while the cable was out survives a restart on a lab PC whose clock runs ahead.</summary>
+    [Fact]
+    public void A_lab_pc_whose_clock_runs_ahead_keeps_a_queued_submission_at_start_up()
+    {
+        var key = NewKey();
+        _clock.Now = T0.AddHours(5);
+        using (var drafts = Open(7, key, deadline: T0.AddHours(1))) drafts.Add(Item(1));
+
+        Assert.Equal(0, _store.Sweep());
+
+        using var again = Open(7, key, deadline: T0.AddHours(1));
+        Assert.Equal(1, Assert.Single(again.Pending()).Sequence);
     }
 
     [Fact]
