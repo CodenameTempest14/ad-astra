@@ -193,6 +193,7 @@
   "connection-status-indicator": {
     "approvedBy": "agent (approval delegated by the owner for session s106; owner reviews at session end)",
     "date": "2026-12-17",
-    "note": "Looked at the astra-dark image against the Tabler signal template. Four states: online (green, 3 bars), reconnecting (amber, 1 bar; pulses in the app, still in the target), offline-queued (red, 1 bar, count in the words), wrong-host (red, no bars). The template shows priority; here the bars show the link and the words carry the state."
+    "note": "Looked at the astra-dark image against the Tabler signal template. Four states: online (green, 3 bars), reconnecting (amber, 1 bar; pulses in the app, still in the target), offline-queued (red, 1 bar, count in the words), wrong-host (red, no bars). The template shows priority; here the bars show the link and the words carry the state.",
+    "ownerConfirmed": "owner (CodenameTempest14), 2026-12-17, after the s106 close: target and decisions 1-8 confirmed"
   }
 }
