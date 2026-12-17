@@ -1095,3 +1095,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 9 agent decisions in the Close Report (rule on the visible test, no host client, host limits, sequential, compile once, could-not-run, cancel throws, run limit left for P07-03, Student role only).
 - **Next steps:** owner reviews decisions 1–9; next item P06-22 or P06-UI-03.
 - **Owner explanation/review needed:** decision 8 (run limit while offline).
+
+## 2026-12-17 — P06 s108: failure tests (P06-22)
+
+- **Status:** Completed (P06-22 ticked; P6 18/48, whole project 262/405, 65%). Auto-pilot, owner only, Opus 5.5. s107 decisions 1–9 confirmed first; decision 8: the lab PC counts runs itself, network up or down.
+- **Changes made:** `FailureOverTheLinkTests` (host restarted as a new process, lab app restarted while the cable is out on a PC 5 h ahead, another host on the host's port mid-exam, lab clock outside the certificate's dates); `HostTestServer.RestartAsNewProcessAsync`; **fix:** `LabDraftStore.KeepAfterDeadline` (a week): the start-up sweep compared the host's deadline with the lab PC's clock and deleted a running attempt's work when that clock ran ahead.
+- **Files affected:** see [session close report](phase-reports/phase-06-classroom-network/sessions/2026-12-17_s108_CLOSE.md).
+- **Build/tests run:** build 0 warnings; clock-ahead sweep tests 5 red first, then green; 4 new integration tests (5 cases); 5 mutations all red (M2, the pin checking dates, was caught by no earlier test); `dotnet test` 2538/2538; app-smoke `--lab-pc` 14/14.
+- **Problems and diagnosis:** the sweep bug above.
+- **Decisions:** 5 agent decisions in the Close Report (run limit on the lab PC, a week past the deadline, restart tested in one process, impostor shares the database, connect-time wrong code not repeated).
+- **Next steps:** owner reviews decisions 1–5; next item P06-20, P06-21 or P06-UI-03.
+- **Owner explanation/review needed:** decision 2 (changes the s103 sweep detail).
