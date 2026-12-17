@@ -173,6 +173,8 @@ public partial class App : System.Windows.Application
             sp.GetRequiredService<AdAstra.Application.Network.IHostConnector>(), settings.HostPort));
         // P06-13: the only thing a lab PC keeps on disk: encrypted drafts under the data folder (SECURITY.md §13).
         services.AddSingleton(new AdAstra.LabClient.LabDraftStore(paths.DraftsFolder, TimeProvider.System));
+        // P06-15: Run on the lab PC, through this PC's own shared engine (ICodeExecutor above) and no network.
+        services.AddSingleton<AdAstra.Application.Network.VisibleTestRunner>();
     }
 
     /// <summary>A lab PC's start-up (P06-13): drafts past their deadline, leftover temporary files and unreadable files go. Never stops the app.</summary>

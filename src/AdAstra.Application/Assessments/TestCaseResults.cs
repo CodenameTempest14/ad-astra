@@ -53,8 +53,26 @@ public sealed record TestCaseView(
     decimal Weight,
     string ComparisonDescription);
 
-/// <summary>A visible test as a student may see it. There is no hidden flag: a hidden test has no shape here at all.</summary>
-public sealed record StudentTestCase(int Position, string Input, string ExpectedOutput, string ComparisonDescription);
+/// <summary>
+/// A visible test as a student may see it. There is no hidden flag: a hidden test has no shape here at all.
+/// The comparison rule travels with it (kind and tolerances, s107): a lab PC runs visible tests on its own, with no
+/// network (P06-15), and must judge pass / fail exactly as the host does. The rule says nothing a student cannot
+/// already read in <paramref name="ComparisonDescription"/>.
+/// </summary>
+public sealed record StudentTestCase(
+    int Position,
+    string Input,
+    string ExpectedOutput,
+    string ComparisonDescription,
+    ComparisonKind Comparison,
+    double AbsoluteTolerance,
+    double RelativeTolerance)
+{
+    /// <summary>The rule this test is judged by, the same one the host uses for it.</summary>
+    public ComparisonPolicy Policy() => Comparison == ComparisonKind.NumericTolerance
+        ? ComparisonPolicy.NumericTolerance(AbsoluteTolerance, RelativeTolerance)
+        : new ComparisonPolicy(Comparison);
+}
 
 /// <summary>
 /// What a student may be shown of a question's tests: the visible ones in full and only the NUMBER of hidden ones.
@@ -91,9 +109,11 @@ public static class TestCaseVisibility
     {
         var all = tests.OrderBy(t => t.Position).ToList();
         var visible = all.Where(t => !t.IsHidden)
-            .Select(t => new StudentTestCase(t.Position, t.Input, t.ExpectedOutput,
-                TestCaseService.PolicyOf(t.ComparisonKind, t.AbsoluteTolerance, t.RelativeTolerance).Describe()))
+            .Select(t => ToStudent(t, TestCaseService.PolicyOf(t.ComparisonKind, t.AbsoluteTolerance, t.RelativeTolerance)))
             .ToList();
         return new StudentTestView(visible, all.Count(t => t.IsHidden));
     }
+
+    private static StudentTestCase ToStudent(Row t, ComparisonPolicy policy) =>
+        new(t.Position, t.Input, t.ExpectedOutput, policy.Describe(), policy.Kind, policy.AbsoluteTolerance, policy.RelativeTolerance);
 }

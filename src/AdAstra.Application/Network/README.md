@@ -47,3 +47,8 @@ socket code (D-045..D-049).
 - `HostLink` (s105, P06-14) — the lab PC's watch on the link: Online / Reconnecting / WrongHost from every call's outcome;
   pings after 2, 4, 8, 16, then every 30 s while the host is silent; any answer brings it back Online and runs the
   "back online" work once (send the queue). The wrong host is never retried silently.
+- `VisibleTestRunner` (s107, P06-15) — Run on the lab PC: the student's code against the question's VISIBLE tests only,
+  through this PC's own shared engine (`ICodeExecutor`), with no host client at all, so it works with the network gone.
+  Each test is judged by its own rule (`StudentTestCase.Policy()`, the rule now travels with the visible test) with the
+  host's own function and limits. A compile error is found once; Ad Astra's own failure stops the Run as "could not run"
+  (detail to the log only); hidden tests are only a number here.

@@ -29,3 +29,5 @@ the own window, the recorded start and deadline, one attempt resumed, students o
 database with a fast stand-in for PBKDF2 and gives a pinned client; `HiddenDataContractTests` uses it too. Since s105 it can
 stop and start again on the same port and certificate: `OutboxOverTheLinkTests` (P06-14) pull the cable mid-exam and check
 that each queued submission reaches the host exactly once, in order, also after a lost answer, a lost session and the deadline.
+`VisibleRunOfflineTests` (s107, P06-15) get an attempt from a real host, stop the host (a ping proves it is gone) and Run
+the visible tests through the real Python engine: right, wrong-by-rule and syntax-error programs; the hidden input never reaches the engine.
