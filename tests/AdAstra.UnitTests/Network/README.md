@@ -8,3 +8,7 @@ encrypted keeping, and the reconnect backoff (with `FakeTimeProvider`).
 `VisibleTestRunnerTests` (s107, P06-15) hold the lab PC's Run against a scripted engine: visible tests only, each by its
 own rule, compile error once, Ad Astra's failure as "could not run", cancel; and that the student view carries the rule.
 Tests that start a real host are in `tests/AdAstra.IntegrationTests/Network/`.
+
+`PackageFileTests` (s113, P06-16) hold the USB package file: round trip, manifest fields, nothing of the exam readable
+without the passphrase, fresh salt and nonce, wrong passphrase, NFC, every edited byte refused, kind / version / iteration
+bounds, files that are not packages, size cap, passphrase length. Not `Fast`: each seal and open runs PBKDF2 at 600,000.

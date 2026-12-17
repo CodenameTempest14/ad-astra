@@ -299,3 +299,20 @@ a reversed decision gets a new entry that references the old one.
 - **Decision:** a package is a zip with a manifest. The assessment package is encrypted with a passphrase the teacher chooses (AES-GCM, key from PBKDF2-SHA256, 600,000 iterations stored in the package) and contains **no hidden tests**. Each lab PC's results package is encrypted and HMAC-signed; the teacher's PC imports it and grades it with the hidden tests like a network submission. Honest limit: a lab PC that holds the signing key can forge its own results, so the teacher's review stays the control (D-010).
 - **Why:** F-PLT-03 asks for an encrypted package that works when the network fails; the hidden tests stay on the teacher's PC in both routes.
 - **Rejected:** hidden tests inside the package (would put them on every lab PC); public-key signatures per lab PC (key registration needs the network that failed).
+- **Details settled in s113 (agent, auto-pilot; owner reviews at the s113 close) — P06-16, the assessment package:**
+  the file is a zip of exactly two entries: `manifest.json` (format `ad-astra-package`, version 1, kind `assessment`, a new
+  package id per export, `PBKDF2-SHA256` with 600,000 iterations and a 16-byte salt, `AES-256-GCM` with a 12-byte nonce;
+  nothing of the exam) and `payload.bin` (16-byte tag, then the ciphertext of the contents as JSON). The EXACT manifest
+  bytes are the associated data, so no byte of either entry can be changed. The passphrase is NFC-normalised before UTF-8
+  (the same word from another keyboard gives the same key), needs at least 10 characters not counting outer spaces, and is
+  never stored, logged or audited. Opening checks the cheap things first (32 MB cap, two entries, 4 KB manifest, known
+  format / kdf / cipher, iterations between 600,000 and 10,000,000, salt and nonce lengths) and only then derives a key, so a
+  crafted file cannot make a lab PC spend minutes on PBKDF2; a wrong passphrase and an edited byte give one answer
+  (`WrongPassphraseOrDamaged`). The contents (`AssessmentPackage`) are one published assessment for ONE class: its window and
+  time limit, the questions through `StudentProjection.Question` (hidden tests as a count; no reference solution), no
+  student and no accommodation (who takes it, and extra time, are settled at import, P06-17 / P06-19). It implements
+  `IHostResponse`, so the shape and sentinel halves of D-049 cover it (the sentinel case is a real export, opened; the file
+  bytes are searched too). Export: `ManageAssessments`, owner only, a class the assessment is given to (all else NotFound),
+  Published only (draft and closed refused), one `PackageExported` audit row (title, class, package id). File extension
+  `.adastra-exam`. **Not yet decided:** the results package's key (P06-18; recommended: derived from the same passphrase with
+  a separate label, so the teacher's PC stores no extra secret) and how a student names themselves offline (P06-17).

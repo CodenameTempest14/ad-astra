@@ -1150,3 +1150,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Files affected:** see [session close report](phase-reports/phase-06-classroom-network/sessions/2026-12-17_s112_CLOSE.md).
 - **Build/tests run:** none needed (documentation only); last green run s111 (2564/2564).
 - **Problems and diagnosis:** the local `main` ref does not exist on this PC; the review used `origin/main`.
+
+## 2026-12-17 — P06 s113: assessment package export, USB fallback (P06-16)
+
+- **Status:** Completed (P06-16 ticked; P6 23/48, whole project 267/407, 66%). Auto-pilot, owner only, Opus 5.5. Owner confirmed the s112 decisions 1–6.
+- **Changes made:** `AssessmentPackage` (contents, an `IHostResponse`), `PackageFile` (zip + manifest bound as AES-256-GCM associated data, PBKDF2-SHA256 600,000, NFC passphrase of 10+ characters, bounds checked before the key is derived), `PackageExportService` (owner only, published only, a class it is given to, one `PackageExported` audit row). D-049 contract tests cover the package; P04-21 table extended. D-050 s113 details, SECURITY.md §15.
+- **Files affected:** see [session close report](phase-reports/phase-06-classroom-network/sessions/2026-12-17_s113_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `PackageFileTests` 32 and `PackageExportTests` 14 (all red first); 20 mutation runs (M16 equivalent); `dotnet test` 2614/2614.
+- **Problems and diagnosis:** one full run had the `GradingTests` back-off timing test fail under load (3/3 alone, then a clean full run). Two mutations did not build at first (field name, constructor) and were re-run.

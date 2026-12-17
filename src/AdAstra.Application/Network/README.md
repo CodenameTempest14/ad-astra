@@ -53,3 +53,13 @@ socket code (D-045..D-049).
   host's own function and limits. A compile error is found once; Ad Astra's own failure stops the Run as "could not run"
   (detail to the log only); hidden tests are only a number here.
 - `HostNetworkSettings.cs` (s111, P06-UI-03) — `HostNetworkSettingsViewModel` builds what the *Classroom network* settings group shows (addresses, port, code, firewall state and words, lab PCs signed in); `FirewallRuleReader` reads the text of `netsh ... show rule` (only the exit code and English field names, anything else is *Not checked*); `HostAddressFilter` keeps private IPv4 addresses; `IHostAddresses`, `IFirewallProbe`, `IConnectedLabPcs` (via `LabPcService`) are the seams the tests fake.
+- `AssessmentPackage` / `PackageFile` / `PackageExportService` (s113, P06-16, F-PLT-03, D-050) — the USB fallback's
+  assessment package. `AssessmentPackage` is what a lab PC gets on the stick: one published assessment for one class
+  (its window and time limit, no student, no accommodation), questions through `StudentProjection.Question`; it is an
+  `IHostResponse`, so both halves of the hidden-data contract test cover it. `PackageFile` seals and opens the file: a
+  zip of `manifest.json` (format, version, kind, package id, PBKDF2-SHA256 600,000 iterations + 16-byte salt, AES-256-GCM
+  12-byte nonce; nothing of the exam) and `payload.bin` (tag + ciphertext), with the exact manifest bytes as associated
+  data; passphrase NFC-normalised, at least 10 characters not counting outer spaces; opening checks size, zip shape,
+  manifest and iteration bounds before deriving a key, and answers one `WrongPassphraseOrDamaged` for a wrong passphrase
+  or any edited byte. `PackageExportService.ExportAssessmentAsync` is the teacher's export (owner only, published only,
+  a class it is given to; one `PackageExported` audit row, never the passphrase). Opening on a lab PC is P06-17.

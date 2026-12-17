@@ -47,3 +47,7 @@ the grading queue must drain (5-minute bound) and every mark be right (half the 
 the app's own defaults and a small teacher PC (2 workers, 2 engine slots). The numbers go to the test output and, when
 `ADASTRA_LOAD_REPORT` names a file, to that file. The class runs ALONE (`LoadCollection`, parallel running off) because at
 full speed it made other timing tests beside it fail.
+
+`PackageExportTests` (s113, P06-16) hold the teacher's export of an assessment package: contents and file name, no hidden
+test or solution in the opened package or the file, a new package each time, the audit row, and the refusals (draft,
+closed, another teacher, missing assessment or class, a class not given, short passphrase, no permission).

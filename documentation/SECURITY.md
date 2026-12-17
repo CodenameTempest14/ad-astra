@@ -444,3 +444,21 @@ the main claims re-read by hand. **No HIGH or MEDIUM vulnerability found; no cod
 - `HostNetworkSettingsViewModel` has no Guard of its own; it is used only on the teacher PC's own window, never over the
   network (the page is behind the administrator's settings permission).
 - Student code runs under the host's Windows account until D-035 (§7.3, P09), unchanged.
+
+## 15. USB assessment packages (P06-16, s113, 2026-12-17)
+
+The assessment package (F-PLT-03, D-050) is the one way exam content leaves the teacher's PC without the network. File
+format and rules: D-050 "Details settled in s113"; code: `PackageFile`, `PackageExportService` (Application/Network).
+
+| Threat | What stops it | Evidence |
+|---|---|---|
+| Hidden tests or the reference solution on a lab PC | the questions go through `StudentProjection.Question` (the one filter, D-049); `AssessmentPackage` is an `IHostResponse`, so the shape test walks it and the sentinel test exports a real package from a database full of sentinels, opens it and searches both the opened JSON and the raw file | `HostContractShapeTests`, `HiddenDataContractTests`, `PackageExportTests` (mutation M1: hidden tests sent as visible, red) |
+| Someone who finds the stick reads the exam before it starts | AES-256-GCM with a key from the teacher's passphrase (PBKDF2-SHA256, 600,000 iterations, 16-byte random salt); the readable manifest holds no title, class or question | `PackageFileTests` (nothing of the exam readable in the file bytes; manifest fields) |
+| A changed package (other questions, other window, a lowered iteration count) | the exact manifest bytes are the GCM associated data; one wrong byte anywhere = `WrongPassphraseOrDamaged` | `PackageFileTests` (payload bytes, package id, a re-spaced manifest) |
+| A crafted file that hangs or floods a lab PC | 32 MB cap before reading; exactly two entries; each entry read with its own byte limit whatever the zip claims; iterations 600,000–10,000,000 checked before any key is derived | `PackageFileTests` (not-a-package cases, size, iteration bounds) |
+| Exporting someone else's exam | `ManageAssessments`, owner only, a class the assessment is given to; the same NotFound for every miss | `PackageExportTests` |
+
+**Honest limits:** the secrecy is only as strong as the passphrase (at least 10 characters is a floor, not a guarantee);
+anyone the teacher tells the passphrase, or who sees it typed on a lab PC, can open the package; a lab PC that opens a
+package has the visible tests and statements in memory, as over the network. The results package (P06-18) and how a
+student is identified offline (P06-17) are not built yet.

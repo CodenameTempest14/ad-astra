@@ -20,7 +20,8 @@ namespace AdAstra.IntegrationTests.Network;
 /// <c>AttemptService.ResultsAsync</c> (s98). Every response type is now a real call over the pinned HTTPS link (s93 to
 /// s98: ping, sign-in, the refusal body, my assessments, start attempt, save draft, submit, results): the raw text as sent
 /// and the audit rows are searched. Results are searched in their fullest form, graded against the sentinel hidden
-/// tests with the feedback released. A new response type gets a real call here before its endpoint ships; the
+/// tests with the feedback released. The USB assessment package (s113) is a real export opened with its passphrase,
+/// and its file bytes are searched too. A new response type gets a real call here before its endpoint ships; the
 /// completeness test below fails until it has one.</para>
 /// <para>The shape half is <c>HostContractShapeTests</c> (unit tests). Both list the same response types, so a new
 /// one fails until it has a case here.</para>
@@ -175,6 +176,17 @@ public sealed class HiddenDataContractTests : IDisposable
             HostTestServer.WithSession(HttpMethod.Get, HostApi.MyAssessments, signIn.Token), TestContext.Current.CancellationToken));
         Assert.Equal(attempt.AssessmentId, Assert.Single(myAssessments.Assessments).AssessmentId);
 
+        // s113 (P06-16): the USB package, exported for real by the assessment's owner for that class, opened again with its
+        // passphrase; the file's raw bytes are searched as well as the opened contents.
+        long ownerId;
+        using (var db = _bed.Factory.Create()) ownerId = db.Assessments.Single(a => a.Id == attempt.AssessmentId).OwnerUserId;
+        var exported = await new PackageExportService(_bed.Factory, new Guard(_bed.Factory, _bed.Clock), _bed.Clock)
+            .ExportAssessmentAsync(new Actor(ownerId, new HashSet<Role> { Role.Teacher }), attempt.AssessmentId, ids.Section, "contract-pass-2026");
+        Assert.True(exported.Succeeded, exported.Error?.ToString());
+        AssertNoSentinel(System.Text.Encoding.Latin1.GetString(exported.File!), "assessment package file");
+        var package = PackageFile.OpenAssessment(exported.File!, "contract-pass-2026").Content!;
+        Assert.All(package.Questions, q => Assert.Equal(2, q.Tests.HiddenCount));
+
         // s95: start attempt over the link, from the same sentinel database; its audit row is searched too.
         using var start = HostTestServer.WithSession(HttpMethod.Post, HostApi.Attempts, signIn.Token);
         start.Content = JsonContent.Create(new StartAttemptRequest(attempt.AssessmentId), options: JsonSerializerOptions.Web);
@@ -227,6 +239,7 @@ public sealed class HiddenDataContractTests : IDisposable
             [typeof(DraftSavedResponse)] = ("Endpoint", saved),
             [typeof(SubmissionReceipt)] = ("Endpoint", receipt),
             [typeof(ResultsResponse)] = ("Endpoint", results),
+            [typeof(AssessmentPackage)] = ("Package", package),
         };
     }
 
@@ -267,7 +280,9 @@ public sealed class HiddenDataContractTests : IDisposable
         foreach (var (type, (kind, value)) in cases)
         {
             // P06-09 (s98): every case is a real call over the link; a hand-made sample proves the type, not the endpoint.
-            Assert.True(kind == "Endpoint", $"{type.Name} is checked from a hand-made sample ({kind}), not a real host answer.");
+            // s113: the one exception is the USB package, which never travels over the link: its case is a real export, opened.
+            Assert.True(kind == "Endpoint" || (kind == "Package" && type == typeof(AssessmentPackage)),
+                $"{type.Name} is checked from a hand-made sample ({kind}), not a real host answer.");
             Assert.IsType(type, value);
             AssertNoSentinel(Json(value), type.Name);
         }

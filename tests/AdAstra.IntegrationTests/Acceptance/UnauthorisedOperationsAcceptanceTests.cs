@@ -122,6 +122,9 @@ public sealed class UnauthorisedOperationsAcceptanceTests : IAsyncLifetime
         // ---- teacher dashboard (ViewOwnClasses + ManageAssessments, both Teacher permissions; P05-F01)
         ["TeacherDashboardService.GetAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Dashboard.GetAsync(a)),
 
+        // ---- USB assessment package (ManageAssessments, owner only; P06-16 s113, F-PLT-03)
+        ["PackageExportService.ExportAssessmentAsync"] = new(Allowed.TeachersAndAdministrators, (t, a) => t._bed.Packages.ExportAssessmentAsync(a, t._assessment, t._section, "acceptance-pass-1")),
+
         // ---- lab PCs known to the host (ManageLabPcs; P6 s92, F-ADM-15)
         ["LabPcService.ListAsync"] = new(Allowed.AdministratorsOnly, (t, a) => t._bed.LabPcs.ListAsync(a)),
         ["LabPcService.SetBlockedAsync"] = new(Allowed.AdministratorsOnly, (t, a) => t._bed.LabPcs.SetBlockedAsync(a, t._labPc, true)),
