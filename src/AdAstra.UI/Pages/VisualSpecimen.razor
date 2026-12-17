@@ -127,6 +127,12 @@ else
             case ("admin-system-settings", "defaults-errors"):
                 <AdminSystemSettingsDefault State="@State" />
                 break;
+            case ("host-network-settings", "default"):
+            case ("host-network-settings", "firewall-not-set"):
+            case ("host-network-settings", "not-running"):
+            case ("host-network-settings", "no-network"):
+                <HostNetworkSettingsDefault State="@State" />
+                break;
             case ("teacher-dashboard", "default"):
             case ("teacher-dashboard", "empty"):
             case ("teacher-dashboard", "student"):

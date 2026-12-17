@@ -4,6 +4,7 @@
    what is allowed. Fixed widths (12 rem list, 48 rem column, 8 rem number box), never percentages, so text never sits at a fractional pixel (s56). *@
 @using AdAstra.Application.SystemSettings
 @using AdAstra.Application.Assessments
+@using AdAstra.Application.Network
 @using AdAstra.Domain
 <div class="col-12" id="settings-form" data-changed="@(Changed ? "true" : "false")">
     <div class="d-flex align-items-start gap-4">
@@ -20,11 +21,80 @@
             </div>
         </div>
         <form class="flex-fill" style="max-width: 48rem" @onsubmit="OnSave" @onsubmit:preventDefault="true" novalidate>
-            @if (Message is not null)
+            @if (Message is not null && Group != SystemSettingsViewModel.NetworkGroup)   @* a "saved" note belongs to the groups that save; the network group saves nothing *@
             {
                 <div id="settings-message"><AppAlert Variant="success" Title="@Message" /></div>
             }
-            @if (Group == SystemSettingsViewModel.DefaultsGroup)
+            @if (Group == SystemSettingsViewModel.NetworkGroup)
+            {
+            @if (Network is null)
+            {
+                <div class="card mb-3" id="settings-network"><div class="card-body"><div class="d-flex align-items-center gap-2 text-secondary"><AppSpinner Small Label="Loading…" /> Loading…</div></div></div>
+            }
+            else
+            {
+            <div class="card mb-3" id="settings-network">
+                <div class="card-header"><h3 class="card-title">This PC on the classroom network</h3></div>
+                <div class="card-body">
+                    @if (Network.Problem is not null)
+                    {
+                        <div id="settings-network-problem" class="mb-3"><AppAlert Variant="danger" Title="Lab PCs cannot connect. The host did not start.">@Network.Problem</AppAlert></div>
+                    }
+                    <div class="datagrid" style="--tblr-datagrid-padding: 1.5rem; --tblr-datagrid-item-width: 20rem">
+                        <div class="datagrid-item" id="settings-network-address">
+                            <div class="datagrid-title">Address of this PC</div>
+                            <div class="datagrid-content">
+                                @if (Network.Addresses.Count == 0)
+                                {
+                                    <span class="text-secondary">@Network.AddressNote</span>
+                                }
+                                else
+                                {
+                                    @foreach (var address in Network.Addresses)
+                                    {
+                                        <div><code>@address</code></div>
+                                    }
+                                }
+                            </div>
+                        </div>
+                        <div class="datagrid-item" id="settings-network-port">
+                            <div class="datagrid-title">Port</div>
+                            <div class="datagrid-content">@(Network.Port?.ToString("0", System.Globalization.CultureInfo.InvariantCulture) ?? "Not listening")</div>
+                        </div>
+                        <div class="datagrid-item" id="settings-network-code">
+                            <div class="datagrid-title">Connection code</div>
+                            <div class="datagrid-content">@if (Network.Code is not null) {<code class="fs-3">@Network.Code</code>} else {<span class="text-secondary">None until the host starts</span>}</div>
+                        </div>
+                        <div class="datagrid-item" id="settings-network-labs">
+                            <div class="datagrid-title">Lab PCs signed in</div>
+                            <div class="datagrid-content">@(Network.LabPcsConnected?.ToString("0", System.Globalization.CultureInfo.InvariantCulture) ?? "None")</div>
+                        </div>
+                    </div>
+                    <div class="form-hint mt-3">@NetworkHint</div>
+                </div>
+            </div>
+            <div class="card mb-3" id="settings-firewall">
+                <div class="card-header">
+                    <h3 class="card-title">Windows Firewall</h3>
+                    <div class="card-actions"><AppButton Variant="secondary" Size="sm" id="settings-firewall-check" OnClick="OnCheckAgain">Check again</AppButton></div>
+                </div>
+                <div class="card-body">
+                    <div class="d-flex align-items-center gap-2" id="settings-firewall-status">
+                        <AppBadge Variant="@FirewallVariant(Network.Firewall)" Light>@FirewallLabel(Network.Firewall)</AppBadge>
+                        <span>@Network.FirewallWords</span>
+                    </div>
+                    @if (Network.FirewallCommand is not null)
+                    {
+                        <div class="mt-3" id="settings-firewall-command">
+                            <div class="form-hint mb-2">Run this once in a Command Prompt opened as administrator:</div>
+                            <pre class="mb-0" style="white-space: pre-wrap; word-break: break-all"><code>@Network.FirewallCommand</code></pre>
+                        </div>
+                    }
+                </div>
+            </div>
+            }
+            }
+            else if (Group == SystemSettingsViewModel.DefaultsGroup)
             {
             <div class="card mb-3" id="settings-defaults">
                 <div class="card-header"><h3 class="card-title">Assessment defaults</h3></div>
@@ -78,10 +148,13 @@
                 </div>
             </div>
             }
+            @if (Group != SystemSettingsViewModel.NetworkGroup)
+            {
             <div class="d-flex justify-content-end gap-2">
                 <AppButton Variant="secondary" Disabled="@(!Changed || Busy)" id="settings-discard" OnClick="OnDiscard">Discard changes</AppButton>
                 <AppButton Type="submit" Disabled="@(!Changed)" Loading="Busy" id="settings-save">Save settings</AppButton>
             </div>
+            }
         </form>
     </div>
 </div>
@@ -93,7 +166,25 @@
     private const string DefaultsHint = "What the assessment editor suggests when a teacher starts an assessment or picks its mode. Teachers can still change every rule. Leave Submissions allowed empty for unlimited; a penalty is taken off for each submission after the first.";
 
     private static readonly (string Group, string Words)[] Groups =
-        [(SystemSettingsViewModel.GeneralGroup, "General"), (SystemSettingsViewModel.DefaultsGroup, "Assessment defaults")];
+        [(SystemSettingsViewModel.GeneralGroup, "General"), (SystemSettingsViewModel.DefaultsGroup, "Assessment defaults"), (SystemSettingsViewModel.NetworkGroup, "Classroom network")];
+
+    private const string NetworkHint = "Lab PCs type the address and the connection code when they first connect. The code is made from this PC's certificate, so it stays the same until that certificate is replaced.";
+
+    private static string FirewallVariant(FirewallState state) => state switch
+    {
+        FirewallState.Open => "success",
+        FirewallState.NotChecked => "secondary",
+        _ => "danger",
+    };
+
+    private static string FirewallLabel(FirewallState state) => state switch
+    {
+        FirewallState.Open => "Open",
+        FirewallState.NotSet => "Not set up",
+        FirewallState.OtherPort => "Wrong port",
+        FirewallState.Disabled => "Turned off",
+        _ => "Not checked",
+    };
 
     private string GroupClass(string group) => "list-group-item list-group-item-action" + (group == Group ? " active" : "");
 
@@ -120,4 +211,7 @@
     [Parameter] public bool Busy { get; set; }
     [Parameter] public EventCallback OnSave { get; set; }
     [Parameter] public EventCallback OnDiscard { get; set; }
+    /// <summary>P06-UI-03: what the "Classroom network" group shows; null while it is being read.</summary>
+    [Parameter] public HostNetworkView? Network { get; set; }
+    [Parameter] public EventCallback OnCheckAgain { get; set; }
 }

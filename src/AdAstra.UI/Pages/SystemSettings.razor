@@ -1,6 +1,8 @@
 @page "/settings"
 @using AdAstra.Application.SystemSettings
+@using AdAstra.Application.Network
 @inject SystemSettingsViewModel Model
+@inject HostNetworkSettingsViewModel NetworkModel
 @* Screen `admin-system-settings` (P04-UI-07, F-ADM-12, administrators): school name and the shortest password; P05-F12 the default assessment rules per mode. All rules live in
    SystemSettingsViewModel (tested against the real service without a browser); this file only binds fields and calls it. A fresh view model per
    visit (registered transient). The service is the authority: hiding the page or the button is not security. *@
@@ -19,16 +21,31 @@
     }
     else
     {
-        <SystemSettingsForm Group="@Model.Group" GroupChanged="g => Model.Group = g" Defaults="Model.Defaults" DefaultsEdited="() => { }"
+        <SystemSettingsForm Group="@Model.Group" GroupChanged="ChooseGroupAsync" Defaults="Model.Defaults" DefaultsEdited="() => { }"
                             SchoolName="@Model.SchoolName" SchoolNameChanged="v => Model.SchoolName = v ?? string.Empty"
                             MinimumLength="@Model.MinimumLength" MinimumLengthChanged="v => Model.MinimumLength = v ?? string.Empty"
                             NameError="@Model.NameError" LengthError="@Model.LengthError" Message="@Model.Message" Changed="Model.IsChanged" Busy="Model.Busy"
-                            OnSave="() => Model.SaveAsync()" OnDiscard="Model.Discard" />
+                            OnSave="() => Model.SaveAsync()" OnDiscard="Model.Discard" Network="_network" OnCheckAgain="LoadNetworkAsync" />
     }
 </PageBody>
 
 @code {
     private bool _loaded;
+    private HostNetworkView? _network;
+
+    // P06-UI-03: the network group is read from the running host each time it is opened (and by "Check again"); nothing is saved from it.
+    private async Task ChooseGroupAsync(string group)
+    {
+        Model.Group = group;
+        if (group == SystemSettingsViewModel.NetworkGroup) await LoadNetworkAsync();
+    }
+
+    private async Task LoadNetworkAsync()
+    {
+        _network = null;
+        StateHasChanged();
+        _network = await NetworkModel.LoadAsync();
+    }
 
     protected override async Task OnInitializedAsync()
     {

@@ -52,3 +52,4 @@ socket code (D-045..D-049).
   Each test is judged by its own rule (`StudentTestCase.Policy()`, the rule now travels with the visible test) with the
   host's own function and limits. A compile error is found once; Ad Astra's own failure stops the Run as "could not run"
   (detail to the log only); hidden tests are only a number here.
+- `HostNetworkSettings.cs` (s111, P06-UI-03) — `HostNetworkSettingsViewModel` builds what the *Classroom network* settings group shows (addresses, port, code, firewall state and words, lab PCs signed in); `FirewallRuleReader` reads the text of `netsh ... show rule` (only the exit code and English field names, anything else is *Not checked*); `HostAddressFilter` keeps private IPv4 addresses; `IHostAddresses`, `IFirewallProbe`, `IConnectedLabPcs` (via `LabPcService`) are the seams the tests fake.

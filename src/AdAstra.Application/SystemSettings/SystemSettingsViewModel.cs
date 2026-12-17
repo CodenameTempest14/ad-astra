@@ -36,6 +36,9 @@ public sealed class SystemSettingsViewModel(SystemSettingsService settings, ICur
     public const string GeneralGroup = "general";
     public const string DefaultsGroup = "defaults";
 
+    /// <summary>P06-UI-03: the teacher PC's place on the classroom network (read-only: it has no Save bar).</summary>
+    public const string NetworkGroup = "network";
+
     /// <summary>The group on screen. After a refused save it is the first group with a message, so the person sees what to fix.</summary>
     public string Group { get; set; } = GeneralGroup;
 

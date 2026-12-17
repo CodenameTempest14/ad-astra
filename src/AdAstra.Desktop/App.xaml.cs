@@ -227,6 +227,11 @@ public partial class App : System.Windows.Application
         services.AddSingleton(AdAstra.Application.Network.GradingWorkerOptions.Default);
         services.AddSingleton<AdAstra.Application.Network.GradingWorker>();
         services.AddSingleton<AdAstra.Application.Network.HostStatus>();
+        services.AddSingleton<AdAstra.Application.Network.LabPcService>();   // P06 step 4 (F-ADM-15): the lab PCs known to the host
+        services.AddSingleton<AdAstra.Application.Network.IHostAddresses, AdAstra.Infrastructure.Network.LocalHostAddresses>();   // P06-UI-03
+        services.AddSingleton<AdAstra.Application.Network.IFirewallProbe, AdAstra.Infrastructure.Network.NetshFirewallProbe>();   // P06-UI-03 (reads the firewall rule, never changes it)
+        services.AddSingleton<AdAstra.Application.Network.IConnectedLabPcs, AdAstra.Application.Network.ConnectedLabPcs>();   // P06-UI-03
+        services.AddTransient<AdAstra.Application.Network.HostNetworkSettingsViewModel>();   // P06-UI-03 (one per visit to /settings; read again each time)
         services.AddSingleton<AdAstra.Host.HostServices>();
         services.AddTransient<AdAstra.Application.Accounts.LoginViewModel>();           // P04-UI-02 (one per visit to /login)
         services.AddTransient<AdAstra.Application.Accounts.FirstRunViewModel>();        // P04-UI-02b (one per visit to /first-run)

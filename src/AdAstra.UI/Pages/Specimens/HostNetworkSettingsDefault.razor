@@ -1,0 +1,30 @@
+@* Specimen for the `host-network-settings` targets (design/targets/host-network-settings/<state>.html): the whole shell as an administrator
+   ("Settings" row active) with the real form component on its "Classroom network" group and fixed, made-up data, so the pass is the same on
+   every PC. States: default (running, one address, firewall rule open, 18 lab PCs signed in), firewall-not-set (no rule: the command to run is
+   shown), not-running (the host did not start: the problem is shown, no port or code), no-network (running but no address: the note). The
+   real page is Pages/SystemSettings.razor, which feeds the same component from HostNetworkSettingsViewModel. *@
+@using AdAstra.Application.Network
+@using AdAstra.Application.SystemSettings
+<AppShell Role="ShellRole.Administrator" UserName="Sample Administrator" UserRole="Administrator"
+          Current="@NavCatalog.Find(NavCatalog.For(ShellRole.Administrator), "settings")">
+    <PageHeader Pretitle="Administration" Title="System settings" />
+    <PageBody>
+        <SystemSettingsForm Group="@SystemSettingsViewModel.NetworkGroup" Network="@View" />
+    </PageBody>
+</AppShell>
+
+@code {
+    [Parameter] public string State { get; set; } = "default";
+
+    private HostNetworkView View => State switch
+    {
+        "firewall-not-set" => new(true, null, ["192.168.1.10"], null, 47443, "7K2M-9QXD-4TBF-HW3N", FirewallState.NotSet,
+            "Not set up. Lab PCs cannot connect until the rule is added.", HostFirewall.AddRuleCommand(47443), 0),
+        "not-running" => new(false, "Port 47443 is used by another program. Close it, or choose another port in the settings file.", ["192.168.1.10"], null, null, null,
+            FirewallState.NotChecked, "Could not be checked on this PC.", null, null),
+        "no-network" => new(true, null, [], HostNetworkSettingsViewModel.NoAddressNote, 47443, "7K2M-9QXD-4TBF-HW3N", FirewallState.Open,
+            "Open. Lab PCs on the classroom network can reach port 47443.", null, 0),
+        _ => new(true, null, ["192.168.1.10"], null, 47443, "7K2M-9QXD-4TBF-HW3N", FirewallState.Open,
+            "Open. Lab PCs on the classroom network can reach port 47443.", null, 18),
+    };
+}

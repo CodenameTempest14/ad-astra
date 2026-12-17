@@ -23,6 +23,8 @@ fs.mkdirSync(outDir, { recursive: true });
 const profile = fs.mkdtempSync(path.join(os.tmpdir(), 'adastra-wv2-'));
 const dataFolder = fs.mkdtempSync(path.join(os.tmpdir(), 'adastra-data-'));
 seedAccount(root, dataFolder);
+const HOST_PORT = 47811;   // not the default 47443, so a copy of the app already open on this PC does not make the host's port busy
+fs.writeFileSync(path.join(dataFolder, 'settings.json'), JSON.stringify({ HostPort: HOST_PORT }));
 
 const env = { ...process.env, ADASTRA_DATA_FOLDER: dataFolder, WEBVIEW2_USER_DATA_FOLDER: profile, WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS: `--remote-debugging-port=${PORT}` };
 const app = spawn(exe, [], { env, stdio: 'ignore' });
@@ -127,6 +129,28 @@ try {
   await page.waitForSelector('#settings-message', { timeout: 10000 });
   check('good defaults are saved ("Settings saved.")', (await page.locator('#settings-message').innerText()).includes('Settings saved.') && (await saveDisabled()));
   await page.screenshot({ path: path.join(outDir, 'settings-defaults-saved.png') });
+
+  // P06-UI-03 (s111): the Classroom network group, read from the REAL running host: this PC's port and connection code, the firewall answer,
+  // the lab PC count, and no Save bar on a read-only group.
+  await page.click('#settings-group-network');
+  await page.waitForSelector('#settings-firewall-status .badge', { timeout: 15000 });
+  const portText = (await page.locator('#settings-network-port .datagrid-content').innerText()).trim();
+  check(`Classroom network: the port is the one the host listens on (${HOST_PORT})`, portText === String(HOST_PORT), portText);
+  const codeText = (await page.locator('#settings-network-code code').innerText()).trim();
+  check('Classroom network: the connection code is shown as four groups of four', /^[0-9A-Z]{4}(-[0-9A-Z]{4}){3}$/.test(codeText), codeText);
+  const labsText = (await page.locator('#settings-network-labs .datagrid-content').innerText()).trim();
+  check('Classroom network: no lab PC is signed in yet ("0")', labsText === '0', labsText);
+  const addressText = (await page.locator('#settings-network-address .datagrid-content').innerText()).trim();
+  check('Classroom network: an address is listed or the note says to join the network', /^\d+\.\d+\.\d+\.\d+/.test(addressText) || addressText.startsWith('No network address was found'), addressText);
+  const fw = (await page.locator('#settings-firewall-status .badge').innerText()).trim();
+  check('Classroom network: the firewall check gave one of its answers', ['Open', 'Not set up', 'Wrong port', 'Turned off', 'Not checked'].includes(fw), fw);
+  check('Classroom network: a read-only group has no Save or Discard', (await page.locator('#settings-save').count()) === 0 && (await page.locator('#settings-discard').count()) === 0);
+  check('Classroom network: the "Settings saved." note of the earlier save is not shown on a group that saves nothing', (await page.locator('#settings-message').count()) === 0);
+  await page.evaluate(() => { document.querySelector('#settings-firewall-status .badge').dataset.old = '1'; });   // marks the answer on screen: a new badge element proves the page read again
+  await page.click('#settings-firewall-check');
+  await page.waitForFunction(() => { const b = document.querySelector('#settings-firewall-status .badge'); return !!b && !b.dataset.old; }, null, { timeout: 15000 });
+  check('Classroom network: "Check again" reads the firewall again and shows an answer', ['Open', 'Not set up', 'Wrong port', 'Turned off', 'Not checked'].includes((await page.locator('#settings-firewall-status .badge').innerText()).trim()));
+  await page.screenshot({ path: path.join(outDir, 'settings-network.png') });
 
   // The teacher side: a new assessment in Exam mode is offered the saved defaults (the seeded administrator also teaches).
   await page.locator('.navbar-vertical a.nav-link', { hasText: 'Assessments' }).click();
