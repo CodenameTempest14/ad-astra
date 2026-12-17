@@ -19,7 +19,7 @@
 - [ ] P07-04 Submit flow **through the Phase 6 host** (hidden tests graded on the teacher PC); duplicate-submission rule
 - [ ] P07-05 Interrupted attempt / crash recovery rule
 - [ ] P07-06 Student-facing responses never contain hidden test data (test inspects the DTO)
-- [ ] P07-07 Autosave
+- [ ] P07-07 Autosave — **(s109) the workspace must call the host at least once every 60 minutes while a student works** (a session ends after 60 minutes with no call, `NetworkSessionService.IdleTimeout`, D-047); saving drafts to the host on a timer covers it, and a student reading for an hour must not be signed out
 
 ## UI pages (one at a time — UI-GATE)
 - [ ] P07-UI-01 `progress-bar` (timer normal/warning/expired), `steps` (question navigator) — Playwright pass no Mismatch

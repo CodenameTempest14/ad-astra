@@ -35,3 +35,9 @@ the visible tests through the real Python engine: right, wrong-by-rule and synta
 process (`HostTestServer.RestartAsNewProcessAsync`: new services, same database, certificate and port), the lab app restarted
 while the cable is out on a PC whose clock runs 5 h ahead, another host (another certificate) on the host's port mid-exam,
 and a lab PC clock outside the certificate's dates.
+`ClassroomExamEndToEndTests` (s109, P06-20): one Exam from start to end with THREE lab PCs (own PC names, students, encrypted
+draft folders and engines) working at the same time through the lab PC's real client stack, against a host made the way the
+app makes it (certificate store, `HostRuntime`, grading worker, real Python). Each student gets only their own marks (worked out
+by hand); nobody reads or submits into another's attempt; a copied token ends the session (sign in again: same attempt and key);
+the time runs out at each student's own deadline (15 extra minutes for one). Time passes 5 minutes at a time with every lab PC
+calling the host, because a session ends after 60 minutes with no call (D-047).
