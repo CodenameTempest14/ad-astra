@@ -15,7 +15,7 @@
 ## Work items (test-first)
 - [ ] P07-01 Attempt states and transitions (domain tests)
 - [ ] P07-02 Timer from persisted timestamps (survives restart)
-- [ ] P07-03 Run flow (visible tests only) via the Phase 3 engine
+- [ ] P07-03 Run flow (visible tests only) via the Phase 3 engine — call `VisibleTestRunner.RunAsync` (s107). **Run limit (owner, s108):** the lab PC counts runs per question itself, network up or down, and saves the count on its disk with the attempt (a restart does not reset it).
 - [ ] P07-04 Submit flow **through the Phase 6 host** (hidden tests graded on the teacher PC); duplicate-submission rule
 - [ ] P07-05 Interrupted attempt / crash recovery rule
 - [ ] P07-06 Student-facing responses never contain hidden test data (test inspects the DTO)
