@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P06 · Classroom Network and Host Service · 16/48 done · 0 blocked · templates 84/84 · unverified 0]
+[P06 · Classroom Network and Host Service · 17/48 done · 0 blocked · templates 84/84 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -25,21 +25,22 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
 | P4 Accounts and Persistence | 42 / 42 | ██████████ | 100% |
 | P5 Teacher Assessment Builder | 41 / 41 | ██████████ | 100% |
-| P6 Classroom Network and Host Service | 16 / 48 | ███░░░░░░░ | 33% |
+| P6 Classroom Network and Host Service | 17 / 48 | ████░░░░░░ | 35% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 42 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 260 / 405 | ██████░░░░ | **64%** |
+| **Whole project** | 261 / 405 | ██████░░░░ | **64%** |
 
 ### Recommended model for this session
-**Opus 5.5** for P06-15 (visible-test Run on the lab PC with no network) or P06-22 (failure tests: cable pulled, host restarted, wrong code, clocks); both are state and timing work, not a template.
+**Opus 5.5** for P06-22 (failure tests: cable pulled, host restarted, wrong code, clock differences): timing and state work. **Sonnet 5.5** if the owner picks a UI page instead (P06-UI-03 `host-network-settings`).
 
 ### Next concrete step
-**After s106 (2026-12-17): connection status indicator; P06-UI-02 ticked (P6 16/48).** Whole project 260/405 (64%). `41c91ae5` is pushed to `origin/codenametempest14` (`be1d1db4..41c91ae5`); the closing-notes commit is pushed too (see `git status -sb`).
+**After s107 (2026-12-17): visible-test Run on the lab PC with no network; P06-15 ticked (P6 17/48).** Whole project 261/405 (64%). `a761be94` is pushed to `origin/codenametempest14` (`addeb8a9..a761be94`); the closing-notes commit is pushed too (see `git status -sb`).
 
-**Next (s107):** (1) **s106 decisions 1–8 confirmed by the owner (2026-12-17, after the s106 close), with the agent-approved target; no decision is waiting for review.** (2) **choose with the owner:** P06-15 visible-test Run on the lab PC with no network, or P06-22 failure tests (partly covered by `OutboxOverTheLinkTests`). (3) **open:** one full `dotnet test` run in s106 showed 1 failure that was not captured (two later runs 2513/2513): save the output if it shows again; stop the host before a backup restore (D-045); no code sets an assessment to Closed; `IHostClient` has no sign-out yet; firewall script postponed until the teacher's PC is available (with P06-23, do not ask every session). **P07 must wire** `SubmissionOutbox` (Enqueue + SendPendingAsync on Submit), report every host call's outcome to `HostLink`, and place `ConnectionStatusIndicator` (Status = `HostLink.Status`, Queued = `SubmissionOutbox.Count`) in the lab top bar. No grace period after the deadline (owner, s105). Ask the working mode again.
+**Next (s108):** (1) **owner reviews s107 decisions 1–9** ([s107 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-17_s107_CLOSE.md)), especially decision 8: with the network down, does a lab PC count runs itself, or are runs unlimited until the host is back? (2) **choose with the owner:** P06-22 failure tests (partly covered by `OutboxOverTheLinkTests` and `VisibleRunOfflineTests`), or a UI page (P06-UI-03 `host-network-settings`). (3) **open:** save `dotnet test` output to a file if a failure shows (s106's single uncaptured failure did not come back in s107: 2528/2528); stop the host before a backup restore (D-045); no code sets an assessment to Closed; `IHostClient` has no sign-out yet; firewall script postponed until the teacher's PC is available (with P06-23, do not ask every session). **P07 must wire** `SubmissionOutbox` (Enqueue + SendPendingAsync on Submit), report every host call's outcome to `HostLink`, place `ConnectionStatusIndicator` (Status = `HostLink.Status`, Queued = `SubmissionOutbox.Count`) in the lab top bar, and call `VisibleTestRunner.RunAsync(question, code)` from the Run button (P07-03; run limit not counted yet). No grace period after the deadline (owner, s105). Ask the working mode again.
 
 ### Waiting on the owner
+**s107 decisions 1–9: waiting for the owner's review** ([s107 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-17_s107_CLOSE.md)); question: run limit while the network is down (decision 8).
 **s106 decisions 1–8 and the agent-approved `connection-status-indicator` target (4 states): confirmed by the owner (2026-12-17, after the s106 close)** ([s106 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-17_s106_CLOSE.md)); decision 2 answered: red as soon as one submission is queued.
 **s105 decisions 1–12: confirmed by the owner (2026-12-16, after the s105 close)** ([s105 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-16_s105_CLOSE.md)); decision 5 answered: **no grace period** (the deadline on the teacher's PC is final for submissions and drafts; settles s103 decision 6).
 **s104 decisions 1–10 and the agent-approved `lab-connect-to-host` target (5 states): confirmed by the owner (2026-12-16, after the s104 close)** ([s104 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-16_s104_CLOSE.md)); decision 1 answered: **the address and code stay in memory only** (a restart asks again).

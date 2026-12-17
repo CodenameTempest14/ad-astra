@@ -1084,3 +1084,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Problems:** one unexplained failure in one full test run (output not saved).
 - **Decisions:** 8 in the Close Report (a fourth look for the wrong host; red once anything is queued; bars show the link; spoken sentence; pulse off for reduced motion).
 - **Next steps:** s107: owner reviews s106 decisions; P06-15 or P06-22 (Opus 5.5). Close Report: [s106](phase-reports/phase-06-classroom-network/sessions/2026-12-17_s106_CLOSE.md).
+
+## 2026-12-17 — P06 s107: visible-test Run on the lab PC with no network (P06-15)
+
+- **Status:** Completed (P06-15 ticked; P6 17/48, whole project 261/405, 64%). Auto-pilot, owner only, Opus 5.5.
+- **Changes made:** `VisibleTestRunner` (Application/Network): visible tests only, through the lab PC's own engine, no host client; each test judged by its own rule, which now travels with `StudentTestCase` (kind + tolerances, `Policy()`); same limits and verdict as the host; compile error once; "could not run" for Ad Astra's own failure (log only); registered in Student role.
+- **Files affected:** see [session close report](phase-reports/phase-06-classroom-network/sessions/2026-12-17_s107_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `VisibleTestRunnerTests` 12 (11/12 red first), `VisibleRunOfflineTests` 3 (real host stopped, real Python); 12 mutation runs (11 red, 1 equivalent); `dotnet test` 2528/2528; `teacher-assessment-preview` pass No Mismatch 12/12; app-smoke `--lab-pc` 14/14.
+- **Problems and diagnosis:** one mutation did not compile (`if (false)` is unreachable code, and warnings are errors), so it was rewritten; a missing brace from a scripted edit was caught by the build.
+- **Decisions:** 9 agent decisions in the Close Report (rule on the visible test, no host client, host limits, sequential, compile once, could-not-run, cancel throws, run limit left for P07-03, Student role only).
+- **Next steps:** owner reviews decisions 1–9; next item P06-22 or P06-UI-03.
+- **Owner explanation/review needed:** decision 8 (run limit while offline).
