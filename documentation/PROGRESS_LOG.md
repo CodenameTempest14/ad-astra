@@ -1117,3 +1117,4 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 5 agent decisions in the Close Report (one long test, PC names and folders stand for PCs, worker on the real clock, time in 5-minute steps with calls, the P07-07 note).
 - **Next steps:** owner reviews decisions 1–5; next item P06-21 or P06-UI-03.
 - **Owner explanation/review needed:** whether a 60-minute idle sign-out suits real exams.
+- **Addendum (after the close):** the owner confirmed decisions 1–5; the 60-minute idle sign-out stays.
