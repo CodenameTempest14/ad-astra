@@ -413,3 +413,34 @@ next. The key comes from the host instead (D-048, s103 change).
   wipe at hand-in leaves them (they are work already handed in); they go when the host answers or with the sweep after the
   deadline. The same limits apply: readable only with the key in memory, so after a restart they wait until the student
   signs in again.
+
+## 14. P06-24 security review of the network work (s112, 2026-12-17)
+
+`/security-review` on `origin/main...HEAD -- src` (all of P06, s88–s111): one read-only pass over the changed source, then
+the main claims re-read by hand. **No HIGH or MEDIUM vulnerability found; no code changed.**
+
+| Area | Where it is enforced | Why it holds |
+|---|---|---|
+| Session tokens | `NetworkSessionService` | §12: 32 random bytes, SHA-256 only stored, 60 min idle / 8 h max, bound to the lab PC name, one session per student, blocked PC / deactivated / non-student refused on every call |
+| Teacher or admin signing in from a lab PC | `SignInChannel.StudentsOnly`, `AuthenticateAsync` | refused at sign-in and again on every request |
+| Every endpoint but sign-in checks the session before reading the body | `HostEndpoints.cs` (each handler calls `AuthenticateAsync` first) | then each service calls the Guard (`TakeAssessments`, account re-read) |
+| A student cannot reach another student's attempt, draft, submission or results | `AttemptService` looks attempts up by `Id` **and** `StudentUserId == me` (`AttemptService.cs` results, drafts, submit) | every miss is the same NotFound (§12 tables, `HiddenDataContractTests`, `ClassroomExamEndToEndTests` M1/M2/M7) |
+| No attempt outside what was given | `StudentWindows` (Published, given to the student's section, Active term, inside the window) and the stored deadline | §12 tables |
+| A re-sent idempotency key cannot get around the deadline or the submission limit | `AttemptService.Resent`: the first receipt only for the same question **and** the same code, otherwise `KeyReused` | `SubmitTests` |
+| Hidden tests never leave the teacher's PC | `TestCaseVisibility.ForStudent` (one filter), `StudentProjection`, `FeedbackRules.MayShow` | `HiddenDataContractTests` (all 8 answers, sentinels); refusals are fixed sentences; a 500 has no body; grading errors go to the host's log only |
+| Pin | `PinnedHostHandler.Accepts` ignores Windows' verdict; `ConnectionCode.Matches` compares in fixed time; addresses are always `https`; `UseProxy = false` | `HostTransportTests`, `PinnedHostHandlerTests` |
+| Lab files | `LabDraftStore` AES-256-GCM, fresh nonce, associated data; file names from a hash and numeric ids only (no path traversal) | §13 |
+| No command injection | `NetshFirewallProbe` fixed argument list, constant rule name, no shell; `HostFirewall.AddRuleCommand` only shown, from a range-checked `int` | `HostNetworkSettingsTests`, `HostFirewallTests` |
+| Request bodies | `System.Text.Json` into fixed sealed records, a size limit per endpoint, no type names read | `HostApiTests` |
+
+**Below the bar (not vulnerabilities by the review's rules, recorded for the owner):**
+- **A classmate can lock a student out for 15 minutes in the middle of an exam** by typing that student's username with
+  wrong passwords 5 times from any lab PC (lockout is per account, §12). The usual way out does not help during an exam: a
+  reset sets "must change password", and a lab PC refuses that account until the password is changed on the teacher's PC
+  (s93). The audit row names the lab PC the guesses came from. A denial of service (the review excludes it), but real in a
+  classroom: **candidate for P08 hardening, owner to decide** (e.g. a lock per lab PC and account, or an "unlock" that does not
+  force a password change).
+- The lab PC reports its own name (§12 known limit, unchanged).
+- `HostNetworkSettingsViewModel` has no Guard of its own; it is used only on the teacher PC's own window, never over the
+  network (the page is behind the administrator's settings permission).
+- Student code runs under the host's Windows account until D-035 (§7.3, P09), unchanged.

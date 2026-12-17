@@ -1142,3 +1142,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 8 agent decisions in the Close Report (third group not a new page; read-only, no Regenerate or Copy; address filter; netsh states; lab PC count; hidden note; registration; test port).
 - **Next steps:** owner reviews decisions 1–8 and answers whether "Regenerate code" is wanted; then P06-24, P06-UI-04 or P06-01..06.
 
+
+## 2026-12-17 — P06 s112: security review of the network work (P06-24)
+
+- **Status:** Completed (P06-24 ticked; P6 22/48, whole project 266/405, 66%). Auto-pilot, owner only, Opus 5.5.
+- **Changes made:** `/security-review` on `origin/main...HEAD -- src` (all P06 code): no HIGH or MEDIUM finding; no code changed. SECURITY.md §14 records the areas checked and the below-the-bar notes (classmate lockout mid-exam: P08 candidate, owner to decide). "Regenerate code" recommended not to build (the code is not a secret).
+- **Files affected:** see [session close report](phase-reports/phase-06-classroom-network/sessions/2026-12-17_s112_CLOSE.md).
+- **Build/tests run:** none needed (documentation only); last green run s111 (2564/2564).
+- **Problems and diagnosis:** the local `main` ref does not exist on this PC; the review used `origin/main`.
