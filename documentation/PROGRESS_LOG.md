@@ -1106,3 +1106,14 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 5 agent decisions in the Close Report (run limit on the lab PC, a week past the deadline, restart tested in one process, impostor shares the database, connect-time wrong code not repeated).
 - **Next steps:** owner reviews decisions 1–5; next item P06-20, P06-21 or P06-UI-03.
 - **Owner explanation/review needed:** decision 2 (changes the s103 sweep detail).
+
+## 2026-12-17 — P06 s109: classroom exam end to end (P06-20)
+
+- **Status:** Completed (P06-20 ticked; P6 19/48, whole project 263/405, 65%). Auto-pilot, owner only, Opus 5.5. s108 decisions 1–5 confirmed first (lab files kept a week past the deadline).
+- **Changes made:** `ClassroomExamEndToEndTests`: the teacher sets up an Exam through the real services; a host made the way the app makes it; three lab PCs at once through the real lab-client stack (pinned client, encrypted drafts, outbox, Run on the lab PC); marks worked out by hand; isolation between students; a copied token ends the session; each student's own deadline (15 extra minutes for one). P07-07 note: call the host at least hourly. No product code changed.
+- **Files affected:** see [session close report](phase-reports/phase-06-classroom-network/sessions/2026-12-17_s109_CLOSE.md).
+- **Build/tests run:** build 0 warnings; the new test 3/3 runs; 7 mutations all red (M7, a student handed another's attempt, needs several students); `dotnet test` 2539/2539.
+- **Problems and diagnosis:** three mistakes in the test itself (a 61-minute silent jump hits the 60-minute idle sign-out; the copied-token check ends the real session; the host replaces drafts), all designed behaviour, fixed in the test.
+- **Decisions:** 5 agent decisions in the Close Report (one long test, PC names and folders stand for PCs, worker on the real clock, time in 5-minute steps with calls, the P07-07 note).
+- **Next steps:** owner reviews decisions 1–5; next item P06-21 or P06-UI-03.
+- **Owner explanation/review needed:** whether a 60-minute idle sign-out suits real exams.
