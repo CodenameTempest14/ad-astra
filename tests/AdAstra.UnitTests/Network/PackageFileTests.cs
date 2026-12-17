@@ -253,4 +253,68 @@ public sealed class PackageFileTests
     {
         Assert.True(PackageFile.OpenAssessment(PackageFile.SealAssessment(Sample(), "0123456789"), "0123456789").Opened);
     }
+
+    // ---- the package secret (P06-17, s114): keys for the lab PC's offline work ---------------------------------
+
+    private static byte[] KeyOf(byte[] file, string passphrase, string label)
+    {
+        var opened = PackageFile.OpenAssessment(file, passphrase, out var secret);
+        Assert.True(opened.Opened, opened.Error?.ToString());
+        using (secret)
+            return secret!.DeriveKey(label);
+    }
+
+    [Fact]
+    public void The_same_package_and_passphrase_give_the_same_key_for_a_label_every_time()
+    {
+        var file = PackageFile.SealAssessment(Sample(), Passphrase);
+
+        Assert.Equal(KeyOf(file, Passphrase, "drafts"), KeyOf(file, Passphrase, "drafts"));
+        Assert.Equal(32, KeyOf(file, Passphrase, "drafts").Length);
+    }
+
+    [Fact]
+    public void Different_labels_give_different_keys()
+    {
+        var file = PackageFile.SealAssessment(Sample(), Passphrase);
+
+        Assert.NotEqual(KeyOf(file, Passphrase, "drafts"), KeyOf(file, Passphrase, "folder"));
+    }
+
+    [Fact]
+    public void Another_export_with_the_same_passphrase_gives_other_keys()
+    {
+        // Each export has its own salt, so the keys of one exam's offline work are not the keys of the next.
+        var a = PackageFile.SealAssessment(Sample(), Passphrase);
+        var b = PackageFile.SealAssessment(Sample(), Passphrase);
+
+        Assert.NotEqual(KeyOf(a, Passphrase, "drafts"), KeyOf(b, Passphrase, "drafts"));
+    }
+
+    [Fact]
+    public void No_secret_is_handed_out_when_the_package_does_not_open()
+    {
+        var opened = PackageFile.OpenAssessment(PackageFile.SealAssessment(Sample(), Passphrase), "wrong-passphrase", out var secret);
+
+        Assert.False(opened.Opened);
+        Assert.Null(secret);
+    }
+
+    [Fact]
+    public void The_payload_key_is_not_handed_out()
+    {
+        var file = PackageFile.SealAssessment(Sample(), Passphrase);
+        PackageFile.OpenAssessment(file, Passphrase, out var secret);
+        using (secret)
+            Assert.Throws<ArgumentException>(() => secret!.DeriveKey("ad-astra/package/v1/payload"));
+    }
+
+    [Fact]
+    public void A_disposed_secret_derives_nothing()
+    {
+        PackageFile.OpenAssessment(PackageFile.SealAssessment(Sample(), Passphrase), Passphrase, out var secret);
+        secret!.Dispose();
+
+        Assert.Throws<ObjectDisposedException>(() => secret.DeriveKey("drafts"));
+    }
 }

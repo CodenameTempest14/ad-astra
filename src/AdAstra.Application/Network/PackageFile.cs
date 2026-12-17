@@ -76,6 +76,9 @@ public static class PackageFile
     private const int TagBytes = 16;
     private const int MaxManifestBytes = 4 * 1024;
 
+    /// <summary>The HKDF label of the key that encrypts <c>payload.bin</c>.</summary>
+    internal const string PayloadLabel = "ad-astra/package/v1/payload";
+
     /// <summary>True when the passphrase is long enough to seal with (<see cref="MinPassphraseLength"/>).</summary>
     public static bool PassphraseLongEnough(string? passphrase) => (passphrase?.Trim().Length ?? 0) >= MinPassphraseLength;
 
@@ -90,15 +93,30 @@ public static class PackageFile
     /// <summary>Opens an assessment package; never throws for a bad file or passphrase.</summary>
     public static PackageOpenResult<AssessmentPackage> OpenAssessment(byte[] file, string passphrase)
     {
-        var (plain, packageId, error) = Open(AssessmentKind, file, passphrase);
+        var result = OpenAssessment(file, passphrase, out var secret);
+        secret?.Dispose();
+        return result;
+    }
+
+    /// <summary>
+    /// Opens an assessment package and hands back its <see cref="PackageSecret"/> as well (P06-17): the lab PC derives
+    /// the keys of the student's offline work from it. <paramref name="secret"/> is null whenever the package did not
+    /// open; the caller disposes it.
+    /// </summary>
+    public static PackageOpenResult<AssessmentPackage> OpenAssessment(byte[] file, string passphrase, out PackageSecret? secret)
+    {
+        secret = null;
+        var (plain, packageId, master, error) = Open(AssessmentKind, file, passphrase);
         if (error is { } e) return PackageOpenResult<AssessmentPackage>.Refused(e);
+        var keep = new PackageSecret(master!);
         try
         {
             var content = JsonSerializer.Deserialize<AssessmentPackage>(plain!, JsonSerializerOptions.Web);
             // The payload was encrypted by whoever knew the passphrase; its own id must still match the bound manifest.
-            return content is not null && content.PackageId == packageId && content.Questions is not null
-                ? new PackageOpenResult<AssessmentPackage>(content, null)
-                : PackageOpenResult<AssessmentPackage>.Refused(PackageOpenError.WrongPassphraseOrDamaged);
+            if (content is null || content.PackageId != packageId || content.Questions is null)
+                return PackageOpenResult<AssessmentPackage>.Refused(PackageOpenError.WrongPassphraseOrDamaged);
+            (secret, keep) = (keep, null);
+            return new PackageOpenResult<AssessmentPackage>(content, null);
         }
         catch (JsonException)
         {
@@ -107,6 +125,7 @@ public static class PackageFile
         finally
         {
             CryptographicOperations.ZeroMemory(plain);
+            keep?.Dispose();
         }
     }
 
@@ -131,7 +150,8 @@ public static class PackageFile
         }.ToJsonString());
 
         var payload = new byte[TagBytes + plain.Length];
-        var key = DeriveKey(passphrase, salt, Iterations);
+        var master = DeriveMaster(passphrase, salt, Iterations);
+        var key = PackageSecret.Expand(master, PayloadLabel);
         try
         {
             using var aes = new AesGcm(key, TagBytes);
@@ -140,6 +160,7 @@ public static class PackageFile
         finally
         {
             CryptographicOperations.ZeroMemory(key);
+            CryptographicOperations.ZeroMemory(master);
             CryptographicOperations.ZeroMemory(plain);
         }
 
@@ -158,45 +179,47 @@ public static class PackageFile
         s.Write(bytes);
     }
 
-    private static (byte[]? Plain, Guid PackageId, PackageOpenError? Error) Open(string kind, byte[] file, string passphrase)
+    private static (byte[]? Plain, Guid PackageId, byte[]? Master, PackageOpenError? Error) Open(string kind, byte[] file, string passphrase)
     {
         ArgumentNullException.ThrowIfNull(file);
-        if (file.Length > MaxFileBytes) return (null, default, PackageOpenError.TooLarge);
+        if (file.Length > MaxFileBytes) return (null, default, null, PackageOpenError.TooLarge);
 
         byte[] manifest, payload;
         try
         {
             using var zip = new ZipArchive(new MemoryStream(file, writable: false), ZipArchiveMode.Read);
-            if (zip.Entries.Count != 2) return (null, default, PackageOpenError.NotAPackage);
+            if (zip.Entries.Count != 2) return (null, default, null, PackageOpenError.NotAPackage);
             var m = zip.GetEntry(ManifestEntry);
             var p = zip.GetEntry(PayloadEntry);
-            if (m is null || p is null) return (null, default, PackageOpenError.NotAPackage);
+            if (m is null || p is null) return (null, default, null, PackageOpenError.NotAPackage);
             var manifestRead = ReadBounded(m, MaxManifestBytes);
             var payloadRead = ReadBounded(p, MaxFileBytes);
-            if (manifestRead is null || payloadRead is null) return (null, default, PackageOpenError.NotAPackage);
+            if (manifestRead is null || payloadRead is null) return (null, default, null, PackageOpenError.NotAPackage);
             (manifest, payload) = (manifestRead, payloadRead);
         }
         catch (Exception e) when (e is InvalidDataException or IOException or NotSupportedException)
         {
-            return (null, default, PackageOpenError.NotAPackage);
+            return (null, default, null, PackageOpenError.NotAPackage);
         }
 
         var header = ReadManifest(manifest);
-        if (header.Error is { } refused) return (null, default, refused);
-        if (header.Kind != kind) return (null, default, PackageOpenError.WrongKind);
-        if (payload.Length < TagBytes) return (null, default, PackageOpenError.NotAPackage);
+        if (header.Error is { } refused) return (null, default, null, refused);
+        if (header.Kind != kind) return (null, default, null, PackageOpenError.WrongKind);
+        if (payload.Length < TagBytes) return (null, default, null, PackageOpenError.NotAPackage);
 
         var plain = new byte[payload.Length - TagBytes];
-        var key = DeriveKey(passphrase ?? "", header.Salt!, header.Iterations);
+        var master = DeriveMaster(passphrase ?? "", header.Salt!, header.Iterations);
+        var key = PackageSecret.Expand(master, PayloadLabel);
         try
         {
             using var aes = new AesGcm(key, TagBytes);
             aes.Decrypt(header.Nonce!, payload.AsSpan(TagBytes), payload.AsSpan(0, TagBytes), plain, manifest);
-            return (plain, header.PackageId, null);
+            return (plain, header.PackageId, master, null);
         }
         catch (AuthenticationTagMismatchException)
         {
-            return (null, default, PackageOpenError.WrongPassphraseOrDamaged);
+            CryptographicOperations.ZeroMemory(master);
+            return (null, default, null, PackageOpenError.WrongPassphraseOrDamaged);
         }
         finally
         {
@@ -260,7 +283,7 @@ public static class PackageFile
         }
     }
 
-    private static byte[] DeriveKey(string passphrase, byte[] salt, int iterations)
+    private static byte[] DeriveMaster(string passphrase, byte[] salt, int iterations)
     {
         var bytes = Encoding.UTF8.GetBytes(passphrase.Normalize(NormalizationForm.FormC));
         try
@@ -271,5 +294,40 @@ public static class PackageFile
         {
             CryptographicOperations.ZeroMemory(bytes);
         }
+    }
+}
+
+/// <summary>
+/// The key a package's passphrase gives (PBKDF2-SHA256 over the manifest's salt), kept only in memory (P06-17, s114). It
+/// never encrypts anything itself: every key in use is derived from it with HKDF-SHA256 and a label of its own (RFC 5869,
+/// expand step; the PBKDF2 output is already a uniform key, so the extract step adds nothing). One label gives the
+/// payload key; the lab PC derives the keys of a student's offline work with others. Different labels give independent
+/// keys, so no key is ever used for two jobs. Dispose clears it.
+/// </summary>
+public sealed class PackageSecret : IDisposable
+{
+    private readonly byte[] _master;
+    private bool _disposed;
+
+    internal PackageSecret(byte[] master) => _master = master;
+
+    /// <summary>A 32-byte key for one use, named by <paramref name="label"/>. The caller clears it when done.</summary>
+    public byte[] DeriveKey(string label)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        ArgumentException.ThrowIfNullOrEmpty(label);
+        if (label == PackageFile.PayloadLabel)
+            throw new ArgumentException("The payload key is not handed out.", nameof(label));
+        return Expand(_master, label);
+    }
+
+    internal static byte[] Expand(byte[] master, string label) =>
+        HKDF.Expand(HashAlgorithmName.SHA256, master, 32, Encoding.UTF8.GetBytes(label));
+
+    public void Dispose()
+    {
+        if (_disposed) return;
+        CryptographicOperations.ZeroMemory(_master);
+        _disposed = true;
     }
 }

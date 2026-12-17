@@ -1158,3 +1158,11 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Files affected:** see [session close report](phase-reports/phase-06-classroom-network/sessions/2026-12-17_s113_CLOSE.md).
 - **Build/tests run:** build 0 warnings; `PackageFileTests` 32 and `PackageExportTests` 14 (all red first); 20 mutation runs (M16 equivalent); `dotnet test` 2614/2614.
 - **Problems and diagnosis:** one full run had the `GradingTests` back-off timing test fail under load (3/3 alone, then a clean full run). Two mutations did not build at first (field name, constructor) and were re-run.
+
+## 2026-12-17 — P06 s114: the exam offline from a USB package on a lab PC (P06-17)
+
+- **Status:** Completed (P06-17 ticked; P6 24/48, whole project 268/407, 66%). Auto-pilot, owner only, Opus 5.5. Owner confirmed the s113 decisions 1–9 and answered (b) typed username, no password and (c) results key from the same passphrase with its own label.
+- **Changes made:** `OfflineExams` / `OfflineExam` (LabClient): open the package with passphrase + username, the host's window and deadline rules on the lab clock, one attempt per student and package in an encrypted `attempt.offline` record (resume keeps the first times), drafts and Submit presses in the lab store. `PackageSecret` (one PBKDF2 key, HKDF-SHA256 per label; P06-16's payload key now derived). `LabDraftStore` keeps the record in `Sweep` and `Wipe`. D-050 s114 details, SECURITY.md §15.
+- **Files affected:** see [session close report](phase-reports/phase-06-classroom-network/sessions/2026-12-17_s114_CLOSE.md).
+- **Build/tests run:** build 0 warnings; `OfflineExamsTests` 38 (all red first), `PackageFileTests` +6; 21 mutation runs (17 red, 3 explained survivors, M20 killed by a new assertion); `dotnet test` 2653/2658 then 2656/2658 (only `UntrustedProcessRunner*` load/timing tests, all green alone); Fast 1183/1183.
+- **Problems and diagnosis:** a test row (`"jdoe\n"`) was wrong (valid after the trim) and was replaced. The first full run had 5 `UntrustedProcessRunner*` timing tests fail under load (17/17 alone; P03 code not touched).

@@ -20,9 +20,15 @@ closure; the Infrastructure control proves the walk can see SQLite).
 - `AttemptDrafts` is also the lab PC's `IOutboxStore` (s105, P06-14): each queued submission is one AES-256-GCM file
   `{host tag}/{attempt}/{sequence}.outbox`, bound to its number, encrypted with the same attempt key, so a crash of the lab
   app loses nothing the student handed in. `Wipe` (hand-in) leaves them; they go when the host answers, or with the sweep.
+- `OfflineExams` / `OfflineExam` (s114, P06-17, D-050) — the exam taken with no network from the teacher's USB package:
+  passphrase + typed username (no password), the host's window and deadline rules on the lab clock, one attempt per
+  student and package kept in an encrypted `attempt.offline` record (a restart resumes with the first start time), drafts
+  and Submit presses in the same lab store with keys derived from the package passphrase (`PackageSecret`). The folder is
+  a keyed hash of package id and username. The Submit presses wait there for the results package (P06-18).
 
 Tests: `tests/AdAstra.UnitTests/Network/HttpHostClientAnswerTests.cs` (a stub handler for what the real host never sends)
 and `tests/AdAstra.IntegrationTests/Network/HttpHostClientTests.cs` (the real host over pinned HTTPS);
 `tests/AdAstra.UnitTests/Network/LabDraftStoreTests.cs` (the draft store); `LabOutboxStoreTests.cs` (queued submissions on disk);
 `tests/AdAstra.IntegrationTests/Network/OutboxOverTheLinkTests.cs` (queue and reconnect against a real host that goes away);
-`tests/AdAstra.IntegrationTests/Network/LabConnectOverTheLinkTests.cs` (the connect screen's rules with this connector and a real host).
+`tests/AdAstra.IntegrationTests/Network/LabConnectOverTheLinkTests.cs` (the connect screen's rules with this connector and a real host);
+`tests/AdAstra.UnitTests/Network/OfflineExamsTests.cs` (the exam offline from a package).

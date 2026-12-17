@@ -460,5 +460,23 @@ format and rules: D-050 "Details settled in s113"; code: `PackageFile`, `Package
 
 **Honest limits:** the secrecy is only as strong as the passphrase (at least 10 characters is a floor, not a guarantee);
 anyone the teacher tells the passphrase, or who sees it typed on a lab PC, can open the package; a lab PC that opens a
-package has the visible tests and statements in memory, as over the network. The results package (P06-18) and how a
-student is identified offline (P06-17) are not built yet.
+package has the visible tests and statements in memory, as over the network. The results package (P06-18) is not
+built yet.
+
+**Taking the exam offline (P06-17, s114).** A lab PC opens the package with the passphrase and the student's typed
+username (no password, owner's answer (b), s114); `OfflineExams` (LabClient) keeps the attempt's record, drafts and Submit
+presses encrypted in the lab store. Keys: the passphrase gives ONE key (PBKDF2), from which HKDF-SHA256 derives a key per
+use and label (`PackageSecret`): the payload key (never handed out), the offline folder key and the offline drafts key
+(the latter per username), so no key does two jobs.
+
+| Threat | What stops it | Evidence |
+|---|---|---|
+| The next student on a pooled lab account reads the last one's offline work | every file AES-256-GCM with a key from the passphrase AND the username; folder = keyed hash of package id and username, so no path names the student | `OfflineExamsTests` (another student sees no draft or submission; no username, package id, title or code in any path or file byte, UTF-8 and UTF-16) |
+| A restart gives a student a fresh time limit | the first start and deadline are kept in an encrypted record bound to this student's folder; a resumed attempt past its deadline does not start | `OfflineExamsTests` (resume keeps the first start, UTC; past the deadline = Ended; mutations M7, M8, M19 red) |
+| A record copied from a classmate's folder | the record is bound (GCM associated data) to its folder's host string; it does not open elsewhere and a new attempt starts | `OfflineExamsTests` (copied record) |
+| Work after the deadline, or past the submission limit | the host's rules on the lab clock: closing moment = ended, deadline = earlier of start + limit and close, `SubmissionRules.CheckNext`, `QuestionRules.MaxCodeLength` | `OfflineExamsTests` (one tick before / at the deadline; limit per question) |
+
+**Honest limits (owner-accepted with (b), s114):** anyone who knows the class passphrase and types a classmate's
+username on the same lab PC opens and continues that classmate's offline attempt; deleting the record file (or the
+whole folder) starts a new attempt with a new start time; the lab PC's clock decides the deadline, so a student who can
+change the clock gets more time. The import (P06-19) shows the lab times, and the teacher's review stays the control (D-010).

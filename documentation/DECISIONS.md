@@ -314,5 +314,19 @@ a reversed decision gets a new entry that references the old one.
   `IHostResponse`, so the shape and sentinel halves of D-049 cover it (the sentinel case is a real export, opened; the file
   bytes are searched too). Export: `ManageAssessments`, owner only, a class the assessment is given to (all else NotFound),
   Published only (draft and closed refused), one `PackageExported` audit row (title, class, package id). File extension
-  `.adastra-exam`. **Not yet decided:** the results package's key (P06-18; recommended: derived from the same passphrase with
-  a separate label, so the teacher's PC stores no extra secret) and how a student names themselves offline (P06-17).
+  `.adastra-exam`. **The s113 details were confirmed by the owner (s114).**
+- **Owner's answers (s114, "go with recommendation"):** (b) offline, a student names themselves with a **typed username and
+  no password**; the teacher's import (P06-19) matches it to the class. (c) The results package's key is **derived from the
+  same passphrase with its own label** (P06-18), so the teacher's PC stores no new secret.
+- **Details settled in s114 (agent, auto-pilot; owner reviews at the s114 close) — P06-17, the exam offline:** the
+  passphrase gives one key (PBKDF2 as above); every key in use is derived from it with HKDF-SHA256 (expand) and a label:
+  `ad-astra/package/v1/payload` (the payload key, never handed out), `ad-astra/offline/v1/folder` (HMAC key that names
+  the student's folder from package id + username) and `ad-astra/offline/v1/drafts` + username (the key of the record,
+  drafts and Submit presses). The format stays version 1 (nothing was released). The username follows the account rule,
+  is trimmed and lower-cased, and is checked before any key is derived. One attempt per student and package: the first
+  start needs the window open and fixes the deadline (the host's rule); its record (`attempt.offline`, encrypted, bound to
+  the folder) makes every later start a resume with the same start and deadline; past the deadline it does not start.
+  Drafts and Submit presses go into the existing lab store (`AttemptDrafts`, attempt id 0); each Submit press is numbered
+  per question, has its own idempotency key and counts against the limit on the lab PC. Nothing is wiped at the end: the
+  presses wait for the results package, and the lab sweep removes all of it a week after the deadline (30 days after the
+  start when the exam has no deadline).

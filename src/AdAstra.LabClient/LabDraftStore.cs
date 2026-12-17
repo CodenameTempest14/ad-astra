@@ -39,6 +39,7 @@ public sealed class LabDraftStore(string folder, TimeProvider clock)
     internal const string Extension = ".draft";
     internal const string TempExtension = ".draft.tmp";
     internal const string OutboxExtension = ".outbox";
+    internal const string OfflineExtension = ".offline";
     internal const string TempSuffix = ".tmp";
 
     public string Folder { get; } = folder;
@@ -84,7 +85,9 @@ public sealed class LabDraftStore(string folder, TimeProvider clock)
         var deleted = 0;
         foreach (var file in Directory.EnumerateFiles(Folder, "*", SearchOption.AllDirectories).ToList())
         {
-            var keep = (file.EndsWith(Extension, StringComparison.OrdinalIgnoreCase) || file.EndsWith(OutboxExtension, StringComparison.OrdinalIgnoreCase))
+            var keep = (file.EndsWith(Extension, StringComparison.OrdinalIgnoreCase)
+                        || file.EndsWith(OutboxExtension, StringComparison.OrdinalIgnoreCase)
+                        || file.EndsWith(OfflineExtension, StringComparison.OrdinalIgnoreCase))
                        && DraftFile.ExpiresUtc(file) is { } expires && now < expires;
             if (keep) continue;
             File.Delete(file);
@@ -170,7 +173,8 @@ public sealed class AttemptDrafts : IOutboxStore, IDisposable
         ObjectDisposedException.ThrowIf(_disposed, this);
         if (!Directory.Exists(_directory)) return;
         foreach (var file in Directory.EnumerateFiles(_directory).ToList())
-            if (!file.EndsWith(LabDraftStore.OutboxExtension, StringComparison.OrdinalIgnoreCase)) File.Delete(file);
+            if (!file.EndsWith(LabDraftStore.OutboxExtension, StringComparison.OrdinalIgnoreCase)
+                && !file.EndsWith(LabDraftStore.OfflineExtension, StringComparison.OrdinalIgnoreCase)) File.Delete(file);
         if (!Directory.EnumerateFileSystemEntries(_directory).Any()) Directory.Delete(_directory);
     }
 
@@ -239,6 +243,33 @@ public sealed class AttemptDrafts : IOutboxStore, IDisposable
 
     private string OutboxBound(long sequence) =>
         string.Create(CultureInfo.InvariantCulture, $"AdAstra.LabOutbox\0{_host}\0{_attemptId}\0{sequence}");
+
+    // ---- the offline attempt's record (P06-17, s114) ------------------------------------------------------
+
+    /// <summary>
+    /// Keeps the offline attempt's record (<c>attempt.offline</c>: start time, deadline …) encrypted like a draft and bound
+    /// to this host and attempt. Only an offline attempt has one: over the network the host keeps the attempt.
+    /// </summary>
+    internal void SaveRecord(string json)
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        var bytes = DraftFile.Seal(_key, RecordBound, ExpiresUtc(), json);
+        Directory.CreateDirectory(_directory);
+        var path = RecordPath;
+        File.WriteAllBytes(path + LabDraftStore.TempSuffix, bytes);
+        File.Move(path + LabDraftStore.TempSuffix, path, overwrite: true);
+    }
+
+    /// <summary>The record, or null when there is none or it does not open with this attempt's key and binding.</summary>
+    internal string? ReadRecord()
+    {
+        ObjectDisposedException.ThrowIf(_disposed, this);
+        return File.Exists(RecordPath) ? DraftFile.Open(_key, RecordBound, File.ReadAllBytes(RecordPath)) : null;
+    }
+
+    private string RecordPath => Path.Combine(_directory, "attempt" + LabDraftStore.OfflineExtension);
+
+    private string RecordBound => string.Create(CultureInfo.InvariantCulture, $"AdAstra.OfflineAttempt\0{_host}\0{_attemptId}");
 
     public void Dispose()
     {

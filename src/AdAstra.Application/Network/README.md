@@ -61,5 +61,6 @@ socket code (D-045..D-049).
   12-byte nonce; nothing of the exam) and `payload.bin` (tag + ciphertext), with the exact manifest bytes as associated
   data; passphrase NFC-normalised, at least 10 characters not counting outer spaces; opening checks size, zip shape,
   manifest and iteration bounds before deriving a key, and answers one `WrongPassphraseOrDamaged` for a wrong passphrase
-  or any edited byte. `PackageExportService.ExportAssessmentAsync` is the teacher's export (owner only, published only,
+  or any edited byte. `PackageSecret` (s114, P06-17): the one key the passphrase gives; every key in use comes from it by
+  HKDF-SHA256 with its own label (payload, the lab PC's offline folder and drafts), so no key does two jobs. `PackageExportService.ExportAssessmentAsync` is the teacher's export (owner only, published only,
   a class it is given to; one `PackageExported` audit row, never the passphrase). Opening on a lab PC is P06-17.
