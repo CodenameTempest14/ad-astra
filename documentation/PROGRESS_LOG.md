@@ -1130,3 +1130,4 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Decisions:** 5 agent decisions in the Close Report (burst at once, two set-ups, bounds, in the normal suite, numbers file).
 - **Next steps:** owner reviews decisions 1–5; next P06-UI-03, P06-24 or the P06-01..06 decision items.
 - **Owner explanation/review needed:** decision 4 (load test in the normal suite).
+- **Addendum (after the close):** the owner confirmed decisions 1–5; the load test stays in the normal suite.
