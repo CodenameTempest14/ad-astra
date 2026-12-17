@@ -1,0 +1,12 @@
+{
+  "date": "2026-12-17",
+  "session": "s106",
+  "result": "No Mismatch",
+  "rehearsal": false,
+  "report": "design/captures/phase-02/2026-12-17_s106/connection-status-indicator/PASS_REPORT.md",
+  "counts": {
+    "match": 16,
+    "acceptable": 0,
+    "mismatch": 0
+  }
+}

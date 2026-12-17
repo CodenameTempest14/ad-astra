@@ -189,5 +189,10 @@
     "approvedBy": "agent (approval delegated by the owner for session s104; owner reviews at session end); confirmed by the owner (2026-12-16, after the s104 close)",
     "date": "2026-12-16",
     "note": "5 states x 4 themes (default, invalid, unreachable, wrong-host, connected) drawn from the approved Tabler 2-step verification code page (logo above a card-md, centred title and sentence, a short code in separate boxes, one primary action, a line under the card). Differences from the template: Ad Astra logo; an address field above the code; the code in four boxes of four characters (JetBrains Mono, 5.5 rem each with 0.9375 rem dashes, so the row fills the field width exactly in whole pixels) instead of 2 x 3 digit boxes; no \"don't ask again\" box (nothing is stored on a lab PC, P06-13) and no Cancel (nothing to cancel); one full-width Connect; a failed link shows the alert-validation danger alert (what went wrong + what to do) above the fields; field problems under each field, the code boxes marked aria-invalid without the red icon (it does not fit a 4-character box); connected = the same card with the address in bold and Connect to another PC. Images looked at by the agent: invalid astra-dark, unreachable astra-light, wrong-host high-contrast-dark, connected astra-dark. Fixed while looking: the code boxes ran 5 px past the field (5.25 rem boxes with gaps; now 5.5 rem + 0.9375 rem, no gap)."
+  },
+  "connection-status-indicator": {
+    "approvedBy": "agent (approval delegated by the owner for session s106; owner reviews at session end)",
+    "date": "2026-12-17",
+    "note": "Looked at the astra-dark image against the Tabler signal template. Four states: online (green, 3 bars), reconnecting (amber, 1 bar; pulses in the app, still in the target), offline-queued (red, 1 bar, count in the words), wrong-host (red, no bars). The template shows priority; here the bars show the link and the words carry the state."
   }
 }

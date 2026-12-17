@@ -35,3 +35,8 @@
 /* assessment editor, Classes and schedule (s80): a date-time field already ends in the browser's calendar button, so Tabler's
    invalid icon would sit on top of the time and hide its last digits. The red border and the sentence under the field carry it. Tabler sets that padding !important (as it does for .number-input), so this must too. */
 .form-control.is-invalid[type="datetime-local"] { background-image: none; padding-inline-end: var(--tblr-control-padding-x) !important; }
+
+/* connection-status-indicator (P06-UI-02): while reconnecting the lit bar pulses. Stops for people who asked for less motion. */
+.signal-pulse .signal-bar.active { animation: signal-pulse 1.2s ease-in-out infinite; }
+@keyframes signal-pulse { 0%, 100% { opacity: 1; } 50% { opacity: .3; } }
+@media (prefers-reduced-motion: reduce) { .signal-pulse .signal-bar.active { animation: none; } }

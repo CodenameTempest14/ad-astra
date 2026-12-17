@@ -183,6 +183,12 @@ else
             case ("lab-connect-to-host", "connected"):
                 <LabConnectToHostDefault State="@State" />
                 break;
+            case ("connection-status-indicator", "online"):
+            case ("connection-status-indicator", "reconnecting"):
+            case ("connection-status-indicator", "offline-queued"):
+            case ("connection-status-indicator", "wrong-host"):
+                <ConnectionStatusIndicatorDefault State="@State" />
+                break;
             case ("tabs", "default"):
                 <TabsDefault />
                 break;

@@ -1,0 +1,30 @@
+@* Template `connection-status-indicator` (Tabler signal bars + label). Which look (colour, lit bars, words, moving or not) comes from
+   ConnectionStatusViewModel, which is tested without a window. The visible label is hidden from screen readers; they read the longer
+   sentence instead (role=status: a change is announced politely). Animate=false keeps the bars still (the UI-GATE pass cannot
+   compare a moving element; prefers-reduced-motion stops it too, see components.css). *@
+@using AdAstra.Application.Network
+<span class="connection-status d-inline-flex align-items-center gap-2" role="status" data-status="@Status.ToString().ToLowerInvariant()" @attributes="Attributes">
+    <span class="signal signal-@_look.Tone @(_look.Moving && Animate ? "signal-pulse" : null)" aria-hidden="true">
+        @for (var bar = 1; bar <= 3; bar++)
+        {
+            <span class="signal-bar @(bar <= _look.Bars ? "active" : null)"></span>
+        }
+    </span>
+    <span aria-hidden="true">@_look.Label</span>
+    <span class="visually-hidden">@_look.Spoken</span>
+</span>
+
+@code {
+    private ConnectionLook _look = ConnectionStatusViewModel.Describe(HostLinkStatus.Online, 0);
+
+    /// <summary>How the link stands (<c>HostLink.Status</c>).</summary>
+    [Parameter] public HostLinkStatus Status { get; set; } = HostLinkStatus.Online;
+
+    /// <summary>Submissions kept on this PC and not yet sent (<c>SubmissionOutbox.Count</c>).</summary>
+    [Parameter] public int Queued { get; set; }
+
+    [Parameter] public bool Animate { get; set; } = true;
+    [Parameter(CaptureUnmatchedValues = true)] public Dictionary<string, object>? Attributes { get; set; }
+
+    protected override void OnParametersSet() => _look = ConnectionStatusViewModel.Describe(Status, Queued);
+}

@@ -1,0 +1,24 @@
+@* Specimen for the `connection-status-indicator` targets (design/targets/connection-status-indicator/*.html): the component in a card,
+   one look per state. Still (Animate=false): the pass cannot compare a pulse. *@
+@using AdAstra.Application.Network
+<div style="padding: 32px;">
+ <div class="row row-cards">
+  <div class="col-12">
+   <AppCard Title="Connection">
+     <ConnectionStatusIndicator Status="@Look.Status" Queued="@Look.Queued" Animate="false" />
+   </AppCard>
+  </div>
+ </div>
+</div>
+
+@code {
+    [Parameter] public string State { get; set; } = "online";
+
+    private (HostLinkStatus Status, int Queued) Look => State switch
+    {
+        "reconnecting" => (HostLinkStatus.Reconnecting, 0),
+        "offline-queued" => (HostLinkStatus.Reconnecting, 2),
+        "wrong-host" => (HostLinkStatus.WrongHost, 0),
+        _ => (HostLinkStatus.Online, 0),
+    };
+}
