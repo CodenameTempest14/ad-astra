@@ -14,7 +14,7 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 9. At the end of the session, **in this order**: Session Close Report (with the Phase Progress table), update CURRENT_STATE.md, PROGRESS_LOG.md entry, then run `node tools/continuation-prompt.mjs` and **show the generated prompt and the progress table in your final message**. This is a HARD RULE.
 
 ## Where we are
-[P06 · Classroom Network and Host Service · 19/48 done · 0 blocked · templates 84/84 · unverified 0]
+[P06 · Classroom Network and Host Service · 20/48 done · 0 blocked · templates 84/84 · unverified 0]
 
 ### Phase Progress (end of the previous session)
 | Phase | Done / Total | Progress | % |
@@ -25,21 +25,22 @@ You are continuing **Ad Astra**, a Windows programming-assessment desktop app (t
 | P3 Execution Engine | 31 / 31 | ██████████ | 100% |
 | P4 Accounts and Persistence | 42 / 42 | ██████████ | 100% |
 | P5 Teacher Assessment Builder | 41 / 41 | ██████████ | 100% |
-| P6 Classroom Network and Host Service | 19 / 48 | ████░░░░░░ | 40% |
+| P6 Classroom Network and Host Service | 20 / 48 | ████░░░░░░ | 42% |
 | P7 Student Workspace and Exam Workflow | 0 / 46 | ░░░░░░░░░░ | 0% |
 | P8 Reporting, Diagnostics, Hardening, and Recovery | 0 / 42 | ░░░░░░░░░░ | 0% |
 | P9 Packaging and Classroom Deployment | 0 / 25 | ░░░░░░░░░░ | 0% |
-| **Whole project** | 263 / 405 | ███████░░░ | **65%** |
+| **Whole project** | 264 / 405 | ███████░░░ | **65%** |
 
 ### Recommended model for this session
-**Opus 5.5** for P06-21 (load test: 40 simulated clients submitting within one minute, the grading queue drains, numbers recorded): concurrency and timing; `ClassroomExamEndToEndTests` (s109) is its starting point. **Sonnet 5.5** if the owner picks the UI page P06-UI-03 `host-network-settings`.
+**Sonnet 5.5** for P06-UI-03 `host-network-settings` (UI page: template, Playwright pass in four themes). **Opus 5.5** for P06-24 `/security-review` on the network work, or the decision items P06-01..06 (record the decisions made in s88–s108 and tick them).
 
 ### Next concrete step
-**After s109 (2026-12-17): classroom exam end to end with 3 lab PCs at once; P06-20 ticked (P6 19/48).** Whole project 263/405 (65%). No product code changed; 7 mutations all red. `ae67b5c3` and `32d83725` are pushed to `origin/codenametempest14` (`62f90bd9..32d83725`); the closing-notes commit is pushed too (see `git status -sb`).
+**After s110 (2026-12-17): load test, 40 lab PCs submit at the same moment; P06-21 ticked (P6 20/48).** Whole project 264/405 (65%). All 40 receipts in ≤ 2.2 s, queue empty in 4.8–6.1 s with the app's defaults on this 16-core PC (≈ 10 s with 2 workers / 2 slots). The load tests run alone (`LoadCollection`): at full speed they made other timing tests fail. No product code changed. `a5bfe61d` pushed (`d094bf4c..a5bfe61d`); the closing-notes commit is pushed too (see `git status -sb`). **s109 and s110 ran in one conversation: start the next one fresh.**
 
-**Next (s110):** (1) s109 decisions 1–5 confirmed by the owner (60-minute idle sign-out stays). (2) **choose with the owner:** P06-21 load test (40 clients), or a UI page (P06-UI-03 `host-network-settings`). (3) **open:** stop the host before a backup restore (D-045); no code sets an assessment to Closed; `IHostClient` has no sign-out yet; firewall script postponed until the teacher's PC is available (with P06-23, do not ask every session). **P07 must wire** `SubmissionOutbox` (Enqueue + SendPendingAsync on Submit), report every host call's outcome to `HostLink`, place `ConnectionStatusIndicator` (Status = `HostLink.Status`, Queued = `SubmissionOutbox.Count`) in the lab top bar, and call `VisibleTestRunner.RunAsync(question, code)` from the Run button with the run limit counted on the lab PC (owner, s108; P07-03); **P07-07 must call the host at least once every 60 minutes** while a student works (s109). No grace period after the deadline (owner, s105). Ask the working mode again.
+**Next (s111):** (1) **owner reviews s110 decisions 1–5** ([s110 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-17_s110_CLOSE.md)). (2) **choose with the owner:** P06-UI-03 `host-network-settings` (UI page), P06-24 `/security-review` on the network work, or the decision items P06-01..06 (made in s88–s108, not ticked yet). P06-23 (two physical PCs) waits for the teacher's PC; record the same load numbers there (`ADASTRA_LOAD_REPORT`). (3) **open:** stop the host before a backup restore (D-045); no code sets an assessment to Closed; `IHostClient` has no sign-out yet; firewall script postponed until the teacher's PC is available (with P06-23, do not ask every session). **P07 must wire** `SubmissionOutbox` (Enqueue + SendPendingAsync on Submit), report every host call's outcome to `HostLink`, place `ConnectionStatusIndicator` (Status = `HostLink.Status`, Queued = `SubmissionOutbox.Count`) in the lab top bar, and call `VisibleTestRunner.RunAsync(question, code)` from the Run button with the run limit counted on the lab PC (owner, s108; P07-03); **P07-07 must call the host at least once every 60 minutes** while a student works (s109). No grace period after the deadline (owner, s105). Ask the working mode again.
 
 ### Waiting on the owner
+**s110 decisions 1–5: waiting for the owner's review** ([s110 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-17_s110_CLOSE.md)); main one: the load test runs inside the normal `dotnet test` (alone in its collection, about 35 s) rather than as an opt-in run.
 **s109 decisions 1–5: confirmed by the owner (2026-12-17, after the s109 close)** ([s109 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-17_s109_CLOSE.md)); question answered: **the 60-minute idle sign-out stays** (D-047); P07-07 keeps a working student signed in by saving drafts on a timer.
 **s108 decisions 1–5: confirmed by the owner (2026-12-17, s109)** ([s108 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-17_s108_CLOSE.md)); decision 2 confirmed: **lab files are kept a week past the host's deadline** (replaces the s103 detail "swept once the deadline has passed").
 **s107 decisions 1–9: confirmed by the owner (2026-12-17, s108)** ([s107 Close Report](../phase-reports/phase-06-classroom-network/sessions/2026-12-17_s107_CLOSE.md)); decision 8 answered: **the lab PC always counts runs itself (network up or down) and saves the count on its disk with the attempt** (P07-03).

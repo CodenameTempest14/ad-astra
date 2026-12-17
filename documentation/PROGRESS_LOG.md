@@ -1118,3 +1118,15 @@ Chronological, append-only (MASTER-PLAN §15). Each entry links its Session Clos
 - **Next steps:** owner reviews decisions 1–5; next item P06-21 or P06-UI-03.
 - **Owner explanation/review needed:** whether a 60-minute idle sign-out suits real exams.
 - **Addendum (after the close):** the owner confirmed decisions 1–5; the 60-minute idle sign-out stays.
+
+## 2026-12-17 — P06 s110: load test (P06-21)
+
+- **Status:** Completed (P06-21 ticked; P6 20/48, whole project 264/405, 65%). Auto-pilot carried over from s109 (same conversation), owner only, Opus 5.5.
+- **Changes made:** `ClassroomLoadTests`: 40 lab PCs press Submit at the same moment through the real lab-client stack against a host made the way the app makes it; receipts within a minute, queue drains, every mark right; two set-ups (app defaults, small teacher PC); numbers to the test output and `ADASTRA_LOAD_REPORT`. `LoadCollection` runs it alone. No product code changed.
+- **Files affected:** see [session close report](phase-reports/phase-06-classroom-network/sessions/2026-12-17_s110_CLOSE.md).
+- **Build/tests run:** build 0 warnings; load test 3 runs alone; 4 mutations, 3 red, 1 explained survivor; `dotnet test` 2541/2541 twice after the fix.
+- **Numbers:** app defaults (8 workers, 16 slots, 16 cores): all 40 received ≤ 2.2 s, queue empty 4.8–6.1 s; 2 workers / 2 slots: queue empty ≈ 10 s; on a busy PC 13 s / 23 s.
+- **Problems and diagnosis:** at full speed the load test made other timing tests beside it fail (a P3 flood test, then the worker back-off test); fixed by running it alone.
+- **Decisions:** 5 agent decisions in the Close Report (burst at once, two set-ups, bounds, in the normal suite, numbers file).
+- **Next steps:** owner reviews decisions 1–5; next P06-UI-03, P06-24 or the P06-01..06 decision items.
+- **Owner explanation/review needed:** decision 4 (load test in the normal suite).
