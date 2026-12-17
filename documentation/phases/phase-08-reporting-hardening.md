@@ -49,6 +49,8 @@
 - [ ] P08-F09 F-TCH-19 Gradebook with export (CSV/Excel) — acceptance test written first
 - [ ] P08-F10 F-TCH-20 Question analytics — acceptance test written first
 - [ ] P08-F11 F-ADM-12 (carried from P04-F05b) Data-retention rules and school logo in system settings — acceptance test written first; retention rules apply to the data P08 reports on; the logo appears on reports; added to the existing `SystemSettingsService` and Settings page (Guard, audit, UI-GATE for any new section)
+- [ ] P08-F12 F-ADM-18a Lockout per lab PC and account for network sign-ins (s112 finding, SECURITY.md §14) — acceptance test written first: 5 wrong passwords from LAB-01 lock the account on LAB-01 only; the right password from LAB-02 still signs in; the desktop count is unchanged; still one generic failure (D-042), still audited with the lab PC; the atomic count of s92 kept; **guard against guessing across PCs:** the lab PC reports its own name (§12), so a per-PC count alone would let someone invent names for unlimited guesses: keep an overall cap per account on the network (e.g. 20 wrong passwords across all lab PCs lock it on the network), and count unknown or blocked PC names against that cap (design detail decided in P08, owner reviews)
+- [ ] P08-F13 F-ADM-18b **Unlock** a locked account on the teacher's PC without a password reset (s112 finding) — acceptance test written first: Guard (same permission as reset), audited (`AccountUnlocked`), clears every lock of the account (desktop and per lab PC), leaves the password and `MustChangePassword` unchanged; button on the locked row of the accounts page (`teacher-account-management` template, UI-GATE re-pass)
 
 ## Closing
 - [ ] P08-CLOSE-01 Full Playwright regression of the whole app, no Mismatch

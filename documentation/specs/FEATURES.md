@@ -62,6 +62,7 @@ system itself.
 | F-ADM-15 | **Lab/host management:** register lab PCs, see which are online, push assessments to them | LAN | ✅ Approved 2026-10-29 (owner, P00-07d) |
 | F-ADM-16 | **Diagnostics hub:** link to the developer diagnostics (system health, logs, test runner) | V1 | ✅ Approved 2026-10-29 (owner, P00-07d) |
 | F-ADM-17 | **Term-end backup reminder:** about 3 months into a term, or when the teacher deletes a term, warn them to back up students' outputs, scores and records first; show last backup age; deleting needs a verified backup or an explicit skip | V1 | ✅ Approved 2026-10-30 (owner) |
+| F-ADM-18 | **Lockout a classmate cannot cause (s112 security review, SECURITY.md §14):** (a) wrong passwords from the classroom network are counted per lab PC and account, so guesses typed on one lab PC lock that account only on that PC (the student can still sign in from another lab PC, and the teacher's PC keeps its own count); (b) an **Unlock** action for a locked account on the teacher's PC that lifts the lock without resetting the password or forcing a change (Guard, audited) | LAN | ✅ Approved 2026-12-17 (owner, s112: "let's do both") |
 
 ## B. Teacher features
 | ID | Feature | Tier | Owner approval |

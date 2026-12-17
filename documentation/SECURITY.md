@@ -438,8 +438,8 @@ the main claims re-read by hand. **No HIGH or MEDIUM vulnerability found; no cod
   wrong passwords 5 times from any lab PC (lockout is per account, §12). The usual way out does not help during an exam: a
   reset sets "must change password", and a lab PC refuses that account until the password is changed on the teacher's PC
   (s93). The audit row names the lab PC the guesses came from. A denial of service (the review excludes it), but real in a
-  classroom: **candidate for P08 hardening, owner to decide** (e.g. a lock per lab PC and account, or an "unlock" that does not
-  force a password change).
+  classroom. **Owner decided (s112): both fixes, as F-ADM-18 → P08-F12 (lock per lab PC and account, with an overall
+  cap per account so invented lab PC names cannot give unlimited guesses) and P08-F13 (Unlock without a password reset).**
 - The lab PC reports its own name (§12 known limit, unchanged).
 - `HostNetworkSettingsViewModel` has no Guard of its own; it is used only on the teacher PC's own window, never over the
   network (the page is behind the administrator's settings permission).
